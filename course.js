@@ -1100,5 +1100,159 @@ dia: [
  ["صِدق","حَقّاً؟","really?","правда?"],
  ["يَلّا نَروح","هَيّا نَذهَب","Let's go","Пошли"],
  ["مَعليش، ما شِفتك","عَفواً، لَم أَرَكَ","Sorry, I didn't see you","Извини, я тебя не заметил(а)"]
+],
+
+/* Mix and match: tables the app crosses with each other to build new sentences from words and grammar the learner already has.
+   Every Arabic word here is a course word (or a course word with ال / an ending taught in the course), so nothing new is taught:
+   a sentence appears only when all its words and the grammar it shows are learned (or are being learned in the current step).
+   Wrong options are the same sentence with one thing changed (person, ending, place, adjective, gender), so the learner has to
+   read the part that carries the meaning, not guess from the rest. */
+combo: {
+/* places: [course word, EN "where" (in/at), RU где, EN where to, RU куда, Arabic gender for adjectives (m/f/"" = not used with adjectives), RU gender] */
+places: [
+ ["بَيت","at home","дома","home","домой","m","m"],
+ ["مَكتَب","at the office","в офисе","to the office","в офис","m","m"],
+ ["مَدرَسة","at school","в школе","to school","в школу","f","f"],
+ ["مَطعَم","at the restaurant","в ресторане","to the restaurant","в ресторан","m","m"],
+ ["مَطبَخ","in the kitchen","на кухне","to the kitchen","на кухню","m","f"],
+ ["جامِعة","at the university","в университете","to the university","в университет","f","m"],
+ ["مَكتَبة","at the library","в библиотеке","to the library","в библиотеку","f","f"],
+ ["سوق","at the market","на рынке","to the market","на рынок","","m"],
+ ["مَسجِد","at the mosque","в мечети","to the mosque","в мечеть","m","f"],
+ ["مَحَطّة","at the station","на станции","to the station","на станцию","f","f"],
+ ["مَخبَز","at the bakery","в пекарне","to the bakery","в пекарню","m","f"],
+ ["مَلعَب","at the stadium","на стадионе","to the stadium","на стадион","m","m"],
+ ["مَعمَل","in the lab","в лаборатории","to the lab","в лабораторию","m","f"],
+ ["حَمّام","in the bathroom","в ванной","to the bathroom","в ванную","",""]
+],
+/* things to eat and drink: [course word, d = drink / f = food, EN, RU object (accusative), RU nominative, Arabic gender, RU gender] */
+food: [
+ ["قَهوة","d","coffee","кофе","кофе","f","m"],
+ ["شاي","d","tea","чай","чай","m","m"],
+ ["ماء","d","water","воду","вода","m","f"],
+ ["حَليب","d","milk","молоко","молоко","m","n"],
+ ["خُبز","f","bread","хлеб","хлеб","",""],
+ ["رُزّ","f","rice","рис","рис","",""],
+ ["لَحم","f","meat","мясо","мясо","",""],
+ ["جُبنة","f","cheese","сыр","сыр","",""],
+ ["تُفّاح","f","apples","яблоки","яблоки","",""],
+ ["بَيض","f","eggs","яйца","яйца","",""],
+ ["تَمر","f","dates","финики","финики","",""]
+],
+/* people: [as said in Arabic, course word it needs, EN, RU, gender] */
+people: [
+ ["أَنا","أَنا","I","Я",""],
+ ["أَنتَ","أَنتَ","You (to a man)","Ты (мужчине)","m"],
+ ["أَنتِ","أَنتِ","You (to a woman)","Ты (женщине)","f"],
+ ["هُوَ","هُوَ","He","Он","m"],
+ ["هِيَ","هِيَ","She","Она","f"],
+ ["أُمّي","أُمّ","My mom","Мама","f"],
+ ["أَبي","أَب","My dad","Папа","m"],
+ ["أَخي","أَخ","My brother","Мой брат","m"],
+ ["أُختي","أُخت","My sister","Моя сестра","f"],
+ ["صَديقي","صَديق","My friend","Мой друг","m"],
+ ["زَوجي","زَوج","My husband","Мой муж","m"],
+ ["اِبني","اِبن","My son","Мой сын","m"],
+ ["بِنتي","بِنت","My daughter","Моя дочь","f"],
+ ["المُعَلِّمُ","مُعَلِّم","The teacher","Учитель","m"],
+ ["الطّالِبةُ","طالِبة","The student (f)","Студентка","f"],
+ ["الوَلَدُ","وَلَد","The boy","Мальчик","m"]
+],
+/* adjectives: [course word (masculine), EN, RU m, RU f, RU n, what it describes: b = buildings and places, t = things, d = drinks, h = people, opposite] */
+adjs: [
+ ["كَبير","big","большой","большая","большое","bt","صَغير"],
+ ["صَغير","small","маленький","маленькая","маленькое","bt","كَبير"],
+ ["جَديد","new","новый","новая","новое","bt",""],
+ ["جَميل","beautiful","красивый","красивая","красивое","bt",""],
+ ["قَريب","close","близко","близко","близко","b","بَعيد"],
+ ["بَعيد","far","далеко","далеко","далеко","b","قَريب"],
+ ["غالي","expensive","дорогой","дорогая","дорогое","t","رَخيص"],
+ ["رَخيص","cheap","дешёвый","дешёвая","дешёвое","t","غالي"],
+ ["بارِد","cold","холодный","холодная","холодное","d","حارّ"],
+ ["حارّ","hot","горячий","горячая","горячее","d","بارِد"],
+ ["سَعيد","happy","счастлив","счастлива","","h",""],
+ ["مُتعَب","tired","устал","устала","","h",""],
+ ["جائِع","hungry","голоден","голодна","","h",""],
+ ["مَريض","sick","болен","больна","","h",""]
+],
+/* things that take adjectives: [course word, EN, RU, Arabic gender, RU gender] */
+things: [
+ ["كِتاب","book","книга","m","f"],
+ ["سَيّارة","car","машина","f","f"]
+],
+/* verbs: [course word or phrase that teaches it, [I, you, he, we], EN, EN he-form, EN -ing, [RU я, ты, он, мы], what follows,
+   RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу)].
+   What follows: d drinks, f food (with ال), D F the same without ال (want), in = في + place, to = إِلى + place, msg = رِسالة, lang = العَرَبيّة */
+verbs: [
+ ["أَشرَبُ",["أَشرَبُ","تَشرَبُ","يَشرَبُ","نَشرَبُ"],"drink","drinks","drinking",["пью","пьёшь","пьёт","пьём"],"d"],
+ ["آكُلُ",["آكُلُ","تَأكُلُ","يَأكُلُ","نَأكُلُ"],"eat","eats","eating",["ем","ешь","ест","едим"],"f in","","بَيت مَطعَم مَطبَخ"],
+ ["أُحِبّ",["أُحِبُّ","تُحِبُّ","يُحِبُّ","نُحِبُّ"],"like","likes","liking",["люблю","любишь","любит","любим"],"d f"],
+ ["أُريد",["أُريدُ","تُريدُ","يُريدُ","نُريدُ"],"want","wants","wanting",["хочу","хочешь","хочет","хотим"],"D F"],
+ ["أَكتُبُ",["أَكتُبُ","تَكتُبُ","يَكتُبُ","نَكتُبُ"],"write","writes","writing",["пишу","пишешь","пишет","пишем"],"msg in","","بَيت مَكتَب مَكتَبة مَدرَسة"],
+ ["أَعمَلُ",["أَعمَلُ","تَعمَلُ","يَعمَلُ","نَعمَلُ"],"work","works","working",["работаю","работаешь","работает","работаем"],"in","","بَيت مَكتَب مَدرَسة مَطعَم جامِعة مَكتَبة سوق مَحَطّة مَخبَز مَعمَل"],
+ ["أَذهَبُ",["أَذهَبُ","تَذهَبُ","يَذهَبُ","نَذهَبُ"],"go","goes","going",["хожу","ходишь","ходит","ходим"],"to","","بَيت مَكتَب مَدرَسة مَطعَم مَطبَخ جامِعة مَكتَبة سوق مَسجِد مَحَطّة مَخبَز مَلعَب",["иду","идёшь","идёт","идём"]],
+ ["يَدرُسُ",["أَدرُسُ","تَدرُسُ","يَدرُسُ","نَدرُسُ"],"study","studies","studying",["учусь","учишься","учится","учимся"],"in lang",["учу","учишь","учит","учим"],"بَيت مَدرَسة جامِعة"],
+ ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً",["أَتَكَلَّمُ","تَتَكَلَّمُ","يَتَكَلَّمُ","نَتَكَلَّمُ"],"speak","speaks","speaking",["говорю","говоришь","говорит","говорим"],"lang"]
+],
+/* when: [Arabic, course word it needs ("+" joins two), EN, RU, s = goes first / e = goes last] */
+when: [
+ ["صَباحاً","صَباحاً","In the morning","Утром","s"],
+ ["اليَومَ","اليَوم","Today","Сегодня","s"],
+ ["غَداً","غَداً","Tomorrow","Завтра","s"],
+ ["كُلَّ يَوم","كُلّ+يَوم","every day","каждый день","e"]
+],
+/* replies: [what you hear, the answers that fit, lines never offered as wrong (they half-fit)]. Wrong options are answers to the other lines, so only one option fits. */
+replies: [
+ ["السَّلامُ عَلَيكُم",["وَعَلَيكُمُ السَّلام"]],
+ ["كَيفَ الحال؟",["أَنا بِخَير، شُكراً","الحَمدُ لله، زين"]],
+ ["كيفَك؟",["الحَمدُ لله، زين","أَنا بِخَير، شُكراً","زين مَرّة"]],
+ ["وِش لونَك؟",["الحَمدُ لله، زين","زين مَرّة","أَنا بِخَير، شُكراً"]],
+ ["شُكراً جَزيلاً",["عَفواً"]],
+ ["يِعطيك العافية",["الله يِعافيك"]],
+ ["ما اسمُكَ؟",["اِسمي ناتاليا"]],
+ ["مَن أَنتَ؟",["أَنا طالِبة","اِسمي ناتاليا"]],
+ ["أَينَ أَنتَ؟",["أَنا في البَيت","أَنا في المَطبَخ"],["عَلى اليَمين"]],
+ ["أَينَ تَعمَلُ؟",["أَعمَلُ في الجامِعة"],["أَنا في البَيت","أَنا في المَطبَخ"]],
+ ["وين تَروح؟",["أَبغى أَروح البيت"]],
+ ["ماذا تَشرَبُ؟",["أَشرَبُ الشّاي","أُريدُ قَهوة"]],
+ ["ماذا تُريد؟",["أُريدُ قَهوة","أُريدُ هٰذا"]],
+ ["هَلا بِك. وِش عِندَكُم؟",["عِندَنا قَهوة عَرَبي وَشاي."]],
+ ["تَبغين تَمر؟",["إيه، شُكراً."]],
+ ["أَينَ المَحَطّة؟",["عَلى اليَمين"]],
+ ["آسِف",["لا بَأس","مَعليش"]],
+ ["مَعَ السَّلامة",["إِلى اللِّقاء","مَعَ السَّلامة"]],
+ ["أَهلاً وَسَهلاً",["شُكراً"]]
+],
+/* situations: [what you say, EN situation, RU situation, group: lines with the same group could both fit, so they are never options together] */
+situ: [
+ ["لا أَفهَم","Someone talks fast and you're lost","С вами говорят быстро, и вы потерялись","lost"],
+ ["لا أَعرِفُ","A stranger asks you the way, and you have no idea","Прохожий спрашивает дорогу, а вы не знаете","lost"],
+ ["أَينَ الحَمّام؟","At a café, you need the toilet","В кафе вам нужен туалет",""],
+ ["شُكراً جَزيلاً","A stranger has helped you a lot","Незнакомец вам очень помог","thanks"],
+ ["يِعطيك العافية","A worker has just carried your bags up","Рабочий только что занёс ваши сумки","thanks"],
+ ["بِكَم هٰذا؟","At the market, you want to know the price","На рынке вы хотите узнать цену","pay"],
+ ["كَم الحِساب؟","You've finished at a café and want to pay","Вы поели в кафе и хотите расплатиться","pay"],
+ ["هٰذا غالي جِدّاً","The seller names a price that is far too high","Продавец называет слишком высокую цену",""],
+ ["بِدون سُكَّر، لَو سَمَحت","Ordering tea, you don't want it sweet","Вы заказываете чай и не хотите сладкий",""],
+ ["عِندي سُؤال","In class, you want to ask something","На уроке вы хотите что-то спросить",""],
+ ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً","Someone asks if you speak Arabic. A modest yes","Вас спрашивают, говорите ли вы по-арабски. Скромное «да»",""],
+ ["مَعَ السَّلامة","You're leaving a friend's house","Вы уходите из гостей","bye"],
+ ["يَلّا نَروح","Your friend keeps chatting, and it's time to leave","Подруга всё болтает, а пора уходить","bye"],
+ ["إِن شاءَ الله","A friend asks if you'll come tomorrow. You hope so","Друг спрашивает, придёте ли вы завтра. Вы надеетесь",""],
+ ["صَباحُ الخَير","You meet a colleague at 8 in the morning","Вы встречаете коллегу в 8 утра","hi"],
+ ["مَساءُ الخَير","You walk into a shop at 7 in the evening","Вы заходите в магазин в 7 вечера","hi"],
+ ["السَّلامُ عَلَيكُم","You walk into a room full of people","Вы входите в комнату, где много людей","hi"],
+ ["أَهلاً وَسَهلاً","A guest arrives at your door","К вам пришёл гость","hi"],
+ ["أَينَ المَحَطّة؟","You're lost and need the train","Вы заблудились и ищете поезд",""],
+ ["هَل هُوَ بَعيد؟","You can't decide whether to walk or take a taxi","Вы решаете, идти пешком или ехать на такси",""],
+ ["فيه قَهوة؟","In a small shop in Riyadh, you hope they sell coffee","В лавке в Эр-Рияде вы надеетесь найти кофе",""],
+ ["أُريدُ هٰذا","In a shop, you point at the thing you'll take","В магазине вы показываете на вещь, которую берёте",""],
+ ["آسِف","You're late for a meeting","Вы опоздали на встречу","sorry"],
+ ["مَعليش، ما شِفتك","You bumped into someone in a crowd","Вы задели кого-то в толпе","sorry"],
+ ["لا بَأس","Someone apologizes for something small","Перед вами извиняются за мелочь","ok"],
+ ["عَفواً","Someone thanks you","Вас благодарят","ok"],
+ ["كوبُ ماء","You're thirsty at a restaurant","В ресторане вам хочется пить",""],
+ ["أُحِبُّكِ","You tell your daughter how you feel about her","Вы говорите дочке, что вы к ней чувствуете","love"]
 ]
+}
 };

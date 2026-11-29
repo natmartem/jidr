@@ -454,7 +454,7 @@ label.btn{display:inline-block}
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.7.0",STATE_VER=2;
+const APP_VERSION="3.8.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1439,19 +1439,357 @@ function gW_odd(w){
     after:`<div class="ar">${hl(odd.ar,odd.root)} · <span class="rt">${spaced(odd.root)}</span></div>`};
 }
 
+/* ================= mix and match: new sentences from what is already known =================
+   The combo tables in course.js are crossed with each other: verbs × people × things and places, people and things × adjectives,
+   where-questions, yes/no questions, “not”, time words. A sentence appears only when every word in it is learned (or taught in
+   the step being drilled) and the grammar it shows has been met. Wrong options are the same sentence with ONE thing changed,
+   so the part that carries the meaning (a person prefix, an ending, ة on an adjective) is the only way to tell them apart.
+   The learner's progress goes to the course word the question is about, so nothing new is stored. */
+let CB=null,POOLSTEP=null,SPECS=null;
+const stepById=id=>STEPS.find(s=>s.id===id);
+const gateOk=id=>{const s=stepById(id);return !!s&&(isDone(s)||POOLSTEP===s)};
+const itemOf=a=>ITEMS["W:"+a]||ITEMS["P:"+a]||ITEMS["T:"+a]||null;
+const knows=a=>{const it=itemOf(a);return !!it&&(learned(it)||(!!POOLSTEP&&it.step===POOLSTEP))};
+const defAr=a=>"ال"+(SUN.has(a[0])?a[0]+"ّ"+a.slice(1):a);
+const sunOk=a=>!SUN.has(a[0])||gateOk("s09");
+const withU=a=>HAR.test(a.slice(-1))?a:a+"ُ";
+const lc1=t=>t==="I"||/^I /.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+const TAGRX=/\s*\((to a (?:man|woman)|мужчине|женщине)\)/;
+const tagOf=s=>{const m=String(s).match(TAGRX);return m?[String(s).replace(m[0],"").trim(),m[0]]:[String(s),""]};
+const G={loc:()=>gateOk("s04")&&knows("في"),adj:()=>gateOk("r01")||gateOk("s23")||gateOk("s16"),you:()=>gateOk("s11")||gateOk("s22"),we:()=>gateOk("s22"),
+  neg:()=>gateOk("s04")&&knows("لا"),q:()=>gateOk("s18")&&knows("هَل"),poss:()=>gateOk("c01"),to:()=>knows("إِلى"),where:()=>knows("أَينَ")};
+/* the step that first explains a piece of grammar: its quiz prefers sentences that use it */
+const GRAM={s11:"#you",s22:"#we",c01:"#poss",s18:"#q",s15:"#when",s12:"#when",r01:"#adj",s23:"#adj",s16:"#adj"};
+function cb(){
+  if(CB)return CB;const X=C.combo||{};
+  const P=(X.places||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],to:r[3],ruTo:r[4],ag:r[5],rg:r[6]}));
+  const F=(X.food||[]).map(r=>({ar:r[0],kind:r[1],en:r[2],ruAcc:r[3],ru:r[4],ag:r[5],rg:r[6]}));
+  const H=(X.people||[]).map(r=>({ar:r[0],need:r[1],en:r[2],ru:r[3],g:r[4]}));
+  const A=(X.adjs||[]).map(r=>({ar:r[0],en:r[1],ru:{m:r[2],f:r[3],n:r[4]},fits:r[5],opp:r[6]}));
+  const T=(X.things||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],ag:r[3],rg:r[4]}));
+  const V=(X.verbs||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ing:r[4],ru:r[5],c:r[6].split(" "),ruLang:r[7]||null,places:r[8]?r[8].split(" "):null,ruOnce:r[9]||null}));
+  const Wn=(X.when||[]).map(r=>({ar:r[0],need:r[1].split("+"),en:r[2],ru:r[3],pos:r[4]}));
+  return CB={P,F,H,A,T,V,Wn,R:X.replies||[],S:X.situ||[]};
+}
+/* nouns that take an ending (my, your, our…): the course words with the little words that stick (CL_N) */
+const POSS_CAT={"بَيت":"b","مَكتَب":"b","مَدرَسة":"b","مَطعَم":"b","شارِع":"b","سَيّارة":"t","كِتاب":"t","قَهوة":"d","صَديق":"h","عائِلة":"h"};
+const AG_OF={"بَيت":"m","مَكتَب":"m","مَدرَسة":"f","مَطعَم":"m","شارِع":"m","سَيّارة":"f","كِتاب":"m","قَهوة":"f","صَديق":"m","عائِلة":"f","دَرس":"m","رِسالة":"f","عَمَل":"m","قَلب":"m"};
+const possN=(noun,suf)=>{const ar=attach(noun,CL_PRE[0],suf);return {ar,word:noun,en:cap(clPhrase(noun,CL_PRE[0],suf,false)),ru:cap(clPhrase(noun,CL_PRE[0],suf,true)),ag:AG_OF[noun]||"m",rg:CL_N[noun][1],poss:suf[0]}};
+const sense1=t=>String(t).split(/[,;(]/)[0].trim();
+/* every subject a sentence can be about: {ar (as subject, with its vowel), plain (inside a question), word (course word), en, ru, ag, rg, cat, uses} */
+function nounSubjects(){
+  const {P,T,F,H}=cb(),out=[];
+  P.forEach(p=>{const it=itemOf(p.ar);if(!it||!knows(p.ar)||!sunOk(p.ar))return;
+    out.push({ar:withU(defAr(p.ar)),plain:defAr(p.ar),word:p.ar,en:"The "+sense1(it.en),ru:cap(sense1(it.ru)),ag:p.ag,rg:p.rg,cat:"b"})});
+  T.forEach(t=>{if(knows(t.ar)&&sunOk(t.ar))out.push({ar:withU(defAr(t.ar)),plain:defAr(t.ar),word:t.ar,en:"The "+t.en,ru:cap(t.ru),ag:t.ag,rg:t.rg,cat:"t"})});
+  F.forEach(f=>{if(f.ag&&knows(f.ar)&&sunOk(f.ar))out.push({ar:withU(defAr(f.ar)),plain:defAr(f.ar),word:f.ar,en:"The "+f.en,ru:cap(f.ru),ag:f.ag,rg:f.rg,cat:"d"})});
+  H.forEach(h=>{if(h.g&&knows(h.need)&&(!h.ar.startsWith("ال")||sunOk(h.need)))out.push({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,ag:h.g,rg:h.g,cat:"h",pron:/^(أَنتَ|أَنتِ|هُوَ|هِيَ)$/.test(h.ar)})});
+  if(G.poss())Object.keys(POSS_CAT).forEach(n=>{if(!knows(n)||!CL_N[n])return;CL_SUF.forEach(s=>{const o=possN(n,s);o.plain=o.ar;o.cat=POSS_CAT[n];out.push(o)})});
+  else if(knows("بَيت"))["بَيت"].forEach(n=>{const o=possN(n,CL_SUF[0]);o.plain=o.ar;o.cat="b";out.push(o)}); /* بَيتي is taught in step 1 */
+  return out;
+}
+function vComps(v){
+  const {F,P}=cb(),out=[];
+  v.c.forEach(t=>{
+    if(t==="d"||t==="f")F.filter(f=>f.kind===t&&knows(f.ar)&&sunOk(f.ar)).forEach(x=>out.push({type:t,x}));
+    else if(t==="D"||t==="F")F.filter(f=>f.kind===t.toLowerCase()&&knows(f.ar)).forEach(x=>out.push({type:t,x}));
+    else if(t==="in"&&G.loc()||t==="to"&&G.to())P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&(!v.places||v.places.includes(p.ar))).forEach(x=>out.push({type:t,x}));
+    else if(t==="msg"&&knows("رِسالة"))out.push({type:t,x:{ar:"رِسالة"}});
+    else if(t==="lang"&&knows("عَرَبيّ"))out.push({type:t,x:{ar:"عَرَبيّ"}});
+  });
+  return out;
+}
+const persons=()=>[0].concat(G.you()?[1,2]:[],G.we()?[3]:[]);
+function usesOf(s){
+  const u=[];
+  if(s.t==="V"){u.push(s.v.it,s.c.x.ar);if(s.c.type==="in")u.push("في");if(s.c.type==="to")u.push("إِلى");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we")}
+  if(s.t==="L"){u.push(s.n.word,s.pl.ar,"في")}
+  if(s.t==="A"){u.push(s.n.word,s.a.ar,"#adj")}
+  if(s.t==="W"){u.push(s.n.word,"أَينَ")}
+  if(s.n&&s.n.poss&&s.n.poss!=="ي")u.push("#poss");
+  if(s.neg)u.push("لا");if(s.q)u.push("هَل","#q");if(s.w){u.push(...s.w.need,"#when")}
+  return u;
+}
+/* all sentences the learner can make right now (cached per quiz) */
+function specs(){
+  if(SPECS)return SPECS;const {V,P,A,Wn}=cb(),out=[];
+  const add=s=>{s.uses=usesOf(s);if(s.uses.every(a=>a[0]==="#"||knows(a)))out.push(s)};
+  const ps=persons(),wn=Wn.filter(w=>w.need.every(knows));
+  V.filter(v=>knows(v.it)).forEach(v=>vComps(v).forEach(c=>ps.forEach(p=>{
+    const b={t:"V",v,p,c,neg:false,q:false,w:null};add(b);
+    if(G.neg())add(Object.assign({},b,{neg:true}));
+    if(G.q()&&(p===1||p===2))add(Object.assign({},b,{q:true}));
+    /* time words only where they sound natural: not with like / want, and “today”, “tomorrow” only with going, working, studying somewhere */
+    const wok=wn.filter(w=>c.type!=="msg"&&!/^(أُحِبّ|أُريد)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
+    if(wok.length)add(Object.assign({},b,{w:pick(wok)}));
+  })));
+  const N=nounSubjects();
+  if(G.loc())N.filter(n=>n.cat==="h"&&n.word!=="عائِلة").concat(cb().H.filter(h=>!h.g&&knows(h.need)).map(h=>({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,ag:"",cat:"h"})))
+    .forEach(n=>P.filter(p=>knows(p.ar)&&sunOk(p.ar)).forEach(pl=>{const b={t:"L",n,pl};add(b);if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{q:true}))}));
+  /* close / far: not for a room inside the house */
+  const fitsN=(a,n)=>a.fits.includes(n.cat)&&!(n.word==="مَطبَخ"&&(a.ar==="قَريب"||a.ar==="بَعيد"));
+  if(G.adj())N.filter(n=>n.ag).forEach(n=>A.filter(a=>knows(a.ar)&&fitsN(a,n)).forEach(a=>{const b={t:"A",n,a};add(b);if(G.q())add(Object.assign({},b,{q:true}))}));
+  if(G.where())N.filter(n=>!n.pron||n.ar==="هُوَ"||n.ar==="هِيَ").forEach(n=>add({t:"W",n}));
+  return SPECS=out;
+}
+/* ---------- a sentence in Arabic, English and Russian ---------- */
+function cbRender(s){
+  if(s.t==="V"){
+    const {v,p,c,w}=s,ar=[];if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.neg)ar.push("لا");ar.push(v.f[p]);
+    const ca=c.type==="d"||c.type==="f"?defAr(c.x.ar):c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+defAr(c.x.ar):c.type==="to"?"إِلى "+defAr(c.x.ar):c.type==="msg"?"رِسالة":"العَرَبيّة";
+    ar.push(...ca.split(" "));if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.q)ar[ar.length-1]+="؟";
+    const ce=c.type==="in"?c.x.en:c.type==="to"?c.x.to:c.type==="msg"?"a message":c.type==="lang"?"Arabic":c.x.en;
+    const S=["I","you","he","we"][p];let core;
+    if(c.type==="msg"){const be=["am","are","is","are"][p];
+      core=s.q?`${cap(be)} ${S} ${v.ing}`:s.neg?`${p===0?"I'm not":p===2?"he isn't":S+" aren't"} ${v.ing}`:`${p===0?"I'm":p===2?"he's":S+"'re"} ${v.ing}`}
+    else core=s.q?`${p===2?"does":"do"} ${S} ${v.en}`:s.neg?`${S} ${p===2?"doesn't":"don't"} ${v.en}`:`${S} ${p===2?v.en3:v.en}`;
+    let en=core+" "+ce;if(w)en=w.pos==="s"?w.en+", "+en:en+" "+w.en;
+    const once=w&&v.ruOnce&&(w.need[0]==="غَداً"||w.need[0]==="اليَوم");
+    const vr=c.type==="lang"&&v.ruLang?v.ruLang[p]:once?v.ruOnce[p]:v.ru[p];
+    const cr=c.type==="in"?c.x.ru:c.type==="to"?c.x.ruTo:c.type==="msg"?"письмо":c.type==="lang"?(v.ruLang?"арабский":"по-арабски"):c.x.ruAcc;
+    let ru=["Я","Ты","Он","Мы"][p]+" "+(s.neg?"не ":"")+vr+" "+cr;if(w)ru=w.pos==="s"?w.ru+" "+lc1(ru):ru+" "+w.ru;
+    return {ar:ar.join(" "),parts:ar,en:cap(en)+(s.q?"?":"."),ru:ru+(s.q?"?":"."),slot:ar.indexOf(v.f[p])};
+  }
+  const n=s.n,[ne,tg]=tagOf(n.en),[nr,rtg]=tagOf(n.ru);
+  if(s.t==="L"){
+    const ar=(s.q?["هَل"]:[]).concat(n.ar.split(" "),"في",defAr(s.pl.ar));if(s.q)ar[ar.length-1]+="؟";
+    const be=ne==="I"?"I'm":ne==="You"?"You're":ne==="He"||ne==="She"?ne+"'s":ne+" is";
+    const qb=ne==="You"?"Are you":"Is "+lc1(ne);
+    return {ar:ar.join(" "),parts:ar,en:(s.q?qb:be)+" "+s.pl.en+tg+(s.q?"?":"."),ru:nr+" "+s.pl.ru+rtg+(s.q?"?":"."),slot:ar.length-1};
+  }
+  if(s.t==="A"){
+    const g=s.bad?(n.ag==="f"?"m":"f"):n.ag,af=g==="f"?s.a.ar+"ة":s.a.ar;
+    const ar=(s.q?["هَل"]:[]).concat(n.ar.split(" "),af);if(s.q)ar[ar.length-1]+="؟";
+    const be=ne==="You"?"You're":ne==="He"||ne==="She"?ne+"'s":ne+" is",qb=ne==="You"?"Are you":"Is "+lc1(ne);
+    const rf=s.a.ru[n.rg]||s.a.ru.m;
+    return {ar:ar.join(" "),parts:ar,en:(s.q?qb:be)+" "+s.a.en+tg+(s.q?"?":"."),ru:nr+" "+rf+rtg+(s.q?"?":"."),slot:ar.length-1};
+  }
+  /* where-question */
+  const ar=["أَينَ"].concat(n.plain.split(" "));ar[ar.length-1]+="؟";
+  return {ar:ar.join(" "),parts:ar,en:"Where is "+lc1(ne)+tg+"?",ru:"Где "+lc1(nr)+rtg+"?",slot:ar.length-1};
+}
+/* ---------- the same sentence with one thing changed ---------- */
+function variants(s){
+  const out=[],{V,A,H}=cb(),N=nounSubjects();
+  if(s.t==="V"){
+    persons().forEach(p=>{if(p!==s.p&&!(s.q&&(p===0||p===3)))out.push(Object.assign({},s,{p,why:"person"}))});
+    if(G.neg()&&!s.q)out.push(Object.assign({},s,{neg:!s.neg,why:"neg"}));
+    vComps(s.v).filter(c=>c.type===s.c.type&&c.x!==s.c.x).forEach(c=>out.push(Object.assign({},s,{c,why:"thing"})));
+    V.filter(v=>v!==s.v&&knows(v.it)&&vComps(v).some(c=>c.type===s.c.type&&c.x===s.c.x)).forEach(v=>out.push(Object.assign({},s,{v,why:"verb"})));
+  }
+  else if(s.t==="L"){
+    N.filter(n=>n.cat==="h"&&n.word!=="عائِلة"&&n.ar!==s.n.ar).concat(H.filter(h=>!h.g&&knows(h.need)&&h.ar!==s.n.ar&&!s.q).map(h=>({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,cat:"h"})))
+      .forEach(n=>out.push(Object.assign({},s,{n,why:"who"})));
+    cb().P.filter(p=>p!==s.pl&&knows(p.ar)&&sunOk(p.ar)).forEach(pl=>out.push(Object.assign({},s,{pl,why:"place"})));
+  }
+  else if(s.t==="A"){
+    A.filter(a=>a!==s.a&&knows(a.ar)&&a.fits.includes(s.n.cat)&&!(s.n.word==="مَطبَخ"&&(a.ar==="قَريب"||a.ar==="بَعيد"))).forEach(a=>out.push(Object.assign({},s,{a,why:a.ar===s.a.opp?"opp":"adj"})));
+    N.filter(n=>n.cat===s.n.cat&&n.ag&&n.ar!==s.n.ar).forEach(n=>out.push(Object.assign({},s,{n,why:"who"})));
+    out.push(Object.assign({},s,{bad:true,why:"gender"}));
+  }
+  else N.filter(n=>n.ar!==s.n.ar&&(!n.pron||n.ar==="هُوَ"||n.ar==="هِيَ")).forEach(n=>out.push(Object.assign({},s,{n,why:n.word===s.n.word?"ending":"who"})));
+  return out.filter(x=>usesOf(x).every(a=>a[0]==="#"||knows(a)));
+}
+/* three wrong options: first the change that carries the grammar (person, ending, gender), then the closest-looking others */
+const WHY_RANK={person:6,ending:6,gender:5,opp:4,neg:3,place:2.5,who:2.5,thing:2,adj:2,verb:1.5};
+function wrongOnes(s,mode){
+  const r=cbRender(s),seenAr=new Set([noP(r.ar)]),seenEn=new Set([r.en.toLowerCase()]),seenRu=new Set([r.ru.toLowerCase()]),out=[];
+  const vs=variants(s).filter(x=>mode==="pick"||!x.bad).map(x=>{const y=cbRender(x);return [(WHY_RANK[x.why]||1)+lookScore(r.ar,y.ar)*.4+Math.random()*2.2,x,y]}).sort((a,b)=>b[0]-a[0]);
+  const whys={};
+  for(const [,x,y] of vs){
+    if(out.length>=3)break;
+    if((whys[x.why]||0)>=2)continue;
+    const a=noP(y.ar),e=y.en.toLowerCase(),u=y.ru.toLowerCase();
+    if(seenAr.has(a))continue;
+    /* a wrong option must not mean the same (only a broken form, like a missing ة, may share the meaning) */
+    if(!x.bad&&(seenEn.has(e)||seenRu.has(u)))continue;
+    if(mode==="mean"&&(seenEn.has(e)||seenRu.has(u)))continue;
+    seenAr.add(a);seenEn.add(e);seenRu.add(u);whys[x.why]=(whys[x.why]||0)+1;out.push([x,y]);
+  }
+  return out;
+}
+const FUNC=new Set(["في","إِلى","لا","هَل","أَينَ"]);
+const focusOf=(s,cx)=>{cx=cx||{};const its=s.uses.filter(a=>a[0]!=="#"&&!FUNC.has(a)).map(itemOf).filter(Boolean);
+  return (cx.want&&its.includes(cx.want)&&cx.want)||(cx.st&&shuffle(its).find(i=>i.step===cx.st))||(s.v&&Math.random()<.5&&itemOf(s.v.it))||pick(its)||itemOf(s.uses[0])};
+/* a short note when a sentence shows something worth noticing */
+function cbNote(s,shown){
+  const notes=[];
+  if(s.t==="V"&&shown.some(x=>x.p===1)&&!s.q)notes.push(bi(`تَـ… is “you” said to a man; the same form also means “she”: هِيَ ${esc(s.v.f[1])}.`,`تَـ… — это «ты» мужчине; та же форма значит и «она»: هِيَ ${esc(s.v.f[1])}.`));
+  if(s.t==="A"&&s.n.cat==="d"&&s.n.rg&&s.n.ag&&((s.n.ag==="f")!==(s.n.rg==="f")))notes.push(bi(`${esc(s.n.word)} is ${s.n.ag==="f"?"feminine":"masculine"} in Arabic, so the adjective ${s.n.ag==="f"?"takes ة":"has no ة"}. In Russian «${esc(s.n.ru.toLowerCase())}» is ${s.n.rg==="f"?"feminine":s.n.rg==="n"?"neuter":"masculine"}.`,`${esc(s.n.word)} в арабском ${s.n.ag==="f"?"женского":"мужского"} рода, поэтому у прилагательного ${s.n.ag==="f"?"есть ة":"нет ة"}. А «${esc(s.n.ru.toLowerCase())}» в русском — ${s.n.rg==="f"?"женского":s.n.rg==="n"?"среднего":"мужского"} рода.`));
+  else if(s.t==="A"&&shown.some(x=>x.bad))notes.push(bi("ة on the adjective goes with a feminine word: the adjective copies the noun.","ة у прилагательного — при слове женского рода: прилагательное повторяет род существительного."));
+  return notes.map(n=>`<small>${n}</small>`).join("");
+}
+const cbAfter=(r,s,shown)=>`<div class="ar">${esc(r.ar)}</div><small>${bi(esc(r.en),esc(r.ru))}</small>${cbNote(s,shown||[])}`;
+const cbAudio=r=>{const it=itemOf(r.ar);return it&&hasA(it.key)?it.key:null};
+const SL={mean:["What does this sentence say?","Что говорит это предложение?"],pick:["Which sentence says this?","Какое предложение это говорит?"],
+  build:["Build the sentence","Соберите предложение"],type:["Type the missing word","Напечатайте пропущенное слово"]};
+function gC_mean(s,cx){
+  const r=cbRender(s),w=wrongOnes(s,"mean");if(w.length<2)return null;const a=cbAudio(r);
+  return {kind:"choice",item:focusOf(s,cx),label:SL.mean,prompt:bigAr(esc(r.ar),"q-phrase")+(a?spk(a):""),
+    opts:shuffle([["ok",r]].concat(w.map(([,y],i)=>["v"+i,y]))).map(([k,y])=>({k,html:bi(esc(y.en),esc(y.ru))})),ans:"ok",one:true,gen:true,after:cbAfter(r,s,[s,...w.map(x=>x[0])])};
+}
+function gC_pick(s,cx){
+  const r=cbRender(s),w=wrongOnes(s,"pick");if(w.length<2)return null;const a=cbAudio(r);
+  return {kind:"choice",item:focusOf(s,cx),label:SL.pick,prompt:`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`+(a?spk(a):""),
+    opts:shuffle([["ok",r]].concat(w.map(([,y],i)=>["v"+i,y]))).map(([k,y])=>({k,html:`<span class="ar sm">${esc(y.ar)}</span>`})),ans:"ok",one:true,gen:true,after:cbAfter(r,s,[s,...w.map(x=>x[0])])};
+}
+const noP=a=>a.replace(/[؟،.!?,]/g,"");
+function gC_build(s,cx){
+  const r=cbRender(s),parts=r.parts.map(noP).filter(Boolean);if(parts.length<2)return null;
+  /* one wrong tile: the word that changes in the closest wrong sentence (another person, a missing ة…) */
+  const tiles=parts.slice(),have=new Set(parts);
+  for(const [,y] of wrongOnes(s,"pick")){const d=y.parts.map(noP).find(x=>x&&!have.has(x));if(d){tiles.push(d);break}}
+  const alt=[];if(s.w){const wp=s.w.ar.split(" ").length,core=s.w.pos==="s"?parts.slice(wp):parts.slice(0,parts.length-wp),wa=s.w.ar.split(" ");alt.push(core.concat(wa).join(" "),wa.concat(core).join(" "))}
+  return {kind:"tiles",mode:"order",item:focusOf(s,cx),label:SL.build,prompt:`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`,tiles:shuffle(tiles),target:parts.join(" "),alt,join:" ",need:parts.length,words:true,gen:true,
+    after:cbAfter(r,s,[s]),showAr:r.ar};
+}
+function gC_type(s,cx){
+  const r=cbRender(s),i=r.slot;if(i<0)return null;const word=noP(r.parts[i]),t=skel(word);if(!t||t.length>9||t.length<2)return null;
+  const html=r.parts.map((w,j)=>j===i?`<span class="hit">＿＿</span>${esc(w.slice(noP(w).length))}`:esc(w)).join(" ");
+  return {kind:"type",item:focusOf(s,cx),label:SL.type,prompt:bigAr(html,"q-phrase")+`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`,target:t,hint:t.replace(/\S/g,"•"),gen:true,after:cbAfter(r,s,[s]),showAr:r.ar};
+}
+const C_GENS=[gC_mean,gC_pick,gC_build,gC_type];
+/* a question for this item from a sentence it appears in; tier 0 reads, tier 1 reads and picks, tier 2 builds and types */
+function cbFor(it,tier){
+  const sp=shuffle(specs().filter(s=>s.uses.includes(it.ar)));
+  const gs=tier>=2?[gC_build,gC_type,gC_pick]:tier===1?[gC_pick,gC_mean,gC_build]:[gC_mean];
+  for(const s of sp.slice(0,6)){for(const g of shuffle(gs)){const q=g(s,{want:it});if(q)return q}}
+  return null;
+}
+/* ---------- conversation: answer what you hear, say the right thing in a situation ---------- */
+function gR_reply(it,ear){
+  const R=cb().R.filter(r=>knows(r[0])&&r[1].some(knows));
+  const r=it?R.find(x=>x[1].includes(it.ar)&&knows(x[0]))||R.find(x=>x[0]===it.ar):pick(R);if(!r)return null;
+  const okA=r[1].filter(knows),a=it&&okA.includes(it.ar)?it.ar:pick(okA),ai=itemOf(a),pi=itemOf(r[0]);
+  const fit=new Set(r[1].concat(r[2]||[]));cb().R.forEach(x=>{if(x[1].some(a=>r[1].includes(a)))x[1].forEach(a=>fit.add(a))});
+  const bad=new Set([...fit].map(bareW).concat([bareW(r[0])]));
+  const ds=shuffle(uniq(R.filter(x=>x!==r).flatMap(x=>x[1].filter(knows)))).filter(x=>!bad.has(bareW(x))&&!r[1].includes(x));
+  const opts=[];for(const d of ds){if(opts.length>=3)break;if(!opts.some(o=>bareW(o)===bareW(d)))opts.push(d)}
+  if(opts.length<2)return null;
+  const au=hasA(pi.key);ear=ear&&au;
+  return {kind:"choice",item:ai,label:["What do you answer?","Что вы ответите?"],
+    prompt:`<small>${bi("Someone says:","Вам говорят:")}</small>`+(ear?spk(pi.key,true):bigAr(esc(r[0]),"q-phrase")+spk(pi.key)),audio:ear?pi.key:null,
+    opts:shuffle([a,...opts]).map(x=>({k:x,html:`<span class="ar sm">${esc(x)}</span>`})),ans:a,one:true,
+    after:`<div class="ar">${esc(r[0])}</div><small>${bi(esc(pi.en),esc(pi.ru))}</small><div class="ar">${esc(a)}</div><small>${bi(esc(ai.en),esc(ai.ru))}</small>`};
+}
+function gR_situ(it){
+  const S=cb().S.filter(x=>x[1]&&knows(x[0]));
+  const s=it?S.find(x=>x[0]===it.ar):pick(S);if(!s)return null;const si=itemOf(s[0]);
+  const ds=shuffle(S.filter(x=>x!==s&&(!s[3]||x[3]!==s[3]))).map(x=>x[0]);
+  const opts=[];for(const d of ds){if(opts.length>=3)break;const di=itemOf(d);if(!opts.some(o=>bareW(o)===bareW(d))&&!sameSense(di,si))opts.push(d)}
+  if(opts.length<2)return null;
+  return {kind:"choice",item:si,label:["What do you say?","Что вы скажете?"],prompt:`<div class="q-mean">${bi(esc(s[1]),esc(s[2]))}</div>`,
+    opts:shuffle([s[0],...opts]).map(x=>({k:x,html:`<span class="ar sm">${esc(x)}</span>`})),ans:s[0],one:true};
+}
+const talkFor=(it,ear)=>{const r=cb().R.some(x=>x[1].includes(it.ar)||x[0]===it.ar),s=cb().S.some(x=>x[0]===it.ar);
+  const gs=shuffle([r&&(()=>gR_reply(it,ear)),s&&(()=>gR_situ(it))].filter(Boolean));for(const g of gs){const q=g();if(q)return q}return null};
+/* ---------- numbers: sums and digits ---------- */
+const NUMS=["واحِد","اِثنان","ثَلاثة","أَربَعة","خَمسة","سِتّة","سَبعة","ثَمانية","تِسعة","عَشَرة"];
+const numV=a=>NUMS.indexOf(a)+1;
+function gN_sum(it){
+  const c=numV(it.ar);if(c<1)return null;const K=NUMS.filter(knows);if(K.length<4)return null;
+  const prs=[];for(let a=1;a<=10;a++)for(let b=1;b<=10;b++){if(a+b===c&&knows(NUMS[a-1])&&knows(NUMS[b-1]))prs.push([a,"+",b]);if(a-b===c&&knows(NUMS[a-1])&&knows(NUMS[b-1]))prs.push([a,"−",b])}
+  if(!prs.length)return null;const [a,op,b]=pick(prs);
+  const ds=K.filter(x=>x!==it.ar).map(x=>[lookScore(it.ar,x)*.8+(Math.abs(numV(x)-c)<=2?1.5:0)+Math.random()*1.5,x]).sort((x,y)=>y[0]-x[0]).slice(0,3).map(x=>x[1]);
+  return {kind:"choice",item:it,label:["Count in Arabic","Посчитайте по-арабски"],prompt:`<div class="ar q-phrase" dir="rtl" lang="ar">${esc(NUMS[a-1])} ${op} ${esc(NUMS[b-1])} = ؟</div>`,
+    opts:shuffle([it.ar,...ds]).map(x=>({k:x,html:`<span class="ar sm">${esc(x)}</span>`})),ans:it.ar,after:`<small dir="ltr">${a} ${op} ${b} = ${c}</small>`};
+}
+function gN_digit(it){
+  const c=numV(it.ar);if(c<1)return null;
+  if(hasA(it.key)){const K=NUMS.filter(knows);if(K.length<4)return null;const ds=shuffle(K.filter(x=>x!==it.ar)).slice(0,3).map(numV);
+    return {kind:"choice",item:it,label:["Which number did you hear?","Какое число прозвучало?"],prompt:spk(it.key,true),audio:it.key,opts:shuffle([c,...ds]).map(n=>({k:String(n),html:`<b style="font-size:1.4em">${n}</b>`})),ans:String(c)}}
+  return {kind:"type",item:it,label:["Type the number in Arabic","Напечатайте число по-арабски"],prompt:`<div class="q-letter" style="font-size:56px;text-align:center">${c}</div>`,target:skel(it.ar),hint:skel(it.ar).replace(/\S/g,"•")};
+}
+const numFor=it=>numV(it.ar)<1?null:(pick([gN_sum,gN_digit])(it)||gN_sum(it)||gN_digit(it));
+/* ---------- a word you haven't met yet: guess it from its root and its pattern (not graded) ---------- */
+const GUESS_PATS=new Set(["dr","dn","pl","mu","tf","af","fy"]);
+function gG_guess(st){
+  const ks=new Set(knownLetters().map(l=>l.c).concat(pool.L.map(l=>l.c)));
+  const has=(w)=>learned(w)||(st&&w.step===st);
+  const cand=shuffle(WORDS.filter(w=>w.root&&GUESS_PATS.has(w.pat)&&!has(w)&&readable(w,ks)&&!/\s/.test(w.ar)));
+  for(const w of cand){
+    const byRoot=WORDS.filter(x=>has(x)&&x.root===w.root&&x.pat!==w.pat&&!/\s/.test(x.ar)),byPat=WORDS.filter(x=>has(x)&&x.pat===w.pat&&x.root!==w.root);
+    if(!byRoot.length||!byPat.length)continue;
+    const r1=pick(byRoot),p1=pick(byPat);
+    /* traps: a word from the same root (someone who reads only the root), one with the same pattern (only the shape), one more */
+    const trapR=WORDS.filter(x=>x.root===w.root&&x!==w&&!sameSense(x,w)),trapP=WORDS.filter(x=>x.pat===w.pat&&x.root!==w.root&&!sameSense(x,w));
+    const ds=[];for(const x of shuffle(trapR).concat(shuffle(trapP),shuffle(WORDS.filter(x=>x.root&&x.root!==w.root)))){if(ds.length>=3)break;if(!sameSense(x,w)&&!ds.some(y=>sameSense(x,y)))ds.push(x)}
+    if(ds.length<3)continue;
+    return {kind:"choice",item:w,nograde:true,label:["A word you haven't met: guess it","Слово, которого вы ещё не знаете: угадайте"],
+      prompt:bigAr(hl(w.ar,w.root),"q-word")+`<small>${bi(`Root as in <span class="ar">${esc(r1.ar)}</span>, shape as in <span class="ar">${esc(p1.ar)}</span>`,`Корень как в <span class="ar">${esc(r1.ar)}</span>, форма как в <span class="ar">${esc(p1.ar)}</span>`)}</small>`,
+      opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true,
+      after:`<div class="clparts"><span><b class="ar">${spaced(w.root)}</b><small>${ROOTM[w.root]?bi(esc(ROOTM[w.root][0]),esc(ROOTM[w.root][1])):""}</small></span><i>+</i><span><b class="ar">${patT(w.pat)}</b><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small></span></div><small>${bi(`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.en)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.en)}`,`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.ru)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.ru)}`)}</small><small>${bi(`You'll meet it in “${esc(w.step.t[0])}”.`,`Оно встретится в шаге «${esc(w.step.t[1])}».`)}</small>`};
+  }
+  return null;
+}
+/* ---------- ear: meaning from sound alone ---------- */
+function gH_mean(it){
+  if(!hasA(it.key))return null;const b=it.type==="W"?gW_mean(it):it.type==="P"||it.type==="T"?gP_mean(it):null;if(!b)return null;
+  return Object.assign(b,{label:["Listen: what does it mean?","Послушайте: что это значит?"],prompt:spk(it.key,true),audio:it.key});
+}
+function gH_order(p){
+  if(!hasA(p.key))return null;const b=gP_order(p);if(!b)return null;
+  return Object.assign(b,{label:["Listen and build","Слушайте и собирайте"],prompt:spk(p.key,true),audio:p.key});
+}
+/* ---------- questions that put this step's words to use with everything learned before ---------- */
+function useQs(st,n){
+  const g=GRAM[st.id],rel=s=>s.uses.some(a=>{if(a[0]==="#")return a===g;const i=itemOf(a);return i&&i.step===st});
+  const sp=shuffle(specs().filter(rel)),out=[],seen=new Set();
+  /* new grammar first, different words each time, easy to hard: read, pick, build, type */
+  sp.sort((a,b)=>(g&&b.uses.includes(g))-(g&&a.uses.includes(g)));
+  const order=[gC_mean,gC_pick,gC_build,gC_type];
+  const cx={st};
+  for(const s of sp){if(out.length>=n)break;const f=focusOf(s,cx),k=f&&f.key;if(seen.has(k)&&sp.length>n*2)continue;
+    const q=order[out.length%4](s,cx)||gC_pick(s,cx)||gC_mean(s,cx);if(q){out.push(q);seen.add(k)}}
+  return out;
+}
+const talkQs=st=>{const out=[];shuffle(st.P.concat(st.W)).forEach(it=>{if(out.length>=1)return;const q=talkFor(it,false);if(q)out.push(q)});return out};
+
+/* Practice “Make sentences”: every kind of sentence takes turns, a different word each time, weakest words first;
+   how well the word is known decides the task: read it, pick it, build it, type it */
+function buildSent(){
+  setPool();const sp=specs();if(!sp.length)return [];
+  const by={};sp.forEach(s=>{(by[s.t]=by[s.t]||[]).push(s)});const ts=shuffle(Object.keys(by)),out=[],used=new Set(),seen=new Set();
+  const wk=s=>{const f=focusOf(s),r=f&&S.srs[f.key]||{b:0,w:0};return [r.b*2-(r.w||0)+Math.random()*5,f]};
+  for(let i=0;out.length<12&&i<40;i++){
+    const t=ts[i%ts.length],cand=shuffle(by[t]).slice(0,40).map(s=>[...wk(s),s]).filter(x=>x[1]&&!used.has(x[1].key)).sort((a,b)=>a[0]-b[0]);
+    if(!cand.length)continue;const [,f,s]=cand[0],tier=tierOf(f),cx={want:f};
+    const gs=tier>=2?[gC_build,gC_type,gC_pick]:tier===1?[gC_pick,gC_build,gC_mean]:[gC_mean,gC_pick];
+    const q=shuffle(gs).map(g=>g(s,cx)).find(Boolean);if(!q)continue;const k=cbRender(s).ar;if(seen.has(k))continue;
+    seen.add(k);used.add(f.key);out.push(q);
+  }
+  return out;
+}
+/* Practice “Say it”: answering what you hear (by ear alone when there is a recording) and saying the right line in a situation */
+function buildTalk(){
+  setPool();const c=cb(),out=[],seen=new Set();
+  const R=shuffle(c.R.filter(r=>knows(r[0])&&r[1].some(knows))),Sx=shuffle(c.S.filter(x=>x[1]&&knows(x[0])));
+  for(let i=0;out.length<10&&i<30;i++){
+    let q=null;
+    if(i%2===0&&R.length){const r=R[(i/2)%R.length],a=pick(r[1].filter(knows));q=gR_reply(itemOf(a),Math.random()<.5)}
+    else if(Sx.length){const s=Sx[Math.floor(i/2)%Sx.length];q=gR_situ(itemOf(s[0]))}
+    if(q&&!seen.has(q.prompt+q.ans)){seen.add(q.prompt+q.ans);out.push(q)}
+  }
+  return out;
+}
+
 const TIERS={L:[[gL_name,gL_pick,gS_vowel,gL_form],[gL_pick,gL_sound,gL_inword,gS_vowel,gL_form],[gL_inword,gL_sound,gL_form,gS_vowel]],
-  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type]],
-  P:[[gP_mean,gP_order],[gP_order,gP_gap],[gP_order,gP_gap]]};
+  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean]],
+  P:[[gP_mean,gP_order],[gP_order,gP_gap,gH_mean],[gP_order,gP_gap,gH_mean,gH_order]]};
 function genFor(it,tier){
   /* pair words from Ear steps come back as pairs (their meaning is shown next to the twin), never as plain vocabulary */
   if(earOnly(it))return gW_pair(it)||gW_twin(it);
   if(tier>=1&&DIA_BY[it.key]&&Math.random()<.45){const q=genDia(it);if(q)return q}
+  if(tier>=1&&it.type==="W"&&numV(it.ar)>0&&Math.random()<.5){const q=numFor(it);if(q)return q}
+  if(tier>=1&&it.type==="W"&&Math.random()<.35){const q=cbFor(it,tier);if(q)return q}
+  if(tier>=1&&it.type!=="L"&&Math.random()<.3){const q=talkFor(it,tier>=2);if(q)return q}
   for(let t=tier;t>=0;t--){for(const g of shuffle(TIERS[it.type][t])){const q=g(it);if(q)return q}}
   return null;
 }
 const earOnly=w=>!!(w&&w.type==="W"&&w.step&&w.step.kind==="sound"&&PAIRS[w.ar]);
 const tierOf=it=>{const b=(S.srs[it.key]||{b:0}).b;return b<=1?0:b<=3?1:2};
 function setPool(extra){
+  POOLSTEP=extra&&extra.id?extra:null;SPECS=null;
   const ks=knownSet();
   pool.L=uniq(knownLetters().concat(extra&&extra.letters||[]));
   pool.W=uniq(WORDS.filter(learned).concat(extra&&extra.W||[]));
@@ -1469,8 +1807,9 @@ function buildStepQuiz(st){
     st.P.forEach(p=>{const q=gP_mean(p);if(q)out.push(q)});
     shuffle(st.P).slice(0,4).forEach(p=>{const q=pick([gP_order,gP_gap])(p)||gP_order(p);if(q)out.push(q)});
     st.W.forEach(w=>{const q=gW_pic(w)||gW_mean(w);if(q)out.push(q)});
+    useQs(st,2).concat(talkQs(st)).forEach(q=>out.push(q));
     if(st.spoken)shuffle(DIA.filter(d=>d.it.step===st||learned(d.it))).slice(0,3).forEach(d=>{const q=genDia(d.it);if(q)out.splice(Math.min(out.length,4+Math.floor(Math.random()*6)),0,q)});
-    return out.slice(0,15);
+    return out.slice(0,18);
   }
   if(st.kind==="sound"){
     st.W.forEach(w=>{const q=gW_pair(w);if(q)out.push(q)});
@@ -1500,7 +1839,14 @@ function buildStepQuiz(st){
     ds.slice(0,7).forEach((d,i)=>{const q=[gs[i%4],...gs].map(g=>g(d)).find(Boolean);if(q)tail.push(q)});
   }
   ph.forEach(p=>{const q=(st.kind==="letters"?gP_mean(p):null)||gP_order(p)||gP_mean(p);if(q)tail.push(q)});
-  const cap=st.kind==="spoken"?30:28;
+  /* use it: this step's words in new sentences with everything learned before, a line for a real situation,
+     and in root and pattern steps a word from later on to guess from its root and shape (not graded) */
+  const use=st.kind==="spoken"?[]:useQs(st,st.kind==="letters"?2:3);
+  use.push(...talkQs(st));
+  if(st.id==="s24")shuffle(st.W).forEach(w=>{const q=gN_sum(w);if(q&&use.length<4)use.push(q)});
+  if(st.kind==="root"||st.kind==="pattern"){const q=gG_guess(st);if(q)use.push(q)}
+  tail.push(...use);
+  const cap=(st.kind==="spoken"?30:28)+use.length;
   while(out.length+mt.length+mn.length+pr.length+tail.length>cap&&pr.length>Math.ceil(W.length/3))pr.pop();
   while(out.length+mt.length+mn.length+pr.length+tail.length>cap&&mn.length>4)mn.pop();
   return out.concat(mt,mn,pr,tail).slice(0,cap);
@@ -1536,7 +1882,11 @@ const DRILLS={
     const ws=shuffle(pool.W.filter(learned)).sort((a,b)=>skel(a.ar).length-skel(b.ar).length);const out=[];
     ws.forEach((w,i)=>{if(out.length>=12)return;const gs=i<4?[w=>gW_spell(w,true),gW_miss]:[gW_miss,gW_spell,gW_spot];const q=shuffle(gs).map(g=>g(w)).find(Boolean);if(q)out.push(q)});
     return out}},
-  roots:{t:["Roots and patterns","Корни и шаблоны"],ok:()=>{setPool();return WORDS.filter(learned).filter(w=>gW_root(w)||gW_pat(w)).length>=3},build:()=>{setPool();return shuffle(pool.W.filter(learned)).map(w=>shuffle([gW_root,gW_make,gW_pat]).map(g=>g(w)).find(Boolean)).filter(Boolean).slice(0,10)}},
+  roots:{t:["Roots and patterns","Корни и шаблоны"],ok:()=>{setPool();return WORDS.filter(learned).filter(w=>gW_root(w)||gW_pat(w)).length>=3},build:()=>{setPool();const out=shuffle(pool.W.filter(learned)).map(w=>shuffle([gW_root,gW_make,gW_pat]).map(g=>g(w)).find(Boolean)).filter(Boolean).slice(0,10);
+    /* two words from later in the course to guess from root and shape */
+    for(let i=0;i<2;i++){const q=gG_guess();if(q&&!out.some(x=>x.item===q.item))out.splice(3+i*4,0,q)}return out}},
+  sent:{t:["Make sentences","Составляйте предложения"],ok:()=>{setPool();return specs().length>=6},build:buildSent},
+  talk:{t:["Say it","Скажите это"],ok:()=>{setPool();const c=cb();return c.R.filter(r=>knows(r[0])&&r[1].some(knows)).length+c.S.filter(x=>x[1]&&knows(x[0])).length>=3},build:buildTalk},
   vocab:{t:["Words","Слова"],ok:()=>WORDS.filter(w=>learned(w)&&!earOnly(w)).length>=4,build:()=>{setPool();
     const ws=WORDS.filter(w=>learned(w)&&!earOnly(w)).map(w=>{const r=S.srs[w.key]||{b:0,w:0};return [r.b*2-(r.w||0)+Math.random()*3,w]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
     const out=[];[gW_match(ws.slice(0,4)),gW_match(ws.slice(4,8))].forEach(q=>{if(q)out.push(q)});
@@ -1545,7 +1895,12 @@ const DRILLS={
     ws.slice(5,10).forEach(w=>{const q=gW_miss(w)||gW_spell(w,true)||gT_type(w);if(q)out.push(q)});
     return out}},
   phrases:{t:["Phrases","Фразы"],ok:()=>PHRASES.filter(learned).length>=2,build:()=>{setPool();return shuffle(pool.P).concat(shuffle(pool.P)).slice(0,8).map(p=>pick([gP_order,gP_gap,gP_mean])(p)||gP_order(p)||gP_mean(p)).filter(Boolean)}},
-  listen:{t:["Listening","Аудирование"],ok:()=>{setPool();return pool.W.filter(w=>hasA(w.key)).length+pool.L.filter(l=>hasA(l.key)).length>=4},build:()=>{setPool();return shuffle(pool.W.filter(w=>hasA(w.key)).map(gW_listen).concat(pool.L.filter(l=>hasA(l.key)).map(l=>gL_sound(l)||gL_pick(l)))).filter(Boolean).slice(0,12)}}
+  listen:{t:["Listening","Аудирование"],ok:()=>{setPool();return pool.W.filter(w=>hasA(w.key)).length+pool.L.filter(l=>hasA(l.key)).length>=4},build:()=>{setPool();
+    /* with script, then by ear alone: meaning from the sound, phrases built from the sound, answering what you hear */
+    const a=shuffle(pool.W.filter(w=>hasA(w.key)).map(gW_listen).concat(pool.L.filter(l=>hasA(l.key)).map(l=>gL_sound(l)||gL_pick(l)))).filter(Boolean).slice(0,6);
+    const b=shuffle(pool.W.concat(pool.P).filter(x=>learned(x)&&hasA(x.key))).map(x=>x.type==="P"&&Math.random()<.5?gH_order(x)||gH_mean(x):gH_mean(x)).filter(Boolean).slice(0,4);
+    const c=shuffle(pool.P.concat(pool.W).filter(learned)).map(x=>gR_reply(x,true)).filter(q=>q&&q.audio).slice(0,2);
+    return a.concat(b,c).slice(0,12)}}
 };
 function startQuiz(qs,meta){
   if(!qs.length){toast(bi("Nothing to drill yet","Пока нечего тренировать"));return}
@@ -1566,7 +1921,7 @@ function qCtx(q,i){
     const it=q.item||{},r=Qr.res[i];let opts="",ans="";
     if(q.kind==="choice"){opts=q.opts.map(o=>plain(o.html)).join(" | ");const a=q.opts.find(o=>String(o.k)===String(q.ans));ans=a?plain(a.html):""}
     else if(q.kind==="type")ans=q.target;
-    else{opts=(q.tiles||[]).join(" | ");ans=q.mode==="spell"||q.mode==="order"?it.ar:q.target}
+    else{opts=(q.tiles||[]).join(" | ");ans=q.showAr||(q.mode==="spell"||q.mode==="order"?it.ar:q.target)}
     return {kind:"question",src,n:`${i+1}/${n}`,task:q.label[0],prompt:plain(q.prompt),opts,ans,
       item:[it.c||it.ar||"",it.en||""].filter(Boolean).join(" — "),key:it.key||"",result:r===undefined?"not answered yet":r?"right":"wrong"};
   };
@@ -1610,11 +1965,11 @@ const SKILLS=[
  ["shapes",["Letter shapes","Формы букв"],.85,["Find the letter","Which letter is pink?","Which letter is this?","Find its middle form","Find its start form","Find its end form"]],
  ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
  ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?"]],
- ["words",["Word meaning","Значение слов"],.85,["Find the word","Which picture?","Which spelling is right?","What did you hear?","Match the pairs"]],
+ ["words",["Word meaning","Значение слов"],.85,["Find the word","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?"]],
  ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + pattern: build it","Root + pattern = ?","Which pattern?","Which word has a different root?"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
- ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?"]],
- ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap"]],
+ ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
+ ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence","What do you answer?","What do you say?","Listen and build"]],
  ["listening",["Listening (with audio)","Аудирование (со звуком)"],.85,[]],
  ["saudi",["Saudi spoken","Саудовская речь"],.85,[]]
 ];
@@ -1622,7 +1977,7 @@ const SKBYLABEL={};SKILLS.forEach(s=>s[3].forEach(l=>SKBYLABEL[l]=s[0]));
 function skillsOf(q){
   const out=new Set();const l=q.label[0];
   if(SKBYLABEL[l])out.add(SKBYLABEL[l]);
-  if(l==="What does it mean?")out.add(q.item.type==="W"?"words":"sentences");
+  if(l==="What does it mean?"||l==="Listen: what does it mean?")out.add(q.item.type==="W"?"words":"sentences");
   if(q.audio)out.add("listening");
   if(q.item.step&&(q.item.step.kind==="spoken"||q.item.step.spoken||(q.item.text&&q.item.text.spoken)))out.add("saudi");
   return [...out];
@@ -1631,15 +1986,16 @@ const push40=(o,k,v)=>{const a=o[k]||(o[k]=[]);a.push(v?1:0);if(a.length>40)a.sh
 /* which two sounds a pair contrasts: vowel length, or the two letters that differ */
 function contrastOf(a,b){const x=nrm(a),y=nrm(b);if(x.length!==y.length)return "length";for(let i=0;i<x.length;i++)if(x[i]!==y[i])return [x[i],y[i]].sort().join(" / ");return "other"}
 function answer(ok,shownAns){
-  const q=cur();Q.answered=true;grade(q.item.key,ok);
-  skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);
-  if(ok)Q.ok++;else Q.wrong.push(q.item);
+  const q=cur();Q.answered=true;
+  /* a guess at a word not met yet is not graded and not counted against the score */
+  if(!q.nograde){grade(q.item.key,ok);skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok)}
+  if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
   save();
   const fb=$("#fb");
   fb.className="fb "+(ok?"right":"wrong");
-  fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${bi("The answer","Ответ")}</b>${shownAns||""}`)+(q.after||"")+itemReveal(q.showItem||q.item)+(q.showItem?itemReveal(q.item):"");
-  const it=q.item;if(ok&&it.type!=="L"&&hasA(it.key)&&!q.audio)play(it.key,$("#fb .spk"));
+  fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}`)+(q.after||"")+itemReveal(q.showItem||q.item)+(q.showItem?itemReveal(q.item):"");
+  const it=q.item;if(ok&&it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen)play(it.key,$("#fb .spk"));
   const nx=$("[data-next]");nx.hidden=false;
   if(ok&&S.auto&&q.kind==="choice"){const i=Q.i;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
   else nx.focus({preventScroll:true});
@@ -1690,13 +2046,13 @@ function undo(){if(Q.answered||!Q.picked.length)return;const i=Q.picked.pop();co
 function check(){
   const q=cur();if(Q.answered)return;
   const got=q.mode==="root"?nrm(Q.picked.map(i=>q.tiles[i]).join("")):builtStr();
-  const ok=got===q.target;
+  const ok=got===q.target||(q.alt||[]).includes(got);
   $("#built").classList.add(ok?"ok":"no");$$(".tile").forEach(b=>b.disabled=true);$("[data-check]").disabled=true;
-  const show=q.mode==="heavy"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.target)}</div>`:q.mode==="root"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.item.root)}</div>`:`<div class="ar">${esc(q.mode==="spell"||q.mode==="order"?q.item.ar:q.target)}</div>`;
+  const show=q.mode==="heavy"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.target)}</div>`:q.mode==="root"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.item.root)}</div>`:`<div class="ar">${esc(q.showAr||(q.mode==="spell"||q.mode==="order"?q.item.ar:q.target))}</div>`;
   answer(ok,ok?"":show);
 }
 function renderEnd(){
-  const n=Q.qs.length,pc=Math.round(Q.ok/n*100);
+  const n=Q.qs.length-(Q.skip||0),pc=Math.round(Q.ok/Math.max(1,n)*100);
   let h=`<section class="card quiz"><div class="score">${Q.ok}/${n}</div>
 `;
   if(Q.step){
@@ -1705,6 +2061,7 @@ function renderEnd(){
     if(st.letters.length)h+=`<div class="unl ar">${st.letters.map(l=>`<span>${l.c}</span>`).join("")}</div>`;
     h+=`<div class="unl">${st.W.slice(0,12).map(w=>`<span class="ar">${hl(w.ar,w.root)}</span>`).join("")}</div>
     <p style="text-align:center">${bi(`Unlocked: ${st.W.length} words, ${st.P.length} phrases. You can now read <b>${rd}</b> words.`,`Открыто: слов — ${st.W.length}, фраз — ${st.P.length}. Теперь вы читаете <b>${rd}</b> слов.`)}</p>`;
+    {setPool();const ns=specs().filter(s=>!s.bad).length;if(ns>=6)h+=`<p style="text-align:center">${bi(`With what you know, you can already make <b>${ns}</b> sentences. Practice → Make sentences.`,`Из того, что вы знаете, уже можно составить <b>${ns}</b> предложений. Тренировка → Составляйте предложения.`)}</p>`}
     const nx=STEPS[curIndex()];
     h+=nx?`<button type="button" class="btn primary big" data-step="${nx.id}" data-endq>${bi("Next step","Следующий шаг")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`:"";
   }
@@ -1721,7 +2078,7 @@ function finishQuiz(){
   if(Q.sess)markSess(Q.sess);
   if(Q.text){if(!S.readT.includes(Q.text))S.readT.push(Q.text);markSess("discover")}
   save();
-  if(Q.step&&Q.ok/Q.qs.length>=.6)setTimeout(confetti,80);
+  if(Q.step&&Q.ok/Math.max(1,Q.qs.length-(Q.skip||0))>=.6)setTimeout(confetti,80);
 }
 
 /* ================= skills and benchmarks ================= */
@@ -1764,6 +2121,8 @@ function renderPractice(){
    ${d("clitic","وَبَيتُنا","Peel off and, with, my, our…","Отделяйте и, с, мой, наш…")}
    ${d("type","⌨",na?"Hear a word, type it on an Arabic keyboard":"See a meaning, type the word on an Arabic keyboard",na?"Слушайте слово и печатайте на арабской клавиатуре":"Видите значение — печатайте слово на арабской клавиатуре")}
    ${d("phrases","…؟","Order and complete real phrases","Собирайте и дополняйте фразы")}
+   ${d("sent","أَشرَبُ · نَشرَبُ","New sentences made only from what you know: read them, pick them, build them, type them","Новые предложения только из того, что вы знаете: читать, выбирать, собирать, печатать")}
+   ${d("talk","شُكراً ← عَفواً","Answer what you hear, say the right thing in everyday situations","Отвечайте на услышанное, говорите нужное в бытовых ситуациях")}
    ${d("saudi","وِش ⇄ ماذا","Saudi words and phrases, side by side with Standard Arabic","Саудовские слова и фразы рядом с литературным арабским")}
    ${d("listen","🔊",`Pick what you hear (${na} recordings)`,`Выбирайте услышанное (записей: ${na})`)}
   </div>

@@ -3,7 +3,7 @@
 A small installable web app for learning Arabic through roots and patterns: letters grouped by shape and by sound, syllables, high-frequency words and everyday phrases, with drills and spaced review. It runs fully offline once opened, and progress stays on the device.
 
 - `index.html` — the app
-- `course.js` — the lessons (letters, steps, words, phrases, patterns, easy-reading texts, fun facts)
+- `course.js` — the lessons (letters, steps, words, phrases, patterns, easy-reading texts, fun facts), and `combo`: tables the app crosses to build new sentences only from words and grammar already learned (verbs × people × things and places, adjectives, where-questions, not, yes/no questions, time words), plus replies and everyday situations
 - `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
 - `sw.js`, `manifest.webmanifest`, `icons/` — offline support and app install
 - `fonts/` — self-hosted fonts
