@@ -4,6 +4,7 @@ A small installable web app for learning Arabic through roots and patterns: lett
 
 - `index.html` — the app
 - `course.js` — the lessons (letters, steps, words, phrases, patterns, easy-reading texts, fun facts), and `combo`: tables the app crosses to build new sentences only from words and grammar already learned (verbs × people × things and places, adjectives, where-questions, not, yes/no questions, time words), plus replies and everyday situations
+- Wiki (the Wiki tab, or tap any Arabic word anywhere): pages for every word, phrase, root, pattern, letter, topic and grammar point, all linked, with fun facts on culture, history, faith and language parallels. Reading it never changes progress
 - `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
 - `sw.js`, `manifest.webmanifest`, `icons/` — offline support and app install
 - `fonts/` — self-hosted fonts
