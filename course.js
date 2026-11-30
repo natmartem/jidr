@@ -1155,6 +1155,69 @@ dia: [
  ["مَعليش، ما شِفتك","عَفواً، لَم أَرَكَ","Sorry, I didn't see you","Извини, я тебя не заметил(а)"]
 ],
 
+/* Root × pattern tables (wiki only: never drilled, never counted). Per root:
+   v: form I vowels, past then present (a/i/u): "au" = كَتَبَ يَكتُبُ. Leave out when the root has no everyday form I verb.
+   w: real, common words, [pattern code from pats, Arabic, EN, RU]. Not every root takes every pattern, so only words that exist go here.
+      Verbs (v, f2…f10) are given as the he-past form; the app builds the present and the person table from the root
+      and checks that what it builds matches this word. Course words are linked automatically.
+   cj: hand-written person tables for weak and doubled roots, {form:[[past ×8],[present ×8]]}, persons I, you m, you f, he, she, we, you pl, they;
+       each entry "prefix|stem|ending" (the prefix and ending are what change with the person).
+   n: a note [EN, RU]. */
+forms: {
+ "كتب":{v:"au", w:[["v","كَتَبَ","write","писать"],["f3","كاتَبَ","write to someone, correspond","переписываться с кем-то"],["f6","تَكاتَبَ","write to each other","переписываться друг с другом"],
+   ["dr","كاتِب","writer","писатель"],["dn","مَكتوب","written; a letter","написанное; письмо"],["pl","مَكتَب","office, desk","офис, письменный стол"],["pl","مَكتَبة","library, bookshop","библиотека, книжный магазин"],["fi","كِتاب","book","книга"],["fu","كُتُب","books","книги"]]},
+ "درس":{v:"au", w:[["v","دَرَسَ","study","учить, изучать"],["f2","دَرَّسَ","teach","преподавать"],["dr","دارِس","learner","изучающий"],["dn","مَدروس","well thought out","продуманный"],["pl","مَدرَسة","school","школа"],["mu","مُدَرِّس","teacher","учитель"],["tf","تَدريس","teaching","преподавание"]]},
+ "علم":{v:"ia", w:[["v","عَلِمَ","know, find out","знать, узнавать"],["f2","عَلَّمَ","teach","учить кого-то"],["f4","أَعلَمَ","inform","сообщать"],["f5","تَعَلَّمَ","learn","учиться"],["f10","اِستَعلَمَ","ask for information","наводить справки"],
+   ["dr","عالِم","scholar, scientist","учёный"],["dn","مَعلوم","known","известный"],["mu","مُعَلِّم","teacher","учитель"],["tf","تَعليم","education","образование"],["fy","عَليم","all-knowing","всеведущий"],["af","أَعلَم","knows better, knows best","знает лучше всех"]],
+   n:["اللهُ أَعلَم, “God knows best”, is said all the time when you aren't sure: it uses the more/most shape أَفعَل.","اللهُ أَعلَم, «Аллах знает лучше», говорят постоянно, когда не уверены: это шаблон «более / самый» أَفعَل."]},
+ "عمل":{v:"ia", w:[["v","عَمِلَ","work, do","работать, делать"],["f3","عامَلَ","treat (someone)","обращаться с кем-то"],["f6","تَعامَلَ","deal with each other","иметь дело друг с другом"],["f10","اِستَعمَلَ","use","использовать"],
+   ["dr","عامِل","worker","рабочий"],["dn","مَعمول","made, done","сделанный"],["pl","مَعمَل","lab, workshop","лаборатория, мастерская"],["afl","أَعمال","works, business","дела, бизнес"]]},
+ "شرب":{v:"ia", w:[["v","شَرِبَ","drink","пить"],["dr","شارِب","drinker; moustache","пьющий; усы"],["dn","مَشروب","a drink","напиток"],["fa","شَراب","a drink, syrup","напиток, сироп"],["pl","مَشرَب","drinking fountain","место, где пьют"]],
+   n:["شارِب also means a moustache: the hair you drink through.","شارِب значит ещё и «усы»: то, через что пьют."]},
+ "أكل":{v:"au", w:[["v","أَكَلَ","eat","есть"],["dr","آكِل","eater","едок"],["dn","مَأكول","eaten; food","съеденное; еда"]],
+   n:["The root starts with hamza, so “I eat” is آكُلُ: the hamza of أَ and the hamza of the root merge into آ.","Корень начинается с хамзы, поэтому «я ем» — آكُلُ: хамза приставки أَ и хамза корня сливаются в آ."]},
+ "ذهب":{v:"aa", w:[["v","ذَهَبَ","go","идти, уходить"],["dr","ذاهِب","going","идущий"],["pl","مَذهَب","school of thought","учение, школа мысли"],["fa","ذَهاب","going, departure","уход, отправление"]],
+   n:["مَذهَب, a school of thought, is literally “a place you go”. The same three letters also spell ذَهَب, gold.","مَذهَب, «учение», буквально «место, куда идут». Те же три буквы дают и ذَهَب — золото."]},
+ "لعب":{v:"ia", w:[["v","لَعِبَ","play","играть"],["f3","لاعَبَ","play with someone","играть с кем-то"],["dr","لاعِب","player","игрок"],["pl","مَلعَب","stadium, playground","стадион, площадка"],["afl","أَلعاب","games, toys","игры, игрушки"]]},
+ "طبخ":{v:"au", w:[["v","طَبَخَ","cook","готовить"],["dn","مَطبوخ","cooked","приготовленный"],["pl","مَطبَخ","kitchen","кухня"]]},
+ "فهم":{v:"ia", w:[["v","فَهِمَ","understand","понимать"],["f2","فَهَّمَ","explain, make someone understand","объяснять"],["f5","تَفَهَّمَ","be understanding","относиться с пониманием"],["f6","تَفاهَمَ","understand each other","понимать друг друга"],["f10","اِستَفهَمَ","ask, check what is meant","переспрашивать, уточнять"],
+   ["dr","فاهِم","one who gets it","понимающий"],["dn","مَفهوم","understood; a concept","понятный; понятие"]],
+   n:["In Saudi speech فاهِم is everyday: “got it?”, “I get it”.","В саудовской речи فاهِم звучит постоянно: «понял?», «понимаю»."]},
+ "طلب":{v:"au", w:[["v","طَلَبَ","ask for, order","просить, заказывать"],["dr","طالِب","student","студент, ученик"],["dn","مَطلوب","wanted, required","нужный, требуемый"],["pl","مَطلَب","demand","требование"]],
+   n:["طالِب, a student, is literally “the one who seeks”.","طالِب, «студент», буквально «тот, кто ищет»."]},
+ "ركب":{v:"ia", w:[["v","رَكِبَ","ride, get on","ехать, садиться (в транспорт)"],["f2","رَكَّبَ","assemble, install","собирать, устанавливать"],["dr","راكِب","passenger, rider","пассажир, всадник"],["pl","مَركَب","boat, vehicle","лодка, транспорт"]]},
+ "عرف":{v:"ai", w:[["v","عَرَفَ","know","знать"],["f2","عَرَّفَ","introduce, define","представлять, определять"],["f5","تَعَرَّفَ","get to know","знакомиться"],["f6","تَعارَفَ","get to know each other","знакомиться друг с другом"],["f8","اِعتَرَفَ","admit","признавать(ся)"],
+   ["dr","عارِف","knowing","знающий"],["dn","مَعروف","well known; a kindness","известный; доброе дело"],["tf","تَعريف","definition, introduction","определение, знакомство"]]},
+ "جمع":{v:"aa", w:[["v","جَمَعَ","gather, collect","собирать"],["f8","اِجتَمَعَ","meet, come together","собираться вместе"],["dr","جامِع","big (Friday) mosque","соборная мечеть"],["dr","جامِعة","university","университет"],["dn","مَجموع","total","сумма"],["pl","مَجمَع","complex, academy","комплекс, академия"]],
+   n:["جامِع, the Friday mosque, and جامِعة, a university, are both “the one that gathers”.","جامِع, соборная мечеть, и جامِعة, университет, — оба «то, что собирает»."]},
+ "شكر":{v:"au", w:[["v","شَكَرَ","thank","благодарить"],["dr","شاكِر","grateful","благодарный"],["dn","مَشكور","thanked","тот, кого благодарят"]],
+   n:["مَشكور! on its own means “thanks!”: literally “you are thanked”.","مَشكور! само по себе значит «спасибо!»: буквально «тебя благодарят»."]},
+ "رسل":{w:[["f3","راسَلَ","correspond with","переписываться с кем-то"],["f4","أَرسَلَ","send","посылать"],["f6","تَراسَلَ","exchange messages","обмениваться письмами"]],
+   n:["This root has no everyday form I verb: its verbs start at form III.","У этого корня нет ходового глагола I формы: его глаголы начинаются с III."]},
+ "كلم":{w:[["f2","كَلَّمَ","speak to someone","разговаривать с кем-то"],["f5","تَكَلَّمَ","speak","говорить"]]},
+ "قبل":{v:"ia", w:[["v","قَبِلَ","accept","принимать"],["f3","قابَلَ","meet","встречать(ся)"],["f4","أَقبَلَ","come forward","приближаться"],["f5","تَقَبَّلَ","come to terms with","смиряться, принимать"],["f10","اِستَقبَلَ","receive, welcome","принимать, встречать гостей"],["dn","مَقبول","acceptable","приемлемый"]]},
+ "كسر":{v:"ai", w:[["v","كَسَرَ","break","ломать"],["f2","كَسَّرَ","smash to pieces","разбивать вдребезги"],["f7","اِنكَسَرَ","get broken","ломаться"],["dn","مَكسور","broken","сломанный"]]},
+ "خبز":{v:"ai", w:[["v","خَبَزَ","bake","печь"],["dn","مَخبوز","baked","испечённый"],["pl","مَخبَز","bakery","пекарня"]]},
+ "سجد":{v:"au", w:[["v","سَجَدَ","bow down (in prayer)","совершать земной поклон"],["dr","ساجِد","one who bows down","совершающий поклон"],["pl","مَسجِد","mosque","мечеть"]],
+   n:["مَسجِد is “the place where you bow down”. English mosque and Spanish mezquita come from it.","مَسجِد — «место, где кланяются». Английское mosque и испанское mezquita — от него."]},
+ "نزل":{v:"ai", w:[["v","نَزَلَ","go down, get off, stay","спускаться, выходить, останавливаться"],["f2","نَزَّلَ","bring down; download","спускать; скачивать"],["f4","أَنزَلَ","lower, send down","опускать, ниспосылать"],["pl","مَنزِل","house, home","дом, жилище"]],
+   n:["مَنزِل, a home, is where you get off and stay. On a Saudi phone نَزِّل التَّطبيق means “download the app”: bring it down.","مَنزِل, «дом», — место, где сходят и остаются. В Саудовской Аравии نَزِّل التَّطبيق — «скачай приложение»: спусти его."]},
+ "سأل":{v:"aa", w:[["v","سَأَلَ","ask","спрашивать"],["f6","تَساءَلَ","wonder","задаваться вопросом"],["dn","مَسؤول","responsible","ответственный"]],
+   n:["مَسؤول, responsible, is literally “the one who is asked”: the person you take your questions to.","مَسؤول, «ответственный», буквально «тот, кого спрашивают»."]},
+ "حبب":{w:[["f4","أَحَبَّ","love, like","любить"],["f10","اِستَحَبَّ","prefer, find desirable","предпочитать, считать желательным"],["dn","مَحبوب","beloved","любимый"],["fy","حَبيب","dear, darling","дорогой, любимый"]],
+   cj:{f4:[["|أَحبَب|تُ","|أَحبَب|تَ","|أَحبَب|تِ","|أَحَبَّ|","|أَحَبَّ|ت","|أَحبَب|نا","|أَحبَب|تُم","|أَحَبّ|وا"],["أُ|حِبُّ|","تُ|حِبُّ|","تُ|حِبّ|ينَ","يُ|حِبُّ|","تُ|حِبُّ|","نُ|حِبُّ|","تُ|حِبّ|ونَ","يُ|حِبّ|ونَ"]]},
+   n:["A doubled root: the last two letters merge under ّ (أُحِبُّ) and come apart again when an ending starts with a consonant (أَحبَبتُ).","Корень с удвоением: две последние буквы сливаются под ّ (أُحِبُّ) и снова расходятся перед окончанием на согласную (أَحبَبتُ)."]},
+ "روح":{w:[["v","راحَ","go","идти"],["f4","أَراحَ","give rest, relieve","давать отдых, успокаивать"],["f10","اِستَراحَ","rest","отдыхать"]],
+   cj:{v:[["|رُح|تُ","|رُح|تَ","|رُح|تِ","|راحَ|","|راحَ|ت","|رُح|نا","|رُح|تُم","|راح|وا"],["أَ|روحُ|","تَ|روحُ|","تَ|روح|ينَ","يَ|روحُ|","تَ|روحُ|","نَ|روحُ|","تَ|روح|ونَ","يَ|روح|ونَ"]]},
+   n:["The everyday Saudi “go”. A hollow root: the middle و turns into a long ا in راحَ and into a short u in رُحتُ. Saudis call a weekend rest house اِستِراحة, a place to rest.","Саудовское «идти» на каждый день. Полый корень: средняя و становится долгим ا в راحَ и коротким у в رُحتُ. Загородный дом для отдыха в Саудовской Аравии зовут اِستِراحة — место, где отдыхают."]},
+ "شوف":{w:[["v","شافَ","see","видеть"]],
+   cj:{v:[["|شُف|تُ","|شُف|تَ","|شُف|تِ","|شافَ|","|شافَ|ت","|شُف|نا","|شُف|تُم","|شاف|وا"],["أَ|شوفُ|","تَ|شوفُ|","تَ|شوف|ينَ","يَ|شوفُ|","تَ|شوفُ|","نَ|شوفُ|","تَ|شوف|ونَ","يَ|شوف|ونَ"]]},
+   n:["The everyday Saudi “see” (Standard Arabic says رَأى). Same hollow shape as راحَ: شافَ, شُفتُ.","Саудовское «видеть» на каждый день (в литературном — رَأى). Та же полая модель, что у راحَ: شافَ, شُفتُ."]},
+ "بيع":{w:[["v","باعَ","sell","продавать"],["dr","بائِع","seller","продавец"],["dn","مَبيع","sold","проданный"]],
+   cj:{v:[["|بِع|تُ","|بِع|تَ","|بِع|تِ","|باعَ|","|باعَ|ت","|بِع|نا","|بِع|تُم","|باع|وا"],["أَ|بيعُ|","تَ|بيعُ|","تَ|بيع|ينَ","يَ|بيعُ|","تَ|بيعُ|","نَ|بيعُ|","تَ|بيع|ونَ","يَ|بيع|ونَ"]]},
+   n:["Hollow with ي in the middle: باعَ, but بِعتُ with a short i; in the present the ي stays long: أَبيعُ.","Полый корень с ي в середине: باعَ, но بِعتُ с коротким и; в настоящем ي остаётся долгим: أَبيعُ."]}
+},
+
 /* Mix and match: tables the app crosses with each other to build new sentences from words and grammar the learner already has.
    Every Arabic word here is a course word (or a course word with ال / an ending taught in the course), so nothing new is taught:
    a sentence appears only when all its words and the grammar it shows are learned (or are being learned in the current step).
