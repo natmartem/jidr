@@ -300,6 +300,11 @@ button.skr .skc{position:absolute;right:0;top:50%;transform:translateY(-50%);col
 .pdots i{width:9px;height:9px;border-radius:2px;background:var(--good)}
 .pdots i.n{background:var(--bad)}
 .pline{display:block}
+.fb .dg{margin:6px 0 2px;font-size:14px;line-height:1.5;color:var(--ink)}
+.fb .dg .ar{font-size:1.15em}
+.mxl{display:flex;flex-direction:column;gap:6px}
+.mx{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mx>i{font-style:normal;color:var(--mute)}
 .txt{display:flex;flex-direction:column;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
 .txt:first-of-type{border-top:0}
 .tl{display:inline}
@@ -526,7 +531,7 @@ button.wkbare{all:unset;cursor:pointer}
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.11.1",STATE_VER=2;
+const APP_VERSION="3.11.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -563,7 +568,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},readT:[],letView:"shape",lastBackup:0};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -581,6 +586,7 @@ function migrate(s){
   if(!s.ct||typeof s.ct!=="object")s.ct={};
   if(!s.tp||typeof s.tp!=="object")s.tp={};
   if(!s.gp||typeof s.gp!=="object")s.gp={};
+  if(!Array.isArray(s.mx))s.mx=[];
   if(!Array.isArray(s.readT))s.readT=[];
   return s;
 }
@@ -1701,14 +1707,15 @@ const cbAfter=(r,s,shown)=>`<div class="ar">${esc(r.ar)}</div><small>${bi(esc(r.
 const cbAudio=r=>{const it=itemOf(r.ar);return it&&hasA(it.key)?it.key:null};
 const SL={mean:["What does this sentence say?","Что говорит это предложение?"],pick:["Which sentence says this?","Какое предложение это говорит?"],
   build:["Build the sentence","Соберите предложение"],type:["Type the missing word","Напечатайте пропущенное слово"]};
+const whysOf=w=>Object.fromEntries(w.map(([x],i)=>["v"+i,x.why]));
 function gC_mean(s,cx){
   const r=cbRender(s),w=wrongOnes(s,"mean");if(w.length<2)return null;const a=cbAudio(r);
-  return {kind:"choice",item:focusOf(s,cx),uses:s.uses,label:SL.mean,prompt:bigAr(esc(r.ar),"q-phrase")+(a?spk(a):""),
+  return {kind:"choice",item:focusOf(s,cx),uses:s.uses,whys:whysOf(w),label:SL.mean,prompt:bigAr(esc(r.ar),"q-phrase")+(a?spk(a):""),
     opts:shuffle([["ok",r]].concat(w.map(([,y],i)=>["v"+i,y]))).map(([k,y])=>({k,html:bi(esc(y.en),esc(y.ru))})),ans:"ok",one:true,gen:true,after:cbAfter(r,s,[s,...w.map(x=>x[0])])};
 }
 function gC_pick(s,cx){
   const r=cbRender(s),w=wrongOnes(s,"pick");if(w.length<2)return null;const a=cbAudio(r);
-  return {kind:"choice",item:focusOf(s,cx),uses:s.uses,label:SL.pick,prompt:`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`+(a?spk(a):""),
+  return {kind:"choice",item:focusOf(s,cx),uses:s.uses,whys:whysOf(w),label:SL.pick,prompt:`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`+(a?spk(a):""),
     opts:shuffle([["ok",r]].concat(w.map(([,y],i)=>["v"+i,y]))).map(([k,y])=>({k,html:`<span class="ar sm">${esc(y.ar)}</span>`})),ans:"ok",one:true,gen:true,after:cbAfter(r,s,[s,...w.map(x=>x[0])])};
 }
 const noP=a=>a.replace(/[؟،.!?,]/g,"");
@@ -2450,6 +2457,79 @@ function principlesOf(q,it){
   (q.uses||[]).forEach(a=>(GTOK[a]||[]).forEach(g=>out.add(g)));
   return [...out];
 }
+/* ---------- reading the mistake: what does the option you picked say about which skill slipped? ----------
+   Returns {sk: skill, g: [principles], note, a: right shown, b: picked shown, pair: sound contrast} or null when the miss says nothing more than the task itself. */
+const sndGroup=(a,b)=>(C.sounds||[]).find(g=>g.L.includes(a)&&g.L.includes(b));
+function letRel(a,b){
+  if(!a||!b||a===b)return null;
+  if("اءأإآؤئى".includes(a)&&"اءأإآؤئى".includes(b)&&!(a==="ا"&&b==="ى"||a==="ى"&&b==="ا"))return {g:["hamza"],note:bi("Hamza changes its seat (ا و ي or alone), never its sound.","Хамза меняет подставку (ا و ي или отдельно), но не звук.")};
+  a=BASE[a]||a;b=BASE[b]||b;if(a===b)return null;
+  if((a==="ة"&&"تهـ".includes(b))||(b==="ة"&&"تهـ".includes(a)))return {g:["gender"],sk:"shapes",note:bi("ة is the -a ending: a round ه wearing the two dots of ت, only at the end of a word.","ة — окончание -а: круглое ه с двумя точками ت, только в конце слова.")};
+  const sg=sndGroup(a,b);
+  if(sg)return {sk:"sounds",pair:[a,b].sort().join(" / "),note:bi(`<span class="ar">${a}</span> and <span class="ar">${b}</span> sound alike. ${esc(sg.en)}`,`<span class="ar">${a}</span> и <span class="ar">${b}</span> звучат похоже. ${esc(sg.ru)}`)};
+  const la=byC[a],lb=byC[b];
+  if(la&&lb&&la.fam===lb.fam)return {sk:"shapes",g:["join"],note:bi(`Same body, different dots: <span class="ar">${a}</span> ${esc(la.dots[0])}, <span class="ar">${b}</span> ${esc(lb.dots[0])}.`,`Одна основа, разные точки: <span class="ar">${a}</span> — ${esc(la.dots[1])}, <span class="ar">${b}</span> — ${esc(lb.dots[1])}.`)};
+  if("اوي".includes(a)&&"اوي".includes(b))return {sk:"vowels",g:["vowels"],note:bi("Different long vowel: ا aa, و uu, ي ii.","Другая долгая гласная: ا аа, و уу, ي ии.")};
+  return null;
+}
+/* two spellings of (nearly) the same word */
+function strDiag(right,picked){
+  const r=skel(String(right)).replace(/[؟،.!?,\s]/g,""),p=skel(String(picked)).replace(/[؟،.!?,\s]/g,"");
+  if(!r||!p)return null;
+  if(r===p)return String(right)!==String(picked)?{sk:"vowels",g:["vowels"],note:bi("Same letters, different vowel marks: the marks decide the word.","Те же буквы, другие огласовки: значки решают, какое это слово.")}:null;
+  if(nrm(r)===nrm(p)){const R=[...r],P=[...p],i=R.findIndex((c,j)=>c!==P[j]);return i<0?null:letRel(R[i],P[i])}
+  if(Math.abs(r.length-p.length)===1){const [L,S]=r.length>p.length?[r,p]:[p,r];
+    for(let i=0;i<L.length;i++)if(L.slice(0,i)+L.slice(i+1)===S){const c=L[i];
+      if("اوي".includes(c))return {sk:"vowels",g:["vowels"],note:bi(`A long vowel ${r.length>p.length?"is missing":"crept in"}: <span class="ar">${c}</span> is held twice as long as a short vowel mark.`,`${r.length>p.length?"Пропущена":"Лишняя"} долгая гласная: <span class="ar">${c}</span> тянется вдвое дольше краткой.`)};
+      return null}}
+  if(r.length===p.length){const P=[...p],d=[...r].map((c,i)=>[c,P[i]]).filter(([x,y])=>x!==y);if(d.length===1)return letRel(d[0][0],d[0][1])}
+  return null;
+}
+const isPerson=(a,b)=>{const x=bareW(a),y=bareW(b);return x.length===y.length&&x.length>2&&x[0]!==y[0]&&x.slice(1)===y.slice(1)&&"اتين".includes(x[0])&&"اتين".includes(y[0])};
+function itemDiag(R,P){
+  if(!R||!P||R===P)return null;
+  if(R.type==="L"&&P.type==="L")return letRel(R.c,P.c);
+  if(isPerson(R.ar,P.ar))return {g:["present"],sk:"sentences",note:bi("Same verb, another person: the first letter says who, أَ I, تَ you, يَ he, نَ we.","Тот же глагол, другое лицо: первая буква говорит, кто: أَ я, تَ ты, يَ он, نَ мы.")};
+  if(GEN_EN.test(R.en)&&GEN_EN.test(P.en)&&R.en.replace(GEN_EN,"")===P.en.replace(GEN_EN,""))return {g:["gender"],note:bi("The same phrase said to a man (ـكَ) and to a woman (ـكِ): only the last vowel changes.","Та же фраза мужчине (ـكَ) и женщине (ـكِ): меняется только последняя гласная.")};
+  if(/\((m|f)\)/.test(R.en)&&/\((m|f)\)/.test(P.en)&&R.en.replace(/\((m|f)\)/,"")===P.en.replace(/\((m|f)\)/,""))return {g:["gender"],note:bi("The masculine and feminine forms: often a single vowel or a ة apart.","Мужская и женская формы: часто разница в одной гласной или в ة.")};
+  if(R.root&&R.root===P.root&&R.pat!==P.pat){const pt=P.pat&&C.pats[P.pat];
+    return {sk:"roots",g:["roots"],note:bi(`Same root <span class="ar rt">${spaced(R.root)}</span>, another shape${pt?`: <span class="ar">${patT(P.pat)}</span>, ${esc(sense1(pt.en))}`:""}. The pattern carries the difference.`,`Тот же корень <span class="ar rt">${spaced(R.root)}</span>, другая форма${pt?`: <span class="ar">${patT(P.pat)}</span> — ${esc(sense1(pt.ru))}`:""}. Разницу несёт шаблон.`)}}
+  const x=bareW(R.ar),y=bareW(P.ar);
+  /* بَيتي / بَيتُنا: one root, no pattern, only the ending differs */
+  if(R.root&&R.root===P.root&&!R.pat&&!P.pat&&x.slice(0,3)===y.slice(0,3)&&x!==y&&(CL_N[R.ar]||CL_N[P.ar]||/(ي|نا|ك|ه|ها|هم)$/.test(x)&&/(ي|نا|ك|ه|ها|هم)$/.test(y)))
+    return {sk:"clitics",g:["clitics"],note:bi("Same word, another ending: ـي my, ـكَ / ـكِ your, ـهُ his, ـها her, ـنا our.","То же слово, другое окончание: ـي мой, ـكَ / ـكِ твой, ـهُ его, ـها её, ـنا наш.")};
+  if(x!==y&&x.length>2&&y.length>2&&(x.includes(y)||y.includes(x))&&Math.abs(x.length-y.length)<=3&&(CL_N[R.ar]||CL_N[P.ar]||/^(و|ب|ل|ال)/.test(x.length>y.length?x:y)))
+    return {sk:"clitics",g:["clitics"],note:bi("Same word, with a little word stuck on or off: peel it and compare.","То же слово, но с прилипшим маленьким словом или без него: отделите и сравните.")};
+  return strDiag(R.ar,P.ar);
+}
+const WHY_DIAG={
+  person:{g:["present"],sk:"sentences",en:"Only the first letter of the verb changes: أَ I, تَ you, يَ he, نَ we.",ru:"Меняется только первая буква глагола: أَ я, تَ ты, يَ он, نَ мы."},
+  neg:{g:["questions"],sk:"sentences",en:"لا before a verb means “not”.",ru:"لا перед глаголом значит «не»."},
+  gender:{g:["gender"],sk:"sentences",en:"The adjective copies the noun: ة with a feminine word, none with a masculine one.",ru:"Прилагательное повторяет род существительного: ة при женском слове, без неё — при мужском."},
+  ending:{g:["clitics"],sk:"clitics",en:"Only the ending changes: ـي my, ـكَ your, ـها her, ـنا our.",ru:"Меняется только окончание: ـي мой, ـكَ твой, ـها её, ـنا наш."}
+};
+/* q: the question, got: the option key picked, or the typed / built text */
+function diagnose(q,got){
+  if(got==null||got==="")return null;let d=null,a="",b="";
+  const it=q.item;
+  if(q.whys&&q.whys[got]){const w=WHY_DIAG[q.whys[got]];if(w)d={sk:w.sk,g:w.g,note:bi(w.en,w.ru)}}
+  else if(q.kind==="choice"&&q.label===LBL.pat&&C.pats[got]){d={sk:"roots",g:["roots"],note:bi(`<span class="ar">${patT(got)}</span> is ${esc(C.pats[got].en)}; <span class="ar">${patT(q.ans)}</span> is ${esc(C.pats[q.ans].en)}.`,`<span class="ar">${patT(got)}</span> — ${esc(C.pats[got].ru)}; <span class="ar">${patT(q.ans)}</span> — ${esc(C.pats[q.ans].ru)}.`)};a=patT(q.ans);b=patT(got)}
+  else if(q.kind==="choice"&&ITEMS[got]&&ITEMS[q.ans]){const R=ITEMS[q.ans],P=ITEMS[got];d=itemDiag(R,P);a=R.c||R.ar;b=P.c||P.ar}
+  else if(q.kind==="choice"&&[...String(got)].length===1){d=letRel(String(q.ans),String(got));a=String(q.ans);b=String(got)}
+  else if(q.kind==="choice"){const ia=itemOf(q.ans),ib=itemOf(got);d=ia&&ib?itemDiag(ia,ib):strDiag(q.ans,got);a=String(q.ans);b=String(got)}
+  else if(q.kind==="type"||(q.kind==="tiles"&&q.mode==="spell")){d=strDiag(q.target,got);a=q.target;b=got}
+  if(!d)return null;
+  return Object.assign({g:[]},d,{a:a||"",b:b||""});
+}
+function recordDiag(q,d){
+  if(!d)return;
+  const have=new Set(skillsOf(q));if(d.sk&&!have.has(d.sk))push40(S.sk,d.sk,0);
+  const hg=new Set(principlesOf(q,q.item));(d.g||[]).forEach(g=>{if(!hg.has(g))push40(S.gp,g,0)});
+  if(d.pair&&d.pair!==q.ct)push40(S.ct,d.pair,0);
+  if(d.a&&d.b)S.mx.push({a:d.a,b:d.b,k:d.sk||"",g:d.g||[],d:today()});
+  if(S.mx.length>60)S.mx=S.mx.slice(-60);
+}
+const diagHtml=d=>d&&d.note?`<p class="dg">🔎 ${d.b&&[...plain(d.b)].length<40?`${bi("You chose","Вы выбрали")} <span class="ar">${esc(d.b)}</span>. `:""}${d.note}</p>`:"";
 function recordTG(q,it,ok){
   if(!it)return;
   if(it.step&&it.step.id)push40(S.tp,it.step.id,ok);
@@ -2457,8 +2537,10 @@ function recordTG(q,it,ok){
 }
 /* which two sounds a pair contrasts: vowel length, or the two letters that differ */
 function contrastOf(a,b){const x=nrm(a),y=nrm(b);if(x.length!==y.length)return "length";for(let i=0;i<x.length;i++)if(x[i]!==y[i])return [x[i],y[i]].sort().join(" / ");return "other"}
+let GOT=null;
 function answer(ok,shownAns){
   const q=cur();Q.answered=true;
+  const dg=!ok&&!q.nograde?diagnose(q,GOT):null;GOT=null;if(dg)recordDiag(q,dg);
   /* a guess at a word not met yet is not graded and not counted against the score */
   if(!q.nograde){grade(q.item.key,ok);skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);recordTG(q,q.item,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
@@ -2466,7 +2548,7 @@ function answer(ok,shownAns){
   save();
   const fb=$("#fb");
   fb.className="fb "+(ok?"right":"wrong");
-  fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}`)+(q.after||"")+itemReveal(q.showItem||q.item)+(q.showItem?itemReveal(q.item):"")+(q.tail||"");
+  fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}${diagHtml(dg)}`)+(q.after||"")+itemReveal(q.showItem||q.item)+(q.showItem?itemReveal(q.item):"")+(q.tail||"");
   wkify(fb);
   const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde)setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
   const nx=$("[data-next]");nx.hidden=false;
@@ -2483,7 +2565,8 @@ function matchTap(btn){
   $$(".mt.sel").forEach(b=>b.classList.remove("sel"));
   Q.mmiss=Q.mmiss||new Set();Q.mdone=Q.mdone||0;
   if(L===R){[btn,other].forEach(b=>{b.classList.remove("bad");b.classList.add("ok");b.disabled=true});grade(L.key,!Q.mmiss.has(L.key));if(hasA(L.key))play(L.key);if(++Q.mdone===q.left.length)answerMatch()}
-  else{[btn,other].forEach(b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),700)});Q.mmiss.add(L.key)}
+  else{[btn,other].forEach(b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),700)});
+    if(!Q.mmiss.has(L.key)){const d=itemDiag(L,R);if(d){d.g=d.g||[];d.a=L.ar;d.b=R.ar;recordDiag(q,d)}}Q.mmiss.add(L.key)}
 }
 function answerMatch(){
   const q=cur(),miss=q.items.filter(w=>Q.mmiss.has(w.key)),ok=!miss.length;Q.answered=true;
@@ -2495,7 +2578,7 @@ function answerMatch(){
 }
 function pickOpt(btn){
   const q=cur();if(Q.answered)return;
-  const ok=btn.dataset.opt===String(q.ans);
+  const ok=btn.dataset.opt===String(q.ans);GOT=btn.dataset.opt;
   $$(".opt").forEach(b=>{b.disabled=true;if(b.dataset.opt===String(q.ans))b.classList.add("right")});
   if(!ok)btn.classList.add("wrong");
   answer(ok);
@@ -2507,7 +2590,7 @@ function tileTap(btn){
 }
 function typedSet(v){if(!Q)return;Q.typed=v;const el=$("#typed");if(el)el.textContent=v}
 function typeCheck(){
-  const q=cur();if(Q.answered)return;const got=Q.typed||"";
+  const q=cur();if(Q.answered)return;const got=Q.typed||"";GOT=got;
   const ok=typeNorm(got)===typeNorm(q.target);
   $("#typed").classList.add(ok?"ok":"no");$$(".kbk").forEach(b=>b.disabled=true);$("[data-tcheck]").disabled=true;
   answer(ok,ok?"":`<div class="ar" dir="rtl">${esc(q.target)}</div><small>${bi("You typed","Вы напечатали")}: <span class="ai">${esc(got)||"—"}</span></small>`);
@@ -2517,7 +2600,7 @@ function updBuilt(){const q=cur(),b=$("#built");b.textContent=q.mode==="root"||q
 function undo(){if(Q.answered||!Q.picked.length)return;const i=Q.picked.pop();const b=$(`[data-tile="${i}"]`);if(b)b.disabled=false;updBuilt()}
 function check(){
   const q=cur();if(Q.answered)return;
-  const got=q.mode==="root"?nrm(Q.picked.map(i=>q.tiles[i]).join("")):builtStr();
+  const got=q.mode==="root"?nrm(Q.picked.map(i=>q.tiles[i]).join("")):builtStr();GOT=q.mode==="spell"?got:null;
   const ok=got===q.target||(q.alt||[]).includes(got);
   $("#built").classList.add(ok?"ok":"no");$$(".tile").forEach(b=>b.disabled=true);$("[data-check]").disabled=true;
   const show=q.mode==="heavy"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.target)}</div>`:q.mode==="root"?`<div class="ar rootbig" style="font-size:34px">${spaced(q.item.root)}</div>`:`<div class="ar">${esc(q.showAr||(q.mode==="spell"||q.mode==="order"?q.item.ar:q.target))}</div>`;
@@ -2627,6 +2710,15 @@ function practiceBox(key){
   else h+=`<small>${bi("Answers gather here as you drill, on the path and in Practice.","Ответы собираются здесь по ходу тренировок — на пути и в практике.")}</small>`;
   return h+`</div>`;
 }
+/* your mix-ups for a skill or principle: pairs you confused, most frequent first */
+function mixups(key){
+  const t=key.slice(0,1),id=key.slice(2),by={};
+  S.mx.filter(m=>t==="K"?m.k===id:t==="G"?(m.g||[]).includes(id):false).forEach(m=>{const k=[m.a,m.b].join("|");(by[k]=by[k]||{a:m.a,b:m.b,n:0,d:0}).n++;by[k].d=Math.max(by[k].d,m.d)});
+  const ps=Object.values(by).sort((x,y)=>y.n-x.n||y.d-x.d).slice(0,8);
+  if(!ps.length)return "";
+  const side=v=>{const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"+(it.type==="L"?" lt":"")):`<span class="ar">${esc(v)}</span>`};
+  return wkH(bi("Your mix-ups","Что вы путаете"))+`<p class="lead">${bi("Read from the wrong options you picked. The first is the right one.","Собрано по неверным вариантам, которые вы выбирали. Первое — правильное.")}</p><div class="mxl">${ps.map(p=>`<div class="mx row wkchips">${side(p.a)}<i>↔</i>${side(p.b)}${p.n>1?`<small>×${p.n}</small>`:""}</div>`).join("")}</div>`;
+}
 /* the items that most need another look: missed before, or not yet solid */
 function weakChips(items){
   const ws=items.map(it=>[it,S.srs[it.key]]).filter(([it,r])=>r&&r.n&&(r.w||r.b<=1)&&learned(it)).sort((x,y)=>(x[1].b*2-(x[1].w||0))-(y[1].b*2-(y[1].w||0))).slice(0,8).map(x=>x[0]);
@@ -2656,6 +2748,7 @@ function wkSkillPage(id){
   if(d)h+=`<p class="bl">${bi(esc(d.en),esc(d.ru))}</p>`;
   h+=`<p class="lead">${d&&d.why[0]?bi(esc(d.why[0]),esc(d.why[1])):bi(`The line is at ${T}%: around that level people learn fastest. Much higher means it's easy by now; much lower means it's worth slowing down here.`,`Линия на ${T}%: примерно на этом уровне учатся быстрее всего. Намного выше — уже легко; намного ниже — здесь стоит притормозить.`)}</p>`;
   if(d&&d.tip[0])h+=`<p>💡 ${bi(esc(d.tip[0]),esc(d.tip[1]))}</p>`;
+  h+=mixups("K:"+id);
   if(id==="sounds"){const cts=Object.keys(S.ct).sort();if(cts.length)h+=wkH(bi("Sound contrasts","Звуковые контрасты"))+cts.map(c=>skillRow(ctName(c),"C:"+c)).join("")}
   const ds=(SK_DRILLS[id]||[]).filter(k=>DRILLS[k]);
   h+=wkH(bi("Drill it","Потренировать"))+`<div class="row wkchips">${ds.map(k=>{const D=DRILLS[k],ok=D.ok();return `<button type="button" class="btn${ok?" primary":""}" data-drill="${k}" ${ok?"":"disabled"}>${bi(D.t[0],D.t[1])}</button>`}).join("")}</div>`;
@@ -2682,7 +2775,7 @@ function practiceBlock(key){
     if(!isDone(st))return h+`<p class="lead">${bi("This step isn't done yet, so there's nothing of it to drill. Open it on the path: no locks, take it whenever you like.","Этот шаг ещё не пройден, поэтому тренировать пока нечего. Откройте его на пути: замков нет, проходите когда захотите.")}</p>`;
     h+=focusBtn(key,bi("Drill this topic","Потренировать эту тему"))+weakChips(stepItems(st));
   }else{const g=WG().find(x=>x.id===id);if(!g)return "";
-    h+=focusBtn(key,bi("Drill this","Потренировать это"))+weakChips(principleItems(g,true));
+    h+=focusBtn(key,bi("Drill this","Потренировать это"))+mixups(key)+weakChips(principleItems(g,true));
     const ks=SKILLS.filter(s=>(SKD()[s[0]]||{see:[]}).see.includes(key)).map(s=>"K:"+s[0]);
     if(ks.length)h+=wkH(bi("Skills that use it","Навыки, где это нужно"))+wkChips(ks);
   }
