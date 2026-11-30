@@ -459,6 +459,14 @@ button.wkbare{all:unset;cursor:pointer}
 .wkforms div{border:1px solid var(--line);border-radius:8px;padding:4px 8px;display:flex;flex-direction:column}
 .wkforms div.me{border-color:var(--accent)}
 .pm{color:var(--hit)}
+.vx{display:inline-grid;direction:rtl}
+.vx>span{grid-area:1/1}
+:root{--vw:#00838F}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--vw:#5CC4C9}}
+:root[data-theme="dark"]{--vw:#5CC4C9}
+.vx .vb{color:var(--vw);-webkit-user-select:none;user-select:none}
+.vwk{color:var(--vw);font-weight:600}
+.lead .vx{font-size:1.35em;line-height:1.3}
 /* optional ligatures (بت, لم…) would paint two letters in one colour */
 .xtab .ar,.xtab td,.peq .ar{font-feature-settings:"liga" 0,"dlig" 0,"clig" 0,"calt" 0}
 .xpick{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:4px 0 8px;margin:4px 0}
@@ -518,7 +526,7 @@ button.wkbare{all:unset;cursor:pointer}
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.11.0",STATE_VER=2;
+const APP_VERSION="3.11.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2118,16 +2126,27 @@ function conjOf(r,f){
   if(f==="v"&&nrm(a)==="ا")pres[0]=["آ",S.slice(1),U]; /* أَ + أكُلُ → آكُلُ */
   return [past,pres];
 }
-/* one form: the part that says who in pink, root letters in amber; a bare vowel stays on its letter */
+/* one form in three layers: root letters amber (the meaning), vowels teal (when), the part that says who pink; a bare vowel ending stays on its letter.
+   Chrome paints a vowel mark in its letter's colour, so the word is drawn twice in one grid cell: underneath in full and teal,
+   on top without the stem's vowel marks. ّ goes with the teal layer: drawn on top without its vowel it would sit apart and ghost. */
+const VMK=/[\u064B-\u0652]/g;
 const cjCell=(p,r)=>{let [pre,st,suf]=p;if(suf&&!/[ء-ي]/.test(suf)){st+=suf;suf=""}
-  return (pre?`<span class="pm">${esc(pre)}</span>`:"")+hlR(st,r)+(suf?`<span class="pm">${esc(suf)}</span>`:"")};
+  const top=(pre?`<span class="pm">${esc(pre)}</span>`:"")+hlR(st.replace(VMK,""),r)+(suf?`<span class="pm">${esc(suf)}</span>`:"");
+  return `<span class="ar vx"><span class="vb" aria-hidden="true">${esc(pre+st+suf)}</span><span class="vt">${top}</span></span>`};
+/* the vowel rule for the form on show, with this root's own he-forms */
+function vRule(r,f,cj){
+  if(FORMS()[r].cj)return "";const he=cjCell(cj[0][3],r),pr=cjCell(cj[1][3],r);
+  if(f==="v")return bi(`Past ${he}: the first root letter takes a. Present ${pr}: the first root letter has no vowel, and the middle one takes this verb's own vowel, so learn it with each verb.`,`Прошедшее ${he}: первая буква корня берёт а. Настоящее ${pr}: у первой буквы корня гласной нет, а средняя берёт гласную этого глагола, поэтому её учат вместе с глаголом, как «пишу» вместе с «писать».`);
+  if(f==="f5"||f==="f6")return bi(`${he} → ${pr}: the vowels stay the same; only the part in front that says who is new.`,`${he} → ${pr}: гласные те же, добавляется только часть впереди, которая говорит, кто.`);
+  return bi(`${he} → ${pr}: the past has a before the last root letter, the present has i.`,`${he} → ${pr}: в прошедшем перед последней буквой корня а, в настоящем — и.`);
+}
 const cjWord=p=>p.join("");
 const fWord=ar=>WORDS.find(w=>bareW(w.ar)===bareW(ar));
 function xRow(r,x){
   const [p,ar,en,ru]=x,w=fWord(ar),isV=VFORMS.includes(p),cj=isV?conjOf(r,p):null;
-  const word=w?wkB(w.key,hlR(ar,r),"wkbare xw ar"):`<span class="xw ar">${hlR(ar,r)}</span>`;
+  const wh=cj?cjCell(cj[0][3],r):hlR(ar,r),word=w?wkB(w.key,wh,"wkbare xw ar"):`<span class="xw ar">${wh}</span>`;
   return `<tr><td>${wkB("Pt:"+p,`<span class="ar">${patT(p)}</span>${isV?` <small>${VNUM[p]}</small>`:""}`,"pchip xpt")}</td>
-   <td lang="ar">${word}${cj?`<span class="xp ar">${hlR(cjWord(cj[1][3]),r)}</span>`:""}</td>
+   <td lang="ar">${word}${cj?`<span class="xp">${cjCell(cj[1][3],r)}</span>`:""}</td>
    <td>${bi(esc(en),esc(ru))}<div>${w?stepTag(w):`<small class="muted">${bi("not in the course","вне курса")}</small>`}</div></td></tr>`;
 }
 function wkTablePage(v){
@@ -2138,8 +2157,9 @@ function wkTablePage(v){
    <div class="rootbig ar">${spaced(r)}</div><p class="wkmean">${ROOTM[r]?bi(esc(ROOTM[r][0]),esc(ROOTM[r][1])):""}</p>`;
   if(f){
     const cj=conjOf(r,f),row=F.w.find(x=>x[0]===f);
-    h+=wkH(bi("Who and when","Кто и когда"))+`<p class="lead">${bi("Past: the ending says who (<span class=\"ar\">كَتَب<span class=\"pm\">تُ</span></span> I wrote), like Spanish escrib<b>í</b>, escrib<b>iste</b>. Present: the first letter says who (<span class=\"ar\"><span class=\"pm\">أَ</span>كتُبُ</span> I write).","Прошедшее: кто — говорит окончание (<span class=\"ar\">كَتَب<span class=\"pm\">تُ</span></span> я написал), как в испанском escrib<b>í</b>, escrib<b>iste</b>. Настоящее: кто — говорит первая буква (<span class=\"ar\"><span class=\"pm\">أَ</span>كتُبُ</span> я пишу).")}</p>`;
+    h+=wkH(bi("Who and when","Кто и когда"))+`<p class="lead">${bi("Three layers in one word: <span class=\"rt\">amber</span> root letters carry the meaning, <span class=\"vwk\">teal</span> vowels say when, <span class=\"pm\">pink</span> says who. Past: who is at the end, like Spanish escrib<b>í</b>, escrib<b>iste</b>. Present: who is at the start.","В одном слове три слоя: <span class=\"rt\">янтарные</span> буквы корня несут смысл, <span class=\"vwk\">бирюзовые</span> гласные говорят, когда, <span class=\"pm\">розовое</span> — кто. Прошедшее: кто — в конце, как в испанском escrib<b>í</b>, escrib<b>iste</b>. Настоящее: кто — в начале.")}</p>`;
     if(vf.length>1)h+=`<div class="row wkchips">${vf.map(k=>`<button type="button" class="pchip${k===f?" on":""}" data-wkswap="X:${esc(r)}:${k}">${VNUM[k]} <span class="ar">${hlR(F.w.find(x=>x[0]===k)[1],r)}</span></button>`).join("")}</div>`;
+    {const vr=vRule(r,f,cj);if(vr)h+=`<p class="lead xrule">${vr}</p>`}
     h+=`<p class="xcap">${bi(esc(row[2]),esc(row[3]))} · ${wkB("Pt:"+f,`<span class="ar">${patT(f)}</span> ›`,"pchip xpt")}</p>
      <table class="xt xc"><thead><tr><th></th><th>${bi("past","прошедшее")}</th><th>${bi("present","настоящее")}</th></tr></thead><tbody>
      ${PERS.map((pp,i)=>`<tr${PTAUGHT.includes(i)?"":` class="new"`}><th>${bi(pp[0],pp[1])}${PTAUGHT.includes(i)?"":`<small>${bi("new","новое")}</small>`}</th><td class="ar" lang="ar">${cjCell(cj[0][i],r)}</td><td class="ar" lang="ar">${cjCell(cj[1][i],r)}</td></tr>`).join("")}
