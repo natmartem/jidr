@@ -8,6 +8,7 @@ A small installable web app for learning Arabic through roots and patterns: lett
 - Skills and benchmarks (Practice tab): accuracy on the last 40 answers for every skill, every principle in the wiki and every topic of the path, against a research-based line (about 85%). Tap a row to open its page, read it, see what's worth another look, and drill just that
 - Listen and repeat (Practice tab): hands-free with headphones. Your recordings play in order with a pause after each one to say it aloud; texts and dialogues whole, then line by line, then whole again; Saudi next to Standard. It keeps playing with the screen locked, and it never checks you or changes progress. Only recorded items play
 - `tools/check.mjs` — checks that every script parses and the course keys hold together (runs on GitHub for every push)
+- `tools/ui-check.mjs` — opens every tab, step, drill and wiki page in Chrome at phone width and looks for buttons that are covered or cut off, squeezed labels, sideways scrolling, “undefined” on screen and script errors (runs on GitHub for every push; locally: `npm i --no-save puppeteer-core` first)
 - `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
 - `sw.js`, `manifest.webmanifest`, `icons/` — offline support and app install
 - `fonts/` — self-hosted fonts
