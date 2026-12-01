@@ -603,7 +603,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.13.2",STATE_VER=2;
+const APP_VERSION="3.13.3",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -992,7 +992,7 @@ function letterCard(l,withEx,st,noWk){
   const fam=LET.filter(x=>x.fam===l.fam),sg=l.sg!=null?C.sounds[l.sg]:null;
   return `<div class="lcard"><div class="big ar">${l.c}</div>
   <div class="lc-meta"><div class="nm"><b class="ar lname" lang="ar">${l.name}</b><span class="cue">${bi(esc(l.cue[0]),esc(l.cue[1]))}</span>${spk(l.key)}</div>
-   <span class="row" style="gap:6px"><span class="dots">${bi(l.dots[0],l.dots[1])}</span>${smBadge(l,st)}</span>
+   ${(b=>b?`<span class="row" style="gap:6px">${b}</span>`:"")(smBadge(l,st))}
    ${l.mn?`<div class="mn">💡 ${bi(esc(l.mn[0]),esc(l.mn[1]))}</div>`:""}
    <div class="snd"><span class="lg">EN</span>${l.en}</div><div class="snd"><span class="lg">RU</span>${l.ru}</div></div>
   <div class="forms">${forms(l).map(f=>`<div class="fm"><span class="ar">${f[2]}</span><small>${bi(f[0],f[1])}</small></div>`).join("")}</div>
