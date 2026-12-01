@@ -1,0 +1,205 @@
+// Jidr · interface scan in a real browser, at phone width. Run: node tools/ui-check.mjs   (also runs on GitHub for every push)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// It opens every tab, every step page, every Practice drill (before and after an answer), the step quizzes and every wiki page,
+// for a new learner and for one with 14 steps done, in Russian and in English + Russian, at 360 and 390 px, and looks for:
+//   tap      a visible button or link that is covered by something else, so a tap lands elsewhere (the 3.13.0 bug)
+//   clip     a button cut off by its box or by the screen edge (the hidden vowel-marks "Off" option)
+//   squeeze  a short label wrapped one word per line (the reading list in 3.12.3)
+//   overflow the page scrolls sideways
+//   text     "undefined", "NaN" or "[object" on screen
+//   error    a script error or a failed console call
+// and, as notes only: small     a button smaller than 24 px on its short side.
+// Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
+// Needs Chrome (CHROME=/path, default /usr/bin/google-chrome) and puppeteer-core (npm i --no-save puppeteer-core).
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const { default: puppeteer } = await import(process.env.PUPPETEER_PATH || "puppeteer-core");
+const QUICK = process.argv.includes("--quick");   // one width, one language, a sample of wiki pages
+
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png",
+  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".txt": "text/plain" };
+const server = http.createServer(async (req, res) => {
+  const p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
+  if (p.includes("..")) { res.writeHead(403); return res.end(); }
+  try { const body = await readFile(join(ROOT, p || "index.html")); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}/index.html`;
+
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", headless: true,
+  args: ["--no-sandbox", "--disable-gpu", "--font-render-hinting=none"] });
+
+/* ---------- the checks, run inside the page ---------- */
+const SCAN = () => {
+  const out = [];
+  const sheet = document.querySelector("#sheet .sheet");
+  const root = sheet || document;
+  const desc = el => {
+    if (!el || el === document.body) return "page background";
+    const t = (el.innerText || el.value || el.getAttribute("aria-label") || "").trim().replace(/\s+/g, " ").slice(0, 24);
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    const d = Object.keys(el.dataset || {}).slice(0, 1).map(k => `[data-${k}]`).join("");
+    return `${el.tagName.toLowerCase()}${c}${d}${t ? ` “${t}”` : ""}`;
+  };
+  const sig = el => {   // what kind of element, without its text, so the same bug on many pages groups together
+    const c = typeof el.className === "string" && el.className.trim() ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : "";
+    const d = Object.keys(el.dataset || {}).slice(0, 1).map(k => `[data-${k}]`).join("");
+    const p = el.parentElement, pc = p && typeof p.className === "string" && p.className.trim() ? "." + p.className.trim().split(/\s+/)[0] : "";
+    return `${p ? p.tagName.toLowerCase() + pc + " > " : ""}${el.tagName.toLowerCase()}${c}${d}`;
+  };
+  const shown = el => el.checkVisibility ? el.checkVisibility({ checkVisibilityCSS: true }) : el.offsetParent !== null;
+  const W = innerWidth, H = innerHeight;
+  const sel = "button, a[href], summary, select, textarea, input:not([type=hidden]):not([hidden]), label.btn";
+  const els = [...root.querySelectorAll(sel)].filter(e => shown(e) && !(e.tagName === "INPUT" && e.type === "file"));
+  if (!sheet) document.querySelectorAll("#tabs button").forEach(b => els.includes(b) || els.push(b));
+  for (const el of els) {
+    let r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) continue;
+    /* clip: cut off by an ancestor that hides overflow, or by the screen edge; a strip meant to scroll sideways is fine */
+    let clip = null, scroller = false;
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const s = getComputedStyle(a);
+      if (/(auto|scroll)/.test(s.overflowX)) { scroller = true; break; }
+      if (!clip && (/(hidden|clip)/.test(s.overflowX) || /(hidden|clip)/.test(s.overflow))) {
+        const ar = a.getBoundingClientRect();
+        if (r.right > ar.right + 1 || r.left < ar.left - 1) clip = desc(a);
+      }
+    }
+    if (scroller) clip = null; else if (!clip && (r.right > W + 1 || r.left < -1)) clip = "screen edge";
+    if (clip) out.push({ k: "clip", sig: sig(el), ex: `${desc(el)} cut off by ${clip}` });
+    /* tap: bring it into view, then ask what is on top at its centre */
+    el.scrollIntoView({ block: "center", inline: "nearest" });
+    r = el.getBoundingClientRect();
+    const x = Math.min(Math.max(r.left + r.width / 2, 1), W - 1), y = Math.min(Math.max(r.top + r.height / 2, 1), H - 1);
+    const hit = document.elementFromPoint(x, y);
+    const ok = hit && (hit === el || el.contains(hit) || (el.tagName === "LABEL" && el.control && el.control === hit) ||
+      (hit.closest && hit.closest("label") === el));
+    if (!ok) out.push({ k: "tap", sig: sig(el) + "  ←  " + (hit ? sig(hit) : "nothing"), ex: `${desc(el)} is under ${desc(hit)}` });
+    /* small: notes only (a ::after hit area can't be measured here) */
+    if (Math.min(r.width, r.height) < 24 && !el.closest(".kb")) out.push({ k: "small", sig: sig(el), ex: `${desc(el)} ${Math.round(r.width)}×${Math.round(r.height)}` });
+  }
+  /* squeeze: one run of text of 2+ words laid out one word per line in a narrow box (a label stacked on purpose,
+     like an Arabic word over its meaning, is separate runs and doesn't count) */
+  const scope = sheet || document.querySelector("#view") || document.body;
+  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
+  const seen = new Set();
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const t = n.nodeValue.trim(); if (t.length < 4 || t.length > 60) continue;
+    const words = t.split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length; if (words < 2) continue;
+    const el = n.parentElement; if (!el || !shown(el) || seen.has(el)) continue;
+    if (el.closest('[aria-hidden="true"]')) continue;
+    const range = document.createRange(); range.selectNodeContents(n);
+    const rects = [...range.getClientRects()].filter(q => q.width > 0); if (!rects.length) continue;
+    const tops = new Set(rects.map(q => Math.round(q.top / 4)));
+    const box = el.getBoundingClientRect();
+    if (tops.size >= words && box.width < 140 && (words >= 3 || box.width < 60)) { seen.add(el); out.push({ k: "squeeze", sig: sig(el), ex: `“${t.replace(/\s+/g, " ")}” in ${Math.round(box.width)} px, ${tops.size} lines` }); }
+  }
+  if (document.documentElement.scrollWidth > W + 1) out.push({ k: "overflow", sig: "page", ex: `page is ${document.documentElement.scrollWidth} px wide` });
+  const txt = (sheet || document.body).innerText;
+  const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]).{0,30}/);
+  if (m) out.push({ k: "text", sig: m[1], ex: m[0].replace(/\s+/g, " ") });
+  if (sheet) sheet.scrollTop = 0; else scrollTo(0, 0);
+  return out;
+};
+
+/* ---------- walking the app ---------- */
+const found = new Map(); let screens = 0;
+const add = (where, list) => {
+  screens++;
+  for (const f of list) {
+    const key = f.k + " · " + f.sig;
+    if (!found.has(key)) found.set(key, { k: f.k, sig: f.sig, n: 0, ex: f.ex, where });
+    found.get(key).n++;
+  }
+};
+const scan = async (page, where) => { await page.evaluate(() => new Promise(r => requestAnimationFrame(() => r()))); add(where, await page.evaluate(SCAN)); };
+
+async function session(width, lang, stepsDone) {
+  const page = await browser.newPage();
+  await page.setViewport({ width, height: 800, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const label = `${width}px ${lang} ${stepsDone ? stepsDone + " steps" : "new learner"}`;
+  page.on("pageerror", e => add(label, [{ k: "error", sig: String(e.message).slice(0, 80), ex: String(e.message).slice(0, 160) }]));
+  page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) add(label, [{ k: "error", sig: m.text().slice(0, 80), ex: m.text().slice(0, 160) }]); });
+  await page.goto(BASE, { waitUntil: "load" });
+  await page.evaluate((lang, n) => {
+    const ids = STEPS.slice(0, n).map(s => s.id);
+    localStorage.setItem("jidr-state", JSON.stringify({ ver: 2, done: ids, lang, auto: false, lastBackup: Date.now() }));
+  }, lang, stepsDone);
+  await page.reload({ waitUntil: "load" });
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  const go = js => page.evaluate(js);
+  for (const tab of ["path", "practice", "letters", "roots", "manage"]) {
+    await go(`(()=>{if(sheetOpen)closeSheet();Q=null;go(${JSON.stringify(tab)})})()`);
+    await scan(page, `${label} · tab ${tab}`);
+  }
+  /* the done-steps fold and other folds, opened */
+  await go(`(()=>{go("path");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
+  await scan(page, `${label} · path, folds open`);
+  await go(`(()=>{go("practice");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
+  await scan(page, `${label} · practice, folds open`);
+  await go(`(()=>{go("manage");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
+  await scan(page, `${label} · more, folds open`);
+  /* step pages */
+  const steps = await go(`STEPS.map(s=>s.id)`);
+  for (const id of (QUICK ? steps.filter((_, i) => i % 6 === 0) : steps)) {
+    await go(`(()=>{Q=null;S.tab="path";UI.step=${JSON.stringify(id)};render()})()`);
+    await scan(page, `${label} · step ${id}`);
+  }
+  /* drills: question, then the same question answered */
+  const drills = await go(`Object.keys(DRILLS).filter(k=>DRILLS[k].ok())`);
+  for (const id of drills) {
+    for (let rep = 0; rep < (QUICK ? 1 : 3); rep++) {
+      const okStart = await go(`(()=>{try{if(sheetOpen)closeSheet();Q=null;const qs=DRILLS[${JSON.stringify(id)}].build();if(!qs||!qs.length)return false;startQuiz(qs,{drill:${JSON.stringify(id)}});Q.i=Math.min(${rep}*3,Q.qs.length-1);render();return true}catch(e){return String(e)}})()`);
+      if (okStart !== true) { if (okStart) add(`${label} · drill ${id}`, [{ k: "error", sig: `drill ${id} failed to start`, ex: okStart }]); continue; }
+      await scan(page, `${label} · drill ${id}, question`);
+      await go(`(()=>{const o=document.querySelector("[data-opt]");if(o){o.click();return}const t=[...document.querySelectorAll("[data-tile]")];if(t.length){t.forEach(b=>b.click());const c=document.querySelector("[data-check]");if(c&&!c.disabled)c.click();return}if(document.querySelector("[data-tcheck]")){typedSet("ب");typeCheck();return}const l=document.querySelector("[data-ml]");if(l){Q.mmiss=new Set();answerMatch()}})()`);
+      await scan(page, `${label} · drill ${id}, answered`);
+    }
+  }
+  /* end of a drill */
+  await go(`(()=>{if(Q){Q.i=Q.qs.length;render()}})()`);
+  await scan(page, `${label} · end of a drill`);
+  await go(`(()=>{Q=null;render()})()`);
+  /* wiki pages */
+  const keys = await go(`(()=>{
+    const k=["I","F"];
+    Object.keys(ITEMS).forEach(x=>{if(/^(W|P|T|L):/.test(x))k.push(x)});
+    Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r)).forEach(r=>k.push("R:"+r));
+    Object.keys(C.pats).forEach(p=>k.push("Pt:"+p));
+    Object.keys(C.forms||{}).forEach(r=>{k.push("X:"+r)});
+    WG().forEach(g=>k.push("G:"+g.id));STEPS.forEach(s=>k.push("S:"+s.id));SKILLS.forEach(s=>k.push("K:"+s[0]));
+    PHRASES.slice(0,40).forEach(p=>p.parts.forEach(a=>k.push("t:"+a)));
+    LET.forEach(l=>k.push("t:"+l.c));
+    return [...new Set(k)];
+  })()`);
+  const pick = QUICK ? keys.filter((_, i) => i % 9 === 0) : keys;
+  for (const key of pick) {
+    await go(`(()=>{WK=[];wikiOpen(${JSON.stringify(key)})})()`);
+    await scan(page, `${label} · wiki ${key}`);
+  }
+  /* a wiki page opened over a running drill, as from quiz feedback */
+  if (drills.length) {
+    await go(`(()=>{if(sheetOpen)closeSheet();startQuiz(DRILLS[${JSON.stringify(drills[0])}].build(),{drill:${JSON.stringify(drills[0])}});render();WK=[];wikiOpen(WORDS[3].key)})()`);
+    await scan(page, `${label} · wiki over a drill`);
+  }
+  await page.close();
+}
+
+const widths = QUICK ? [390] : [360, 390], langs = QUICK ? ["ru"] : ["ru", "both"], states = [0, 14];
+for (const w of widths) for (const l of langs) for (const n of states) await session(w, l, n);
+await browser.close(); server.close();
+
+/* ---------- report ---------- */
+const order = ["error", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
+const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
+console.log(`Scanned ${screens} screens.`);
+for (const f of problems) console.log(`✗ ${f.k.padEnd(8)} ${f.sig}\n    ${f.n}× · e.g. ${f.ex}\n    at ${f.where}`);
+if (notes.length) console.log(`\nNotes (not failures): ${notes.length} kinds of small buttons, e.g.\n` + notes.slice(0, 8).map(f => `  · ${f.sig} (${f.n}×) e.g. ${f.ex}`).join("\n"));
+if (problems.length) { console.log(`\n${problems.length} kinds of interface problems.`); process.exit(1); }
+console.log("✓ no interface problems found");
