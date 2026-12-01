@@ -229,6 +229,7 @@ body.noscroll{overflow:hidden}
 .syt .syw{font-size:17px;line-height:1.7;color:var(--mute)}
 .syt .syw .hit{color:var(--hit)}
 .syt.playing{box-shadow:0 0 0 2px var(--accent)}
+.lcard>.row{grid-column:1 / -1}
 .ltips{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;margin-top:2px}
 .ltip{background:var(--tint);border-radius:8px;padding:6px 10px;display:flex;flex-direction:column;gap:2px}
 .ltip .fk{font-size:11.5px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
@@ -310,7 +311,7 @@ button.skr .skc{position:absolute;right:0;top:50%;transform:translateY(-50%);col
 .tl{display:inline}
 .tlist{display:flex;flex-direction:column;gap:6px}
 .tli{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px}
-.tli span{width:26px;height:26px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font:700 11px var(--f-display);flex:none}
+.tli>span{width:26px;height:26px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font:700 11px var(--f-display);flex:none}
 .tli.later{opacity:.6}
 .spk-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .spk-row small{display:block}
@@ -575,7 +576,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.12.3",STATE_VER=2;
+const APP_VERSION="3.12.4",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
