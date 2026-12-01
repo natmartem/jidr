@@ -158,6 +158,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .alike{grid-column:1 / -1;font-size:13px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
 .alike .ar{font-size:24px;line-height:1.2}
 .alike .me{color:var(--accent)}
+.alike button.wk{padding:4px 6px;border-bottom:0}
 .marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
 .mk{background:var(--tint);border-radius:10px;padding:6px;text-align:center}
 .mk .ar{font-size:32px;line-height:1.4}
@@ -602,7 +603,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.13.1",STATE_VER=2;
+const APP_VERSION="3.13.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -985,6 +986,8 @@ function tipsHtml(l){
   const ts=(C.letterTips||{})[l.c];if(!ts||!ts.length)return "";
   return `<div class="ltips">${ts.map(t=>{const k=TIPK[t[0]]||FK[t[0]]||FK.structure;return `<div class="ltip"><span class="fk">${k[0]} ${bi(k[1][0],k[1][1])}</span><p class="bl">${bi(esc(t[1]),esc(t[2]))}</p></div>`}).join("")}</div>`;
 }
+/* look-alike and sound-alike letters on a letter card: each one opens its own letter page */
+const altL=(c,me)=>me||!byC[c]?`<span class="ar${me?" me":""}">${c}</span>`:wkB("L:"+c,esc(c),"wk ar");
 function letterCard(l,withEx,st,noWk){
   const fam=LET.filter(x=>x.fam===l.fam),sg=l.sg!=null?C.sounds[l.sg]:null;
   return `<div class="lcard"><div class="big ar">${l.c}</div>
@@ -993,8 +996,8 @@ function letterCard(l,withEx,st,noWk){
    ${l.mn?`<div class="mn">💡 ${bi(esc(l.mn[0]),esc(l.mn[1]))}</div>`:""}
    <div class="snd"><span class="lg">EN</span>${l.en}</div><div class="snd"><span class="lg">RU</span>${l.ru}</div></div>
   <div class="forms">${forms(l).map(f=>`<div class="fm"><span class="ar">${f[2]}</span><small>${bi(f[0],f[1])}</small></div>`).join("")}</div>
-  ${fam.length>1?`<div class="alike"><small>${bi("Looks like","Похожа на")}</small>${fam.map(x=>`<span class="ar${x===l?" me":""}">${x.c}</span>`).join("")}</div>`:""}
-  ${sg?`<div class="alike"><small>${bi("Sounds like","Звучит похоже")}</small>${[...sg.L].map(c=>`<span class="ar${c===l.c?" me":""}">${c}</span>`).join("")}<small>${bi(sg.en,sg.ru)}</small></div>`:""}
+  ${fam.length>1?`<div class="alike"><small>${bi("Looks like","Похожа на")}</small>${fam.map(x=>altL(x.c,x===l)).join("")}</div>`:""}
+  ${sg?`<div class="alike"><small>${bi("Sounds like","Звучит похоже")}</small>${[...sg.L].map(c=>altL(c,c===l.c)).join("")}<small>${bi(sg.en,sg.ru)}</small></div>`:""}
   ${tipsHtml(l)}
   ${letterExHtml(l,withEx?null:st)}${noWk?"":`<div class="row">${wkB("L:"+l.c,"📖 "+bi("Everything about","Всё о букве")+` <span class="ar">${l.c}</span> ›`)}</div>`}</div>`;
 }
@@ -2162,8 +2165,7 @@ function wkPatPage(code){
 }
 function wkLetterPage(l){
   let h=`<div class="wkhead"><span class="kind">${bi("Letter","Буква")}</span>${l.step?(isDone(l.step)?`<span class="tag">✓ ${bi("step","шаг")} ${l.step.si+1}</span>`:`<span class="need">${bi("step","шаг")} ${l.step.si+1}</span>`):""}</div>${letterCard(l,true,null,true)}`;
-  const fam=LET.filter(x=>x!==l&&(x.fam===l.fam||(l.sg!=null&&x.sg===l.sg)));
-  if(fam.length)h+=wkH(bi("Don't confuse with","Не путать с"))+`<div class="row wkchips">${fam.map(x=>wkB("L:"+x.c,`<span class="ar">${x.c}</span>`,"pchip ltc")).join("")}</div>`;
+  /* look-alikes and sound-alikes are the card's own two rows, tappable there: no second list */
   const set=MATCH[l.c]||l.c,ws=WORDS.filter(w=>set.includes(skel(w.ar)[0])&&!/\s/.test(w.ar)).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si));
   if(ws.length)h+=wkH(bi("Words that start with it","Слова на эту букву"),ws.length)+`<div class="row wkchips">${ws.slice(0,14).map(w=>wkB(w.key,`<span class="ar">${esc(w.ar)}</span>`,"pchip"+(learned(w)?"":" later"))).join("")}</div>`;
   const gs=["G:join"];if(SUN.has(l.c)||"قكبجحخعغفمهوي".includes(l.c))gs.push("G:al");if(l.c==="ء"||l.c==="ا")gs.push("G:hamza");if(l.c==="ة")gs.push("G:gender");if("صضطظق".includes(l.c))gs.push("S:e01");
