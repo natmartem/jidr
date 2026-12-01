@@ -1,0 +1,62 @@
+// Jidr · checks that catch a slip before it blanks the app. Run: node tools/check.mjs   (also runs on GitHub for every push)
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// 1. Every script parses: course.js, sw.js and each inline <script> in index.html and record.html.
+//    One stray quote inside a string stops the whole app from starting, so this is the main check.
+// 2. course.js loads and its keys hold together: unique step ids, texts after a real step, Saudi pairs on real items.
+import { readFileSync } from "node:fs";
+import vm from "node:vm";
+
+const root = new URL("../", import.meta.url);
+const read = f => readFileSync(new URL(f, root), "utf8");
+const errors = [];
+const err = (where, msg) => errors.push(`${where}: ${msg}`);
+
+function parse(code, where) {
+  try { new vm.Script(code, { filename: where }); return true; }
+  catch (e) { err(where, `${e.name}: ${e.message}`); return false; }
+}
+
+for (const f of ["index.html", "record.html"]) {
+  const html = read(f);
+  const scripts = [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1] || ""));
+  if (!scripts.length) err(f, "no inline script found");
+  scripts.forEach((m, i) => {
+    const line = html.slice(0, m.index).split("\n").length;
+    parse(m[2], `${f} script ${i + 1} (from line ${line})`);
+  });
+}
+parse(read("sw.js"), "sw.js");
+
+let C = null;
+if (parse(read("course.js"), "course.js")) {
+  const ctx = { window: {} };
+  try { vm.runInNewContext(read("course.js"), ctx); C = ctx.window.COURSE; }
+  catch (e) { err("course.js", `fails when run: ${e.message}`); }
+  if (!C) err("course.js", "window.COURSE is not set");
+}
+
+if (C) {
+  const ids = new Set();
+  (C.steps || []).forEach((s, i) => {
+    if (!s.id) err(`step ${i + 1}`, "has no id");
+    else if (ids.has(s.id)) err(`step ${s.id}`, "duplicate id");
+    else ids.add(s.id);
+    for (const [kind, list, n] of [["word", s.words, 4], ["phrase", s.phrases, 4]])
+      (list || []).forEach((w, j) => { if (!Array.isArray(w) || w.length < n || !w[0] || !w[2]) err(`step ${s.id} ${kind} ${j + 1}`, "needs Arabic, transliteration, English and Russian"); });
+  });
+  const arabic = new Set();
+  (C.steps || []).forEach(s => { (s.words || []).forEach(w => arabic.add(w[0])); (s.phrases || []).forEach(p => arabic.add(p[0])); });
+  (C.texts || []).forEach((t, i) => {
+    const where = `text ${t.id || i + 1}`;
+    if (!ids.has(t.after)) err(where, `comes after “${t.after}”, which is not a step id`);
+    if (!Array.isArray(t.t) || t.t.length !== 2) err(where, "title needs English and Russian");
+    (t.lines || []).forEach((l, j) => { if (!l[0] || !l[2]) err(`${where} line ${j + 1}`, "needs Arabic and English"); arabic.add(l[0]); });
+  });
+  (C.dia || []).forEach((d, i) => { if (!arabic.has(d[0])) err(`Saudi pair ${i + 1} (${d[0]})`, "the Saudi side is not a word, phrase or text line of the course"); });
+}
+
+if (errors.length) {
+  console.error(`✗ ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n` + errors.map(e => "  - " + e).join("\n"));
+  process.exit(1);
+}
+console.log("✓ all scripts parse; course.js loads and its keys hold together");
