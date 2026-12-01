@@ -465,6 +465,8 @@ label.btn{display:inline-block}
 .packrow>div{flex:1;min-width:0}
 .packrow b,.packrow small{display:block}
 .kv span:last-child{text-align:right}
+/* settings rows: a wide switch moves under its label instead of being cut off */
+.kv{flex-wrap:wrap}.kv>span:first-child{flex:1 1 150px}.kv>.seg{flex:none;margin-left:auto}
 .mono{font:13px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 
 @media (max-width:400px){.q-letter{font-size:88px}.q-word{font-size:50px}.q-phrase{font-size:32px}.big{font-size:54px}.lcard{grid-template-columns:70px minmax(0,1fr)}.tabs button{font-size:12.5px}}
@@ -495,8 +497,9 @@ button.wkbare{all:unset;cursor:pointer}
 .wkforms small{font-size:12.5px;line-height:1.3;color:var(--mute)}
 .wkforms div.me{border-color:var(--accent);background:var(--tint)}
 .wkhrow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
+.wkfb{margin-top:18px}
 .wkhrow .wkh{white-space:nowrap}
-button.wklink{all:unset;cursor:pointer;color:var(--accent);font-size:13.5px;margin-left:auto;text-align:end}
+button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);font-size:13.5px;margin-left:auto;text-align:end}
 .wkanat .pchip{display:inline-flex;align-items:baseline;gap:6px}
 .wkanat small{color:var(--mute);font-size:13px}
 .wkchips .pchip.rootc{background:var(--root-tint)}
@@ -599,7 +602,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.13.0",STATE_VER=2;
+const APP_VERSION="3.13.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -897,7 +900,7 @@ function renderStats(){
     `<span><b>${ks.size}</b>/${LET.length} ${bi("letters","букв")}</span><span>·</span><span><b>${wl}</b> ${bi("words","слов")}</span><span>·</span><span><b>${pl}</b> ${bi("phrases","фраз")}</span>`+
     (storageOK?"":`<span class="pill warn">⚠ ${bi("progress not saved","прогресс не сохраняется")}</span>`);
   document.body.dataset.lang=S.lang;
-  $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
+  $$("button[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
   $$("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab&&!Q)));
 }
 function toast(html){const t=$("#toast");t.innerHTML=html;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1600)}
@@ -2358,7 +2361,12 @@ function wkPage(key){
 function wkRender(){
   const key=WK[WK.length-1]||"I";
   openSheet(`<div class="wkpage"><div class="wknav">${WK.length>1?`<button type="button" class="x" data-wkback aria-label="Back">←</button>`:"<span></span>"}
-   ${key!=="I"?`<button type="button" class="pchip" data-wk="I">📖 ${bi("Wiki","Вики")}</button>`:"<span></span>"}<button type="button" class="x" data-closesheet aria-label="Close">×</button></div>${wkPage(key)}</div>`);
+   ${key!=="I"?`<button type="button" class="pchip" data-wk="I">📖 ${bi("Wiki","Вики")}</button>`:"<span></span>"}<button type="button" class="x" data-closesheet aria-label="Close">×</button></div>${wkPage(key)}${wkFb(key)}</div>`);
+}
+/* a feedback note under every wiki page, saved with the page it was written on */
+function wkFb(key){
+  const lab=String(wkLabel(key)).replace(/<[^>]*>/g,"").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
+  return `<div class="wkfb">${fbBox("wk:"+key,()=>({kind:"wiki",src:`Wiki page “${lab}” (${key})`}))}</div>`;
 }
 function wikiOpen(key){if(!sheetOpen||!$("#sheet .wkpage"))WK=[];if(WK[WK.length-1]!==key)WK.push(key);if(WK.length>40)WK.shift();wkRender()}
 /* quiz feedback: plain Arabic in the answer becomes tappable (only after answering) */
@@ -3583,7 +3591,7 @@ function renderManage(){
    <p class="muted" style="font-size:13px">${bi("You may use, change and share the code, also on a server, if your version stays under the AGPL and its source is offered to its users. You may share and adapt the lessons for non-commercial use, with credit, under the same license. Details are in README.md in the repository.","Код можно использовать, менять и распространять, в том числе на сервере, если ваша версия остаётся под AGPL и её исходный код доступен пользователям. Уроки можно распространять и переделывать в некоммерческих целях, с указанием авторства и под той же лицензией. Подробности — в README.md в репозитории.")}</p></section>`;
 }
 /* ================= feedback for Claude ================= */
-const FBORDER={general:0,step:1,question:2,drill:3,reading:4,fact:5};
+const FBORDER={general:0,step:1,question:2,drill:3,reading:4,fact:5,wiki:6};
 const fbSorted=()=>FB.slice().sort((a,b)=>((FBORDER[(a.ctx||{}).kind]??9)-(FBORDER[(b.ctx||{}).kind]??9))||(a.at-b.at));
 function fbWhere(x){const c=x.ctx||{};if(c.kind==="question")return `${c.src} · ${c.n} · ${c.task}`;return c.src||"Note"}
 function fbCard(){
@@ -3602,7 +3610,7 @@ function fbPrompt(){
 
 Keep my progress, added lessons and recordings working, and don't change the app radically. Give me the changed files ready to upload, and say briefly what you changed for each note (refer to them by number). If a note is unclear or you'd push back on it, say so instead of guessing.`);
   if(!notes.length){out.push("\n(No notes yet: write my feedback here.)");return out.join("\n")}
-  const head={general:"General",step:"Steps",question:"Drill questions",drill:"Whole drills",reading:"Easy reading",fact:"Fun facts"};
+  const head={general:"General",step:"Steps",question:"Drill questions",drill:"Whole drills",reading:"Easy reading",fact:"Fun facts",wiki:"Wiki pages"};
   let lastK=null;
   notes.forEach((x,i)=>{
     const c=x.ctx||{},k=c.kind||"general";
