@@ -72,10 +72,12 @@ body[data-lang="both"] .bl .l-en+.l-ru::before{content:none}
 .brand{display:flex;align-items:center;gap:8px;min-width:0}
 .brand-ar{font-size:30px;line-height:1;color:var(--root)}
 .brand b{font:700 15px var(--f-display)}
-.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
-.lang button{border:0;background:transparent;padding:5px 9px;font-size:12px;color:var(--mute)}
-.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fold>summary{display:flex;justify-content:space-between;align-items:center;list-style:none;cursor:pointer}
+.fold>summary::-webkit-details-marker{display:none}.fold>summary h2{margin:0}
+.fold>summary .skc{font-size:22px;color:var(--mute);transition:transform .15s}.fold[open]>summary .skc{transform:rotate(90deg)}
+.fold[open]>summary{margin-bottom:8px}
+.stats{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:2px 8px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+.stats b{color:var(--ink);font-weight:600}
 .pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;background:var(--tint);padding:2px 10px;font-size:12.5px;font-variant-numeric:tabular-nums}
 .pill.root{background:var(--root-tint);color:var(--root)}
 .pill.warn{background:var(--bad-tint);color:var(--bad)}
@@ -106,7 +108,9 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .spk.big{width:64px;height:64px}
 .spk.big svg{width:30px;height:30px}
 .spk.playing{background:var(--accent);color:var(--accent-ink)}
-.trv{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:0 7px;font-size:12px;color:var(--mute);min-height:26px}
+.trv{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:0 9px;font-size:12.5px;color:var(--mute);min-height:30px}
+.trv,.spk,.x,.wklink,.seg button{position:relative}
+.trv::after,.spk::after,.x::after,.wklink::after{content:"";position:absolute;inset:-7px}
 .trs{font-style:italic;color:var(--mute);font-size:13.5px}
 .pchip{display:inline-block;border-radius:6px;background:var(--root-tint);padding:0 8px;font-size:18px;line-height:1.5}
 .tag{display:inline-block;font-size:11.5px;border-radius:5px;padding:0 6px;background:var(--tint);color:var(--mute)}
@@ -262,6 +266,21 @@ details.disc>summary::-webkit-details-marker{display:none}
 .sb.ok .sb-n{background:var(--good);color:var(--surface)}
 .sb-t{min-width:0}.sb-t b{display:block;font-weight:600;line-height:1.3}.sb-t small{display:block;font-size:12.5px}
 .sb-m{font-size:12px;color:var(--mute)}
+.sb-n{font-size:14px}
+.lead.sm{font-size:13px;margin:6px 0 0}
+.cont{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"k ar" "t ar" "s ar";gap:2px 12px;align-items:center;text-align:left;width:100%;
+ border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);padding:14px 16px}
+.cont-k{grid-area:k;font-size:12.5px;opacity:.85}.cont b{grid-area:t;font-size:18px;line-height:1.3}.cont small{grid-area:s;font-size:12.5px;opacity:.85;color:inherit}
+.cont-ar{grid-area:ar;font-size:26px;max-width:38vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cont.ok{background:var(--tint);color:var(--ink)}
+.pathlist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pl-h h2{margin:0}
+.donefold>summary{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;list-style:none;cursor:pointer;
+ background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--mute)}
+.donefold>summary::-webkit-details-marker{display:none}
+.donefold>summary .st-n{background:var(--good);color:var(--surface)}
+.donefold .skc{font-size:20px;line-height:1;transition:transform .15s}
+.donefold[open]>summary{margin-bottom:8px}.donefold[open]>summary .skc{transform:rotate(90deg)}
 .pair{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:8px 0;border-top:1px dashed var(--line)}
 .pair:first-of-type{border-top:0}
 .pw{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
@@ -357,10 +376,19 @@ details.rt-d .wl{padding:0 14px 8px}
 .dr:disabled{opacity:.5}
 .dr.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .dr.main small,.dr.main .ar{color:inherit;opacity:.85}
+.rvcard{gap:8px}.rvcard .dr.main{width:100%}
 
 /* quiz */
 .quiz{display:flex;flex-direction:column;gap:12px}
 .qhead{display:flex;align-items:center;gap:10px}
+/* focus mode: a drill owns the whole screen; its own × and progress bar stay on top */
+body.focus .top{display:none}
+body.focus .qhead{position:sticky;top:0;z-index:9;background:var(--bg);padding:calc(8px + env(safe-area-inset-top,0px)) 0 8px}
+body.focus .quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.qact{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);
+ padding:10px max(16px,calc((100vw - 760px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.qact .row{justify-content:center;flex-wrap:nowrap}.qact .row .btn{flex:1;padding-block:13px;font-size:16px}
+.qact:not(:has(> :not([hidden]))){display:none}
 .qhead .x{border:0;background:none;font-size:24px;line-height:1;color:var(--mute);padding:4px 6px}
 .qhead .bar{flex:1}
 .qlabel{font-weight:600;color:var(--mute);text-align:center}
@@ -549,13 +577,8 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
   <header class="top">
     <div class="bar-row">
       <div class="brand"><span class="ar brand-ar" lang="ar">جذر</span><b>Jidr</b></div>
-      <div class="lang" role="group" aria-label="Explanation language">
-        <button type="button" data-lang="en" aria-pressed="false">EN</button>
-        <button type="button" data-lang="both" aria-pressed="true">EN+RU</button>
-        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-      </div>
+      <div class="stats" id="stats" aria-live="polite"></div>
     </div>
-    <div class="stats" id="stats" aria-live="polite"></div>
     <nav class="tabs" id="tabs" aria-label="Sections">
       <button type="button" data-tab="path"><span class="t-en">Path</span><span class="t-ru">Путь</span></button>
       <button type="button" data-tab="practice"><span class="t-en">Practice</span><span class="t-ru">Тренинг</span></button>
@@ -576,7 +599,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.12.4",STATE_VER=2;
+const APP_VERSION="3.13.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -868,13 +891,13 @@ function renderFoot(){
    <span>·</span><a href="LICENSE">AGPL-3.0</a><span>·</span><a href="LICENSE-CONTENT.txt">CC BY-NC-SA 4.0</a><span>·</span><span>© 2026 natmartem</span>`;
 }
 function renderStats(){
-  const ks=knownSet(),wl=WORDS.filter(learned).length,rd=WORDS.filter(w=>readable(w,ks)).length;
+  /* one line, each number defined once: letters met, words and phrases learned on the path */
+  const ks=knownSet(),wl=WORDS.filter(learned).length,pl=PHRASES.filter(learned).length;
   $("#stats").innerHTML=
-    `<span class="pill">${ks.size}/${LET.length} ${bi("letters","букв")}</span>`+
-    `<span class="pill root">${rd} ${bi("words you can read","слов читаете")}</span>`+
+    `<span><b>${ks.size}</b>/${LET.length} ${bi("letters","букв")}</span><span>·</span><span><b>${wl}</b> ${bi("words","слов")}</span><span>·</span><span><b>${pl}</b> ${bi("phrases","фраз")}</span>`+
     (storageOK?"":`<span class="pill warn">⚠ ${bi("progress not saved","прогресс не сохраняется")}</span>`);
   document.body.dataset.lang=S.lang;
-  $$(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
+  $$("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===S.lang)));
   $$("#tabs button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===S.tab&&!Q)));
 }
 function toast(html){const t=$("#toast");t.innerHTML=html;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),1600)}
@@ -1061,13 +1084,15 @@ const sDone=id=>!!(S.sess&&S.sess.day===today()&&S.sess.b.includes(id));
 function markSess(id){if(!S.sess||S.sess.day!==today())S.sess={day:today(),b:[]};if(!S.sess.b.includes(id))S.sess.b.push(id);save()}
 function sessionCard(cur){
   const started=S.done.length>0;
-  const blk=(id,n,min,title,sub,attrs,dis)=>`<button type="button" class="sb${sDone(id)?" ok":""}" ${dis?"disabled":attrs}><span class="sb-n">${sDone(id)?"✓":n}</span><span class="sb-t"><b>${title}</b><small>${sub}</small></span><span class="sb-m">${min}</span></button>`;
+  const blk=(id,ic,min,title,sub,attrs,dis)=>`<button type="button" class="sb${sDone(id)?" ok":""}" ${dis?"disabled":attrs}><span class="sb-n">${sDone(id)?"✓":ic}</span><span class="sb-t"><b>${title}</b><small>${sub}</small></span><span class="sb-m">${min}</span></button>`;
+  const nt=nextText();
   return `<section class="card sess"><h2>${bi("Today · about 25 minutes","Сегодня · около 25 минут")}</h2>
-   <p class="lead">${bi("Four short parts. Any order works, and so does stopping early.","Четыре коротких части. Можно в любом порядке и можно остановиться раньше.")}</p>
-   ${blk("ear",1,"5′",bi("Ear and letters","Слух и буквы"),started?bi("Sound pairs, heavy letters, look-alikes","Звуковые пары, тяжёлые буквы, похожие буквы"):bi("Opens after your first step","Откроется после первого шага"),'data-sess="ear"',!started)}
-   ${blk("review",2,"8′",bi("Review","Повторение"),started?bi("A mix from what you've learned","Смесь из пройденного"):bi("Opens after your first step","Откроется после первого шага"),'data-sess="review"',!started)}
-   ${blk("step",3,"10′",cur?`${bi("Next","Дальше")}: ${bi(esc(cur.t[0]),esc(cur.t[1]))}`:bi("All steps done","Все шаги пройдены"),cur?`${kindLabel(cur)} · ${counts(cur)}`:bi("Add lessons in More","Добавьте уроки во вкладке «Ещё»"),cur?`data-step="${cur.id}"`:"",!cur)}
-   ${blk("discover",4,"5′",bi("Read and discover","Читать и узнавать"),nextText()?`${bi("Easy reading","Лёгкое чтение")}: ${bi(esc(nextText().t[0]),esc(nextText().t[1]))}`:bi("A fun fact: parallels, culture, memory tricks","Интересный факт: параллели, культура, мнемоника"),"data-discover",false)}
+   ${cur?`<button type="button" class="cont${sDone("step")?" ok":""}" data-step="${cur.id}"><span class="cont-k">${sDone("step")?bi("Done today · next step","Сегодня пройдено · следующий шаг"):started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("step","шаг")} ${cur.si+1} · 10′</span><b>${bi(esc(cur.t[0]),esc(cur.t[1]))}</b><small>${kindLabel(cur)} · ${counts(cur)}</small><span class="cont-ar ar" lang="ar">${esc(stepPreview(cur))}</span></button>`
+     :`<p class="lead">${bi("All steps done. Add lessons in More.","Все шаги пройдены. Добавьте уроки во вкладке «Ещё».")}</p>`}
+   <p class="lead sm">${bi("Also today, in any order, and stopping early is fine:","Ещё сегодня, в любом порядке, можно остановиться раньше:")}</p>
+   ${blk("ear","👂","5′",bi("Ear and letters","Слух и буквы"),started?bi("Sound pairs, heavy letters, look-alikes","Звуковые пары, тяжёлые буквы, похожие буквы"):bi("Opens after your first step","Откроется после первого шага"),'data-sess="ear"',!started)}
+   ${blk("review","↻","8′",bi("Review","Повторение"),started?bi("A mix from what you've learned","Смесь из пройденного"):bi("Opens after your first step","Откроется после первого шага"),'data-sess="review"',!started)}
+   ${blk("discover","📖","5′",bi("Read and discover","Читать и узнавать"),nt?`${bi("Easy reading","Лёгкое чтение")}: ${bi(esc(nt.t[0]),esc(nt.t[1]))}`:bi("A fun fact: parallels, culture, memory tricks","Интересный факт: параллели, культура, мнемоника"),"data-discover",false)}
   </section>`;
 }
 
@@ -1077,18 +1102,18 @@ function renderPath(){
   const ci=curIndex(),cur=STEPS[ci],ks=knownSet();
   const wl=WORDS.filter(learned).length,pl=PHRASES.filter(learned).length;
   let h=sessionCard(cur);
-  h+=`<section class="card"><div class="kpis">
-   <div class="kpi"><b>${ks.size}<small>/${LET.length}</small></b><small>${bi("letters","букв")}</small></div>
-   <div class="kpi"><b>${wl}</b><small>${bi("words learned","слов выучено")}</small></div>
-   <div class="kpi"><b>${pl}</b><small>${bi("phrases","фраз")}</small></div></div>
-   <div class="bar"><i style="width:${Math.round(S.done.length/STEPS.length*100)}%"></i></div>
-   <small>${S.done.length}/${STEPS.length} ${bi("steps done","шагов пройдено")}</small></section>`;
-  h+=`<div class="steps">`+STEPS.map(st=>{
+  const row=st=>{
     const done=isDone(st),open=isOpen(st),isCur=st.si===ci;
     return `<button type="button" class="st${done?" done":""}${isCur?" cur":""}${open?"":" locked"}" ${open?`data-step="${st.id}"`:"disabled"}>
      <span class="st-n">${done?"✓":st.si+1}</span>
      <span class="st-t"><b>${bi(esc(st.t[0]),esc(st.t[1]))}</b><small>${kindLabel(st)} · ${counts(st)}</small></span>
-     <span class="st-ar ar">${esc(stepPreview(st))}</span></button>`}).join("")+`</div>`;
+     <span class="st-ar ar">${esc(stepPreview(st))}</span></button>`};
+  /* the whole path stays one list; finished steps fold away so the list opens at where you are */
+  const dn=STEPS.filter(isDone),todo=STEPS.filter(st=>!isDone(st));
+  h+=`<section class="pathlist"><div class="pl-h"><h2>${bi("The path","Путь")}</h2><small>${S.done.length}/${STEPS.length} ${bi("steps done","шагов пройдено")}</small></div>
+   <div class="bar"><i style="width:${Math.round(S.done.length/STEPS.length*100)}%"></i></div>
+   ${dn.length?`<details class="donefold"><summary><span class="st-n">✓</span><span>${bi(`${dn.length} done · show`,`${dn.length} пройдено · показать`)}</span><span class="skc" aria-hidden="true">›</span></summary><div class="steps">${dn.map(row).join("")}</div></details>`:""}
+   <div class="steps">${todo.map(row).join("")}</div></section>`;
   const uf=unlockedFacts();
   h+=`<details class="card disc"><summary><h2>${bi("Fun facts you've unlocked","Открытые интересные факты")} <small>· ${uf.length}/${FACTS.length}</small></h2></summary>${uf.map(factCard).join("")}</details>`;
   return h;
@@ -2503,13 +2528,16 @@ function renderQuiz(){
   if(q.kind==="type")h+=`<div class="built ar typed" id="typed" lang="ar" dir="rtl"></div><small class="hint ar" dir="rtl">${q.hint}</small>
    <div class="kb" dir="rtl">${KB.map(r=>`<div class="kbr">${r.map(c=>`<button type="button" class="kbk" data-kb="${c}"${c==="ً"?` aria-label="tanwin -an"`:""}>${c==="ً"?"ـً":c}</button>`).join("")}</div>`).join("")}
    <div class="kbr"><button type="button" class="kbk wide" data-kbsp>${bi("space","пробел")}</button><button type="button" class="kbk" data-kbbk aria-label="Delete">⌫</button></div></div>
-   <button type="button" class="btn primary" data-tcheck>${bi("Check","Проверить")}</button>`;
+`;
   else if(q.kind==="match")h+=`<div class="match"><div class="mcol">${q.left.map((w,i)=>`<button type="button" class="mt ar" lang="ar" data-ml="${i}">${esc(vz(w))}</button>`).join("")}</div><div class="mcol">${q.right.map((w,j)=>`<button type="button" class="mt" data-mr="${j}">${bi(esc(w.en),esc(w.ru))}</button>`).join("")}</div></div>`;
   else if(q.kind==="choice"&&q.snd)h+=`<p class="muted" style="text-align:center;margin:0">${bi("Play each sound, then pick the one that matches","Прослушайте каждый звук и выберите подходящий")}</p><div class="opts">${q.opts.map(o=>`<div class="sndopt">${spk(o.play,true)}<button type="button" class="opt" data-opt="${esc(o.k)}">${o.html}</button></div>`).join("")}</div>`;
   else if(q.kind==="choice")h+=`<div class="opts${q.one?" one":""}">${q.opts.map(o=>`<button type="button" class="opt" data-opt="${esc(o.k)}">${o.html}</button>`).join("")}</div>`;
   else h+=`<div class="built ar" id="built" lang="ar"></div><div class="tiles" dir="rtl">${q.tiles.map((t,i)=>`<button type="button" class="tile${q.words?" w":""}" data-tile="${i}">${esc(t)}</button>`).join("")}</div>
-   <div class="row" style="justify-content:center"><button type="button" class="btn" data-undo>⌫ ${bi("Undo","Назад")}</button><button type="button" class="btn primary" data-check disabled>${bi("Check","Проверить")}</button></div>`;
-  h+=`<div id="fb"></div><button type="button" class="btn primary big" data-next hidden>${bi("Next","Дальше")}</button>${fbBox("q:"+Q.qid+":"+Q.i,qCtx(q,Q.i))}</section>`;
+`;
+  /* one action bar, always in the same place at the bottom: Check before answering, Next after */
+  const pre=q.kind==="type"?`<button type="button" class="btn primary big pre" data-tcheck>${bi("Check","Проверить")}</button>`
+   :!["match","choice"].includes(q.kind)?`<div class="row pre"><button type="button" class="btn" data-undo>⌫ ${bi("Undo","Назад")}</button><button type="button" class="btn primary" data-check disabled>${bi("Check","Проверить")}</button></div>`:"";
+  h+=`<div id="fb"></div>${fbBox("q:"+Q.qid+":"+Q.i,qCtx(q,Q.i))}<div class="qact">${pre}<button type="button" class="btn primary big" data-next hidden>${bi("Next","Дальше")}</button></div></section>`;
   return h;
 }
 function afterQuiz(){
@@ -2673,7 +2701,7 @@ function answer(ok,shownAns){
   fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}${diagHtml(dg)}`)+(q.after||"")+itemReveal(q.showItem||q.item)+(q.showItem?itemReveal(q.item):"")+(q.tail||"");
   wkify(fb);
   const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde)setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
-  const nx=$("[data-next]");nx.hidden=false;
+  $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;
   if(ok&&S.auto&&q.kind==="choice"){const i=Q.i;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
   else nx.focus({preventScroll:true});
   renderStats();
@@ -2696,7 +2724,7 @@ function answerMatch(){
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);save();
   const fb=$("#fb");fb.className="fb "+(ok?"right":"wrong");
   fb.innerHTML=(ok?`<b>${pick([bi("All matched!","Всё верно!"),bi("Nice!","Отлично!")])}</b>`:`<b>${bi("Worth another look","Стоит повторить")}</b>`)+(miss.length?miss.map(itemReveal).join(""):"");
-  const nx=$("[data-next]");nx.hidden=false;nx.focus({preventScroll:true});renderStats();
+  $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;nx.focus({preventScroll:true});renderStats();
 }
 function pickOpt(btn){
   const q=cur();if(Q.answered)return;
@@ -3300,23 +3328,29 @@ function renderPractice(){
   if(!S.done.length)return `<section class="card"><h2>${bi("Practice","Тренировка")}</h2><p class="lead">${bi("Finish the first step on the Path to unlock drills.","Пройдите первый шаг на вкладке «Путь», чтобы открыть тренировки.")}</p><button type="button" class="btn primary" data-tab="path">${bi("Go to Path","К пути")}</button></section>`;
   const na=audioCount();
   const d=(id,ar,en,ru,cls)=>{const D=DRILLS[id],ok=D.ok();return `<button type="button" class="dr${cls?" "+cls:""}" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${ar}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(en,ru):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
-  return listenCard()+skillsCard()+`<div class="drills">
-   ${d("review","↻","A mix from everything you've learned, weakest first","Смесь из пройденного, сначала самое слабое","main")}
-   ${d("vocab","كَلِمات","Match, read, find, spell: your weakest words","Соединить, прочитать, найти, написать: самые слабые слова")}
-   ${d("ear","صَيف · سَيف",na?"Sound pairs, heavy letters, look-alikes, with audio":"Sound pairs, heavy letters, look-alikes. Even better with recordings",na?"Звуковые пары, тяжёлые буквы, похожие буквы, со звуком":"Звуковые пары, тяжёлые буквы, похожие буквы. С записями ещё лучше")}
-   ${d("syll","بَ بِ بُ","Letters with vowels, before whole words","Буквы с гласными — до целых слов")}
-   ${d("inside","ـبـ ـتـ ـنـ","Look-alikes at the start, middle and end of words","Похожие буквы в начале, середине и конце слова")}
-   ${d("alike","ب ت ث","Dots decide: tell look-alike letters apart","Решают точки: различайте похожие буквы")}
-   ${d("sound","س ص ث",na?"Hear it, pick the letter":"Read the sound cue, pick the letter",na?"Слушайте и выбирайте букву":"Читайте подсказку о звуке и выбирайте букву")}
-   ${d("spell","كِتا؟","Missing letters, build the word, spot the right spelling. Short words first","Пропущенные буквы, собрать слово, найти верное написание. Сначала короткие слова")}
-   ${d("roots","ف ع ل","Find roots, plug them into patterns","Ищите корни, вставляйте в шаблоны")}
-   ${d("clitic","وَبَيتُنا","Peel off and, with, my, our…","Отделяйте и, с, мой, наш…")}
-   ${d("type","⌨",na?"Hear a word, type it on an Arabic keyboard":"See a meaning, type the word on an Arabic keyboard",na?"Слушайте слово и печатайте на арабской клавиатуре":"Видите значение — печатайте слово на арабской клавиатуре")}
-   ${d("phrases","…؟","Order and complete real phrases","Собирайте и дополняйте фразы")}
-   ${d("sent","أَشرَبُ · نَشرَبُ","New sentences made only from what you know: read them, pick them, build them, type them","Новые предложения только из того, что вы знаете: читать, выбирать, собирать, печатать")}
-   ${d("talk","شُكراً ← عَفواً","Answer what you hear, say the right thing in everyday situations","Отвечайте на услышанное, говорите нужное в бытовых ситуациях")}
-   ${d("saudi","وِش ⇄ ماذا","Saudi words and phrases, side by side with Standard Arabic","Саудовские слова и фразы рядом с литературным арабским")}
-   ${d("listen","🔊",`Pick what you hear (${na} recordings)`,`Выбирайте услышанное (записей: ${na})`)}
+  /* Review first, with the skills that need it most; then every drill, the ones not open yet at the end */
+  const list=[
+   ["vocab","كَلِمات","Match, read, find, spell: your weakest words","Соединить, прочитать, найти, написать: самые слабые слова"],
+   ["ear","صَيف · سَيف",na?"Sound pairs, heavy letters, look-alikes, with audio":"Sound pairs, heavy letters, look-alikes. Even better with recordings",na?"Звуковые пары, тяжёлые буквы, похожие буквы, со звуком":"Звуковые пары, тяжёлые буквы, похожие буквы. С записями ещё лучше"],
+   ["syll","بَ بِ بُ","Letters with vowels, before whole words","Буквы с гласными — до целых слов"],
+   ["inside","ـبـ ـتـ ـنـ","Look-alikes at the start, middle and end of words","Похожие буквы в начале, середине и конце слова"],
+   ["alike","ب ت ث","Dots decide: tell look-alike letters apart","Решают точки: различайте похожие буквы"],
+   ["sound","س ص ث",na?"Hear it, pick the letter":"Read the sound cue, pick the letter",na?"Слушайте и выбирайте букву":"Читайте подсказку о звуке и выбирайте букву"],
+   ["spell","كِتا؟","Missing letters, build the word, spot the right spelling. Short words first","Пропущенные буквы, собрать слово, найти верное написание. Сначала короткие слова"],
+   ["roots","ف ع ل","Find roots, plug them into patterns","Ищите корни, вставляйте в шаблоны"],
+   ["clitic","وَبَيتُنا","Peel off and, with, my, our…","Отделяйте и, с, мой, наш…"],
+   ["type","⌨",na?"Hear a word, type it on an Arabic keyboard":"See a meaning, type the word on an Arabic keyboard",na?"Слушайте слово и печатайте на арабской клавиатуре":"Видите значение — печатайте слово на арабской клавиатуре"],
+   ["phrases","…؟","Order and complete real phrases","Собирайте и дополняйте фразы"],
+   ["sent","أَشرَبُ · نَشرَبُ","New sentences made only from what you know: read them, pick them, build them, type them","Новые предложения только из того, что вы знаете: читать, выбирать, собирать, печатать"],
+   ["talk","شُكراً ← عَفواً","Answer what you hear, say the right thing in everyday situations","Отвечайте на услышанное, говорите нужное в бытовых ситуациях"],
+   ["saudi","وِش ⇄ ماذا","Saudi words and phrases, side by side with Standard Arabic","Саудовские слова и фразы рядом с литературным арабским"],
+   ["listen","🔊",`Pick what you hear (${na} recordings)`,`Выбирайте услышанное (записей: ${na})`]
+  ].sort((a,b)=>(DRILLS[b[0]].ok()?1:0)-(DRILLS[a[0]].ok()?1:0));
+  const weak=SKILLS.map(x=>({x,a:accOf("K:"+x[0])})).filter(o=>o.a&&o.a.p<o.x[2]*100).sort((a,b)=>(a.a.p-a.x[2]*100)-(b.a.p-b.x[2]*100)).slice(0,3);
+  const rv=["review","↻","A mix from everything you've learned, weakest first","Смесь из пройденного, сначала самое слабое","main"];
+  return `<section class="card rvcard">${d(rv[0],rv[1],rv[2],rv[3],"main")}
+   ${weak.length?`<small class="muted">${bi("Needs it most","Больше всего нужно")}:</small><div class="row wkchips">${weak.map(o=>wkB("K:"+o.x[0],`${bi(o.x[1][0],o.x[1][1])} <small>${o.a.p}%</small> ›`)).join("")}</div>`:""}</section>`
+   +skillsCard()+listenCard()+`<div class="drills">${list.map(e=>d(e[0],e[1],e[2],e[3])).join("")}
   </div>
   <section class="card"><h2>${bi("Easy reading","Лёгкое чтение")} <small>· ${S.readT.length}/${TEXTS.length}</small></h2>
    <p class="lead">${bi("Short texts made only of words from the path. Each one opens after its step, but you can read any of them anytime.","Короткие тексты только из слов пути. Каждый открывается после своего шага, но читать можно любой и когда угодно.")}</p>
@@ -3504,29 +3538,13 @@ function renderManage(){
   const loc=Object.values(AUD).flat().filter(a=>a.src==="local").length;
   const perSp=sp=>Object.keys(AUD).filter(k=>ITEMS[k]&&AUD[k].some(x=>x.sp===sp)).length;
   const last=S.lastBackup?new Date(S.lastBackup).toLocaleDateString():null;
-  return fbCard()+`<section class="card"><h2>${bi("Recordings","Записи")}</h2>
-   <div class="bar"><i style="width:${Math.round(na/total*100)}%"></i></div>
-   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("letters","буквы")} ${by("L")} · ${bi("words","слова")} ${by("W")} · ${bi("phrases","фразы")} ${by("P")} · ${bi("reading","чтение")} ${by("T")}</small>
-   <p class="lead">${bi("Each speaker records on their own phone and sends you one file. Load it here, or upload it to your GitHub repo next to index.html so every device gets it. With two voices the app mixes them at random, which trains your ear much better than one.","Каждый диктор записывает на своём телефоне и присылает один файл. Загрузите его здесь или положите в репозиторий GitHub рядом с index.html — тогда записи будут на всех устройствах. С двумя голосами приложение чередует их случайно, и слух тренируется гораздо лучше.")}</p>
-   ${[1,2].map(sp=>`<div class="spk-row"><div><b>${bi("Speaker","Голос")} ${sp}</b><small>${perSp(sp)} ${bi("items recorded","записей")} · ${bi("file","файл")} <span class="mono">${sp===1?"jidr-audio.json":"jidr-audio-2.json"}</span></small></div>
-    <div class="row"><button type="button" class="btn${sp===1?" primary":""}" data-act="share" data-sp="${sp}">${bi("Share link","Ссылка")}</button><button type="button" class="btn" data-act="copylink" data-sp="${sp}">${bi("Copy","Копировать")}</button></div></div>`).join("")}
-   <div class="row">
-    <label class="btn">${bi("Load recordings file","Загрузить файл записей")}<input type="file" id="audio-file" accept=".json,application/json,text/plain" hidden></label>
-    ${loc?`<button type="button" class="btn" data-act="rmaudio">${bi("Remove loaded recordings","Удалить загруженные записи")}</button>`:""}</div>
-   <div id="msg-audio" aria-live="polite">${msgInner("audio")}</div></section>
-  <section class="card"><h2>${bi("Settings","Настройки")}</h2>
+  /* learner first (settings, backup, feedback), maintainer tools folded below */
+  return `<section class="card"><h2>${bi("Settings","Настройки")}</h2>
+   <div class="kv"><span>${bi("Explanations in","Язык пояснений")}</span><span class="seg lang" role="group" aria-label="Explanation language">${[["en","EN"],["both","EN+RU"],["ru","RU"]].map(([k,t])=>`<button type="button" data-lang="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join("")}</span></div>
    <div class="kv"><span>${bi("Transliteration under words","Транслитерация слов")}</span><span class="seg"><button type="button" data-set="tr:off" aria-pressed="${S.tr==="off"}">${bi("Off","Нет")}</button><button type="button" data-set="tr:tap" aria-pressed="${S.tr==="tap"}">${bi("Tap Aa","По нажатию")}</button></span></div>
    <div class="kv"><span>${bi("Vowel marks in drills and texts","Огласовки в упражнениях и текстах")}</span><span class="seg"><button type="button" data-set="vz:full" aria-pressed="${S.vz==="full"}">${bi("Full","Все")}</button><button type="button" data-set="vz:fade" aria-pressed="${S.vz==="fade"}">${bi("Fade","Убывают")}</button><button type="button" data-set="vz:off" aria-pressed="${S.vz==="off"}">${bi("Off","Нет")}</button></span></div>
    <p class="lead" style="font-size:13px">${bi("“Fade” drops the marks on words you know well, the way adult texts are written. Word lists always keep them.","«Убывают»: на хорошо знакомых словах огласовки исчезают, как во взрослых текстах. В списках слов они остаются всегда.")}</p>
    <div class="kv"><span>${bi("Jump to next question when right","Сразу дальше, если верно")}</span><span class="seg"><button type="button" data-set="auto:1" aria-pressed="${S.auto}">${bi("On","Да")}</button><button type="button" data-set="auto:0" aria-pressed="${!S.auto}">${bi("Off","Нет")}</button></span></div></section>
-  <section class="card"><h2>${bi("Add lessons","Добавить уроки")}</h2>
-   <p class="lead">${bi("Tap “Copy prompt”, paste it into a chat with Claude with a topic, then paste the reply here. New steps appear at the end of the Path. Progress is not touched.","Нажмите «Скопировать запрос», вставьте его в чат с Claude и укажите тему, затем вставьте ответ сюда. Новые шаги появятся в конце пути. Прогресс не затрагивается.")}</p>
-   <textarea id="pack-text" class="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Lesson pack" placeholder='{"id":"food-2", ...}'></textarea>
-   <div class="row"><button type="button" class="btn primary" data-act="addpack">${bi("Add lesson","Добавить урок")}</button>
-    <label class="btn">${bi("Choose file","Выбрать файл")}<input type="file" id="pack-file" accept=".json,application/json,text/plain" hidden></label>
-    <button type="button" class="btn" data-act="prompt">${bi("Copy prompt for Claude","Скопировать запрос")}</button></div>
-   <div id="msg-pack" aria-live="polite">${msgInner("pack")}</div>
-   <div>${PACKS.map(p=>`<div class="packrow"><div><b>${esc(p.title)}</b><small>${p.steps.length} ${bi("steps","шагов")}</small></div><button type="button" class="btn" data-act="rm" data-id="${esc(p.id)}">${bi("Remove","Удалить")}</button></div>`).join("")}</div></section>
   <section class="card"><h2>${bi("Backup and restore","Резервная копия")}</h2>
    <p class="lead">${bi("Progress and added lessons live only on this phone. Save a backup now and then.","Прогресс и добавленные уроки хранятся только на этом телефоне. Время от времени сохраняйте копию.")}</p>
    <small>${bi("Last backup","Последняя копия")}: ${last||bi("never","никогда")}</small>
@@ -3535,6 +3553,25 @@ function renderManage(){
    <textarea id="restore-text" class="ta sm" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Backup to restore" placeholder="Paste a backup here · Вставьте копию сюда"></textarea>
    <button type="button" class="btn" data-act="restore">${bi("Restore from pasted text","Восстановить из текста")}</button>
    <div id="msg-backup" aria-live="polite">${msgInner("backup")}</div></section>
+  `+fbCard()+`
+  <details class="card fold"><summary><h2>${bi("Recordings","Записи")}</h2><span class="skc" aria-hidden="true">›</span></summary>
+   <div class="bar"><i style="width:${Math.round(na/total*100)}%"></i></div>
+   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("letters","буквы")} ${by("L")} · ${bi("words","слова")} ${by("W")} · ${bi("phrases","фразы")} ${by("P")} · ${bi("reading","чтение")} ${by("T")}</small>
+   <p class="lead">${bi("Each speaker records on their own phone and sends you one file. Load it here, or upload it to your GitHub repo next to index.html so every device gets it. With two voices the app mixes them at random, which trains your ear much better than one.","Каждый диктор записывает на своём телефоне и присылает один файл. Загрузите его здесь или положите в репозиторий GitHub рядом с index.html — тогда записи будут на всех устройствах. С двумя голосами приложение чередует их случайно, и слух тренируется гораздо лучше.")}</p>
+   ${[1,2].map(sp=>`<div class="spk-row"><div><b>${bi("Speaker","Голос")} ${sp}</b><small>${perSp(sp)} ${bi("items recorded","записей")} · ${bi("file","файл")} <span class="mono">${sp===1?"jidr-audio.json":"jidr-audio-2.json"}</span></small></div>
+    <div class="row"><button type="button" class="btn${sp===1?" primary":""}" data-act="share" data-sp="${sp}">${bi("Share link","Ссылка")}</button><button type="button" class="btn" data-act="copylink" data-sp="${sp}">${bi("Copy","Копировать")}</button></div></div>`).join("")}
+   <div class="row">
+    <label class="btn">${bi("Load recordings file","Загрузить файл записей")}<input type="file" id="audio-file" accept=".json,application/json,text/plain" hidden></label>
+    ${loc?`<button type="button" class="btn" data-act="rmaudio">${bi("Remove loaded recordings","Удалить загруженные записи")}</button>`:""}</div>
+   <div id="msg-audio" aria-live="polite">${msgInner("audio")}</div></details>
+  <details class="card fold"><summary><h2>${bi("Add lessons","Добавить уроки")}</h2><span class="skc" aria-hidden="true">›</span></summary>
+   <p class="lead">${bi("Tap “Copy prompt”, paste it into a chat with Claude with a topic, then paste the reply here. New steps appear at the end of the Path. Progress is not touched.","Нажмите «Скопировать запрос», вставьте его в чат с Claude и укажите тему, затем вставьте ответ сюда. Новые шаги появятся в конце пути. Прогресс не затрагивается.")}</p>
+   <textarea id="pack-text" class="ta" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Lesson pack" placeholder='{"id":"food-2", ...}'></textarea>
+   <div class="row"><button type="button" class="btn primary" data-act="addpack">${bi("Add lesson","Добавить урок")}</button>
+    <label class="btn">${bi("Choose file","Выбрать файл")}<input type="file" id="pack-file" accept=".json,application/json,text/plain" hidden></label>
+    <button type="button" class="btn" data-act="prompt">${bi("Copy prompt for Claude","Скопировать запрос")}</button></div>
+   <div id="msg-pack" aria-live="polite">${msgInner("pack")}</div>
+   <div>${PACKS.map(p=>`<div class="packrow"><div><b>${esc(p.title)}</b><small>${p.steps.length} ${bi("steps","шагов")}</small></div><button type="button" class="btn" data-act="rm" data-id="${esc(p.id)}">${bi("Remove","Удалить")}</button></div>`).join("")}</div></details>
   <section class="card" id="dev-card">${deviceInner()}</section>
   <section class="card"><h2>${bi("About and licenses","О приложении и лицензии")}</h2>
    <p class="lead">${bi("Jidr is free and open. Copyright © 2026 natmartem. Built with AI assistance (Claude); designed, curated and tested by natmartem.","Jidr — свободное и открытое приложение. Copyright © 2026 natmartem. Создано с помощью ИИ (Claude); задумано, отобрано и протестировано natmartem.")}</p>
@@ -3614,6 +3651,7 @@ document.addEventListener("change",e=>{
 /* ================= router and events ================= */
 const TABS=["path","practice","letters","roots","manage"];
 function render(){
+  document.body.classList.toggle("focus",!!Q);
   renderStats();renderFoot();
   const v=$("#view");
   if(Q){v.innerHTML=Q.i>=Q.qs.length?(finishQuiz(),renderStats(),renderEnd()):renderQuiz();apUI();return}
