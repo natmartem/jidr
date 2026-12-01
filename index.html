@@ -575,7 +575,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.12.1",STATE_VER=2;
+const APP_VERSION="3.12.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2000,13 +2000,32 @@ function wkAnat(w){
   if(w.root&&(C.forms||{})[w.root])out.push(wkB("X:"+w.root,bi("Root × patterns","Корень × шаблоны")+" ›"));
   return out.length?`<div class="row wkchips wkanat">${out.join("")}</div>`:"";
 }
+/* a word in the list that is itself a possessive form (كِتابُهُ his book, وَكِتابي and my book): which noun, which ending */
+function possBase(ar){
+  const k=bareW(ar);
+  for(const n of Object.keys(CL_N))for(const pr of CL_PRE)for(const s of CL_SUF){const a=attachParts(n,pr,s);if(bareW(a.join(""))===k)return {noun:n,pre:pr,s,parts:a}}
+  return null;
+}
+/* the coloured table: one noun with my, your, his, her… root letters amber, ending pink; cur = the form to mark */
+function possTable(noun,root,cur){
+  const end=t=>`<span class="pm">${esc(t)}</span>`;
+  return `<div class="wkforms">${CL_SUF.map(s=>{const [a,b,c]=attachParts(noun,CL_PRE[0],s),f=a+b+c;return `<div${cur&&bareW(f)===bareW(cur)?' class="me"':""}><span class="ar" lang="ar">${esc(a)+hlx(b,root)+end(c)}</span><small>${bi(esc(clPhrase(noun,CL_PRE[0],s,false)),esc(clPhrase(noun,CL_PRE[0],s,true)))}</small></div>`}).join("")}</div>`;
+}
 /* ---------- pages ---------- */
 function wkWordPage(w,peel){
   const isEnd=p=>WK_SUF.includes(p)||p===WK_FEM||p===WK_AN;
   const pp=peel&&peel.tok&&peel.parts&&peel.parts.length?peel.parts.filter(p=>p[0]!=="="):null;
   const pre=pp?pp.filter(p=>!isEnd(p)):[],suf=pp?pp.filter(isEnd):[];
+  /* كِتابُهُ is its own word in the list but also كِتاب + ـهُ: show it in layers and give it the noun's table */
+  const own=!pp&&!CL_N[w.ar]?possBase(w.ar):null;
   let h=`<div class="wkhead"><span class="kind">${bi("Word","Слово")}</span>${stepTag(w)}</div>`;
-  if(pp){
+  if(own){
+    const [a,b,c]=own.parts,sp=WK_SUF.find(x=>x[0]===bareW(own.s[0]))||[own.s[0],"ـ"+own.s[0],own.s[1],RU_FIX[own.s[2]]||own.s[1]],pw=WK_PRE.find(x=>a&&x[0]===bareW(a));
+    h+=`<div class="wkbig ar" lang="ar">${esc(a)+hlx(b,w.root)}<span class="pm">${esc(c)}</span></div>
+     <div class="row" style="justify-content:center">${spk(w.key)}${splitBtn(w.ar)}</div>
+     <p class="wkmean">${bi(esc(w.en),esc(w.ru))}</p>
+     <div class="clparts">${pw?`<span><b class="ar">${esc(pw[1])}</b><small>${bi(esc(pw[2]),esc(pw[3]))}</small></span><i>+</i>`:""}<span><b class="ar">${hlx(own.noun,w.root)}</b><small>${bi(esc(CL_N[own.noun][0]),esc(CL_N[own.noun][2]))}</small></span><i>+</i><span><b class="ar pm">${esc(sp[1])}</b><small>${bi(esc(sp[2]),esc(sp[3]))}</small></span></div>`;
+  }else if(pp){
     /* a longer form was tapped: show it in layers, then the pieces it is made of */
     h+=`<div class="wkbig ar" lang="ar">${hlParts(peel.tok,w.root,pre.reduce((n,p)=>n+bareLen(p[0]),0),suf.reduce((n,p)=>n+bareLen(p[0]),0))}</div>
      <div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span><i>+</i>`).join("")}<span><b class="ar">${hlx(w.ar,w.root)}</b><small>${bi(esc(sense1(w.en)),esc(sense1(w.ru)))}</small></span>${suf.map(p=>`<i>+</i><span><b class="ar pm">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span>`).join("")}</div>
@@ -2017,7 +2036,11 @@ function wkWordPage(w,peel){
     if(peel&&peel.person)h+=`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(peel.tok)}</span>: the same verb with ${({"ت":"تَـ “you” (or “she”)","ي":"يَـ “he”","ن":"نَـ “we”"})[peel.person]} in front.`,`Вы нажали <span class="ar">${esc(peel.tok)}</span>: тот же глагол с ${({"ت":"تَـ «ты» (или «она»)","ي":"يَـ «он»","ن":"نَـ «мы»"})[peel.person]} в начале.`)}</p>`+wkChips(["G:present"]);
   }
   /* root and pattern carry the letters; letter links only for a word without a root (the lesson a letter was taught in sits on its letter page) */
+  const a0=o=>attach(o.noun,CL_PRE[0],o.s);
   h+=wkAnat(w);
+  if(own){
+    h+=`<div class="wkhrow">${wkH(bi("My, your, his… "+CL_N[own.noun][0],"Мой, твой, его… "+CL_N[own.noun][2]))}${wkB("G:clitics",bi("How endings work","Как работают окончания")+" ›","wklink")}</div>`+possTable(own.noun,w.root,a0(own));
+  }
   if(!w.root)h+=`<div class="row wkchips">${uniq([...skel(w.ar)].map(c=>BASE[c]&&byC[BASE[c]]&&!byC[c]?BASE[c]:c).filter(c=>byC[c])).map(c=>wkB("L:"+c,`<span class="ar">${c}</span>`,"pchip ltc")).join("")}</div>`;
   /* forms: [layered html, plain, EN, RU] */
   const fm=[],end=t=>`<span class="pm">${esc(t)}</span>`;
@@ -2104,6 +2127,8 @@ function wkLetterPage(l){
 function wkGrammarPage(g){
   let h=`<div class="wkhead"><span class="kind">${bi("How Arabic works","Как устроен арабский")}</span></div><h2 class="wkt">${bi(esc(g.t[0]),esc(g.t[1]))}</h2>${wkAccLine("G:"+g.id)}
    <p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`;
+  /* the endings as one coloured table, on a noun everyone meets early */
+  if(g.id==="clitics"){const n="كِتاب",nw=WORDS.find(x=>x.ar===n);h+=wkH(bi("My, your, his… book","Мой, твой, его… книга"))+possTable(n,nw&&nw.root||"كتب",null)}
   const ex=g.ex.map(itemOf).filter(Boolean);
   if(ex.length)h+=wkH(bi("Examples","Примеры"))+`<div class="wl">${ex.map(it=>it.type==="W"?`<div class="wr">${wkB(it.key,hl(it.ar,it.root),"w-ar ar wkword")}<div class="w-i"><div>${bi(esc(it.en),esc(it.ru))}</div><div class="row">${spk(it.key)}${stepTag(it)}</div></div></div>`:wkLine(it.ar,it.en,it.ru,it.key)).join("")}</div>`;
   if(g.tok)h+=wkSent(s=>s.uses.includes(g.tok),6);
