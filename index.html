@@ -499,6 +499,39 @@ button.wkbare{all:unset;cursor:pointer}
 .wksearch{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:var(--bg);color:var(--ink)}
 .wkres:empty{display:none}
 .wkfd summary{cursor:pointer;font-weight:600;padding:6px 0}
+
+/* Listen: hands-free listen and repeat */
+.lsn-in h2,.card>h2>svg{vertical-align:-4px}
+.lsn-in .btn,.lsn-set .seg{align-self:flex-start}
+.lsn-set{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}
+.tli.lsn{width:100%}
+.tli.lsn b{flex:1;min-width:0;display:block}
+.tli.lsn b span{width:auto;height:auto;border-radius:0;background:none;display:inline;font:inherit;place-items:normal}
+.tli.lsn b .ai{font-family:var(--f-ar);font-size:1.3em}
+.lsn-n{display:block;font-weight:400}
+.tli svg{width:15px;height:15px}
+.ap{align-items:stretch;text-align:center;gap:10px}
+.ap-part{font-weight:600;color:var(--mute);min-height:1.5em}
+.ap-stage{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ap-cue{font-size:14px;font-weight:600;color:var(--mute);min-height:1.5em;padding:2px 12px;border-radius:999px;transition:background .2s,color .2s}
+.ap-cue.say{background:var(--accent);color:var(--accent-ink)}
+.ap-cue.sa{background:var(--root-tint);color:var(--root)}
+.ap-cue.say .l-ru,.ap-cue.sa .l-ru{color:inherit;opacity:.85}
+.ap-ar{font-size:38px;line-height:1.5;border:0;background:none;padding:4px 8px;max-width:100%;overflow-wrap:anywhere;color:var(--ink)}
+.ap-ar:disabled{cursor:default}
+.ap-mean{font-size:17px;color:var(--mute)}
+.ap-meter{height:6px;border-radius:4px;background:var(--tint);overflow:hidden}
+.ap-meter i{display:block;height:100%;background:var(--accent);border-radius:4px}
+.ap-ctl{display:flex;justify-content:center;align-items:center;gap:6px}
+.ap-b{border:0;background:none;color:var(--ink);width:48px;height:48px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.ap-b.ap-pp{width:68px;height:68px;background:var(--accent);color:var(--accent-ink)}
+.mini{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:11;max-width:744px;margin:0 auto;display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 6px;box-shadow:0 4px 18px rgba(0,0,0,.14)}
+.mini .ap-b{width:44px;height:44px}
+.mini .ap-b svg{width:24px;height:24px}
+.mini-t{flex:1;border:0;background:none;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding:2px 4px}
+.mini-t .ar{font-size:19px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.mini-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body data-lang="both">
@@ -526,12 +559,14 @@ button.wkbare{all:unset;cursor:pointer}
 </div>
 <div id="toast" role="status"></div>
 <audio id="player" preload="none"></audio>
+<audio id="aplayer" preload="auto" playsinline></audio>
+<div class="mini" id="mini" hidden></div>
 <script src="course.js"></script>
 <script>
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.11.2",STATE_VER=2;
+const APP_VERSION="3.12.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -568,7 +603,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{}};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -588,6 +623,7 @@ function migrate(s){
   if(!s.gp||typeof s.gp!=="object")s.gp={};
   if(!Array.isArray(s.mx))s.mx=[];
   if(!Array.isArray(s.readT))s.readT=[];
+  if(!s.au||typeof s.au!=="object")s.au={};
   return s;
 }
 try{const raw=localStorage.getItem("jidr-state");if(raw)S=migrate(JSON.parse(raw))}catch(e){}
@@ -773,6 +809,7 @@ function addClips(o,src,spOverride){
 const pickClip=arr=>arr.length>1?arr[Math.floor(Math.random()*arr.length)]:arr[0];
 function play(k,btn){
   const arr=AUD[k];if(!arr||!arr.length)return;
+  if(AP.sess&&AP.on)apPause(); /* a clip tapped elsewhere pauses Listen */
   /* more than one speaker: pick a voice at random, so the ear learns the sound, not one person */
   const a=pickClip(arr);
   try{
@@ -1025,7 +1062,7 @@ function sessionCard(cur){
 }
 
 /* ================= Path tab ================= */
-let UI={step:null,openL:null};
+let UI={step:null,openL:null,listen:null};
 function renderPath(){
   const ci=curIndex(),cur=STEPS[ci],ks=knownSet();
   const wl=WORDS.filter(learned).length,pl=PHRASES.filter(learned).length;
@@ -2809,12 +2846,376 @@ function buildFocus(key,countOnly){
   return shuffle(out).slice(0,12);
 }
 
+/* ================= Listen: hands-free listen and repeat (3.12.0, engine ported from Koren) =================
+   For the street, the bus, the kitchen. Plays recordings in a set order and leaves a pause after each one to say it aloud.
+   Nothing is checked, scored or counted: it never touches S.srs, S.done, S.sk, S.tp, S.gp or S.mx.
+   - Only items with a recording play (there is no phone voice for Arabic). Items without one are left out of a session.
+   - Clips, pauses and chimes are baked into one WAV per block (up to 4 minutes), so it keeps playing with the screen
+     locked; the lock screen and headphone buttons work through Media Session.
+   - Pause after an item = its own length × 1.4 + 0.8 s (min 1.6 s, max 9 s), times the Short/Medium/Long setting.
+   - Words and phrases: heard N times (each repeat in the next speaker's voice when there is more than one), each with a pause.
+   - Texts and dialogues: the whole text → line by line with pauses → the whole text again.
+   - Saudi ↔ Standard pairs: Saudi, Standard, Saudi, each with a pause, so the ear compares them.
+   - What plays is only what she has met: words and phrases of done steps, plus the step she is on now. */
+const AU_DEF={pause:"m",reps:2};
+const AU=()=>Object.assign({},AU_DEF,S.au||{});
+const PMULT={s:.75,m:1,l:1.45};
+const SR=22050;
+const aplayer=$("#aplayer");
+const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,say:false,done:false,blocked:false,quiet:false,onEnd:null};
+const ptx=p=>p?(S.lang==="ru"?p[1]:p[0]):"";
+
+/* --- sound building blocks --- */
+function wavBlob(parts,n){
+  const b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  const out=new Int16Array(b,44,n);let o=0;
+  for(const p of parts)for(let i=0;i<p.length;i++){const s=p[i]>1?1:p[i]<-1?-1:p[i];out[o++]=s<0?s*32768:s*32767}
+  return new Blob([b],{type:"audio/wav"});
+}
+const SILENT=URL.createObjectURL(wavBlob([new Float32Array(SR/10)],SR/10));
+let CHM=null;
+function chime(){ /* two soft notes: a new part starts */
+  if(CHM)return CHM;const n=Math.round(SR*.45),y=new Float32Array(n);
+  [[0,659.25],[.16,987.77]].forEach(([t0,f])=>{const s=Math.round(t0*SR),L=Math.round(SR*.28);
+    for(let i=0;i<L&&s+i<n;i++){const e=Math.exp(-i/(SR*.07))*Math.min(1,i/(SR*.004));y[s+i]+=.2*e*Math.sin(2*Math.PI*f*i/SR)}});
+  return CHM=y;
+}
+function resample(x,from){
+  if(!from||from===SR)return x;const r=from/SR,n=Math.floor(x.length/r),y=new Float32Array(n);
+  for(let i=0;i<n;i++){const p=i*r,k=Math.floor(p),f=p-k;y[i]=(x[k]||0)*(1-f)+(x[k+1]||0)*f}return y;
+}
+function tidy(x){ /* cut the silence before and after the voice, even out the volume, soften the edges */
+  let pk=0;for(let i=0;i<x.length;i++){const a=Math.abs(x[i]);if(a>pk)pk=a}
+  if(pk<1e-4)return null;
+  const th=pk*.06;let a=0,b=x.length-1;
+  while(a<b&&Math.abs(x[a])<th)a++;while(b>a&&Math.abs(x[b])<th)b--;
+  a=Math.max(0,a-Math.round(SR*.12));b=Math.min(x.length,b+Math.round(SR*.2));
+  const g=Math.min(4,.9/pk),y=new Float32Array(Math.max(1,b-a));for(let i=0;i<y.length;i++)y[i]=x[a+i]*g;
+  const f=Math.min(Math.round(SR*.01),y.length>>1);for(let i=0;i<f;i++){y[i]*=i/f;y[y.length-1-i]*=i/f}
+  return y;
+}
+function clipBytes(c){const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+function clipURL(c){if(!c.url)c.url=URL.createObjectURL(new Blob([clipBytes(c)],{type:c.m}));return c.url}
+function decodeClip(c){
+  if(c.pcm)return Promise.resolve(c.pcm);if(c.bad)return Promise.resolve(null);
+  return new Promise(res=>{
+    let ctx;const fail=()=>{c.bad=true;res(null)};
+    try{const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;ctx=new OAC(1,SR,SR)}catch(e){return fail()}
+    const ok=b=>{try{let x=b.getChannelData(0);
+      if(b.numberOfChannels>1){const y=b.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<x.length;i++)m[i]=(x[i]+y[i])/2;x=m}
+      const t=tidy(resample(x,b.sampleRate));if(!t)return fail();c.pcm=t;res(t)}catch(e){fail()}};
+    try{const p=ctx.decodeAudioData(clipBytes(c).buffer,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}
+  });
+}
+/* the first hearing in one speaker's voice, the repeat in the next speaker's, when there is more than one; a clip loaded on this phone wins over the website's copy */
+function lpClip(arr,v){
+  const sps=uniq(arr.map(x=>x.sp)).sort(),sp=sps[(v||0)%sps.length];
+  return arr.find(x=>x.sp===sp&&x.src==="local")||arr.find(x=>x.sp===sp)||arr[0];
+}
+const estDur=t=>Math.max(.7,skel(t||"").replace(/\s/g,"").length/7);
+function gapAfter(st,dur){
+  if(st.gap!=null)return st.gap;
+  if(!st.rep)return 450;
+  return Math.round(Math.min(9000,Math.max(1600,dur*1400+800))*(PMULT[AU().pause]||1));
+}
+const rec=it=>!!(it&&hasA(it.key));
+
+/* --- sessions: a title and parts; each step is a chime or a "say" --- */
+function Sess(title,sub){
+  let item=0,part=null;const steps=[];
+  const say=(it,o)=>Object.assign({t:"say",k:it.key,it,part},o);
+  return {title,sub:sub||null,steps,
+    part(label){part=label;steps.push({t:"chime",part:label,item:++item})},
+    reps(it,n){const id=++item;for(let r=0;r<n;r++)steps.push(say(it,{rep:1,v:r,item:id}))},
+    whole(lines,gap){lines.forEach(l=>steps.push(say(l,{gap:gap==null?500:gap,item:++item})))},
+    lines(lines,n){lines.forEach(l=>{const id=++item;for(let r=0;r<n;r++)steps.push(say(l,{rep:1,v:r,item:id}))})},
+    pair(d){const id=++item;steps.push(say(d.it,{rep:1,v:0,tag:"sa",item:id}),say(d.mi,{rep:1,v:0,tag:"msa",item:id}),say(d.it,{rep:1,v:1,tag:"sa",item:id}))}};
+}
+const PT={
+  known:["Words you know. Say each one after the voice","Слова, которые вы знаете. Повторяйте каждое за голосом"],
+  saudi:["Saudi and Standard, side by side. Say each one","Саудовский и литературный рядом. Повторяйте каждый"],
+  letters:["New letters: their sounds. Say each one","Новые буквы и их звуки. Повторяйте каждый"],
+  next:["Coming up next on your path. Say each one","Дальше на вашем пути. Повторяйте каждое"],
+  sent:["Phrases. Say each one after the voice","Фразы. Повторяйте каждую за голосом"],
+  words:["Words. Say each one after the voice","Слова. Повторяйте каждое за голосом"],
+  lines:["Your turn: line by line. Say each line in the pause","Ваша очередь: строка за строкой. Произносите каждую в паузе"],
+  again:["Once more, from the start","Ещё раз, с начала"]};
+const textRec=t=>t.items.filter(rec);
+function addText(z,t,reps){
+  const L=textRec(t);if(!L.length)return;
+  z.part(t.spoken?[`Dialogue “${t.t[0]}”: just listen`,`Диалог «${t.t[1]}»: просто слушайте`]:[`Text “${t.t[0]}”: just listen`,`Текст «${t.t[1]}»: просто слушайте`]);z.whole(L);
+  z.part(PT.lines);z.lines(L,reps);
+  z.part(["The whole text again","Весь текст ещё раз"]);z.whole(L);
+}
+const pairOK=d=>d.mi&&rec(d.it)&&rec(d.mi);
+/* the text for today's mix: the step she is on, else the last one done; at least half its lines recorded */
+function mixText(){
+  const ci=curIndex(),okT=t=>{const n=textRec(t).length;return n>=2&&n*2>=t.items.length};
+  const here=TEXTS.filter(t=>t.step.si===ci&&okT(t));if(here.length)return here[0];
+  const done=TEXTS.filter(t=>isDone(t.step)&&okT(t)).sort((a,b)=>a.step.si-b.step.si);
+  return done.length?done[done.length-1]:null;
+}
+function sessMix(){
+  const A=AU(),cur=STEPS[curIndex()]||null,due=new Set(dueItems().map(x=>x.key));
+  const sa=shuffle(DIA.filter(d=>learned(d.it)&&pairOK(d))).slice(0,4),saK=new Set(sa.map(d=>d.it.key));
+  const lw=WORDS.filter(w=>learned(w)&&rec(w)&&!saK.has(w.key));
+  const oldW=[...shuffle(lw.filter(w=>due.has(w.key))),...shuffle(lw.filter(w=>!due.has(w.key)))].slice(0,12);
+  const newL=cur?cur.letters.filter(rec):[],newW=cur?cur.W.filter(rec):[];
+  const oldP=shuffle(PHRASES.filter(p=>learned(p)&&rec(p)&&!saK.has(p.key))).slice(0,6),newP=cur?cur.P.filter(rec):[];
+  const z=Sess(["Today's listening","Слушание на сегодня"],["Words, phrases and a text from your path","Слова, фразы и текст с вашего пути"]);
+  if(oldW.length){z.part(PT.known);oldW.forEach(w=>z.reps(w,A.reps))}
+  if(sa.length){z.part(PT.saudi);sa.forEach(d=>z.pair(d))}
+  if(newL.length){z.part(PT.letters);newL.forEach(l=>z.reps(l,A.reps))}
+  if(newW.length){z.part(PT.next);newW.forEach(w=>z.reps(w,A.reps))}
+  if(oldP.length||newP.length){z.part(PT.sent);[...oldP,...newP].forEach(p=>z.reps(p,A.reps))}
+  const t=mixText();if(t)addText(z,t,A.reps);
+  const echo=[...oldW,...newW];
+  if(echo.length>3){z.part(PT.again);shuffle(echo).forEach(w=>z.reps(w,1))}
+  return z;
+}
+function sessText(id){const t=TEXTS.find(x=>x.id===id);if(!t||!textRec(t).length)return null;const z=Sess(t.t,t.spoken?["Saudi dialogue","Саудовский диалог"]:["Text","Текст"]);addText(z,t,AU().reps);return z}
+const stepRec=st=>[...st.letters,...st.W,...st.P].filter(rec);
+function sessStep(id){
+  const st=STEPS.find(x=>x.id===id);if(!st)return null;const A=AU(),z=Sess(st.t,["Words and phrases of this step","Слова и фразы этого шага"]);
+  const ls=st.letters.filter(rec),ws=st.W.filter(rec),ps=st.P.filter(rec),sa=[...st.W,...st.P].map(it=>DIA_BY[it.key]).filter(d=>d&&pairOK(d));
+  if(ls.length){z.part(PT.letters);ls.forEach(l=>z.reps(l,A.reps))}
+  if(ws.length){z.part(PT.words);ws.forEach(w=>z.reps(w,A.reps))}
+  if(ps.length){z.part(PT.sent);ps.forEach(p=>z.reps(p,A.reps))}
+  if(sa.length){z.part(PT.saudi);sa.forEach(d=>z.pair(d))}
+  return z;
+}
+function sessInfo(z){
+  if(!z)return {min:0,n:0};let sec=0;const seen=new Set();
+  z.steps.forEach(st=>{if(st.t==="chime")sec+=.85;else{const d=estDur(st.it.ar);sec+=d+gapAfter(st,d)/1000;seen.add(st.k)}});
+  return {min:Math.max(1,Math.round(sec/60)),n:seen.size};
+}
+
+/* --- the player --- */
+async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as one WAV (up to 4 minutes) */
+  const parts=[],offs=[];let n=0,j=i;
+  while(j<AP.steps.length&&n<SR*240){
+    const st=AP.steps[j];
+    if(st.t==="chime"){const c=chime(),g=new Float32Array(Math.round(SR*.4));offs.push({j,t0:n/SR,t1:(n+c.length)/SR});parts.push(c,g);n+=c.length+g.length;j++;continue}
+    if(st.t!=="say"||st.live)break;
+    const arr=AUD[st.k];if(!arr||!arr.length)break;
+    const pcm=await decodeClip(lpClip(arr,st.v));if(tok!==AP.tok)return null;
+    if(!pcm){st.live=1;break}
+    const g=new Float32Array(Math.round(SR*gapAfter(st,pcm.length/SR)/1000));
+    offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});parts.push(pcm,g);n+=pcm.length+g.length;j++;
+  }
+  if(j===i)return null;
+  return {start:i,end:j,offs,url:URL.createObjectURL(wavBlob(parts,n))};
+}
+const bakeable=st=>st&&(st.t==="chime"||(st.t==="say"&&!st.live&&hasA(st.k)));
+function apClear(keep){
+  clearTimeout(AP.timer);AP.onEnd=null;AP.say=false;AP.blocked=false;
+  AP.quiet=true;try{aplayer.pause()}catch(e){}AP.quiet=false;
+  if(AP.blk){URL.revokeObjectURL(AP.blk.url);AP.blk=null}
+  if(!keep&&AP.next){AP.next.p.then(b=>{if(b)URL.revokeObjectURL(b.url)});AP.next=null}
+  AP.mode="";
+}
+function apPlay(){AP.on=true;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{AP.blocked=true;AP.on=false;apUI()})}
+async function apGo(i,keep){
+  const tok=++AP.tok;apClear(keep);AP.on=true;
+  if(i>=AP.steps.length){apFinish();return}
+  AP.i=Math.max(0,i);AP.done=false;apUI();
+  const st=AP.steps[AP.i];
+  if(bakeable(st)){
+    let b=null;if(AP.next&&AP.next.start===AP.i){b=await AP.next.p;AP.next=null}
+    if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok);
+    if(tok!==AP.tok){if(b)URL.revokeObjectURL(b.url);return}
+    if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();
+      if(bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,tok)};return}
+  }
+  apLive(st,tok);
+}
+/* a clip the phone can't decode for baking: play the file itself, then wait the pause with a timer (needs the screen on) */
+function apLive(st,tok){
+  AP.mode="live";
+  const fin=dur=>{if(tok!==AP.tok)return;AP.say=!!st.rep;apUI();AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},gapAfter(st,dur))};
+  const arr=st.t==="say"&&AUD[st.k];
+  if(arr&&arr.length){AP.mode="file";aplayer.src=clipURL(lpClip(arr,st.v));AP.onEnd=()=>fin(aplayer.duration||estDur(st.it.ar));apPlay();return}
+  AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},50); /* nothing to play: skip */
+}
+function apFinish(){AP.on=false;AP.done=true;AP.mode="";apUI();msState()}
+function apPause(){
+  if(!AP.sess)return;AP.on=false;
+  if(AP.mode==="blk"||AP.mode==="file"){AP.quiet=true;aplayer.pause();AP.quiet=false}
+  else{AP.tok++;clearTimeout(AP.timer)}
+  apUI();
+}
+function apResume(){
+  if(!AP.sess)return;if(AP.done)return apGo(0);
+  if((AP.mode==="blk"||AP.mode==="file")&&aplayer.src&&!aplayer.ended)apPlay();
+  else apGo(AP.i);
+  apUI();
+}
+function apJump(i){ /* inside the current block: just seek */
+  i=Math.max(0,Math.min(i,AP.steps.length-1));
+  const b=AP.blk;
+  if(AP.mode==="blk"&&b&&i>=b.start&&i<b.end){const o=b.offs.find(x=>x.j===i);if(o){aplayer.currentTime=o.t0;AP.i=i;if(!AP.on)apPlay();apUI();return}}
+  apGo(i);
+}
+function apSkip(d){ /* by item: the repetitions of a word count as one */
+  const st=AP.steps,cur=st[AP.i];if(!cur)return;let i=AP.i;
+  if(d>0){while(i<st.length&&st[i].item===cur.item)i++;if(i>=st.length){apGo(st.length);return}}
+  else if(d<0){while(i>0&&st[i-1].item===cur.item)i--;if(i>0){const it=st[i-1].item;i--;while(i>0&&st[i-1].item===it)i--}}
+  else{while(i>0&&st[i-1].item===cur.item)i--}
+  apJump(i);
+}
+function apStart(z){
+  if(!z||!z.steps.some(st=>st.t==="say"))return false;
+  apClear();AP.sess=z;AP.steps=z.steps;AP.i=0;AP.done=false;msInit();apGo(0);return true;
+}
+function apStop(){AP.tok++;apClear();AP.on=false;AP.sess=null;AP.steps=[];AP.done=false;try{aplayer.removeAttribute("src");aplayer.load()}catch(e){}
+  if("mediaSession" in navigator){try{navigator.mediaSession.metadata=null}catch(e){}}msState();apUI()}
+/* iOS lets a page start sound only from a tap: wake the player right in the tap */
+function apUnlock(){try{aplayer.src=SILENT;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+aplayer.addEventListener("timeupdate",()=>{
+  if(AP.mode!=="blk"||!AP.blk)return;const t=aplayer.currentTime,o=AP.blk.offs;let k=0;
+  for(let x=0;x<o.length;x++)if(o[x].t0<=t+.02)k=x;
+  const j=o[k].j,say=!!AP.steps[j].rep&&t>o[k].t1;
+  if(j!==AP.i||say!==AP.say){AP.i=j;AP.say=say;apUI()}
+});
+aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true);else if(AP.onEnd){const f=AP.onEnd;AP.onEnd=null;f()}});
+aplayer.addEventListener("pause",()=>{if(!AP.quiet&&!aplayer.ended&&AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&AP.on){AP.on=false;apUI()}});
+aplayer.addEventListener("play",()=>{if(AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&!AP.on){AP.on=true;apUI()}});
+function msInit(){
+  if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h("play",()=>apResume());h("pause",()=>apPause());h("nexttrack",()=>apSkip(1));h("previoustrack",()=>apSkip(-1));h("stop",()=>apStop());
+}
+function msState(){if("mediaSession" in navigator){try{navigator.mediaSession.playbackState=AP.sess?(AP.on?"playing":"paused"):"none"}catch(e){}}}
+let msLast="";
+function msMeta(st){
+  if(!("mediaSession" in navigator)||!window.MediaMetadata||!AP.sess)return;
+  const title=st&&st.t==="say"?st.it.ar:ptx(st&&st.part)||ptx(AP.sess.title),k=title+"|"+ptx(st&&st.part);
+  if(k===msLast)return;msLast=k;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title,artist:"Jidr · "+(ptx(st&&st.part)||ptx(AP.sess.title)),album:ptx(AP.sess.title),artwork:[{src:"icons/icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}
+}
+
+/* --- screens (Practice → Listen; UI.listen = "menu" or "play") --- */
+const PLAYI='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const PAUSEI='<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+const PREVI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg>';
+const NEXTI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg>';
+const AGAINI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.6h4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STOPI='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
+const HEADI='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>';
+const auSeg=(k,cur,opts)=>`<div class="seg" role="group">${opts.map(([v,en,ru])=>`<button type="button" data-au="${k}:${v}" aria-pressed="${String(cur)===String(v)}">${bi(en,ru)}</button>`).join("")}</div>`;
+function listenCard(){
+  return `<section class="card lsn-in"><h2>${HEADI} ${bi("Listen and repeat","Слушать и повторять")}</h2>
+  <p class="lead">${bi("Hands-free, with headphones: your recordings in order, with a pause after each one to say it aloud. Nothing is checked or counted.","Без рук, в наушниках: ваши записи по порядку, с паузой после каждой, чтобы произнести вслух. Ничего не проверяется и не считается.")}</p>
+  <button type="button" class="btn primary" data-listen="menu">${bi("Open Listen","Открыть «Слушать»")}</button></section>`;
+}
+function vListen(){
+  const A=AU(),na=audioCount(),back=`<button type="button" class="btn link" data-listen="close">← ${bi("Practice","Тренировка")}</button>`;
+  const head=`${back}<section class="card"><h2>${HEADI} ${bi("Listen and repeat","Слушать и повторять")}</h2>
+   <p class="lead">${bi("For a walk, the bus or the kitchen. The app plays your recordings and leaves a pause after each one: say it aloud in the pause. Saying it, not just hearing it, is what makes a word stick. Nothing is checked or scored, and your progress doesn't change.","Для прогулки, автобуса или кухни. Приложение проигрывает ваши записи и оставляет паузу после каждой: произнесите вслух в паузе. Слово запоминается, когда его говоришь, а не только слышишь. Ничего не проверяется и не оценивается, прогресс не меняется.")}</p></section>`;
+  if(!na)return head+`<section class="card"><h2>${bi("It needs recordings","Нужны записи")}</h2><p class="lead">${bi("Listen plays only real voices, and there are no recordings on this phone yet. Ask your speaker to record on the recorder page, then load the file in More.","«Слушать» проигрывает только живые голоса, а записей на этом телефоне пока нет. Попросите диктора записать слова на странице записи, затем загрузите файл в разделе «Ещё».")}</p><button type="button" class="btn" data-tab="manage">${bi("Recordings in More","Записи в «Ещё»")}</button></section>`;
+  const mix=sessMix(),mi=sessInfo(mix),cur=STEPS[curIndex()];
+  const ts=TEXTS.map(t=>[t,textRec(t).length]).filter(x=>x[1]),tsNone=TEXTS.length-ts.length;
+  const ss=STEPS.filter(st=>isDone(st)||st===cur).map(st=>[st,stepRec(st).length]).filter(x=>x[1]);
+  return head+`<section class="card"><h2>${bi("Today's mix","На сегодня")}</h2>
+   ${mi.n?`<p class="lead">${bi(`Words you know, Saudi next to Standard, what's next on your path, phrases and a text line by line. Only what has a recording. About ${mi.min} min, ${mi.n} items.`,`Знакомые слова, саудовский рядом с литературным, следующее на пути, фразы и текст строка за строкой. Только то, что записано. Около ${mi.min} мин, элементов: ${mi.n}.`)}</p>
+   <button type="button" class="btn primary big" data-lsn="mix">${HEADI} ${bi("Start listening","Начать")}</button>
+   <p class="lead"><small>${bi("Recordings keep playing with the screen locked. The lock screen and headphone buttons pause and skip.","Записи играют и при заблокированном экране. Пауза и пропуск — с экрана блокировки и кнопками наушников.")}</small></p>`
+   :`<p class="lead">${bi("None of the words you've met so far has a recording yet. Pick a text or a step below, or ask your speaker to record more.","Ни у одного из пройденных слов пока нет записи. Выберите текст или шаг ниже или попросите диктора записать больше.")}</p>`}</section>
+  <section class="card"><h2>${bi("Settings","Настройки")}</h2>
+   <div class="lsn-set"><span>${bi("Pause to repeat","Пауза для повтора")}</span>${auSeg("pause",A.pause,[["s","Short","Короткая"],["m","Medium","Средняя"],["l","Long","Длинная"]])}</div>
+   <div class="lsn-set"><span>${bi("Hear each item","Сколько раз")}</span>${auSeg("reps",A.reps,[[1,"1×","1×"],[2,"2×","2×"],[3,"3×","3×"]])}</div>
+   <p class="lead"><small>${bi("The pause grows with the length of what you hear. Make it longer if you can't finish in time. With two speakers recorded, the repeat comes in the other voice.","Пауза растёт с длиной фразы. Сделайте её длиннее, если не успеваете. Если записаны два диктора, повтор звучит другим голосом.")}</small></p></section>
+  ${ts.length?`<section class="card"><h2>${bi("Texts and dialogues","Тексты и диалоги")}</h2><p class="lead">${bi("The whole text, then line by line with pauses, then the whole text again. About ten times through the same text is what tunes the ear to its rhythm, so come back to the same one.","Весь текст, затем строка за строкой с паузами, затем снова весь. Слух настраивается на ритм примерно за десять прослушиваний одного текста, так что возвращайтесь к тому же.")}</p>
+   <div class="tlist">${ts.map(([t,n])=>`<button type="button" class="tli lsn${isDone(t.step)?"":" later"}" data-lsn="t:${esc(t.id)}"><span>${HEADI}</span><b>${bi(esc(t.t[0]),esc(t.t[1]))}<small class="lsn-n">${t.spoken?bi("Saudi dialogue","Саудовский диалог")+" · ":""}${n===t.items.length?bi("all lines recorded","все строки записаны"):bi(`${n} of ${t.items.length} lines recorded`,`записано строк: ${n} из ${t.items.length}`)}${isDone(t.step)?"":" · "+bi("later on your path","дальше на пути")}</small></b></button>`).join("")}</div>
+   ${tsNone?`<p class="lead"><small>${bi(`${tsNone} more texts have no recordings yet.`,`Ещё текстов без записей: ${tsNone}.`)}</small></p>`:""}</section>`:""}
+  ${ss.length?`<section class="card"><h2>${bi("By step","По шагам")}</h2><p class="lead">${bi("All recorded letters, words and phrases of one step, with its Saudi pairs.","Все записанные буквы, слова и фразы одного шага, с саудовскими парами.")}</p>
+   <div class="tlist">${ss.map(([st,n])=>`<button type="button" class="tli lsn" data-lsn="s:${esc(st.id)}"><span>${st.si+1}</span><b>${bi(esc(st.t[0]),esc(st.t[1]))}<small class="lsn-n">${bi(`${n} recorded`,`записано: ${n}`)}${st===cur&&!isDone(st)?" · "+bi("you're here","вы здесь"):""}</small></b></button>`).join("")}</div></section>`:""}
+  <section class="card"><h2>${bi("Real voices","Живые голоса")}</h2><p class="lead">${bi(`${na} items have a recording so far. Your speaker can record more on the recorder page; a second speaker gives every repeat a second voice.`,`Записано элементов: ${na}. Диктор может записать больше на странице записи; второй диктор даёт каждому повтору второй голос.`)}</p><button type="button" class="btn" data-tab="manage">${bi("Recordings in More","Записи в «Ещё»")}</button></section>`;
+}
+function vListenPlay(){
+  return `<button type="button" class="btn link" data-listen="menu">← ${bi("Listen","Слушать")}</button>
+  <section class="card ap" id="ap">
+   <small id="ap-title">${bi(esc(AP.sess.title[0]),esc(AP.sess.title[1]))}</small>
+   <div class="ap-part" id="ap-part"></div>
+   <div class="ap-stage">
+    <div class="ap-cue" id="ap-cue"></div>
+    <button type="button" class="ap-ar ar" id="ap-ar" data-ap="mean" lang="ar"></button>
+    <div class="ap-mean" id="ap-mean" hidden></div>
+    <p class="lead" id="ap-note" hidden></p>
+   </div>
+   <div class="ap-meter"><i id="ap-prog" style="width:0"></i></div>
+   <div class="ap-ctl">
+    <button type="button" class="ap-b" data-ap="prev" aria-label="Previous">${PREVI}</button>
+    <button type="button" class="ap-b" data-ap="again" aria-label="Again">${AGAINI}</button>
+    <button type="button" class="ap-b ap-pp" data-ap="toggle" id="ap-pp" aria-label="Play or pause"></button>
+    <button type="button" class="ap-b" data-ap="next" aria-label="Next">${NEXTI}</button>
+    <button type="button" class="ap-b" data-ap="stop" aria-label="Stop">${STOPI}</button>
+   </div>
+   <small id="ap-count"></small>
+  </section>
+  <p class="lead" style="text-align:center"><small>${bi("Tap the Arabic to see the meaning. With headphones, the lock screen and the headphone buttons control it too.","Нажмите на арабский текст, чтобы увидеть значение. В наушниках управлять можно и с экрана блокировки, и кнопками наушников.")}</small></p>`;
+}
+let apShown=-1;
+const onListenPlay=()=>S.tab==="practice"&&UI.listen==="play"&&!Q;
+function apUI(){
+  msState();
+  const mini=$("#mini"),st=AP.steps[AP.i];
+  if(mini){
+    if(AP.sess&&!onListenPlay()&&!Q){mini.hidden=false;
+      mini.innerHTML=`<button type="button" class="ap-b" data-ap="toggle" aria-label="Play or pause">${AP.on?PAUSEI:PLAYI}</button><button type="button" class="mini-t" data-ap="open"><span class="ar" lang="ar">${esc(st&&st.t==="say"?st.it.ar:"")}</span><small>${AP.done?bi("Finished","Закончено"):bi(esc(AP.sess.title[0]),esc(AP.sess.title[1]))}</small></button><button type="button" class="ap-b" data-ap="stop" aria-label="Stop">✕</button>`;
+    }else mini.hidden=true;
+  }
+  document.body.classList.toggle("has-mini",!!(mini&&!mini.hidden));
+  if(!$("#ap"))return;
+  if(st)msMeta(st);
+  $("#ap-pp").innerHTML=AP.on?PAUSEI:PLAYI;
+  $("#ap-prog").style.width=(AP.done?100:Math.round(AP.i/Math.max(1,AP.steps.length)*100))+"%";
+  const note=$("#ap-note"),ar=$("#ap-ar"),mean=$("#ap-mean"),cue=$("#ap-cue"),part=$("#ap-part");
+  if(AP.done){part.innerHTML=bi("That's the whole session.","Сессия закончилась.");ar.textContent="";cue.innerHTML="";cue.className="ap-cue";mean.hidden=true;
+    note.hidden=false;note.innerHTML=bi("Tap play to hear it all again.","Нажмите «играть», чтобы послушать всё ещё раз.");$("#ap-count").textContent="";apShown=-1;return}
+  if(!st)return;
+  part.innerHTML=st.part?bi(esc(st.part[0]),esc(st.part[1])):"";
+  note.hidden=!AP.blocked;note.innerHTML=AP.blocked?bi("Tap play to start the sound.","Нажмите «играть», чтобы включить звук."):"";
+  cue.innerHTML=st.t==="chime"?"":AP.say?bi("Your turn: say it","Ваша очередь: скажите вслух"):st.tag==="sa"?bi("Saudi","Саудовский"):st.tag==="msa"?bi("Standard","Литературный"):st.rep?bi("Listen","Слушайте"):"";
+  cue.className="ap-cue"+(AP.say?" say":st.tag==="sa"?" sa":"");
+  if(ar.dataset.i!==String(AP.i)){
+    ar.dataset.i=String(AP.i);
+    ar.textContent=st.t==="say"?vz(st.it):"";
+    const m=st.t==="say"&&st.it.en?bi(esc(st.it.en),esc(st.it.ru||"")):"";
+    if(apShown!==st.item){mean.hidden=true;apShown=st.item}
+    mean.innerHTML=m;ar.disabled=!m;
+  }
+  const items=new Set(AP.steps.filter(x=>x.t!=="chime").map(x=>x.item)).size,done=new Set(AP.steps.slice(0,AP.i).filter(x=>x.t!=="chime").map(x=>x.item)).size;
+  $("#ap-count").innerHTML=bi(`${Math.min(done+1,items)} of ${items}`,`${Math.min(done+1,items)} из ${items}`)+(AP.mode==="file"?" · "+bi("keep the screen on for this one","для этой записи не выключайте экран"):"");
+}
+function openListen(v){
+  const was=UI.listen;S.tab="practice";UI.step=null;Q=null;UI.listen=v;save();
+  if(!was||v==="play"&&was!=="play")history.pushState({l:1},"");
+  render();window.scrollTo(0,0);
+}
+function lsnStart(k){
+  apUnlock();
+  const z=k==="mix"?sessMix():k.startsWith("t:")?sessText(k.slice(2)):k.startsWith("s:")?sessStep(k.slice(2)):null;
+  if(!apStart(z)){toast(bi("Nothing recorded to play here yet","Здесь пока нечего проигрывать"));return}
+  openListen("play");
+}
+function apAct(a){
+  if(a==="toggle")return AP.on?apPause():apResume();
+  if(a==="stop"){apStop();if(UI.listen==="play")openListen("menu");return}
+  if(a==="prev")return apSkip(-1);
+  if(a==="again")return apSkip(0);
+  if(a==="next")return apSkip(1);
+  if(a==="open")return openListen("play");
+  if(a==="mean"){const m=$("#ap-mean");if(m&&m.innerHTML)m.hidden=!m.hidden}
+}
+
 /* ================= Practice tab ================= */
 function renderPractice(){
   if(!S.done.length)return `<section class="card"><h2>${bi("Practice","Тренировка")}</h2><p class="lead">${bi("Finish the first step on the Path to unlock drills.","Пройдите первый шаг на вкладке «Путь», чтобы открыть тренировки.")}</p><button type="button" class="btn primary" data-tab="path">${bi("Go to Path","К пути")}</button></section>`;
   const na=audioCount();
   const d=(id,ar,en,ru,cls)=>{const D=DRILLS[id],ok=D.ok();return `<button type="button" class="dr${cls?" "+cls:""}" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${ar}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(en,ru):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
-  return skillsCard()+`<div class="drills">
+  return listenCard()+skillsCard()+`<div class="drills">
    ${d("review","↻","A mix from everything you've learned, weakest first","Смесь из пройденного, сначала самое слабое","main")}
    ${d("vocab","كَلِمات","Match, read, find, spell: your weakest words","Соединить, прочитать, найти, написать: самые слабые слова")}
    ${d("ear","صَيف · سَيف",na?"Sound pairs, heavy letters, look-alikes, with audio":"Sound pairs, heavy letters, look-alikes. Even better with recordings",na?"Звуковые пары, тяжёлые буквы, похожие буквы, со звуком":"Звуковые пары, тяжёлые буквы, похожие буквы. С записями ещё лучше")}
@@ -3130,11 +3531,12 @@ const TABS=["path","practice","letters","roots","manage"];
 function render(){
   renderStats();renderFoot();
   const v=$("#view");
-  if(Q){v.innerHTML=Q.i>=Q.qs.length?(finishQuiz(),renderStats(),renderEnd()):renderQuiz();return}
-  const map={path:()=>UI.step?renderStep():renderPath(),practice:renderPractice,letters:renderLetters,roots:renderRoots,manage:renderManage};
+  if(Q){v.innerHTML=Q.i>=Q.qs.length?(finishQuiz(),renderStats(),renderEnd()):renderQuiz();apUI();return}
+  const map={path:()=>UI.step?renderStep():renderPath(),practice:()=>UI.listen==="play"&&AP.sess?vListenPlay():UI.listen?vListen():renderPractice(),letters:renderLetters,roots:renderRoots,manage:renderManage};
   v.innerHTML=(map[S.tab]||renderPath)();
+  apShown=-1;apUI();
 }
-function go(tab){if(tab!==S.tab)MSG={};S.tab=tab;UI.step=null;if(Q){Q=null}save();render();window.scrollTo(0,0);if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}
+function go(tab){if(tab!==S.tab)MSG={};S.tab=tab;UI.step=null;UI.listen=null;if(Q){Q=null}save();render();window.scrollTo(0,0);if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}
 function openStep(id){UI.step=id;S.tab="path";Q=null;history.pushState({s:1},"");render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".sheet-bg"))return closeSheet();
@@ -3154,6 +3556,10 @@ document.addEventListener("click",e=>{
   if(d.wkstep){const id=d.wkstep;closeSheet();if(Q)Q=null;return setTimeout(()=>openStep(id),60)}
   if(d.split!==undefined){const sp=t.nextElementSibling;if(sp){sp.hidden=!sp.hidden;t.setAttribute("aria-pressed",String(!sp.hidden))}return}
   if(d.tr!==undefined){const s=document.createElement("span");s.className="trs";s.textContent=d.tr;t.replaceWith(s);return}
+  if(d.ap)return apAct(d.ap);
+  if(d.lsn)return lsnStart(d.lsn);
+  if(d.listen){if(d.listen==="close"){UI.listen=null;render();window.scrollTo(0,0);return}return openListen(d.listen)}
+  if(d.au){const [k,v]=d.au.split(":");S.au=Object.assign({},S.au||{},{[k]:k==="reps"?+v:v});save();return render()}
   if(Q){
     if(d.kb!==undefined){if(!Q.answered)typedSet((Q.typed||"")+d.kb);return}
     if(d.kbsp!==undefined){if(!Q.answered)typedSet((Q.typed||"")+" ");return}
@@ -3194,7 +3600,7 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "){e.preventDefault();return typedSet((Q.typed||"")+" ")}
   if(e.key&&e.key.length===1&&/[\u0621-\u064A]/.test(e.key)){e.preventDefault();typedSet((Q.typed||"")+e.key)}
 });
-window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(sheetOpen){if(WK.length>1&&$("#sheet .wkpage")){WK.pop();history.pushState({sheet:1},"");return wkRender()}return closeSheet(true)}if(Q){Q=null;return render()}if(UI.step){UI.step=null;return render()}});
+window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(sheetOpen){if(WK.length>1&&$("#sheet .wkpage")){WK.pop();history.pushState({sheet:1},"");return wkRender()}return closeSheet(true)}if(Q){Q=null;return render()}if(UI.listen){UI.listen=UI.listen==="play"?"menu":null;return render()}if(UI.step){UI.step=null;return render()}});
 
 /* ================= boot ================= */
 (function boot(){

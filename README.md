@@ -6,6 +6,8 @@ A small installable web app for learning Arabic through roots and patterns: lett
 - `course.js` — the lessons (letters, steps, words, phrases, patterns, easy-reading texts, fun facts), and `combo`: tables the app crosses to build new sentences only from words and grammar already learned (verbs × people × things and places, adjectives, where-questions, not, yes/no questions, time words), plus replies and everyday situations
 - Wiki (the Wiki tab, or tap any Arabic word anywhere): pages for every word, phrase, root, pattern, letter, topic and grammar point, all linked, with fun facts on culture, history, faith and language parallels, and root × pattern tables: pick a root and see it in every pattern it really takes, with past and present for each person. Reading it never changes progress
 - Skills and benchmarks (Practice tab): accuracy on the last 40 answers for every skill, every principle in the wiki and every topic of the path, against a research-based line (about 85%). Tap a row to open its page, read it, see what's worth another look, and drill just that
+- Listen and repeat (Practice tab): hands-free with headphones. Your recordings play in order with a pause after each one to say it aloud; texts and dialogues whole, then line by line, then whole again; Saudi next to Standard. It keeps playing with the screen locked, and it never checks you or changes progress. Only recorded items play
+- `tools/check.mjs` — checks that every script parses and the course keys hold together (runs on GitHub for every push)
 - `record.html` — a page for a native speaker to record pronunciations (`record.html?speaker=2` for a second voice)
 - `sw.js`, `manifest.webmanifest`, `icons/` — offline support and app install
 - `fonts/` — self-hosted fonts
