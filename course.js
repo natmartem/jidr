@@ -986,7 +986,11 @@ grammar: [
  ["nominal","No “is” in the present","Без «есть» в настоящем","s01 s04 r01","“The house big” is a whole sentence: البَيتُ كَبير. Like Russian «Дом большой», Arabic needs no “is” in the present. The same goes for where something is: أُمّي في البَيت, «Мама дома».","«Дом большой» — это целое предложение: البَيتُ كَبير. Как и в русском, в арабском настоящем времени не нужен глагол «быть». То же с местом: أُمّي في البَيت — «Мама дома».","البَيتُ كَبير وَجَميل.|أَنا في البَيت|هٰذا جَميل","#adj","G:gender G:questions"],
  ["gender","Masculine, feminine and ة","Мужской, женский род и ة","s04 s16 s23","Words that end in ة are almost always feminine. Adjectives copy the noun: القَهوةُ حارّة, الشّايُ حارّ. People take ة too: طالِب → طالِبة, سَعيد → سَعيدة. Arabic gender doesn't always match Russian: ماء, water, is masculine.","Слова на ة почти всегда женского рода. Прилагательное повторяет род существительного: القَهوةُ حارّة, الشّايُ حارّ. У людей тоже: طالِب → طالِبة, سَعيد → سَعيدة. Род в арабском не всегда совпадает с русским: ماء, вода, — мужского рода.","قَهوة|طالِبة|سَعيد|القَهوةُ حارّة.","#adj","G:nominal L:ة"],
  ["present","I, you, he, we: the present","Я, ты, он, мы: настоящее время","s10 s11 s22","The first letter says who: أَ I, تَ you (to a man, and also she), يَ he, نَ we. Russian marks the person at the end (пишу, пишешь), Arabic at the start (أَكتُبُ، تَكتُبُ). Verbs that start with أُ keep the u in every person: أُحِبُّ، تُحِبُّ.","Первая буква говорит, кто: أَ я, تَ ты (мужчине, а также «она»), يَ он, نَ мы. Русский отмечает лицо в конце (пишу, пишешь), арабский — в начале (أَكتُبُ، تَكتُبُ). Глаголы на أُ сохраняют у во всех лицах: أُحِبُّ، تُحِبُّ.","أَكتُبُ|تَكتُبُ|يَكتُبُ|نَكتُبُ","#you","G:verbforms G:questions"],
- ["questions","No, not and questions","Нет, не и вопросы","s01 s02 s04 s18","لا means “no”, and before a present verb it means “not”: لا أَفهَم. هَل at the start turns a statement into a yes/no question. Question words come first: مَن who, ما and ماذا what, أَينَ where, كَيفَ how, كَم how many, بِكَم how much.","لا значит «нет», а перед глаголом в настоящем — «не»: لا أَفهَم. هَل в начале превращает утверждение в вопрос «да или нет». Вопросительные слова стоят первыми: مَن кто, ما и ماذا что, أَينَ где, كَيفَ как, كَم сколько, بِكَم почём.","لا أَفهَم|هَل هُوَ بَعيد؟|ماذا تُريد؟|أَينَ المَحَطّة؟","#q","G:present G:nominal"],
+ ["questions","No, not and yes/no questions","Нет, не и вопросы «да или нет»","s01 s18","لا means “no”, and before a present verb it means “not”: لا أَفهَم. هَل at the start turns a statement into a yes/no question: هَل هُوَ بَعيد؟ is “is it far?”. Russian does the same job with ли: далеко ли?","لا значит «нет», а перед глаголом в настоящем — «не»: لا أَفهَم. هَل в начале превращает утверждение в вопрос «да или нет»: هَل هُوَ بَعيد؟ — «далеко ли?». Ту же работу в русском делает «ли».","لا أَفهَم|هَل هُوَ بَعيد؟","","G:qwords G:present G:nominal"],
+ ["qwords","Question words","Вопросительные слова","s01 s02 s04 s07","Question words come first, as in English and Russian: مَن who, ما and ماذا what, أَينَ where, كَيفَ how, كَم how many, بِكَم how much (the price). ما stands before a noun and ماذا before a verb: ما اسمُكَ؟ but ماذا تُريد؟ Saudi speech has its own set: وِش what, وين where, so ماذا تُريد؟ becomes وِش تَبغى؟","Вопросительные слова стоят первыми, как в русском: مَن кто, ما и ماذا что, أَينَ где, كَيفَ как, كَم сколько, بِكَم почём. ما ставят перед существительным, ماذا — перед глаголом: ما اسمُكَ؟, но ماذا تُريد؟ В саудовской речи свой набор: وِش что, وين где, поэтому ماذا تُريد؟ становится وِش تَبغى؟","مَن|ما|ماذا|أَينَ|كَيفَ|كَم|ماذا تُريد؟|أَينَ المَحَطّة؟","#q","G:questions G:saudi"],
+ ["pronouns","I, you, he, she","Я, ты, он, она","s01 s04","أَنا I, أَنتَ you (to a man), أَنتِ you (to a woman), هُوَ he, هِيَ she. Arabic has two words for the one English “you”: the last vowel says who you speak to, a for a man, i for a woman. There is no “it”: a thing is هُوَ or هِيَ by its gender, just as Russian says он about стол and она about книга. With no “is” in the present, a pronoun and a word already make a sentence: أَنا طالِب, I'm a student.","أَنا я, أَنتَ ты (мужчине), أَنتِ ты (женщине), هُوَ он, هِيَ она. Вместо одного «ты» в арабском два: последняя гласная говорит, к кому обращаются, а — к мужчине, и — к женщине. Слова «оно» нет: вещь — это هُوَ или هِيَ по роду, как по-русски стол — он, книга — она. Без «есть» в настоящем местоимение и слово уже составляют предложение: أَنا طالِب — я студент.","أَنا|أَنتَ|أَنتِ|هُوَ|هِيَ","","G:nominal G:gender G:clitics"],
+ ["this","This and that: هٰذا, هٰذِهِ","Это, этот: هٰذا, هٰذِهِ","s07","هٰذا is “this” for a masculine word, هٰذِهِ for a feminine one: هٰذا كِتاب, هٰذِهِ سَيّارة. The small upright alif over ه is a long aa that is said but not written as a full letter. As in Russian, one word means both “this is” and “this”: هٰذا كِتاب is “this is a book”, and with الـ, هٰذا الكِتاب is “this book”.","هٰذا — «это, этот» для слова мужского рода, هٰذِهِ — для женского: هٰذا كِتاب, هٰذِهِ سَيّارة. Маленький вертикальный алиф над ه — долгое аа, которое произносится, но не пишется полной буквой. Как и в русском, одно слово значит и «это», и «этот»: هٰذا كِتاب — «это книга», а с الـ — هٰذا الكِتاب, «эта книга».","هٰذا|هٰذِهِ","","G:gender G:al G:nominal"],
+ ["prepositions","In, on, from, to, with","В, на, из, к, с","s02 s04 s12 r02","Prepositions come before the noun, as in English and Russian, and match Russian almost one to one: في in (в), عَلى on (на), مِن from (из, от), إِلى to (к, в куда), مَعَ with (с). As in Russian, the noun after them changes its ending (to -i), though everyday speech drops it. Two are so short they stick to the word: بِـ with, by and لِـ for. Watch مِن from and مَن who: the same letters, told apart only by the vowel.","Предлоги стоят перед существительным, как в русском, и почти один в один совпадают с русскими: في в, عَلى на, مِن из, от, إِلى к, в (куда), مَعَ с. Как и в русском, слово после предлога меняет окончание (на -и), хотя в разговорной речи оно отпадает. Два предлога настолько короткие, что прилипают к слову: بِـ с, при помощи и لِـ для. Не путайте مِن «из» и مَن «кто»: те же буквы, разница только в гласной.","في|عَلى|مِن|إِلى|مَعَ","","G:clitics G:al"],
  ["roots","Roots and patterns","Корни и шаблоны","s03 s16 s17 s21","Most Arabic words are a root of three consonants that carries the meaning (ك ت ب, write) poured into a pattern that says what kind of word it is (فاعِل the one who does it, مَفعَل the place). Know a root and a pattern, and you can guess words you have never seen.","Большинство арабских слов — это корень из трёх согласных, несущий смысл (ك ت ب, писать), вставленный в шаблон, который говорит, что это за слово (فاعِل — тот, кто делает, مَفعَل — место). Зная корень и шаблон, можно угадать слово, которого вы никогда не видели.","كاتِب|مَكتَب|مَكتوب|كِتاب","","Pt:dr Pt:pl Pt:dn G:verbforms G:plurals"],
  ["plurals","Plurals that change inside","Множественное число изнутри","s03 s18","Many plurals change the inside of the word instead of adding an ending, like English man → men, but far more often: كِتاب → كُتُب, طِفل → أَطفال. Grammarians call them broken plurals. Learn each one with its singular.","Многие формы множественного числа меняют слово изнутри, а не добавляют окончание, как английское man → men, только гораздо чаще: كِتاب → كُتُب, طِفل → أَطفال. Грамматисты называют их «ломаным» множественным. Учите каждое вместе с единственным числом.","كُتُب|أَطفال","","G:roots Pt:fu Pt:afl"],
  ["verbforms","Verb forms","Формы глагола","f01 f02","One root can make up to ten verbs, each a shape with its own shade of meaning. Doubling the middle letter (form II) is making someone do it; تَـ in front of that (form V) turns it back on yourself, like Russian -ся; اِستَـ (form X) is seeking or using.","Один корень может дать до десяти глаголов — каждая форма со своим оттенком. Удвоение средней буквы (II форма) — заставить кого-то делать; تَـ перед ней (V форма) возвращает действие на себя, как русское -ся; اِستَـ (X форма) — искать или использовать.","عَلَّمَ|تَعَلَّمَ|اِستَعمَلَ|تَكاتَبَ","","Pt:f2 Pt:f5 Pt:f10 G:present"],
@@ -1166,7 +1170,56 @@ nouns: {
  "جَدّ":["m","أَجداد","grandfathers, ancestors","деды, предки"], "جَدّة":["f","جَدّات","grandmothers","бабушки"], "طِفل":["m","أَطفال","children","дети"],
  "شارِع":["m","شَوارِع","streets","улицы"], "سَيّارة":["f","سَيّارات","cars","машины"], "باص":["m","باصات","buses","автобусы"],
  "قِطار":["m","قِطارات","trains","поезда"], "مَحَطّة":["f","مَحَطّات","stations","станции"], "تَمر":["m","","",""], "سُكَّر":["m","","",""],
- "رِسالة":["f","رَسائِل","letters, messages","письма, сообщения"]
+ "رِسالة":["f","رَسائِل","letters, messages","письма, сообщения"], "تُفّاح":["m","","",""], "بَيض":["m","","",""]
+},
+/* collective nouns: the plain word is the whole kind (apples, eggs, dates); ـة makes one of them. [one of them, EN, RU] */
+coll: {
+ "تُفّاح":["تُفّاحة","one apple","одно яблоко"], "بَيض":["بَيضة","one egg","одно яйцо"], "تَمر":["تَمرة","one date","один финик"]
+},
+/* person forms for present verbs the sentence builder doesn't use, so a tapped form (تَروح, تَشوفين) opens a full verb page.
+   Same shape as combo verbs: [it, I-you-he-we forms, EN, EN for he, RU forms]. Wiki only. */
+conj: [
+ ["أَفهَم",["أَفهَم","تَفهَم","يَفهَم","نَفهَم"],"understand","understands",["понимаю","понимаешь","понимает","понимаем"]],
+ ["أَروح",["أَروح","تَروح","يَروح","نَروح"],"go","goes",["иду","идёшь","идёт","идём"]],
+ ["أَجي",["أَجي","تَجي","يَجي","نَجي"],"come","comes",["прихожу","приходишь","приходит","приходим"]],
+ ["أَشوف",["أَشوف","تَشوف","يَشوف","نَشوف"],"see","sees",["вижу","видишь","видит","видим"]],
+ ["أَبغى",["أَبغى","تَبغى","يَبغى","نَبغى"],"want","wants",["хочу","хочешь","хочет","хотим"]],
+ ["أَبي",["أَبي","تَبي","يَبي","نَبي"],"want","wants",["хочу","хочешь","хочет","хотим"]]
+],
+/* words met only inside a set phrase: a wiki page with their meaning, not drilled on their own. [EN, RU] */
+gloss: {
+ "الخَير":["the good; صَباحُ الخَير is “morning of the good”","добро; صَباحُ الخَير — «утро добра»"],
+ "ناتاليا":["Natalia (a name)","Наталья (имя)"],
+ "كَريم":["Karim (a name; as a word, “generous”)","Карим (имя; как слово — «щедрый»)"],
+ "جَزيلاً":["abundantly: شُكراً جَزيلاً is “thanks abundantly”","обильно: شُكراً جَزيلاً — «обильное спасибо»"],
+ "سُؤال":["a question","вопрос"],
+ "السَّلام":["peace (with الـ, “the”)","мир (с الـ)"],
+ "السَّلامة":["safety: مَعَ السَّلامة is “with safety”, goodbye","безопасность: مَعَ السَّلامة — «с миром», до свидания"],
+ "لونَك":["your colour (Najdi): وِش لونَك is “what's your colour”, how are you","твой цвет (наджди): وِش لونَك — «какой твой цвет», как дела"],
+ "حَيّاك":["may He greet you: حَيّاك الله is “God greet you”, welcome","да приветствует тебя: حَيّاك الله — «Бог тебя приветствует», добро пожаловать"],
+ "الله":["God","Бог, Аллах"],
+ "لله":["to God, for God (لِـ + الله)","Богу (لِـ + الله)"],
+ "الحَمد":["praise: الحَمدُ لله is “praise be to God”, fine, thank God","хвала: الحَمدُ لله — «хвала Богу», слава Богу"],
+ "أَعرِف":["I know","я знаю"],
+ "السُّعودية":["Saudi Arabia","Саудовская Аравия"],
+ "اللِّقاء":["the meeting: إِلى اللِّقاء is “until the meeting”, see you","встреча: إِلى اللِّقاء — «до встречи»"],
+ "تاكسي":["taxi","такси"],
+ "الحِساب":["the bill","счёт"],
+ "سَمَحت":["you allowed: لَو سَمَحت is “if you'd allow”, please","ты позволил: لَو سَمَحت — «если позволишь», пожалуйста"],
+ "يِعطيك":["(may God) give you (Saudi)","(пусть Бог) даст тебе (саудовское)"],
+ "العافية":["good health, strength","здоровье, силы"],
+ "يِعافيك":["(may God) keep you well (Saudi)","(пусть Бог) даст тебе здоровья (саудовское)"],
+ "شِفتك":["I saw you (Saudi)","я тебя видел(а) (саудовское)"],
+ "تَعَلَّمت":["I learned","я выучил(а)"],
+ "أَرسَلت":["I sent","я отправил(а)"],
+ "عُمرُكَ":["your age (to a man): كَم عُمرُكَ is “how much is your age”","твой возраст (мужчине): كَم عُمرُكَ — «сколько тебе лет»"],
+ "بَأس":["harm: لا بَأس is “no harm”, no problem","вред: لا بَأس — «нет вреда», ничего страшного"],
+ "إِن":["if","если"],
+ "شاءَ":["willed: إِن شاءَ الله is “if God wills”","пожелал: إِن شاءَ الله — «если Бог пожелает»"],
+ "سَهلاً":["easily: أَهلاً وَسَهلاً is “family and easy ground”, welcome","легко: أَهلاً وَسَهلاً — «как дома, без хлопот», добро пожаловать"],
+ "أَبوكِ":["your father (to a woman): أَب with a long u before the ending","твой отец (женщине): أَب с долгим у перед окончанием"],
+ "اللَّيل":["the night","ночь"],
+ "تَعبانة":["tired (a woman)","уставшая"]
 },
 /* masculine ↔ feminine twins shown on each other's wiki page */
 gtwins: [["هٰذا","هٰذِهِ"],["أَنتَ","أَنتِ"],["هُوَ","هِيَ"],["طالِب","طالِبة"],["زَوج","زَوجة"],["جَدّ","جَدّة"]],
