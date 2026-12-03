@@ -53,6 +53,11 @@ if (C) {
     (t.lines || []).forEach((l, j) => { if (!l[0] || !l[2]) err(`${where} line ${j + 1}`, "needs Arabic and English"); arabic.add(l[0]); });
   });
   (C.dia || []).forEach((d, i) => { if (!arabic.has(d[0])) err(`Saudi pair ${i + 1} (${d[0]})`, "the Saudi side is not a word, phrase or text line of the course"); });
+  /* wiki data keyed by course words: nouns (gender, plural), masculine/feminine twins, same-meaning notes */
+  const words = new Set(); (C.steps || []).forEach(s => (s.words || []).forEach(w => words.add(w[0])));
+  Object.entries(C.nouns || {}).forEach(([k, v]) => { if (!words.has(k)) err(`nouns “${k}”`, "is not a course word"); if (!Array.isArray(v) || !["m", "f", "mf"].includes(v[0]) || v.length < 4) err(`nouns “${k}”`, "needs [m|f|mf, plural, EN, RU]"); });
+  (C.gtwins || []).forEach((p, i) => p.forEach(k => { if (!words.has(k)) err(`gender twin ${i + 1} (${k})`, "is not a course word"); }));
+  (C.syn || []).forEach((p, i) => { [p[0], p[1]].forEach(k => { if (!words.has(k)) err(`same-meaning note ${i + 1} (${k})`, "is not a course word"); }); if (!p[2] || !p[3]) err(`same-meaning note ${i + 1}`, "needs English and Russian"); });
 }
 
 if (errors.length) {
