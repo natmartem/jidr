@@ -133,7 +133,7 @@ async function session(width, lang, stepsDone) {
   await page.reload({ waitUntil: "load" });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   const go = js => page.evaluate(js);
-  for (const tab of ["path", "practice", "letters", "roots", "manage"]) {
+  for (const tab of ["path", "roots", "practice", "manage"]) {
     await go(`(()=>{if(sheetOpen)closeSheet();Q=null;go(${JSON.stringify(tab)})})()`);
     await scan(page, `${label} · tab ${tab}`);
   }
@@ -171,8 +171,9 @@ async function session(width, lang, stepsDone) {
     Object.keys(ITEMS).forEach(x=>{if(/^(W|P|T|L):/.test(x))k.push(x)});
     Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r)).forEach(r=>k.push("R:"+r));
     Object.keys(C.pats).forEach(p=>k.push("Pt:"+p));
-    Object.keys(C.forms||{}).forEach(r=>{k.push("X:"+r)});
-    WG().forEach(g=>k.push("G:"+g.id));STEPS.forEach(s=>k.push("S:"+s.id));SKILLS.forEach(s=>k.push("K:"+s[0]));
+    Object.keys(C.forms||{}).forEach(r=>{k.push("R:"+r+":f2")});
+    WG().forEach(g=>k.push("G:"+g.id));FAM.forEach(f=>k.push("H:"+f.id));STEPS.filter(s=>famOfStep(s)==="vocab").forEach(s=>k.push("Th:"+s.id));
+    Object.keys(GLOSSM).forEach(g=>k.push("t:"+GLOSSM[g].ar));
     PHRASES.slice(0,40).forEach(p=>p.parts.forEach(a=>k.push("t:"+a)));
     LET.forEach(l=>k.push("t:"+l.c));
     return [...new Set(k)];

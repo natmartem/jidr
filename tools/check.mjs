@@ -57,6 +57,14 @@ if (C) {
   const words = new Set(); (C.steps || []).forEach(s => (s.words || []).forEach(w => words.add(w[0])));
   Object.entries(C.nouns || {}).forEach(([k, v]) => { if (!words.has(k)) err(`nouns “${k}”`, "is not a course word"); if (!Array.isArray(v) || !["m", "f", "mf"].includes(v[0]) || v.length < 4) err(`nouns “${k}”`, "needs [m|f|mf, plural, EN, RU]"); });
   (C.gtwins || []).forEach((p, i) => p.forEach(k => { if (!words.has(k)) err(`gender twin ${i + 1} (${k})`, "is not a course word"); }));
+  /* 3.15: collective nouns, wiki-only person tables, words met only inside phrases, and every concept's examples */
+  Object.entries(C.coll || {}).forEach(([k, v]) => { if (!words.has(k)) err(`coll “${k}”`, "is not a course word"); if (!Array.isArray(v) || !v[0] || !v[1] || !v[2]) err(`coll “${k}”`, "needs [one of them, EN, RU]"); });
+  (C.conj || []).forEach((r, i) => { if (!words.has(r[0])) err(`conj ${i + 1} (${r[0]})`, "is not a course word"); if (!Array.isArray(r[1]) || r[1].length !== 4 || !Array.isArray(r[4]) || r[4].length !== 4) err(`conj ${i + 1}`, "needs four forms and four Russian forms"); });
+  Object.entries(C.gloss || {}).forEach(([k, v]) => { if (!Array.isArray(v) || !v[0] || !v[1]) err(`gloss “${k}”`, "needs [EN, RU]"); });
+  const gids = new Set();
+  ((C.wiki && C.wiki.grammar) || []).forEach(g => { if (gids.has(g[0])) err(`concept ${g[0]}`, "duplicate id"); gids.add(g[0]);
+    g[6].split("|").filter(Boolean).forEach(a => { if (!arabic.has(a)) err(`concept ${g[0]}`, `example “${a}” is not a word or phrase of the course`); });
+    g[3].split(" ").filter(Boolean).forEach(id => { if (!ids.has(id)) err(`concept ${g[0]}`, `taught in “${id}”, which is not a step id`); }); });
   (C.syn || []).forEach((p, i) => { [p[0], p[1]].forEach(k => { if (!words.has(k)) err(`same-meaning note ${i + 1} (${k})`, "is not a course word"); }); if (!p[2] || !p[3]) err(`same-meaning note ${i + 1}`, "needs English and Russian"); });
 }
 
