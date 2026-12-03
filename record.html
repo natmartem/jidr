@@ -100,6 +100,10 @@ const FILE=SP===1?"jidr-audio.json":`jidr-audio-${SP}.json`;
 const SECTIONS=[{t:"Letter sounds",items:C.letters.map(l=>({key:"L:"+l[0],ar:l[0],say:l[8],tr:l[2],en:l[1]}))}];
 C.steps.forEach((s,i)=>{const items=(s.words||[]).map(w=>({key:"W:"+w[0],ar:w[0],tr:w[1],en:w[2]})).concat((s.phrases||[]).map(p=>({key:"P:"+p[0],ar:p[0],tr:p[1],en:p[2],ph:1})));
   if(items.length)SECTIONS.push({t:"Step "+(i+1)+" · "+s.t[0],items,rec:s.rec||""})});
+/* the Standard side of the Saudi ↔ Standard pairs, where it is not already a course word or phrase (آتي, أَرى, هُناكَ…), so the app can play both sides */
+{const have=new Set(SECTIONS.flatMap(x=>x.items.map(i=>i.ar))),seen=new Set(),items=[];
+ (C.dia||[]).forEach(d=>{const a=d[1];if(have.has(a)||seen.has(a))return;seen.add(a);items.push({key:(/\s/.test(a)?"P:":"W:")+a,ar:a,tr:"",en:d[2],ph:/\s/.test(a)?1:0})});
+ if(items.length)SECTIONS.push({t:"Saudi & Standard · the Standard forms",items,rec:"Standard Arabic (fuṣḥā), as a news reader would say it: clear and unhurried. These sit next to the Saudi words in the app."})}
 (C.texts||[]).forEach(t=>SECTIONS.push({t:"Reading · "+t.t[0],items:t.lines.map(l=>({key:"T:"+l[0],ar:l[0],tr:l[1],en:l[2],ph:1})),rec:(t.spoken?"Saudi dialect. ":"")+"A short text: read each line naturally, as if telling it to a friend."}));
 const ALL=SECTIONS.flatMap(s=>s.items);
 /* ---- storage (IndexedDB on this phone) ---- */
