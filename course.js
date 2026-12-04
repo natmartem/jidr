@@ -138,7 +138,7 @@ steps: [
    ["لا","lā","no","нет","",""],
    ["وَ","wa","and","и","",""],
    ["مَن","man","who?","кто?","",""],
-   ["ما","mā","what?","что?","",""],
+   ["ما","mā","what? (before a noun)","что? (перед существительным)","",""],
    ["كَم","kam","how many?","сколько?","",""],
    ["مِن","min","from","из, от","",""],
    ["أُمّ","umm","mother","мать","",""],
@@ -228,7 +228,7 @@ steps: [
   words:[
    ["هٰذا","hādhā","this (m)","это (м.)","",""],
    ["هٰذِهِ","hādhihi","this (f)","это (ж.)","",""],
-   ["ماذا","mādhā","what?","что?","",""],
+   ["ماذا","mādhā","what? (before a verb)","что? (перед глаголом)","",""],
    ["أُريد","urīd","I want","я хочу","",""],
    ["رَجُل","rajul","man","мужчина","رجل",""],
    ["وَلَد","walad","boy","мальчик","ولد",""],
@@ -488,19 +488,26 @@ steps: [
 { id:"s15", kind:"theme",
   t:["Time","Время"],
   en:"Words for when. Tanwīn ً at the end (-an) often turns a noun into “in the …”: صَباحاً = in the morning.",
+  /* all the time words in one table, with the ones met in earlier steps: [group EN, group RU, words]. Every word must be a course word. */
+  recap:[["Parts of the day","Части дня","صَباح صَباحاً ظُهر مَساء مَساءً لَيل لَيلة"],
+   ["Days","Дни","أَمس اليَوم غَداً"],
+   ["Now","Сейчас","الآن"],
+   ["How long","Сколько времени","وَقت دَقيقة ساعة يَوم أُسبوع شَهر سَنة"]],
   ru:"Слова про «когда». Танвин ً в конце (-ан) часто превращает существительное в «…ом»: صَباحاً = утром.",
   words:[
    ["الآن","al-āna","now","сейчас","",""],
    ["أَمس","ams","yesterday","вчера","",""],
    ["دَقيقة","daqīqa","minute","минута","",""],
-   ["لَيلة","layla","night","ночь","",""],
+   ["لَيل","layl","night, night-time","ночь (время суток)","",""],
+   ["لَيلة","layla","a night","ночь (одна)","",""],
    ["أُسبوع","usbūʿ","week","неделя","",""],
    ["شَهر","shahr","month","месяц","شهر",""],
    ["سَنة","sana","year","год","",""],
-   ["صَباحاً","ṣabāḥan","in the morning","утром","صبح",""]],
+   ["صَباحاً","ṣabāḥan","in the morning","утром","صبح",""],
+   ["مَساءً","masāʾan","in the evening","вечером","",""]],
   phrases:[
    ["كَمِ السّاعة؟","kami s-sāʿa?","What time is it?","Который час?"],
-   ["إِلى اللِّقاء","ilā l-liqāʾ","See you, goodbye","До встречи"]]},
+   ["عِندي وَقت اليَوم","ʿindī waqt al-yawm","I have time today","Сегодня у меня есть время"]]},
 
 { id:"s16", kind:"pattern", pat:"dr",
   t:["Who does it: فاعِل","Кто делает: فاعِل"],
@@ -752,6 +759,7 @@ steps: [
    ["مِن فَضلِكَ","min faḍlika","Please (to a man)","Пожалуйста (мужчине)"],
    ["لا بَأس","lā baʾs","No problem","Ничего страшного"],
    ["مَعَ السَّلامة","maʿa s-salāma","Goodbye","До свидания"],
+   ["إِلى اللِّقاء","ilā l-liqāʾ","See you, goodbye","До встречи"],
    ["أَهلاً وَسَهلاً","ahlan wa-sahlan","Welcome","Добро пожаловать"],
    ["إِن شاءَ الله","in shāʾa llāh","God willing; hopefully","Если Бог даст; надеюсь"]]}
 ],
@@ -973,7 +981,7 @@ facts: [
  ["s05","history","Hammam (حَمّام), the steam bath, kept its Arabic name in Turkish and Russian: хамам. In everyday Arabic حَمّام is simply the bathroom.","Хаммам (حَمّام), паровая баня, сохранил арабское имя в турецком и русском: «хамам». В обычном арабском حَمّام — просто ванная или туалет.","W:حَمّام"],
  ["s24","history","The digits Europe uses came from India through Arabic books, so they're called Arabic numerals. Arabs call them Indian numerals, and in the Gulf write ١ ٢ ٣.","Цифры, которыми пользуется Европа, пришли из Индии через арабские книги, поэтому их зовут арабскими. Сами арабы называют их индийскими, а в Заливе пишут ١ ٢ ٣.","G:numbers W:واحِد"],
  ["s04","structure","قَلب (heart) comes from a root meaning “to turn over”. Classical writers said the heart is named for how often it changes.","قَلب (сердце) — от корня со значением «переворачивать». Классические авторы говорили, что сердце названо так за то, как часто оно меняется.","W:قَلب R:قلب"],
- ["s12","structure","At the very end of a word, ا is sometimes written as ي without its dots: ى, “shortened alif” (alif maqsura). It is read as a long a, never as ee: عَلى on, إِلى to, Saudi أَبغى I want. So the dots decide: ي with dots is y or ee, ى without dots is a. Careful: in Egypt, and in casual typing, people often drop the dots on a final ي too, so في can turn up as فى. Jidr always writes the dots where they belong.","В самом конце слова ا иногда пишется как ي без точек: ى, «укороченный алиф» (алиф максура). Читается как долгое «а», а не «и»: عَلى «на», إِلى «к», саудовское أَبغى «хочу». Решают точки: ي с точками — «й» или «и», ى без точек — «а». Осторожно: в Египте и в небрежном наборе точки под конечным ي часто опускают, и في может встретиться как فى. В Jidr точки всегда стоят там, где нужны.","L:ا L:ي W:عَلى W:إِلى W:أَبغى"]
+ ["s12","structure","At the very end of a word, ا is sometimes written as ي without its dots: ى, “shortened alif” (alif maqsura). It is read as a long a, never as ee: عَلى on, إِلى to, Saudi أَبغى I want. So the dots decide: ي with dots is y or ee, ى without dots is a. Careful: in Egypt, and in casual typing, people often drop the dots on a final ي too, so في can turn up as فى. Jidr always writes the dots where they belong.","В самом конце слова ا иногда пишется как ي без точек: ى, «укороченный алиф» (алиф максура). Читается как долгое «а», а не «и»: عَلى «на», إِلى «к», саудовское أَبغى «хочу». Решают точки: ي с точками — «й» или «и», ى без точек — «а». Осторожно: в Египте и в небрежном наборе точки под конечным ي часто опускают, и في может встретиться как فى. В Jidr точки всегда стоят там, где нужны.","L:ا W:عَلى W:إِلى W:أَبغى"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -1219,7 +1227,6 @@ gloss: {
  "شاءَ":["willed: إِن شاءَ الله is “if God wills”","пожелал: إِن شاءَ الله — «если Бог пожелает»"],
  "سَهلاً":["easily: أَهلاً وَسَهلاً is “family and easy ground”, welcome","легко: أَهلاً وَسَهلاً — «как дома, без хлопот», добро пожаловать"],
  "أَبوكِ":["your father (to a woman): أَب with a long u before the ending","твой отец (женщине): أَب с долгим у перед окончанием"],
- "اللَّيل":["the night","ночь"],
  "تَعبانة":["tired (a woman)","уставшая"]
 },
 /* masculine ↔ feminine twins shown on each other's wiki page */
