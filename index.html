@@ -673,7 +673,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.18.2",STATE_VER=2;
+const APP_VERSION="3.18.3",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1236,7 +1236,9 @@ function renderStep(){
    <details><summary>${bi("Sentence by sentence","По предложениям")}</summary><div class="wl">${st.P.map(readRow).join("")}</div></details></section>`;
   if(recapOf(st).length)h+=`<section class="card"><h2>${bi("All the words, in one table","Все слова в одной таблице")}</h2><p class="lead">${recapLead(1)}</p>${recapTable(st)}</section>`;
   else if(restW.length)h+=`<section class="card"><h2>${bi("Words","Слова")} <small>· ${restW.length}</small></h2><div class="wl">${groupWords(restW).map(w=>wordRow(w)).join("")}</div></section>`;
-  if(st.P.length&&st.kind!=="story")h+=`<section class="card"><h2>${bi("Phrases","Фразы")} <small>· ${st.P.length}</small></h2><div class="wl">${st.P.map(readRow).join("")}</div></section>`;
+  /* a phrase already in the recap table (greetings by the time of day) is not listed again */
+  const inRc=new Set(recapOf(st).flatMap(g=>g.its)),PL=st.P.filter(p=>!inRc.has(p));
+  if(PL.length&&st.kind!=="story")h+=`<section class="card"><h2>${bi("Phrases","Фразы")} <small>· ${PL.length}</small></h2><div class="wl">${PL.map(readRow).join("")}</div></section>`;
   /* words met only inside this step's phrases (لا أَعرِفُ brings أَعرِفُ): listed here too, so every word a drill shows is in a word list */
   {const seen=new Set(),ex=[];st.P.forEach(p=>p.parts.forEach(a=>{const a0=a.replace(/[؟،.!?,:]/g,""),k=bareW(a0);if(!a0||seen.has(k))return;seen.add(k);
      if(ITEMS["W:"+a0])return;const pe=peelTok(a0);if(pe&&(pe.w||pe.v))return;const pp=ppOf(a0),gl=pp?{en:pp[2],ru:pp[3]}:glossOf(a0);if(gl)ex.push([a0,gl])}));
@@ -2617,7 +2619,8 @@ function wkHubPage(id){
 /* a theme (Th:stepid): one word field as a table, its phrases, and how practice is going */
 /* a theme step's recap: all its words with the ones from earlier steps, in groups (Time: parts of the day, days, now, how long).
    Root letters amber; the -an ending ـاً that makes “in the …” pink, the mark included (drawn twice, like cjCell); Saudi twin in its own column. */
-const recapOf=st=>(st.recap||[]).map(g=>({t:[g[0],g[1]],its:g[2].split(" ").map(a=>ITEMS["W:"+a]).filter(Boolean)})).filter(g=>g.its.length);
+/* a group of whole phrases is written with | between them (greetings by the time of day) */
+const recapOf=st=>(st.recap||[]).map(g=>({t:[g[0],g[1]],its:g[2].includes("|")?g[2].split("|").map(a=>ITEMS["P:"+a]).filter(Boolean):g[2].split(" ").map(a=>ITEMS["W:"+a]).filter(Boolean)})).filter(g=>g.its.length);
 function anW(ar,root){
   const cs=clusters(ar),i=cs.findIndex(c=>c.includes("\u064B"));
   if(i<0)return `<span class="ar">${hlx(ar,root)}</span>`;
@@ -2641,14 +2644,15 @@ function recapTable(st){
   const gs=recapOf(st);if(!gs.length)return "";
   const saOf=w=>DIA.find(d=>d.mi===w);
   return htab([bi("Word","Слово"),bi("Meaning","Значение"),`🇸🇦 ${bi("Saudi","Саудовский")}`],gs.flatMap(g=>[`<tr class="grp"><th colspan="3">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{const d=saOf(w);
-    return `<tr><td><div class="sacell">${wkB(w.key,anW(w.ar,w.root),"wk")}${spk(w.key)}</div></td><td>${bi(esc(w.en),esc(w.ru))}</td><td>${d?`<div class="sacell">${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span>`,"wk")}${spk(d.it.key)}</div>`:""}</td></tr>`}))),"rc");
+    return `<tr><td><div class="sacell">${wkB(w.key,anW(w.ar,w.root||""),"wk")}${spk(w.key)}</div></td><td>${bi(esc(w.en),esc(w.ru))}</td><td>${d?`<div class="sacell">${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span>`,"wk")}${spk(d.it.key)}</div>`:""}</td></tr>`}))),"rc");
 }
 const recapLead=short=>short?bi("This step's words with the ones you met earlier. <span class=\"pm\">Pink</span>: the -an ending.","Слова этого шага и встреченные раньше. <span class=\"pm\">Розовым</span>: окончание -ан."):bi("This step's words with the ones you met earlier, all in one table. The <span class=\"pm\">pink</span> ending ـاً (-an) turns a noun into “in the …”: صَباح morning, صَباحاً in the morning.","Слова этого шага и встреченные раньше, в одной таблице. <span class=\"pm\">Розовое</span> окончание ـاً (-ан) превращает существительное в «…ом»: صَباح утро, صَباحاً утром.");
 function wkThemePage(st){
   let h=`<div class="wkhead"><span class="kind">${famIcon("vocab")} ${bi("Theme","Тема")}</span>${wkB("S:"+st.id,`${isDone(st)?"✓ ":""}${bi("step","шаг")} ${st.si+1} ›`,"pchip stag"+(isDone(st)?"":" later"))}</div><h2 class="wkt">${bi(esc(st.t[0]),esc(st.t[1]))}</h2>`;
   if(recapOf(st).length)h+=`<p class="lead">${recapLead()}</p>`+recapTable(st);
   else if(st.W.length)h+=htab([bi("Word","Слово"),bi("Meaning","Значение"),""],groupWords(st.W).map(w=>`<tr><td>${wkB(w.key,`<span class="ar">${hl(w.ar,w.root)}</span>`,"wk")}</td><td>${bi(esc(w.en),esc(w.ru))}${saFlag(w)}</td><td>${spk(w.key)}</td></tr>`));
-  if(st.P.length)h+=wkH(bi("Phrases","Фразы"),st.P.length)+`<div class="wl">${st.P.map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`;
+  {const inRc=new Set(recapOf(st).flatMap(g=>g.its)),PL=st.P.filter(p=>!inRc.has(p));
+   if(PL.length)h+=wkH(bi("Phrases","Фразы"),PL.length)+`<div class="wl">${PL.map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`}
   return h+practiceBlock("S:"+st.id);
 }
 /* a word met only inside a set phrase */
@@ -2858,7 +2862,8 @@ function buildStepQuiz(st){
      finding them in Arabic is trimmed first, then reading for meaning. */
   const W=st.W.filter(w=>!earOnly(w)),mt=[],mn=[],pr=[],tail=[];
   /* a recap table: the words met earlier join the matching, mixed in with the new ones */
-  {const MW=shuffle(uniq(W.concat(recapOf(st).flatMap(g=>g.its).filter(w=>learned(w)&&w.step!==st))));
+  const RP=shuffle(recapOf(st).flatMap(g=>g.its).filter(p=>p.type!=="W"&&learned(p)&&p.step!==st)).slice(0,2);
+  {const MW=shuffle(uniq(W.concat(recapOf(st).flatMap(g=>g.its).filter(w=>w.type==="W"&&learned(w)&&w.step!==st))));
    for(let i=0;i<MW.length;i+=4){const q=gW_match(MW.slice(i,i+4).length>=3?MW.slice(i,i+4):MW.slice(-4));if(q)mt.push(q)}}
   W.forEach(w=>{const q=gW_pic(w)||gW_mean(w);if(q)mn.push(q)});
   const rp=st.kind==="root"||st.kind==="pattern";
@@ -2871,7 +2876,8 @@ function buildStepQuiz(st){
     const ds=shuffle(DIA.filter(d=>d.it.step===st)),gs=shuffle(DIA_GENS);
     ds.slice(0,7).forEach((d,i)=>{const q=[gs[i%4],...gs].map(g=>g(d)).find(Boolean);if(q)tail.push(q)});
   }
-  ph.forEach(p=>{const q=(st.kind==="letters"?gP_mean(p):null)||gP_order(p)||gP_mean(p);if(q)tail.push(q)});
+  /* two-word phrases (greetings) are read for meaning: putting two tiles in order would be too obvious */
+  ph.concat(RP).forEach(p=>{const q=(st.kind==="letters"||p.parts.length<=2?gP_mean(p):null)||gP_order(p)||gP_mean(p);if(q)tail.push(q)});
   /* use it: this step's words in new sentences with everything learned before, a line for a real situation,
      and in root and pattern steps a word from later on to guess from its root and shape (not graded) */
   const use=st.kind==="spoken"?[]:useQs(st,st.kind==="letters"?2:3);

@@ -488,11 +488,13 @@ steps: [
 { id:"s15", kind:"theme",
   t:["Time","Время"],
   en:"Words for when. Tanwīn ً at the end (-an) often turns a noun into “in the …”: صَباحاً = in the morning.",
-  /* all the time words in one table, with the ones met in earlier steps: [group EN, group RU, words]. Every word must be a course word. */
+  /* all the time words in one table, with the ones met in earlier steps: [group EN, group RU, words]. Every word must be a course word.
+     A group of whole phrases lists them separated by | (course phrases from any step). */
   recap:[["Parts of the day","Части дня","صَباح صَباحاً ظُهر مَساء مَساءً لَيل لَيلة"],
    ["Days","Дни","أَمس اليَوم غَداً"],
    ["Now","Сейчас","الآن"],
-   ["How long","Сколько времени","وَقت دَقيقة ساعة يَوم أُسبوع شَهر سَنة"]],
+   ["How long","Сколько времени","وَقت دَقيقة ساعة يَوم أُسبوع شَهر سَنة"],
+   ["Greetings by the time of day","Приветствия по времени суток","صَباحُ الخَير|صَباحُ النّور|مَساءُ الخَير|مَساءُ النّور|تُصبِحُ عَلى خَير"]],
   ru:"Слова про «когда». Танвин ً в конце (-ан) часто превращает существительное в «…ом»: صَباحاً = утром.",
   words:[
    ["الآن","al-āna","now","сейчас","",""],
@@ -507,7 +509,10 @@ steps: [
    ["مَساءً","masāʾan","in the evening","вечером","مسو",""]],
   phrases:[
    ["كَمِ السّاعة؟","kami s-sāʿa?","What time is it?","Который час?"],
-   ["عِندي وَقت اليَوم","ʿindī waqt al-yawm","I have time today","Сегодня у меня есть время"]]},
+   ["عِندي وَقت اليَوم","ʿindī waqt al-yawm","I have time today","Сегодня у меня есть время"],
+   ["صَباحُ النّور","ṣabāḥu n-nūr","Good morning (the reply)","Доброе утро (ответ)"],
+   ["مَساءُ النّور","masāʾu n-nūr","Good evening (the reply)","Добрый вечер (ответ)"],
+   ["تُصبِحُ عَلى خَير","tuṣbiḥu ʿalā khayr","Good night","Спокойной ночи"]]},
 
 { id:"s16", kind:"pattern", pat:"dr",
   t:["Who does it: فاعِل","Кто делает: فاعِل"],
@@ -983,7 +988,8 @@ facts: [
  ["s04","structure","قَلب (heart) comes from a root meaning “to turn over”. Classical writers said the heart is named for how often it changes.","قَلب (сердце) — от корня со значением «переворачивать». Классические авторы говорили, что сердце названо так за то, как часто оно меняется.","W:قَلب R:قلب"],
  ["s12","structure","At the very end of a word, ا is sometimes written as ي without its dots: ى, “shortened alif” (alif maqsura). It is read as a long a, never as ee: عَلى on, إِلى to, Saudi أَبغى I want. So the dots decide: ي with dots is y or ee, ى without dots is a. Careful: in Egypt, and in casual typing, people often drop the dots on a final ي too, so في can turn up as فى. Jidr always writes the dots where they belong.","В самом конце слова ا иногда пишется как ي без точек: ى, «укороченный алиф» (алиф максура). Читается как долгое «а», а не «и»: عَلى «на», إِلى «к», саудовское أَبغى «хочу». Решают точки: ي с точками — «й» или «и», ى без точек — «а». Осторожно: в Египте и в небрежном наборе точки под конечным ي часто опускают, и في может встретиться как فى. В Jidr точки всегда стоят там, где нужны.","L:ا W:عَلى W:إِلى W:أَبغى"],
  ["s15","mnemonic","The name Layla (Leila, Лейла) is لَيلى, from the same word as لَيل night and لَيلة a night: a name for someone dark-haired, “of the night”. Majnun and Layla is the Arabic Romeo and Juliet.","Имя Лейла (لَيلى) от того же слова, что لَيل ночь и لَيلة одна ночь: «ночная», о темноволосой. «Лейли и Меджнун» — арабские Ромео и Джульетта.","W:لَيل W:لَيلة"],
- ["s15","mnemonic","أَمس yesterday looks like شَمس sun without its first letter. They're not related (أ م س and ش م س are different roots), but it's an easy hook: yesterday's sun is gone.","أَمس вчера похоже на شَمس солнце без первой буквы. Это не родственные слова (корни أ م س и ش م س разные), но зацепка удобная: вчерашнее солнце уже ушло.","W:أَمس W:شَمس"]
+ ["s15","mnemonic","أَمس yesterday looks like شَمس sun without its first letter. They're not related (أ م س and ش م س are different roots), but it's an easy hook: yesterday's sun is gone.","أَمس вчера похоже на شَمس солнце без первой буквы. Это не родственные слова (корни أ م س и ش م س разные), но зацепка удобная: вчерашнее солнце уже ушло.","W:أَمس W:شَمس"],
+ ["s15","culture","Arabic greetings answer with a little more. صَباحُ الخَير “morning of good” gets صَباحُ النّور “morning of light”; good night, تُصبِحُ عَلى خَير, is “may you wake up to good”, and the reply is وَأَنتَ مِن أَهلِهِ, “and you are one of its people”. In Riyadh you'll hear them just the same.","Арабские приветствия отвечают с прибавкой. На صَباحُ الخَير «утро добра» отвечают صَباحُ النّور «утро света»; спокойной ночи, تُصبِحُ عَلى خَير, — «проснись в добре», а в ответ: وَأَنتَ مِن أَهلِهِ, «и ты из его людей». В Эр-Рияде говорят так же.","W:صَباح W:مَساء W:لَيل W:لَيلة"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -1199,6 +1205,9 @@ conj: [
 ],
 /* words met only inside a set phrase: a wiki page with their meaning, not drilled on their own. [EN, RU] */
 gloss: {
+ "النّور":["the light; صَباحُ النّور, “morning of light”, is the answer to صَباحُ الخَير","свет; صَباحُ النّور, «утро света» — ответ на صَباحُ الخَير"],
+ "خَير":["good, goodness; تُصبِحُ عَلى خَير is “may you wake up to good”, good night","добро; تُصبِحُ عَلى خَير — «проснись в добре», спокойной ночи"],
+ "تُصبِحُ":["you wake up (to a man; to a woman تُصبِحينَ); in تُصبِحُ عَلى خَير, good night","ты просыпаешься (мужчине; женщине تُصبِحينَ); в تُصبِحُ عَلى خَير — спокойной ночи"],
  "الخَير":["the good; صَباحُ الخَير is “morning of the good”","добро; صَباحُ الخَير — «утро добра»"],
  "ناتاليا":["Natalia (a name)","Наталья (имя)"],
  "كَريم":["Karim (a name; as a word, “generous”)","Карим (имя; как слово — «щедрый»)"],
@@ -1493,6 +1502,9 @@ situ: [
  ["إِن شاءَ الله","A friend asks if you'll come tomorrow. You hope so","Друг спрашивает, придёте ли вы завтра. Вы надеетесь",""],
  ["صَباحُ الخَير","You meet a colleague at 8 in the morning","Вы встречаете коллегу в 8 утра","hi"],
  ["مَساءُ الخَير","You walk into a shop at 7 in the evening","Вы заходите в магазин в 7 вечера","hi"],
+ ["صَباحُ النّور","A colleague says صَباحُ الخَير to you. Answer the usual way","Коллега говорит вам صَباحُ الخَير. Ответьте, как принято","hi"],
+ ["مَساءُ النّور","The shopkeeper greets you with مَساءُ الخَير. Answer the usual way","Продавец здоровается: مَساءُ الخَير. Ответьте, как принято","hi"],
+ ["تُصبِحُ عَلى خَير","Your friend is off to bed","Друг идёт спать","bye"],
  ["السَّلامُ عَلَيكُم","You walk into a room full of people","Вы входите в комнату, где много людей","hi"],
  ["أَهلاً وَسَهلاً","A guest arrives at your door","К вам пришёл гость","hi"],
  ["أَينَ المَحَطّة؟","You're lost and need the train","Вы заблудились и ищете поезд",""],
