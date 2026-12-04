@@ -180,17 +180,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .patbig{font-size:46px;line-height:1.4;text-align:center}
 .sticky-cta{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .sticky-cta .btn.primary{box-shadow:0 6px 20px rgba(0,0,0,.18)}
-/* 3.18: a step page runs in three stages, Learn → Drill → Read. The drill button floats only while the Learn stage is on screen
-   (it is sticky inside .learn), so it never floats over the reading text and its own questions. */
-.learn{display:flex;flex-direction:column;gap:12px}
-.stages{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.stg{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 12px 3px 4px;font-size:13px;font-weight:500;text-decoration:none;color:var(--ink)}
-.stg-a{color:var(--mute);font-size:13px}
-.stn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:12px;font-weight:700;flex:none}
-.stg.ok .stn,.stage.ok .stn{background:var(--good-tint);color:var(--good)}
-.stage{display:flex;align-items:center;gap:8px;margin:8px 2px -2px;scroll-margin-top:120px}
-.stage b{font:700 15px/1.3 var(--f-display)}
-.stage small{margin-inline-start:auto;text-align:end}
+/* 3.18.1: a step page is Learn (the cards), then one Drill card, then Easy reading. No floating button, no stage map. */
 .btn .sub{display:block;font-size:12.5px;font-weight:400;opacity:.85;margin-top:1px}
 .qsrc{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center;margin:-4px 0 0}
 
@@ -682,7 +672,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.18.0",STATE_VER=2;
+const APP_VERSION="3.18.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1224,19 +1214,13 @@ function groupWords(ws){
 }
 function renderStep(){
   const st=STEPS.find(s=>s.id===UI.step);if(!st){UI.step=null;return renderPath()}
-  const done=isDone(st),tx=TEXTS.filter(t=>t.step===st),txRead=tx.length&&tx.every(t=>S.readT.includes(t.id));
-  /* the order of a step, shown once at the top and as a label over each stage:
-     1 Learn (see and hear the new things), 2 Drill (recall them; this marks the step done), 3 Read (a short text from known words, with its own questions).
-     Nothing is locked: each label can be tapped to jump there. */
-  const STG=[["learn","Learn","Учим",false],["drill","Drill","Тренируем",done]].concat(tx.length?[["read","Read","Читаем",txRead]]:[]);
-  const stg=(id,n)=>{const x=STG.find(s=>s[0]===id);return `<span class="stn">${x[3]?"✓":n}</span>`};
+  const done=isDone(st),tx=TEXTS.filter(t=>t.step===st);
+  /* order of a step: the learning cards, then the Drill card (it marks the step done), then Easy reading with its own questions.
+     The drill sits in the page between the two, never floating, so a drill and a text's questions are never on screen as twins. */
   let h=`<button type="button" class="back" data-back>← ${bi("Path","Путь")}</button>
   <section class="card"><span class="kind">${famIcon(famOfStep(st))} ${bi("Step","Шаг")} ${st.si+1} · ${kindLabel(st)}</span>
    <h2 style="font-size:19px">${bi(esc(st.t[0]),esc(st.t[1]))}</h2>
-   ${st.en?`<p class="lead bl">${bi(esc(st.en),esc(st.ru))}</p>`:""}
-   <nav class="stages" aria-label="${plain(bi("Steps of this lesson","Этапы урока"))}">${STG.map((x,i)=>`${i?`<span class="stg-a" aria-hidden="true">→</span>`:""}<a class="stg${x[3]?" ok":""}" href="#stage-${x[0]}" data-jump="stage-${x[0]}">${stg(x[0],i+1)}${bi(x[1],x[2])}</a>`).join("")}</nav></section>`;
-  /* ---- 1 Learn ---- */
-  h+=`<div class="learn"><div class="stage" id="stage-learn">${stg("learn",1)}<b>${bi("Learn","Учим")}</b><small>${bi("look, listen, tap for more","смотрите, слушайте, нажимайте")}</small></div>`;
+   ${st.en?`<p class="lead bl">${bi(esc(st.en),esc(st.ru))}</p>`:""}</section>`;
   if(st.si===0)h+=basicVowelCard();
   if(st.letters.length)h+=`<section class="card"><h2>${bi("Letters","Буквы")}</h2>${st.letters.map(l=>letterCard(l,false,st)).join("")}</section>`;
   h+=marksCard(st);
@@ -1259,13 +1243,12 @@ function renderStep(){
   h+=diaCard(st);
   /* memory tricks and parallels help the learning itself, so they close the Learn stage */
   const fs=factsOf(st);if(fs.length)h+=`<section class="card"><h2>${bi("Did you know","А вы знали")}</h2>${fs.map(factHtml).join("")}</section>`;
-  /* ---- 2 Drill: the button floats while Learn is on screen and comes to rest here ---- */
-  h+=`<div class="stage${done?" ok":""}" id="stage-drill">${stg("drill",2)}<b>${bi("Drill","Тренируем")}</b><small>${done?bi("done · repeat anytime","пройдено · можно повторить"):bi("this marks the step done","это завершает шаг")}</small></div>
-   <div class="sticky-cta"><button type="button" class="btn primary big" data-stepquiz="${st.id}">${done?bi("Drill this step again","Повторить тренировку"):bi("I'm ready: drill this step","Готово: тренировка шага")}<span class="sub">${bi("Questions on exactly what's above: meaning, sound, spelling","Вопросы ровно по тому, что выше: значение, звук, написание")}</span></button></div>
-   ${done?"":`<button type="button" class="btn link" data-skip="${st.id}" style="align-self:center">${bi("I already know this, skip","Я это знаю, пропустить")}</button>`}</div>`;
-  /* ---- 3 Read: a short text made of words known by now. Its questions check understanding; they don't mark the step. ---- */
-  if(tx.length)h+=`<div class="stage${txRead?" ok":""}" id="stage-read">${stg("read",3)}<b>${bi("Read","Читаем")}</b><small>${done?bi("a text from words you know","текст из знакомых слов"):bi("best after the drill","лучше после тренировки")}</small></div>
-   <section class="card"><h2>${bi("Easy reading","Лёгкое чтение")}</h2><p class="lead">${bi("Read it through first; tap a word if you're stuck. Then answer a few questions to check you understood it.","Сначала прочитайте целиком; если застряли, нажмите на слово. Потом ответьте на пару вопросов, чтобы проверить понимание.")}</p>${tx.map(t=>textCard(t,!done)).join("")}</section>`;
+  /* ---- Drill ---- */
+  h+=`<section class="card" id="stage-drill"><h2>${done?"✓ ":""}${bi("Drill this step","Тренировка шага")}</h2><p class="lead">${done?bi("Done. Repeat it whenever you like.","Пройдено. Можно повторить в любой момент."):bi("Questions on everything above: meaning, sound, spelling. Finishing it marks the step done.","Вопросы по всему, что выше: значение, звук, написание. Это завершает шаг.")}</p>
+   <button type="button" class="btn primary big" data-stepquiz="${st.id}">${done?bi("Drill again","Повторить"):bi("I'm ready: drill it","Готово: тренировка")}</button>
+   ${done?"":`<button type="button" class="btn link" data-skip="${st.id}" style="align-self:center">${bi("I already know this, skip","Я это знаю, пропустить")}</button>`}</section>`;
+  /* ---- Easy reading: after the drill. Its questions check understanding; they don't mark the step. ---- */
+  if(tx.length)h+=`<section class="card" id="stage-read"><h2>${bi("Easy reading","Лёгкое чтение")}</h2><p class="lead">${done?bi("A short text from words you know. Read it through, then answer a few questions about it.","Короткий текст из знакомых слов. Прочитайте целиком, потом ответьте на пару вопросов."):bi("Best after the drill: a short text from this step's words and earlier ones, with a few questions about it.","Лучше после тренировки: короткий текст из слов этого и прошлых шагов и пара вопросов к нему.")}</p>${tx.map(t=>textCard(t,!done)).join("")}</section>`;
   /* ---- extras, outside the order ---- */
   {const gs=WG().filter(g=>g.steps.includes(st.id)).map(g=>"G:"+g.id),more=[];if(st.root&&ROOTM[st.root])more.push("R:"+st.root);if(st.pat)more.push("Pt:"+st.pat);
    h+=`<section class="card"><h2>📖 ${bi("Go deeper","Подробнее")}</h2><p class="lead">${bi("Tap any Arabic word on this page, or follow a thread. Nothing here changes your progress.","Нажмите на любое арабское слово на этой странице или идите по ссылкам. Прогресс от этого не меняется.")}</p>${wkChips(gs.concat(more,st.kind==="theme"?["Th:"+st.id]:[],famById(famOfStep(st))&&famOfStep(st)!=="texts"?["H:"+famOfStep(st)]:[]))}</section>`}
@@ -2212,7 +2195,9 @@ function wkLabel(k){
 }
 const wkChips=keys=>keys.length?`<div class="row wkchips">${keys.map(k=>wkB(k,wkLabel(k)+" ›")).join("")}</div>`:"";
 const factHtml=f=>factCard(f)+wkChips(factLinks(f).filter(k=>!WK.length||k!==WK[WK.length-1]).slice(0,5));
-const stepTag=it=>!it||!it.step?"":wkB("S:"+it.step.id,learned(it)?`✓ ${bi("step","шаг")} ${it.step.si+1} ›`:`${bi("later · step","позже · шаг")} ${it.step.si+1} ›`,"pchip stag"+(learned(it)?"":" later"));
+/* ✓ learned · now (the step you're on, or one you've done but not yet drilled this item from) · later */
+const stepTag=it=>{if(!it||!it.step)return "";const L=learned(it),now=!L&&(it.step.si<=curIndex()||isDone(it.step));
+  return wkB("S:"+it.step.id,L?`✓ ${bi("step","шаг")} ${it.step.si+1} ›`:now?`${bi("now · step","сейчас · шаг")} ${it.step.si+1} ›`:`${bi("later · step","позже · шаг")} ${it.step.si+1} ›`,"pchip stag"+(L||now?"":" later"))};
 /* a line with its translation behind a tap, like readings */
 const wkLine=(ar,en,ru,key)=>`<div class="wr ph rd"><div class="w-ar ar" lang="ar">${wkText(ar)}</div><div class="w-i"><div class="row">${key?spk(key):""}<button type="button" class="trv" data-split>${bi("Translation","Перевод")}</button><span class="tlx" hidden>${bi(esc(en),esc(ru))}</span></div></div></div>`;
 const wkH=(t,n)=>`<h3 class="wkh">${t}${n!=null?` <small>· ${n}</small>`:""}</h3>`;
@@ -2337,8 +2322,9 @@ function wkWordPage(w,peel){
      <div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span><i>+</i>`).join("")}${own&&base.key?wkB(base.key,`<b class="ar">${hlx(base.ar,base.root)}</b><small>${bi(esc(sense1(base.en)),esc(sense1(base.ru)))} ›</small>`,"clb"):`<span><b class="ar">${hlx(base.ar,base.root)}</b><small>${bi(esc(sense1(base.en)),esc(sense1(base.ru)))}</small></span>`}${suf.map(p=>{const fk=p[0]==="ك"&&tok?(/كِ/.test(tok)?["ـكِ","your (to a woman)","твой (женщине)"]:["ـكَ","your (to a man)","твой (мужчине)"]):[p[1],p[2],p[3]];return `<i>+</i><span><b class="ar pm">${esc(fk[0])}</b><small>${bi(esc(fk[1]),esc(fk[2]))}</small></span>`}).join("")}</div>
      <div class="row" style="justify-content:center">${spk(own?w.key:base.key)}${splitBtn(tok)}</div>${genderLine(base)}`;
   }else{
-    h+=`<div class="wkbig ar" lang="ar">${hl(w.ar,w.root)}</div>
-     <p class="wkmean">${bi(esc(w.en),esc(w.ru))}</p><div class="row" style="justify-content:center">${spk(w.key)}${w.root?splitBtn(w.ar):""}</div>${genderLine(w)}`;
+    const an=/\u064B/.test(w.ar)&&!/\s/.test(w.ar);
+    h+=`<div class="wkbig ar" lang="ar">${an?anW(w.ar,w.root):hl(w.ar,w.root)}</div>
+     <p class="wkmean">${bi(esc(w.en),esc(w.ru))}</p><div class="row" style="justify-content:center">${spk(w.key)}${w.root?splitBtn(w.ar):""}</div>${genderLine(w)}${an?anNote(w):""}`;
     if(peel&&peel.person)h+=`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(peel.tok)}</span>: the same verb with ${({"ت":"تَـ “you” (or “she”)","ي":"يَـ “he”","ن":"نَـ “we”"})[peel.person]} in front.`,`Вы нажали <span class="ar">${esc(peel.tok)}</span>: тот же глагол с ${({"ت":"تَـ «ты» (или «она»)","ي":"يَـ «он»","ن":"نَـ «мы»"})[peel.person]} в начале.`)}</p>`+wkChips(["G:present"]);
   }
   if(tw&&tw.w)h+=`<div class="row wkchips" style="justify-content:center">${wkB(tw.w.key,`${tw.fem?bi("Feminine","Женский род"):bi("Masculine","Мужской род")}: <span class="ar">${esc(tw.w.ar)}</span> <small>${bi(esc(sense1(tw.w.en)),esc(sense1(tw.w.ru)))}</small> ›`)}</div>`;
@@ -2639,6 +2625,16 @@ function anW(ar,root){
     bot=cs.map((c,j)=>j>=i?`<span class="pm">${esc(c)}</span>`:esc(c)).join(""),
     top=hlR(cs.slice(0,alif).join("").replace(VMK,""),root)+(alif<cs.length?`<span class="pm">ا</span>`:"");
   return `<span class="ar vx an"><span class="vb" aria-hidden="true">${bot}</span><span class="vt">${top}</span></span>`;
+}
+/* a word ending in -an (ً): the noun it is made from, and the job of the ending. مَساء evening → مَساءً in the evening */
+function anNote(w){
+  const b=w.ar.replace(/\u064B/g,"").replace(/ا$/,""),bw=WORDS.find(x=>bareW(x.ar)===bareW(b)&&!/\u064B/.test(x.ar)),
+    bm=bw?[sense1(bw.en),sense1(bw.ru)]:w.root&&ROOTM[w.root]?[sense1(ROOTM[w.root][0]),sense1(ROOTM[w.root][1])]:null;
+  const base=bw?wkB(bw.key,`<span class="ar">${hlx(bw.ar,bw.root)}</span> <small>${bi(esc(bm[0]),esc(bm[1]))}</small> ›`,"pchip"):`<span class="ar">${hlx(b,w.root)}</span>${bm?` <small>${bi(esc(bm[0]),esc(bm[1]))}</small>`:""}`;
+  const more=WORDS.filter(x=>x!==w&&/\u064B/.test(x.ar)&&!/\s/.test(x.ar)).slice(0,6);
+  return `<p class="lead">${bi(`The <span class="pm">pink</span> ending -an <span class="ar">ـً</span> makes a noun say “when” or “how”, like Russian <i>вечер → вечером</i>. The same ending is in the words below.`,`<span class="pm">Розовое</span> окончание -ан <span class="ar">ـً</span> превращает существительное в слово «когда» или «как», как <i>вечер → вечером</i>. То же окончание — в словах ниже.`)}</p>
+   <div class="row wkchips" style="justify-content:center">${base} <span>→</span> <span class="ar">${anW(w.ar,w.root)}</span> <small>${bi(esc(sense1(w.en)),esc(sense1(w.ru)))}</small></div>
+   ${more.length?`<div class="row wkchips">${more.map(x=>wkB(x.key,`${anW(x.ar,x.root)} <small>${bi(esc(sense1(x.en)),esc(sense1(x.ru)))}</small>`,"pchip"+(learned(x)?"":" later"))).join("")}</div>`:""}`;
 }
 function recapTable(st){
   const gs=recapOf(st);if(!gs.length)return "";
@@ -4168,7 +4164,6 @@ function render(){
 }
 function go(tab){if(tab!==S.tab)MSG={};S.tab=tab;UI.step=null;UI.listen=null;if(Q){Q=null}save();render();window.scrollTo(0,0);if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}
 function jumpTo(id){const n=document.getElementById(id);if(n)n.scrollIntoView({block:"start",behavior:"smooth"})}
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-jump]");if(!a)return;e.preventDefault();jumpTo(a.dataset.jump)});
 function openStep(id){UI.step=id;S.tab="path";Q=null;history.pushState({s:1},"");render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".sheet-bg"))return closeSheet();

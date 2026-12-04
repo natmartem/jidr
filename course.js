@@ -92,7 +92,7 @@ roots: {
  "قلب":["heart, turn","сердце, переворачивать"], "فهم":["understand","понимать"], "حبب":["love","любить"], "حلب":["milk","доить"],
  "لحم":["meat","мясо"], "جمل":["beauty","красота"], "جبن":["cheese","сыр"], "أكل":["eat","есть"], "قلل":["little","мало"],
  "رجل":["man, foot","человек, нога"], "ولد":["give birth","рождать"], "جدد":["new","новый"], "كبر":["big","большой"],
- "برد":["cold","холод"], "خبز":["bread, bake","хлеб, печь"], "شكر":["thank","благодарить"], "صبح":["morning","утро"],
+ "برد":["cold","холод"], "خبز":["bread, bake","хлеб, печь"], "شكر":["thank","благодарить"], "صبح":["morning","утро"], "مسو":["evening","вечер"],
  "صدق":["truth, friend","правда, друг"], "كثر":["many","много"], "درس":["study","учиться"], "شرب":["drink","пить"],
  "عند":["at, with","у, при"], "طعم":["taste, food","вкус, еда"], "طلب":["ask, seek","просить, искать"], "عرب":["Arab","араб"],
  "عمل":["work","работать"], "صغر":["small","маленький"], "ظهر":["appear, noon","появляться, полдень"], "طيب":["good","хороший"],
@@ -504,7 +504,7 @@ steps: [
    ["شَهر","shahr","month","месяц","شهر",""],
    ["سَنة","sana","year","год","",""],
    ["صَباحاً","ṣabāḥan","in the morning","утром","صبح",""],
-   ["مَساءً","masāʾan","in the evening","вечером","",""]],
+   ["مَساءً","masāʾan","in the evening","вечером","مسو",""]],
   phrases:[
    ["كَمِ السّاعة؟","kami s-sāʿa?","What time is it?","Который час?"],
    ["عِندي وَقت اليَوم","ʿindī waqt al-yawm","I have time today","Сегодня у меня есть время"]]},
@@ -981,7 +981,9 @@ facts: [
  ["s05","history","Hammam (حَمّام), the steam bath, kept its Arabic name in Turkish and Russian: хамам. In everyday Arabic حَمّام is simply the bathroom.","Хаммам (حَمّام), паровая баня, сохранил арабское имя в турецком и русском: «хамам». В обычном арабском حَمّام — просто ванная или туалет.","W:حَمّام"],
  ["s24","history","The digits Europe uses came from India through Arabic books, so they're called Arabic numerals. Arabs call them Indian numerals, and in the Gulf write ١ ٢ ٣.","Цифры, которыми пользуется Европа, пришли из Индии через арабские книги, поэтому их зовут арабскими. Сами арабы называют их индийскими, а в Заливе пишут ١ ٢ ٣.","G:numbers W:واحِد"],
  ["s04","structure","قَلب (heart) comes from a root meaning “to turn over”. Classical writers said the heart is named for how often it changes.","قَلب (сердце) — от корня со значением «переворачивать». Классические авторы говорили, что сердце названо так за то, как часто оно меняется.","W:قَلب R:قلب"],
- ["s12","structure","At the very end of a word, ا is sometimes written as ي without its dots: ى, “shortened alif” (alif maqsura). It is read as a long a, never as ee: عَلى on, إِلى to, Saudi أَبغى I want. So the dots decide: ي with dots is y or ee, ى without dots is a. Careful: in Egypt, and in casual typing, people often drop the dots on a final ي too, so في can turn up as فى. Jidr always writes the dots where they belong.","В самом конце слова ا иногда пишется как ي без точек: ى, «укороченный алиф» (алиф максура). Читается как долгое «а», а не «и»: عَلى «на», إِلى «к», саудовское أَبغى «хочу». Решают точки: ي с точками — «й» или «и», ى без точек — «а». Осторожно: в Египте и в небрежном наборе точки под конечным ي часто опускают, и في может встретиться как فى. В Jidr точки всегда стоят там, где нужны.","L:ا W:عَلى W:إِلى W:أَبغى"]
+ ["s12","structure","At the very end of a word, ا is sometimes written as ي without its dots: ى, “shortened alif” (alif maqsura). It is read as a long a, never as ee: عَلى on, إِلى to, Saudi أَبغى I want. So the dots decide: ي with dots is y or ee, ى without dots is a. Careful: in Egypt, and in casual typing, people often drop the dots on a final ي too, so في can turn up as فى. Jidr always writes the dots where they belong.","В самом конце слова ا иногда пишется как ي без точек: ى, «укороченный алиф» (алиф максура). Читается как долгое «а», а не «и»: عَلى «на», إِلى «к», саудовское أَبغى «хочу». Решают точки: ي с точками — «й» или «и», ى без точек — «а». Осторожно: в Египте и в небрежном наборе точки под конечным ي часто опускают, и في может встретиться как فى. В Jidr точки всегда стоят там, где нужны.","L:ا W:عَلى W:إِلى W:أَبغى"],
+ ["s15","mnemonic","The name Layla (Leila, Лейла) is لَيلى, from the same word as لَيل night and لَيلة a night: a name for someone dark-haired, “of the night”. Majnun and Layla is the Arabic Romeo and Juliet.","Имя Лейла (لَيلى) от того же слова, что لَيل ночь и لَيلة одна ночь: «ночная», о темноволосой. «Лейли и Меджнун» — арабские Ромео и Джульетта.","W:لَيل W:لَيلة"],
+ ["s15","mnemonic","أَمس yesterday looks like شَمس sun without its first letter. They're not related (أ م س and ش م س are different roots), but it's an easy hook: yesterday's sun is gone.","أَمس вчера похоже на شَمس солнце без первой буквы. Это не родственные слова (корни أ م س и ش م س разные), но зацепка удобная: вчерашнее солнце уже ушло.","W:أَمس W:شَمس"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
