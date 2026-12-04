@@ -182,6 +182,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .sticky-cta .btn.primary{box-shadow:0 6px 20px rgba(0,0,0,.18)}
 /* 3.18.1: a step page is Learn (the cards), then one Drill card, then Easy reading. No floating button, no stage map. */
 .btn .sub{display:block;font-size:12.5px;font-weight:400;opacity:.85;margin-top:1px}
+.endread{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:12px}.endread .kind{text-align:center}.endread .lead{text-align:center}
 .qsrc{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center;margin:-4px 0 0}
 
 .lex{grid-column:1 / -1;display:flex;flex-direction:column;gap:2px;margin-top:4px}
@@ -581,7 +582,7 @@ button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);fon
 .lforms{display:inline-flex;gap:10px;font-size:24px;line-height:1.5}
 .ht .pp{white-space:nowrap;line-height:1.4}
 .ht.sa td:first-child,.ht.qw td:nth-child(2){background:var(--tint)}.ht.qw{table-layout:fixed}.ht.qw th:nth-child(1),.ht.qw th:nth-child(2){width:31%}.ht.qw .sacell .ar{font-size:21px;line-height:1.6}
-.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:38%}.ht.rc th:nth-child(3){width:27%}.ht.rc .nwt{color:var(--vw);font-size:12px;white-space:nowrap}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
+.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:38%}.ht.rc th:nth-child(3){width:27%}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
 .ht.sa{table-layout:fixed}.ht.sa th:nth-child(1),.ht.sa th:nth-child(2){width:31%}.ht.sa td>span.ar{font-size:19px;line-height:1.6}
 .pchip.stag{font-size:12px;padding:3px 9px;min-height:0}
 .hubl{display:flex;flex-direction:column}
@@ -672,7 +673,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.18.1",STATE_VER=2;
+const APP_VERSION="3.18.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2640,7 +2641,7 @@ function recapTable(st){
   const gs=recapOf(st);if(!gs.length)return "";
   const saOf=w=>DIA.find(d=>d.mi===w);
   return htab([bi("Word","Слово"),bi("Meaning","Значение"),`🇸🇦 ${bi("Saudi","Саудовский")}`],gs.flatMap(g=>[`<tr class="grp"><th colspan="3">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{const d=saOf(w);
-    return `<tr><td><div class="sacell">${wkB(w.key,anW(w.ar,w.root),"wk")}${spk(w.key)}</div></td><td>${bi(esc(w.en),esc(w.ru))}${w.step===st?` <small class="nwt">· ${bi("new","новое")}</small>`:""}</td><td>${d?`<div class="sacell">${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span>`,"wk")}${spk(d.it.key)}</div>`:""}</td></tr>`}))),"rc");
+    return `<tr><td><div class="sacell">${wkB(w.key,anW(w.ar,w.root),"wk")}${spk(w.key)}</div></td><td>${bi(esc(w.en),esc(w.ru))}</td><td>${d?`<div class="sacell">${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span>`,"wk")}${spk(d.it.key)}</div>`:""}</td></tr>`}))),"rc");
 }
 const recapLead=short=>short?bi("This step's words with the ones you met earlier. <span class=\"pm\">Pink</span>: the -an ending.","Слова этого шага и встреченные раньше. <span class=\"pm\">Розовым</span>: окончание -ан."):bi("This step's words with the ones you met earlier, all in one table. The <span class=\"pm\">pink</span> ending ـاً (-an) turns a noun into “in the …”: صَباح morning, صَباحاً in the morning.","Слова этого шага и встреченные раньше, в одной таблице. <span class=\"pm\">Розовое</span> окончание ـاً (-ан) превращает существительное в «…ом»: صَباح утро, صَباحاً утром.");
 function wkThemePage(st){
@@ -3226,28 +3227,27 @@ function renderEnd(){
   let h=`<section class="card quiz"><div class="score">${Q.ok}/${n}</div>
 `;
   if(Q.step){
-    const st=STEPS.find(s=>s.id===Q.step),ks=knownSet(),rd=WORDS.filter(w=>readable(w,ks)).length;
+    /* after a step drill the next stage is reading, so the step's text is right here, not a page away:
+       score → the text with its questions (primary) → mistakes → next step. No counts. */
+    const st=STEPS.find(s=>s.id===Q.step),nx=STEPS[curIndex()],tx=TEXTS.filter(t=>t.step===st),rt=tx.find(t=>!S.readT.includes(t.id));
     h+=`<h2 style="text-align:center">${pc>=60?bi("Step complete!","Шаг пройден!"):bi("Step saved. Come back to it whenever you like.","Шаг засчитан. Возвращайтесь к нему, когда захотите.")}</h2>`;
-    if(st.letters.length)h+=`<div class="unl ar">${st.letters.map(l=>`<span>${l.c}</span>`).join("")}</div>`;
-    h+=`<div class="unl">${st.W.slice(0,12).map(w=>`<span class="ar">${hl(w.ar,w.root)}</span>`).join("")}</div>
-    <p style="text-align:center">${bi(`Unlocked: ${st.W.length} words, ${st.P.length} phrases. You can now read <b>${rd}</b> words.`,`Открыто: слов — ${st.W.length}, фраз — ${st.P.length}. Теперь вы читаете <b>${rd}</b> слов.`)}</p>`;
-    /* no counts: two real sentences this step's words make possible, to read now (translation behind a tap) */
-    {const ss=wkSpecs(s=>s.uses.some(a=>{const i=itemOf(a);return i&&i.step===st})).slice(0,2);
-     if(ss.length)h+=`<p class="qlabel">${bi("You can read this now","Теперь вы можете это прочитать")}</p><div class="wl">${ss.map(s=>{const r=cbRender(s);return wkLine(r.ar,r.en,r.ru)}).join("")}</div>`}
-    const nx=STEPS[curIndex()],rt=TEXTS.find(t=>t.step===st&&!S.readT.includes(t.id));
-    if(rt)h+=`<button type="button" class="btn primary big" data-step="${st.id}" data-jumpto="stage-read" data-endq>${bi("Next: read","Дальше: чтение")} “${bi(esc(rt.t[0]),esc(rt.t[1]))}”<span class="sub">${bi("a short text from words you know now","короткий текст из слов, которые вы теперь знаете")}</span></button>`;
-    h+=nx?`<button type="button" class="btn${rt?"":" primary big"}" data-step="${nx.id}" data-endq>${bi("Next step","Следующий шаг")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`:"";
+    if(tx.length){const t=rt||tx[0];
+      h+=`<div class="endread"><p class="kind">${rt?bi("Now read","Теперь читаем"):bi("Read it again","Прочитайте ещё раз")}</p><p class="lead">${bi("Every word here is one you know now. Read it through, then answer a few questions.","Все слова здесь вам уже знакомы. Прочитайте целиком, потом ответьте на пару вопросов.")}</p>${textCard(t,!rt)}</div>`}
+    else{const ss=wkSpecs(s=>s.uses.some(a=>{const i=itemOf(a);return i&&i.step===st})).slice(0,2);
+      if(ss.length)h+=`<p class="qlabel">${bi("You can read this now","Теперь вы можете это прочитать")}</p><div class="wl">${ss.map(s=>{const r=cbRender(s);return wkLine(r.ar,r.en,r.ru)}).join("")}</div>`}
+    Q.endNext=nx?`<button type="button" class="btn${rt?"":" primary big"}" data-step="${nx.id}" data-endq>${bi("Next step","Следующий шаг")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`:"";
   }
   if(Q.text){const x=TEXTS.find(y=>y.id===Q.text),nx=STEPS[curIndex()];
     h+=`<h2 style="text-align:center">${bi("Text read","Текст прочитан")}</h2>`;
     if(nx&&x&&isDone(x.step))h+=`<button type="button" class="btn primary big" data-step="${nx.id}" data-endq>${bi("Next step","Следующий шаг")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`}
   if(Q.wrong.length){const ws=uniq(Q.wrong).slice(0,8);h+=`<p class="qlabel">${bi("Worth another look","Стоит повторить")}</p><div class="unl">${ws.map(it=>`<span class="ar">${esc(it.c||it.ar)}</span>`).join("")}</div>
    <button type="button" class="btn" data-again>${bi("Drill these again","Ещё раз эти")}</button>`}
+  if(Q.endNext)h+=Q.endNext;
   {const src=quizSrc(),score=`${Q.ok}/${n}`,wr=uniq(Q.wrong).map(it=>it.c||it.ar).join(" ");
    h+=fbBox("d:"+Q.qid,()=>({kind:"drill",src,score,wrong:wr}))}
   if(Q.wkret)h+=`<button type="button" class="btn" data-endq data-wkret="${esc(Q.wkret)}">← ${bi("Back to the page","Назад к странице")}</button>`;
   /* one primary button per screen: Done is primary only when nothing comes next */
-  h+=`<button type="button" class="btn${h.includes("btn primary big")?"":" primary big"}" data-endq>${bi("Done","Готово")}</button></section>`;
+  h+=`<button type="button" class="btn${/class="btn primary/.test(h)?"":" primary big"}" data-endq>${bi("Done","Готово")}</button></section>`;
   return h;
 }
 function finishQuiz(){
@@ -4163,7 +4163,6 @@ function render(){
   apShown=-1;apUI();
 }
 function go(tab){if(tab!==S.tab)MSG={};S.tab=tab;UI.step=null;UI.listen=null;if(Q){Q=null}save();render();window.scrollTo(0,0);if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}
-function jumpTo(id){const n=document.getElementById(id);if(n)n.scrollIntoView({block:"start",behavior:"smooth"})}
 function openStep(id){UI.step=id;S.tab="path";Q=null;history.pushState({s:1},"");render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".sheet-bg"))return closeSheet();
@@ -4202,7 +4201,7 @@ document.addEventListener("click",e=>{
     if(d.next!==undefined)return next();
     if(d.quit!==undefined){if(Q.i>0&&Q.i<Q.qs.length&&!confirm("Stop this drill? Answers so far are saved."))return;Q=null;return render()}
     if(d.again!==undefined){const its=uniq(Q.wrong);setPool();const qs=its.map(it=>genFor(it,0)).filter(Boolean);Q=null;return startQuiz(shuffle(qs.concat(qs.map(x=>genFor(x.item,1)).filter(Boolean))).slice(0,10),{})}
-    if(d.endq!==undefined){const st=d.step,wr=d.wkret,to=d.jumpto;Q=null;if(st){openStep(st);if(to)jumpTo(to);return}UI.step=null;render();if(wr)wikiOpen(wr);return}
+    if(d.endq!==undefined){const st=d.step,wr=d.wkret;Q=null;if(st)return openStep(st);UI.step=null;render();if(wr)wikiOpen(wr);return}
   }
   if(d.lang){S.lang=d.lang;save();return render()}
   if(d.tab)return go(d.tab);
