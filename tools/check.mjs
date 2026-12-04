@@ -65,6 +65,16 @@ if (C) {
   ((C.wiki && C.wiki.grammar) || []).forEach(g => { if (gids.has(g[0])) err(`concept ${g[0]}`, "duplicate id"); gids.add(g[0]);
     g[6].split("|").filter(Boolean).forEach(a => { if (!arabic.has(a)) err(`concept ${g[0]}`, `example “${a}” is not a word or phrase of the course`); });
     g[3].split(" ").filter(Boolean).forEach(id => { if (!ids.has(id)) err(`concept ${g[0]}`, `taught in “${id}”, which is not a step id`); }); });
+  /* 3.19: a lesson that teaches a concept names it (g), and the concept exists; a concept lesson has no words of its own */
+  { const gids = new Set(((C.wiki && C.wiki.grammar) || []).map(g => g[0])), seen = new Set();
+    (C.steps || []).forEach(s => {
+      if (s.kind === "concept" && !s.g) err(`step ${s.id}`, "is a concept lesson without a concept (g)");
+      if (s.g && !gids.has(s.g)) err(`step ${s.id}`, `teaches the unknown concept “${s.g}”`);
+      if (s.g && seen.has(s.g)) err(`step ${s.id}`, `is a second lesson for the concept “${s.g}”`);
+      if (s.g) seen.add(s.g);
+      if (s.kind === "concept" && ((s.words || []).length || (s.phrases || []).length)) err(`step ${s.id}`, "is a concept lesson with its own words; put them in a topic");
+      if (!(s.words || []).length && !(s.phrases || []).length && s.kind !== "concept" && !(s.recap || []).length) err(`step ${s.id}`, "has nothing to learn");
+    }); }
   /* a step's recap table (all the time words in one place) lists course words (or, in a | group, course phrases), and covers the step's own words */
   (C.steps || []).forEach(s => { if (!s.recap) return; const r = new Set();
     s.recap.forEach((g, j) => { if (!Array.isArray(g) || !g[0] || !g[1] || !g[2]) err(`step ${s.id} recap ${j + 1}`, "needs [EN, RU, words]"); else { const ph = g[2].includes("|"); g[2].split(ph ? "|" : " ").filter(Boolean).forEach(a => { r.add(a); if (ph ? !arabic.has(a) : !words.has(a)) err(`step ${s.id} recap`, `“${a}” is not a course ${ph ? "phrase" : "word"}`); }); } });
