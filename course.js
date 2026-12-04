@@ -130,6 +130,8 @@ steps: [
    ["أَينَ أَنتَ؟","ayna anta?","Where are you?","Где ты?"],
    ["أَنتِ بِنتي","anti bintī","You are my daughter","Ты моя дочь"]]},
 
+{ id:"g-hamza", kind:"concept", g:"hamza" },
+
 { id:"s02", kind:"letters", L:"لكمو",
   t:["Tall strokes and loops","Палочки и петли"],
   en:"ل and ك are tall; م and و are small loops. لا is lam + alif tied in one knot. و alone means “and” and sticks to the next word: وَأَبي, and my dad. Four letters, and you can already ask who, what and how many.",
@@ -150,6 +152,8 @@ steps: [
    ["مَن أَنتَ؟","man anta?","Who are you?","Кто ты?"],
    ["كُلَّ يَوم","kulla yawm","Every day","Каждый день"],
    ["أُمّي وَأَبي","ummī wa-abī","My mom and my dad","Моя мама и мой папа"]]},
+
+{ id:"g-roots", kind:"concept", g:"roots" },
 
 { id:"s03", kind:"root", root:"كتب",
   t:["One root, a whole family","Один корень — целая семья"],
@@ -186,6 +190,8 @@ steps: [
    ["لا أَفهَم","lā afham","I don't understand","Я не понимаю"],
    ["أَنا في البَيت","anā fī l-bayt","I'm at home","Я дома"],
    ["هِيَ في المَكتَب","hiya fī l-maktab","She's at the office","Она в офисе"]]},
+
+{ id:"g-pronouns", kind:"concept", g:"pronouns" },
 
 { id:"s05", kind:"letters", L:"جحخ",
   t:["The hook family","Крючки"],
@@ -243,6 +249,12 @@ steps: [
    ["هٰذا جَميل","hādhā jamīl","This is beautiful","Это красиво"],
    ["ماذا تُريد؟","mādhā turīd?","What do you want?","Что ты хочешь?"]]},
 
+{ id:"g-this", kind:"concept", g:"this" },
+
+{ id:"g-qwords", kind:"concept", g:"qwords" },
+
+{ id:"g-vowels", kind:"concept", g:"vowels" },
+
 { id:"v01", kind:"sound", pairs:[["جَمَل","جَمال"],["قَدَم","قادِم"],["كَتَبَ","كاتَبَ"]],
   t:["Short and long vowels","Краткие и долгие гласные"],
   en:"A long vowel is a full letter (ا ي و) and is held about twice as long. Russian and Spanish ignore vowel length, so train your ear: one extra alif turns a camel into beauty.",
@@ -270,6 +282,8 @@ steps: [
    ["أَبي في المَكتَب.","abī fī l-maktab.","My dad is at the office.","Папа в офисе."],
    ["أُريدُ قَهوة وَخُبزاً.","urīdu qahwa wa-khubzan.","I want coffee and bread.","Я хочу кофе и хлеб."],
    ["القَهوةُ حارّة.","al-qahwatu ḥārra.","The coffee is hot.","Кофе горячий."]]},
+
+{ id:"g-nominal", kind:"concept", g:"nominal" },
 
 { id:"s08", kind:"root", root:"حبب",
   t:["Love: ح ب ب","Любовь: ح ب ب"],
@@ -307,7 +321,9 @@ steps: [
    ["اِسمي ناتاليا","ismī Natalia","My name is Natalia","Меня зовут Наталья"],
    ["شُكراً جَزيلاً","shukran jazīlan","Thank you very much","Большое спасибо"]]},
 
-{ id:"c01", kind:"grammar",
+{ id:"g-al", kind:"concept", g:"al" },
+
+{ id:"c01", g:"clitics", kind:"grammar",
   t:["Little words that stick","Маленькие слова, которые прилипают"],
   en:"Arabic glues small words onto bigger ones. At the start: وَ and, بِـ with, لِـ for, الـ the. At the end: ـي my, ـكَ your (to a man), ـكِ your (to a woman), ـهُ his, ـها her, ـنا our, ـهُم their. Peel them off and the core word appears.",
   ru:"Арабский приклеивает маленькие слова к большим. В начале: وَ и, بِـ с, لِـ для, الـ артикль. В конце: ـي мой, ـكَ твой (мужчине), ـكِ твой (женщине), ـهُ его, ـها её, ـنا наш, ـهُم их. Отклейте их, и появится основное слово.",
@@ -373,6 +389,8 @@ steps: [
    ["عِندي سُؤال","ʿindī suʾāl","I have a question","У меня вопрос"],
    ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً","atakallamu l-ʿarabiyyata qalīlan","I speak Arabic a little","Я немного говорю по-арабски"]]},
 
+{ id:"g-prepositions", kind:"concept", g:"prepositions" },
+
 { id:"e01", kind:"sound", pairs:[["سَيف","صَيف"],["تين","طين"],["دَلَّ","ضَلَّ"],["ذَليل","ظَليل"],["كَلب","قَلب"]],
   t:["Heavy letters and dark vowels","Тяжёлые буквы и тёмные гласные"],
   en:"ص ض ط ظ are the emphatic, “heavy” letters: the back of the tongue pulls toward the throat. You know the feeling from Russian: «сы» is darker than «си». Arabic pushes it further. The easiest cue is the vowel: after a heavy letter it sounds deep and dark. Compare each pair and listen to the vowel, not the consonant.",
@@ -418,6 +436,8 @@ steps: [
    ["وِش لونَك؟","wish lōnak?","How are you? (Najdi)","Как дела? (Неджд)"],
    ["الحَمدُ لله، زين","al-ḥamdu lillāh, zēn","Fine, thank God","Хорошо, слава Богу"],
    ["زين مَرّة","zēn marra","Very good","Очень хорошо"]]},
+
+{ id:"g-saudi", kind:"concept", g:"saudi" },
 
 { id:"s13", kind:"root", root:"علم",
   t:["Know: ع ل م","Знать: ع ل م"],
@@ -528,6 +548,8 @@ steps: [
    ["أَنا طالِبة","anā ṭāliba","I'm a student (f)","Я студентка"],
    ["هُوَ سائِقُ تاكسي","huwa sāʾiqu tāksī","He's a taxi driver","Он таксист"]]},
 
+{ id:"g-gender", kind:"concept", g:"gender" },
+
 { id:"s17", kind:"pattern", pat:"pl",
   t:["Where it happens: مَفعَل","Где это происходит: مَفعَل"],
   en:"مَـ + root = the place for it. Cook → kitchen, play → stadium, bake → bakery.",
@@ -542,6 +564,12 @@ steps: [
   phrases:[
    ["المَخبَزُ قَريب","al-makhbazu qarīb","The bakery is close","Пекарня рядом"],
    ["أَنا في المَطبَخ","anā fī l-maṭbakh","I'm in the kitchen","Я на кухне"]]},
+
+{ id:"t-home", kind:"theme",
+  t:["Home","Дом"],
+  en:"The words for a home, gathered from the lessons where you first read them.",
+  ru:"Слова про дом, собранные из уроков, где вы их впервые прочитали.",
+  recap:[["The house","Дом","بَيت مَنزِل باب"],["Rooms","Комнаты","مَطبَخ حَمّام"]] },
 
 { id:"r02", kind:"story",
   t:["Story: my day","Рассказ: мой день"],
@@ -558,6 +586,18 @@ steps: [
    ["المُعَلِّمُ طَيِّب.","al-muʿallimu ṭayyib.","The teacher is nice.","Учитель хороший."],
    ["في الظُّهرِ آكُلُ في المَطعَم.","fī ẓ-ẓuhri ākulu fī l-maṭʿam.","At noon I eat at the restaurant.","В полдень я ем в ресторане."],
    ["مَساءً أَنا في البَيتِ مَعَ صَديقي.","masāʾan anā fī l-bayti maʿa ṣadīqī.","In the evening I'm at home with my friend.","Вечером я дома с другом."]]},
+
+{ id:"t-link", kind:"theme",
+  t:["Linking words","Связки"],
+  en:"Small words that join ideas: and, but, also, then, all.",
+  ru:"Маленькие слова, которые связывают мысли: и, но, тоже, потом, все.",
+  recap:[["And, but, also","И, но, тоже","وَ لٰكِن أَيضاً"],["Then, all","Потом, все","ثُمَّ كُلّ"]] },
+
+{ id:"t-iwords", kind:"theme",
+  t:["Everyday “I” words","Повседневные «я»-слова"],
+  en:"What you want, like, have and do, said about yourself. The Saudi way of saying it sits beside the Standard one.",
+  ru:"Что вы хотите, любите, имеете и делаете — о себе. Саудовский вариант стоит рядом с литературным.",
+  recap:[["Want and like","Хочу и люблю","أُريد أُحِبّ"],["Have and understand","Есть и понимаю","عِندي أَفهَم"],["What I do","Что я делаю","أَذهَبُ أَشرَبُ آكُلُ أَعمَلُ"]] },
 
 { id:"s18", kind:"theme",
   t:["Family","Семья"],
@@ -576,6 +616,10 @@ steps: [
   phrases:[
    ["هٰذِهِ عائِلَتي","hādhihi ʿāʾilatī","This is my family","Это моя семья"],
    ["هَل عِندَكَ أَطفال؟","hal ʿindaka aṭfāl?","Do you have children?","У тебя есть дети?"]]},
+
+{ id:"g-questions", kind:"concept", g:"questions" },
+
+{ id:"g-plurals", kind:"concept", g:"plurals" },
 
 { id:"s19", kind:"theme",
   t:["Getting around","В городе"],
@@ -609,6 +653,12 @@ steps: [
    ["بِكَم هٰذا؟","bikam hādhā?","How much is this?","Сколько это стоит?"],
    ["هٰذا غالي جِدّاً","hādhā ghālī jiddan","This is very expensive","Это очень дорого"],
    ["أُريدُ هٰذا","urīdu hādhā","I want this","Я хочу это"]]},
+
+{ id:"t-describe", kind:"theme",
+  t:["Describing things","Описание"],
+  en:"Words that say what something is like, gathered in pairs of opposites where they have one.",
+  ru:"Слова, которые говорят, какое что-то, — парами противоположностей, где они есть.",
+  recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد"],["Hot and cold","Горячее и холодное","حارّ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and nice","Хорошее","جَميل طَيِّب"],["Near and far","Близко и далеко","قَريب بَعيد"],["Price","Цена","غالي رَخيص"]] },
 
 { id:"d03", kind:"spoken",
   t:["Saudi: at the café and the shop","Саудовский: в кафе и в магазине"],
@@ -658,7 +708,7 @@ steps: [
    ["هٰذا أَحسَن","hādhā aḥsan","This is better","Так лучше"],
    ["أَكثَرَ قَليلاً","akthara qalīlan","A bit more","Чуть больше"]]},
 
-{ id:"s22", kind:"grammar", root:"كتب",
+{ id:"s22", g:"present", kind:"grammar", root:"كتب",
   t:["I, you, he, we: the present","Я, ты, он, мы: настоящее время"],
   en:"One root, four people. The first letter tells who: أَ I, تَ you, يَ he, نَ we.",
   ru:"Один корень, четыре лица. Первая буква говорит, кто: أَ я, تَ ты, يَ он, نَ мы.",
@@ -672,7 +722,7 @@ steps: [
    ["أَكتُبُ رِسالة","aktubu risāla","I'm writing a message","Я пишу сообщение"],
    ["ماذا تَكتُبُ؟","mādhā taktubu?","What are you writing?","Что ты пишешь?"]]},
 
-{ id:"f01", kind:"pattern", pat:"f2",
+{ id:"f01", g:"verbforms", kind:"pattern", pat:"f2",
   t:["Verb engine: forms II and V","Глагольный движок: формы II и V"],
   en:"Arabic verbs come in about ten derived forms. Form II doubles the middle root letter: “make someone do it”. Form V adds تَ in front of form II: the action turns back on yourself, like Russian -ся: عَلَّمَ taught → تَعَلَّمَ learned (научил → научился).",
   ru:"У арабских глаголов около десяти производных форм. Форма II удваивает среднюю букву корня: «заставить делать». Форма V добавляет تَ перед формой II, и действие возвращается к себе, как русское -ся: عَلَّمَ научил → تَعَلَّمَ научился.",
@@ -735,7 +785,7 @@ steps: [
    ["مَعليش، ما شِفتك","maʿlēsh, mā shiftak","Sorry, I didn't see you","Извини, я тебя не заметил(а)"],
    ["يَلّا نَروح","yallā nrūḥ","Let's go","Пошли"]]},
 
-{ id:"s24", kind:"theme",
+{ id:"s24", g:"numbers", kind:"theme",
   t:["Numbers 1–10","Числа 1–10"],
   en:"Arabic words for 1 to 10. Many end in ة.",
   ru:"Арабские слова для 1–10. Многие оканчиваются на ة.",
