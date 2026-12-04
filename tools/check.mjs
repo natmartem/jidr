@@ -65,6 +65,12 @@ if (C) {
   ((C.wiki && C.wiki.grammar) || []).forEach(g => { if (gids.has(g[0])) err(`concept ${g[0]}`, "duplicate id"); gids.add(g[0]);
     g[6].split("|").filter(Boolean).forEach(a => { if (!arabic.has(a)) err(`concept ${g[0]}`, `example “${a}” is not a word or phrase of the course`); });
     g[3].split(" ").filter(Boolean).forEach(id => { if (!ids.has(id)) err(`concept ${g[0]}`, `taught in “${id}”, which is not a step id`); }); });
+  /* a step's recap table (all the time words in one place) lists course words only, and covers the step's own words */
+  (C.steps || []).forEach(s => { if (!s.recap) return; const r = new Set();
+    s.recap.forEach((g, j) => { if (!Array.isArray(g) || !g[0] || !g[1] || !g[2]) err(`step ${s.id} recap ${j + 1}`, "needs [EN, RU, words]"); else g[2].split(" ").filter(Boolean).forEach(a => { r.add(a); if (!words.has(a)) err(`step ${s.id} recap`, `“${a}” is not a course word`); }); });
+    (s.words || []).forEach(w => { if (!r.has(w[0])) err(`step ${s.id} recap`, `leaves out the step's own word “${w[0]}”`); }); });
+  /* Saudi pair themes: each theme id named on a pair must be listed in diaThemes */
+  { const th = new Set((C.diaThemes || []).map(t => t[0])); (C.dia || []).forEach((d, i) => { if (d[6] && !th.has(d[6])) err(`Saudi pair ${i + 1} (${d[0]})`, `theme “${d[6]}” is not in diaThemes`); }); }
   (C.syn || []).forEach((p, i) => { [p[0], p[1]].forEach(k => { if (!words.has(k)) err(`same-meaning note ${i + 1} (${k})`, "is not a course word"); }); if (!p[2] || !p[3]) err(`same-meaning note ${i + 1}`, "needs English and Russian"); });
 }
 
