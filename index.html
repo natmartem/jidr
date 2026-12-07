@@ -120,6 +120,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .ltag{display:inline-block;font:600 11px/1.5 var(--f-body);border-radius:5px;padding:0 6px;vertical-align:1px;white-space:nowrap}
 .lt-topic{background:var(--tint);color:var(--accent)}
 .slot{color:var(--root)}
+.tdelta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.tdelta b.up{color:var(--accent)}.tdelta b.dn{color:var(--root)}
 .tt-vocab{background:var(--tint);color:var(--accent)}.tt-rule{background:var(--root-tint);color:var(--root)}.tt-script{background:var(--line);color:var(--ink)}
 /* 3.20 topics: rows with a score, the score block, grey for what isn't learnt yet */
 .trows{display:flex;flex-direction:column}.trow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.trow:first-child{border-top:0}
@@ -690,7 +691,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.20.2",STATE_VER=2;
+const APP_VERSION="3.20.3",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -3014,14 +3015,14 @@ function buildReview(){
   const due=it=>{const x=r(it);return (x.d<=d?0:100)+x.b*3+(x.d-d)+Math.random()*2-(x.w||0)*.3-(weak.has(it.topic)?6:0)};
   const taken=new Set(),take=(arr,n)=>{const o=[];for(const it of arr){if(o.length>=n)break;if(!taken.has(it.key)){taken.add(it.key);o.push(it)}}return o};
   const recent=take(shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)),5);
-  const dueI=take(all.filter(it=>!isRec(it)).map(it=>[due(it),it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),5);
+  const dueI=take(all.filter(it=>!isRec(it)).map(it=>[due(it)-missAsp(it).length*4,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),10-recent.length);
   /* a topic at or near full marks, in turn, so a 100 is checked now and then */
   const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0],solid=take(shuffle(all.filter(it=>top?it.topic===top:r(it).b>=5&&r(it).d>d)),2);
   const its=recent.concat(dueI,solid),out=[];
   /* matching pairs: four words, the recent ones first */
   const mw=uniq(its.concat(shuffle(all)).filter(x=>x.type==="W")).slice(0,4);
   if(mw.length===4){const q=gW_match(mw);if(q)out.push(q)}
-  its.forEach(it=>{if(mw.includes(it)&&Math.random()<.5)return;const q=genFor(it,tierOf(it));if(q)out.push(q)});
+  its.forEach(it=>{if(mw.includes(it)&&Math.random()<.5)return;const q=genAsp(it)||genFor(it,tierOf(it));if(q)out.push(q)});
   /* sentences from combinations of known words, preferring the ones in this session */
   const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));
   const seen=new Set();for(const x of pref){if(seen.size>=2)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
@@ -3074,9 +3075,16 @@ const DRILLS={
     const c=shuffle(pool.P.concat(pool.W).filter(learned)).map(x=>gR_reply(x,true)).filter(q=>q&&q.audio).slice(0,2);
     return a.concat(b,c).slice(0,12)}}
 };
+/* topic scores now, to show what a drill changed at its end */
+const topicSnap=()=>{const o={};TOPICS.forEach(T=>{const sc=topicScore(T);if(sc)o[T.id]=sc.p});return o};
+function topicDeltas(){
+  if(!Q||!Q.ts0)return "";const now=topicSnap(),ch=TOPICS.filter(T=>now[T.id]!=null&&now[T.id]!==(Q.ts0[T.id]??0)).map(T=>[T,Q.ts0[T.id]??0,now[T.id]]).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]));
+  if(!ch.length)return "";
+  return `<p class="qlabel">${bi("Your topics","Ваши темы")}</p><div class="tdelta">${ch.slice(0,8).map(([T,a,b])=>`<button type="button" class="pchip" data-wk="Tp:${T.id}">${bi(esc(T.t[0]),esc(T.t[1]))} <span class="muted">${a} →</span> <b class="${b>a?"up":"dn"}">${b}</b></button>`).join("")}</div>`;
+}
 function startQuiz(qs,meta){
   if(!qs.length){toast(bi("Nothing to drill yet","Пока нечего тренировать"));return}
-  Q=Object.assign({qs,i:0,ok:0,picked:[],answered:false,wrong:[],res:[],qid:Date.now().toString(36)},meta);
+  Q=Object.assign({qs,i:0,ok:0,picked:[],answered:false,wrong:[],res:[],qid:Date.now().toString(36),ts0:topicSnap()},meta);
   history.pushState({q:1},"");render();window.scrollTo(0,0);
 }
 function cur(){return Q&&Q.qs[Q.i]}
@@ -3377,6 +3385,7 @@ function renderEnd(){
   if(Q.text){const x=TEXTS.find(y=>y.id===Q.text),nx=STEPS[curIndex()];
     h+=`<h2 style="text-align:center">${bi("Text read","Текст прочитан")}</h2>`;
     if(nx&&x&&isDone(x.step))h+=`<button type="button" class="btn primary big" data-step="${nx.id}" data-endq>${bi("Next lesson","Следующий урок")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`}
+  h+=topicDeltas();
   if(Q.wrong.length){const ws=uniq(Q.wrong).slice(0,8);h+=`<p class="qlabel">${bi("Worth another look","Стоит повторить")}</p><div class="unl">${ws.map(it=>`<span class="ar">${esc(it.c||it.ar)}</span>`).join("")}</div>
    <button type="button" class="btn" data-again>${bi("Drill these again","Ещё раз эти")}</button>`}
   if(Q.endNext)h+=Q.endNext;
@@ -3545,6 +3554,10 @@ function topicBox(T,full){
 }
 /* the topic's drill: its learnt items, the ways not yet answered first, then the weakest; matching for words; sentences that use it */
 const ASPG={r:{L:[gL_name,gL_pick],W:[gW_mean,gW_pick,gW_pic],P:[gP_mean]},s:{W:[gW_spell,gW_miss,gT_type]},h:{L:[gL_sound],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},b:{P:[gP_order,gP_gap]}};
+/* the ways an item is still missing in its topic, and a question that asks one of them (3.20.3): Review and lesson-free
+   practice use this, so every session moves the score instead of asking meanings it already counted */
+const missAsp=it=>{const T=it&&it.topic;if(!T)return [];const c=(((S.to||{})[T.id]||{}).c||{})[it.key]||"";return needAsp(T,it).filter(x=>x!=="*"&&!c.includes(x))};
+function genAsp(it){for(const a of shuffle(missAsp(it))){const fs=(ASPG[a]||{})[it.type]||[];const q=shuffle(fs).map(f=>f(it)).find(Boolean);if(q)return q}return null}
 function buildTopicDrill(T,countOnly){
   const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(countOnly)return its.length;
   setPool();const o=(S.to||{})[T.id]||{c:{}},miss=it=>needAsp(T,it).filter(x=>x!=="*"&&!(o.c[it.key]||"").includes(x));
