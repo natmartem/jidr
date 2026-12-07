@@ -119,6 +119,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 /* 3.19 lesson types: topics teal like the app, principles amber like the root letters, readings plain */
 .ltag{display:inline-block;font:600 11px/1.5 var(--f-body);border-radius:5px;padding:0 6px;vertical-align:1px;white-space:nowrap}
 .lt-topic{background:var(--tint);color:var(--accent)}
+.slot{color:var(--root)}
 .tt-vocab{background:var(--tint);color:var(--accent)}.tt-rule{background:var(--root-tint);color:var(--root)}.tt-script{background:var(--line);color:var(--ink)}
 /* 3.20 topics: rows with a score, the score block, grey for what isn't learnt yet */
 .trows{display:flex;flex-direction:column}.trow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.trow:first-child{border-top:0}
@@ -689,7 +690,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.20.1",STATE_VER=2;
+const APP_VERSION="3.20.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -874,6 +875,7 @@ function sylCard(st){
 /* ================= content model ================= */
 let STEPS=[],WORDS=[],PHRASES=[],ITEMS={},ROOTM={},PAIRS={},TEXTS=[],DIA=[],DIA_BY={},GLOSSM={},PACKN={},PACKG=[];
 function buildData(){
+  slotTexts();
   ROOTM=Object.assign({},C.roots);ROOT_OF=null;
   STEPS=C.steps.map(s=>Object.assign({},s));
   PACKS.forEach(p=>{
@@ -948,7 +950,25 @@ function hl(ar,root){
   for(const c of clusters(ar)){if(i<rl.length&&nrm(c)===rl[i]){h+=`<span class="rt">${c}</span>`;i++}else h+=esc(c)}
   return h;
 }
-const patT=code=>{const t=C.pats[code].t;return clusters(t).map(c=>/^[فعل]/.test(c)?`<span class="rt">${c}</span>`:c).join("")};
+/* a pattern is drawn with blanks where the root letters go (3.20.2): مَفعَل reads as مَ ـــ ـَــ ـــ, so it never looks like a word.
+   Each blank keeps the pattern's vowel on it; blanks are amber like root letters, the pattern's own letters stay plain. */
+const SLOT=c=>"ـ"+c.slice(1)+"ـ";
+const patSlots=t=>clusters(t).map(c=>/^[فعل]/.test(c)?{s:1,v:SLOT(c)}:{s:0,v:c});
+const patTxt=t=>patSlots(t).map(x=>x.v).join("\u00A0"); /* in running text: no-break spaces, so the blanks stay apart and together */
+const patT=code=>patSlots(C.pats[code].t).map(x=>x.s?`<span class="rt slot">${x.v}</span>`:x.v).join("\u2009");
+/* course texts write a pattern as مَفعَل; on screen it shows as blanks too (titles, explanations, tips) */
+/* any word in a text built on ف ع ل with only pattern letters around it (مَفعَل, مَفعَلة, اِستَفعَلَ) is a pattern, never a real word */
+const isPatTok=t=>{const k=t.replace(/[\u064B-\u0652\u0670]/g,"");return /ف.*ع.*ل/.test(k)&&/^[فعلاأإآتمنسيوةى]+$/.test(k)&&/[\u064B-\u0652]/.test(t)};
+const patInText=str=>typeof str!=="string"?str:str.replace(/[\u0621-\u0652\u0670]+/g,t=>isPatTok(t)?patTxt(t):t);
+function slotTexts(){
+  if(C._slots)return;C._slots=1;
+  C.steps.forEach(st=>{["en","ru"].forEach(k=>{st[k]=patInText(st[k])});if(st.t)st.t=st.t.map(patInText);
+    if(Array.isArray(st.how))st.how=st.how.map(r=>Array.isArray(r)?r.map(patInText):patInText(r))});
+  Object.values(C.pats).forEach(p=>{p.en=patInText(p.en);p.ru=patInText(p.ru)});
+  ((C.wiki&&C.wiki.grammar)||[]).forEach(r=>[1,2,4,5].forEach(i=>{r[i]=patInText(r[i])}));
+  ((C.wiki&&C.wiki.skills)||[]).forEach(r=>r.forEach((v,i)=>{if(typeof v==="string")r[i]=patInText(v)}));
+  (C.facts||[]).forEach(r=>[2,3].forEach(i=>{r[i]=patInText(r[i])}));
+}
 const spaced=r=>[...r].join(" ");
 
 /* ================= audio ================= */
@@ -1129,7 +1149,7 @@ function vowelMarks(){
   const m=[["بَ",bi("a","а"),"fatha",""],["بِ",bi("i","и"),"kasra",""],["بُ",bi("u","у"),"damma",""],["بْ","–","sukun",bi("no vowel","без гласной")],["بّ","×2","shadda",bi("doubled","удвоение")],["بً",bi("-an","-ан"),"tanwin",bi("ending","окончание")]];
   return `<div class="marks">${m.map(x=>`<div class="mk"><span class="ar">${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small><small>${x[3]}</small></div>`).join("")}</div>`;
 }
-const stepPreview=st=>st.kind==="concept"?((gOf(st)||{ex:[""]}).ex[0]||""):!st.W.length&&st.recap?(drillW(st)[0]||{ar:""}).ar:st.pairs?st.pairs[0].join(" · "):st.L?spaced(st.L):st.root?spaced(st.root):st.pat?C.pats[st.pat].t:(st.P[0]||st.W[0]||{ar:""}).ar;
+const stepPreview=st=>st.kind==="concept"?((gOf(st)||{ex:[""]}).ex[0]||""):!st.W.length&&st.recap?(drillW(st)[0]||{ar:""}).ar:st.pairs?st.pairs[0].join(" · "):st.L?spaced(st.L):st.root?spaced(st.root):st.pat?patTxt(C.pats[st.pat].t):(st.P[0]||st.W[0]||{ar:""}).ar;
 const kindLabel=st=>st.kind==="concept"?famName(famOfG(st.g)):({letters:bi("New letters","Новые буквы"),root:bi("Root","Корень"),pattern:bi("Pattern","Шаблон"),grammar:bi("Grammar","Грамматика"),sound:bi("Ear","Слух"),spoken:bi("Saudi","Саудовский"),story:bi("Story","Рассказ")})[st.kind]||"";
 const counts=st=>!st.W.length&&!st.P.length&&st.recap?`${drillW(st).length} ${bi("words","слов")}`:[st.letters.length?`${st.letters.length} ${bi("letters","букв")}`:"",st.W.length?`+${st.W.length} ${bi("words","слов")}`:"",st.P.length?`+${st.P.length} ${bi("phrases","фраз")}`:""].filter(Boolean).join(" · ");
 
@@ -2480,7 +2500,7 @@ function wkPatPage(code){
   /* one table, two groups: course words, then real words from roots the course hasn't taught. Each word in layers: root amber, the pattern (its vowels and added letters) teal */
   const row=(r,ar,en,ru,w)=>{const lw=r?layW(ar,r):`<span class="ar">${esc(ar)}</span>`;return `<tr${w&&!learned(w)?' class="later"':""}><td>${r&&ROOTM[r]?wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span>`,"pchip rootc"):r?`<span class="ar rt">${spaced(r)}</span>`:""}</td><td>${w?wkB(w.key,lw,"wkbare xw"):`<span class="xw">${lw}</span>`}</td><td>${bi(esc(en),esc(ru))}<div>${w?stepTag(w):`<small class="muted">${bi("not in the course","вне курса")}</small>`}</div></td></tr>`};
   const more=patMore(code),rows=ws.map(w=>row(w.root,w.ar,w.en,w.ru,w));
-  let h=`<div class="wkhead"><span class="kind">${bi("Pattern","Шаблон")}</span></div><div class="patbig">${layW(P.t,"فعل")}</div><p class="wkmean">${bi(esc(P.en),esc(P.ru))}</p>
+  let h=`<div class="wkhead"><span class="kind">${bi("Pattern","Шаблон")}</span></div><div class="patbig ar">${patT(code)}</div><p class="wkmean">${bi(esc(P.en),esc(P.ru))}</p>
    <p class="lead" style="text-align:center">${bi("<span class=\"rt\">Amber</span> ف ع ل are the slots: put a root's three letters in them, in order. <span class=\"vwk\">Teal</span> is the pattern itself, its vowels and any added letters, and it stays the same in every word.","<span class=\"rt\">Янтарные</span> ف ع ل — места для корня: вставьте в них три буквы корня по порядку. <span class=\"vwk\">Бирюзовое</span> — сам шаблон, его гласные и добавочные буквы; он одинаков во всех словах.")}</p>`;
   const heads=[bi("Root","Корень"),bi("Word","Слово"),bi("Meaning","Значение")];
   if(rows.length||more.length)h+=htab(heads,(rows.length?[`<tr class="grp"><th colspan="3">${bi("In the course","В курсе")} · ${rows.length}</th></tr>`].concat(rows):[])
@@ -2635,7 +2655,7 @@ const PAT_GROUPS=[[["People, things, places","Люди, вещи, места"],"
 function patTable(){
   const has=k=>C.pats[k]&&WORDS.some(w=>w.pat===k),seen=new Set(),rows=[];
   const row=k=>{seen.add(k);const w=WORDS.filter(x=>x.pat===k&&x.root).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si))[0];
-    return `<tr><td>${wkB("Pt:"+k,layW(C.pats[k].t,"فعل"),"pchip ptc")}</td><td>${bi(esc(sense1(C.pats[k].en)),esc(sense1(C.pats[k].ru)))}</td><td>${w?wkB(w.key,layW(w.ar,w.root),"wkbare xw"):""}</td></tr>`};
+    return `<tr><td>${wkB("Pt:"+k,`<span class="ar">${patT(k)}</span>`,"pchip ptc")}</td><td>${bi(esc(sense1(C.pats[k].en)),esc(sense1(C.pats[k].ru)))}</td><td>${w?wkB(w.key,layW(w.ar,w.root),"wkbare xw"):""}</td></tr>`};
   PAT_GROUPS.forEach(([t,ks])=>{const r=ks.split(" ").filter(has);if(r.length)rows.push(`<tr class="grp"><th colspan="3">${bi(esc(t[0]),esc(t[1]))}</th></tr>`,...r.map(row))});
   const rest=Object.keys(C.pats).filter(k=>has(k)&&!seen.has(k));if(rest.length)rows.push(`<tr class="grp"><th colspan="3">${bi("More","Ещё")}</th></tr>`,...rest.map(row));
   return htab([bi("Pattern","Шаблон"),bi("What it makes","Что образует"),bi("Example","Пример")],rows,"pt");
@@ -2791,7 +2811,8 @@ const fWord=ar=>WORDS.find(w=>bareW(w.ar)===bareW(ar));
 function xRow(r,x){
   const [p,ar,en,ru]=x,w=fWord(ar),isV=VFORMS.includes(p),cj=isV?conjOf(r,p):null;
   const wh=cj?cjCell(cj[0][3],r):hlR(ar,r),word=w?wkB(w.key,wh,"wkbare xw ar"):`<span class="xw ar">${wh}</span>`;
-  return `<tr><td>${wkB("Pt:"+p,`<span class="ar">${patT(p)}</span>${isV?` <small>${VNUM[p]}</small>`:""}`,"pchip xpt")}</td>
+  /* a verb form is named by its number here (the shape with blanks is long); its page shows the shape */
+  return `<tr><td>${wkB("Pt:"+p,isV?`<b>${VNUM[p]}</b>`:`<span class="ar">${patT(p)}</span>`,"pchip xpt")}</td>
    <td lang="ar">${word}${cj?`<span class="xp">${cjCell(cj[1][3],r)}</span>`:""}</td>
    <td>${bi(esc(en),esc(ru))}<div>${w?stepTag(w):`<small class="muted">${bi("not in the course","вне курса")}</small>`}</div></td></tr>`;
 }
