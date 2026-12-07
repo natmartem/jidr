@@ -689,7 +689,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.20.0",STATE_VER=2;
+const APP_VERSION="3.20.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2586,7 +2586,7 @@ function wkIndexBody(){
 /* topic rows: name, lessons done, score; a topic not started is grey. On Practice, lowest first with what holds it back and a drill */
 function topicRows(ts,practice){
   return `<div class="trows">${ts.map(T=>{const sc=topicScore(T),dn=T.steps.filter(isDone).length,lowN={acc:bi("accuracy","точность"),vol:bi("volume","объём"),asp:bi("aspects","аспекты")};
-    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t">${practice?ttag(T)+" ":""}<b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${practice&&sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
+    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t"><b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${practice&&sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
 function wkUnknown(tok){
@@ -4092,15 +4092,40 @@ function renderPractice(){
   const M=drillMeta();
   const d=id=>{const D=DRILLS[id],ok=D.ok(),m=M[id]||["","",""];return `<button type="button" class="dr" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${m[0]}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(m[1],m[2]):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
   const R=DRILLS.review,rok=R.ok();
-  const ts=TOPICS.map(T=>[T,topicScore(T)]),on=ts.filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[0].steps[0].si-b[0].steps[0].si).map(x=>x[0]),off=ts.filter(x=>!x[1]).length;
+  const ts=TOPICS.map(T=>[T,topicScore(T)]),on=ts.filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[0].steps[0].si-b[0].steps[0].si).map(x=>x[0]);
   const abRow=x=>{const a=accOf("A:"+x.id),D=DRILLS[x.drill],ok=!!(D&&D.ok());
     return `<button type="button" class="skr" data-drill="${x.drill}" ${ok?"":"disabled"}><div class="skr-t"><span>${bi(x.t[0],x.t[1])} <small class="muted">· ${bi(x.d[0],x.d[1])}</small></span><small>${skNum(a)}</small></div>${skBar(a,x.line)}<span class="skc" aria-hidden="true">▶</span></button>`};
-  return `<section class="card rvcard"><button type="button" class="dr main" data-drill="review" ${rok?"":"disabled"}><span class="ar">↻</span><b>${bi("Today's session","Сегодняшняя сессия")}</b><small>${bi("Every kind of question: your recent lessons, what's due, your weakest topics, and something solid now and then","Все виды вопросов: недавние уроки, то, что пора повторить, самые слабые темы и иногда то, что уже прочно")}</small></button></section>
-   <section class="card"><h2>${bi("Your topics","Ваши темы")}</h2><p class="lead">${bi("Lowest first. Tap a topic to see what holds it back; ▶ drills it.","Сначала самые низкие. Нажмите на тему, чтобы увидеть, что её сдерживает; ▶ — тренировка.")}</p>
-    ${topicRows(on,true)}${off?`<small class="muted">${bi(`${off} more topics start with their first lesson.`,`Ещё ${off} тем начнутся с первого урока.`)}</small>`:""}</section>
-   <section class="card skills"><h2>${bi("How you use it","Как вы этим пользуетесь")}</h2><small class="muted">${bi("Accuracy on your last 40 answers of each kind","Точность по последним 40 ответам каждого вида")}</small>${AB.map(abRow).join("")}</section>
-   <section class="card"><details class="drk"><summary><h2>${bi("Drills by kind","Тренировки по видам")}</h2></summary><div class="drills">${Object.keys(DRILLS).filter(k=>k!=="review").map(d).join("")}</div></details></section>
+  const sec=ty=>{const list=on.filter(T=>T.type===ty),n=TOPICS.filter(T=>T.type===ty).length-list.length;
+    return `<section class="card"><h2>${bi(...{vocab:["Vocabulary topics","Лексика"],rule:["Principles","Правила"],script:["Letters and sounds","Буквы и звуки"]}[ty])}</h2>
+     ${list.length?topicRows(list,true):`<p class="lead">${bi("Starts with its first lesson on the Path.","Начнётся с первого урока на пути.")}</p>`}${n&&list.length?`<small class="muted">${bi(`${n} more start with their first lesson.`,`Ещё ${n} начнутся с первого урока.`)}</small>`:""}</section>`};
+  return `<section class="card rvcard"><button type="button" class="dr main" data-drill="review" ${rok?"":"disabled"}><span class="ar">↻</span><b>${bi("Today's session","Сегодняшняя сессия")}</b><small>${bi("Every kind of question: your recent lessons, what's due, your weakest topics, and something solid now and then","Все виды вопросов: недавние уроки, то, что пора повторить, самые слабые темы и иногда то, что уже прочно")}</small></button>
+    <small class="muted">${bi("Below: each topic and principle with its score, lowest first. Tap one to see what holds it back; ▶ drills it.","Ниже — каждая тема и правило со счётом, сначала самые низкие. Нажмите, чтобы увидеть, что сдерживает; ▶ — тренировка.")}</small></section>
+   ${["vocab","rule","script"].map(sec).join("")}
+   <section class="card"><details class="drk"><summary><h2>${bi("By kind of question","По видам вопросов")}</h2></summary>
+    <p class="lead">${bi("Across all topics: how you do at reading, hearing, spelling, building and replying, and a drill for each kind.","По всем темам: как у вас с чтением, слухом, письмом, построением и ответами, и тренировка каждого вида.")}</p>
+    <div class="skills">${AB.map(abRow).join("")}</div><div class="drills">${Object.keys(DRILLS).filter(k=>k!=="review").map(d).join("")}</div></details></section>
    ${listenCard()}`;
+}
+/* Recordings check (3.20.1): the recorder counts a take as soon as it is saved, so an empty or cut-off take still counts.
+   This plays nothing: it decodes every clip on this phone and lists takes that are very short or silent, and items with no take. */
+async function checkAudio(){
+  setMsg("audio","",bi("Checking every clip…","Проверяю каждую запись…"));
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return setMsg("audio","bad",bi("This browser can't check audio.","Этот браузер не умеет проверять звук."));
+  const ctx=new AC(),bad=[];let n=0;
+  for(const k of Object.keys(AUD)){for(const c of AUD[k]){n++;
+    try{const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+      const buf=await new Promise((res,rej)=>{const pr=ctx.decodeAudioData(u.buffer,res,rej);if(pr&&pr.catch)pr.catch(rej)});
+      const ch=buf.getChannelData(0);let pk=0;for(let i=0;i<ch.length;i+=40)pk=Math.max(pk,Math.abs(ch[i]));
+      if(buf.duration<0.35)bad.push({k,sp:c.sp,why:bi(`${buf.duration.toFixed(1)} s: too short`,`${buf.duration.toFixed(1)} с: слишком коротко`)});
+      else if(pk<0.03)bad.push({k,sp:c.sp,why:bi("silent","тишина")})}
+    catch(e){bad.push({k,sp:c.sp,why:bi("won't play","не воспроизводится")})}}}
+  try{ctx.close()}catch(e){}
+  const all=[...LET,...WORDS,...PHRASES,...TEXTS.flatMap(t=>t.items)],miss=all.filter(it=>!hasA(it.key));
+  const lab=k=>{const it=ITEMS[k];return `<span class="ar">${esc(it?it.ar||it.c:k.slice(2))}</span>`};
+  setMsg("audio",bad.length||miss.length?"":"ok",`<p>${bi(`Checked ${n} clips.`,`Проверено записей: ${n}.`)} ${bad.length?bi(`${bad.length} need recording again:`,`Перезаписать: ${bad.length}.`):bi("All of them play and have sound.","Все воспроизводятся и со звуком.")}</p>
+   ${bad.length?`<div class="tmix">${bad.map(b=>`<div>${lab(b.k)} <small class="muted">${bi("speaker","голос")} ${b.sp} · ${b.why}</small> ${spk(b.k)}</div>`).join("")}</div>`:""}
+   ${miss.length?`<p>${bi(`${miss.length} items have no recording yet:`,`Ещё без записи: ${miss.length}.`)}</p><div class="row wkchips">${miss.slice(0,40).map(it=>`<span class="pchip">${lab(it.key)}</span>`).join("")}</div>`:""}
+   <p class="lead">${bi("Not in the recorder at all: sentences the app builds from words you know (thousands of combinations) and words that appear only in wiki tables, like verb persons and root × pattern forms. Those have no sound.","В диктофоне их нет совсем: предложения, которые приложение составляет из известных слов (тысячи сочетаний), и слова только из таблиц вики, например формы глаголов и корень × шаблон. У них нет звука.")}</p>`);
 }
 /* ================= Roots tab ================= */
 function renderRoots(){
@@ -4326,6 +4351,7 @@ function renderManage(){
     <div class="row"><button type="button" class="btn${sp===1?" primary":""}" data-act="share" data-sp="${sp}">${bi("Share link","Ссылка")}</button><button type="button" class="btn" data-act="copylink" data-sp="${sp}">${bi("Copy","Копировать")}</button></div></div>`).join("")}
    <div class="row">
     <label class="btn">${bi("Load recordings file","Загрузить файл записей")}<input type="file" id="audio-file" accept=".json,application/json,text/plain" hidden></label>
+    ${na?`<button type="button" class="btn" data-act="chkaudio">${bi("Check recordings","Проверить записи")}</button>`:""}
     ${loc?`<button type="button" class="btn" data-act="rmaudio">${bi("Remove loaded recordings","Удалить загруженные записи")}</button>`:""}</div>
    <div id="msg-audio" aria-live="polite">${msgInner("audio")}</div></details>
   <details class="card fold"><summary><h2>${bi("Add lessons","Добавить уроки")}</h2><span class="skc" aria-hidden="true">›</span></summary>
@@ -4402,6 +4428,7 @@ async function act(t){
   const sp=+(t.dataset.sp||1);
   if(a==="copylink")return copyText(recLink(sp),"audio","Link copied.","Ссылка скопирована.");
   if(a==="share"){if(navigator.share){try{await navigator.share({title:"Jidr recorder",text:"Could you record these Arabic words for me?",url:recLink(sp)})}catch(e){}return}return copyText(recLink(sp),"audio","Link copied.","Ссылка скопирована.")}
+  if(a==="chkaudio")return checkAudio();
   if(a==="rmaudio"){if(!confirm("Remove recordings loaded on this device? Recordings on your website stay."))return;for(const k of ["audio","audio2","audio3"]){try{await idbDel(k)}catch(e){}}MSG.audio=null;return loadAudio()}
   if(a==="install"&&deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;refreshDevice()})}
 }
