@@ -676,7 +676,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.19.0",STATE_VER=2;
+const APP_VERSION="3.19.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -713,7 +713,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},ab:{},fm:{}};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"path",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},ab:{},fm:{},dt:{}};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -992,6 +992,7 @@ const learnedItems=()=>[...knownLetters(),...WORDS.filter(learned),...PHRASES.fi
 const dueItems=()=>learnedItems().filter(it=>{const r=S.srs[it.key];return !r||r.d<=today()});
 function markDone(st){
   if(!isDone(st))S.done.push(st.id);
+  S.dt=S.dt||{};S.dt[st.id]=today(); /* when it was done: Practice gives the last week's lessons a share */
   [...st.letters,...st.W,...st.P].forEach(it=>{if(!S.srs[it.key])S.srs[it.key]={b:1,d:today()+1,n:0,w:0}});
   save();
 }
@@ -2957,12 +2958,32 @@ function buildStepQuiz(st){
   return out.concat(mt,mn,pr,tail).slice(0,cap);
 
 }
+/* Review (3.19.1): one session that mixes every kind of question, all about what has been learnt.
+   About a third comes from lessons done in the last week (or, for lessons done before dates were kept, items asked
+   fewer than four times), then what is due and weakest, and one or two solid items in turn, so nothing is left unchecked.
+   Four of the words come back as matching pairs, a few as sentences built from what is known, one by ear when recorded. */
 function buildReview(){
   setPool();
-  const all=learnedItems(),d=today();
+  const all=learnedItems().filter(it=>!earOnly(it)),d=today(),dt=S.dt||{},rec0=x=>x.step&&dt[x.step.id]!=null&&d-dt[x.step.id]<=7;
+  const r=it=>S.srs[it.key]||{b:0,d:0,n:0,w:0};
+  const isRec=it=>it.type!=="L"&&(rec0(it)||(r(it).n||0)<4);
   const weak=new Set(FAM.filter(f=>{const a=accOf("F:"+f.id);return a&&a.p<f.line*100}).map(f=>f.id));
-  const pr=all.map(it=>{const r=S.srs[it.key]||{b:0,d:0};return [(r.d<=d?0:100)+r.b*3+(r.d-d)+Math.random()*2-(r.w||0)*.3-(weak.has(famOfItem(it))?2:0),it]}).sort((a,b)=>a[0]-b[0]).slice(0,12).map(a=>a[1]);
-  return shuffle(pr).map(it=>genFor(it,tierOf(it))).filter(Boolean);
+  const due=it=>{const x=r(it);return (x.d<=d?0:100)+x.b*3+(x.d-d)+Math.random()*2-(x.w||0)*.3-(weak.has(famOfItem(it))?2:0)};
+  const taken=new Set(),take=(arr,n)=>{const o=[];for(const it of arr){if(o.length>=n)break;if(!taken.has(it.key)){taken.add(it.key);o.push(it)}}return o};
+  const recent=take(shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)),5);
+  const dueI=take(all.filter(it=>!isRec(it)).map(it=>[due(it),it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),5);
+  const solid=take(shuffle(all.filter(it=>r(it).b>=5&&r(it).d>d)),2);
+  const its=recent.concat(dueI,solid),out=[];
+  /* matching pairs: four words, the recent ones first */
+  const mw=uniq(its.concat(shuffle(all)).filter(x=>x.type==="W")).slice(0,4);
+  if(mw.length===4){const q=gW_match(mw);if(q)out.push(q)}
+  its.forEach(it=>{if(mw.includes(it)&&Math.random()<.5)return;const q=genFor(it,tierOf(it));if(q)out.push(q)});
+  /* sentences from combinations of known words, preferring the ones in this session */
+  const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));
+  const seen=new Set();for(const x of pref){if(seen.size>=2)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
+  /* one by ear, when something learnt is recorded */
+  const au=shuffle(all.filter(x=>x.type!=="L"&&hasA(x.key)));if(au.length){const q=gH_mean(au[0])||(au[0].type==="W"?gW_listen(au[0]):null);if(q)out.push(q)}
+  return shuffle(out).slice(0,14);
 }
 function buildEar(){
   setPool();const out=[];
