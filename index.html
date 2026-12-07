@@ -118,7 +118,20 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .tag{display:inline-block;font-size:11.5px;border-radius:5px;padding:0 6px;background:var(--tint);color:var(--mute)}
 /* 3.19 lesson types: topics teal like the app, principles amber like the root letters, readings plain */
 .ltag{display:inline-block;font:600 11px/1.5 var(--f-body);border-radius:5px;padding:0 6px;vertical-align:1px;white-space:nowrap}
-.lt-topic{background:var(--tint);color:var(--accent)}.lt-principle{background:var(--root-tint);color:var(--root)}.lt-reading{background:var(--line);color:var(--mute)}
+.lt-topic{background:var(--tint);color:var(--accent)}
+.tt-vocab{background:var(--tint);color:var(--accent)}.tt-rule{background:var(--root-tint);color:var(--root)}.tt-script{background:var(--line);color:var(--ink)}
+/* 3.20 topics: rows with a score, the score block, grey for what isn't learnt yet */
+.trows{display:flex;flex-direction:column}.trow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line)}.trow:first-child{border-top:0}
+.tr-main{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;padding:9px 0;background:none;border:0;color:inherit}
+.tr-t{display:flex;flex-direction:column;gap:1px;min-width:0}.tr-t b{font-weight:600}.tr-t .ltag{align-self:flex-start}
+.tr-n{font:600 18px/1 var(--f-body);color:var(--ink)}.tbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:block}.tbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.tr-go{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent)}
+.trow.nl .tr-main{opacity:.5}
+.tbox{display:flex;flex-direction:column;gap:8px}.tb-top{display:flex;align-items:baseline;gap:4px}.tb-n{font:700 34px/1 var(--f-body)}
+.tparts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tparts div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}.tparts .low{border-color:var(--root);background:var(--root-tint)}
+.tmix{display:flex;flex-direction:column;gap:6px}
+tr.nl td,td.nl{opacity:.45}.ptopic{margin-top:6px}
+.drk summary{list-style:none;cursor:pointer}.drk summary::-webkit-details-marker{display:none}.drk summary h2{display:inline}.drk summary::after{content:" ›";color:var(--mute)}.drk[open] summary::after{content:" ⌄"}.drk .drills{margin-top:10px}.lt-principle{background:var(--root-tint);color:var(--root)}.lt-reading{background:var(--line);color:var(--mute)}
 
 /* path */
 .hero{background:var(--accent);color:var(--accent-ink);border:0}
@@ -585,7 +598,7 @@ button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);fon
 .lforms{display:inline-flex;gap:10px;font-size:24px;line-height:1.5}
 .ht .pp{white-space:nowrap;line-height:1.4}
 .ht.sa td:first-child,.ht.qw td:nth-child(2){background:var(--tint)}.ht.qw{table-layout:fixed}.ht.qw th:nth-child(1),.ht.qw th:nth-child(2){width:31%}.ht.qw .sacell .ar{font-size:21px;line-height:1.6}
-.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:38%}.ht.rc th:nth-child(3){width:27%}.ht.rc.rcw th:nth-child(1){width:33%}.ht.rc.rcw th:nth-child(3){width:25%}.ht.rc2 th:nth-child(1){width:45%}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
+.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:40%}.ht.rc th:nth-child(3){width:22%}.ht.rc.rcw th:nth-child(1){width:33%}.ht.rc.rcw th:nth-child(3){width:25%}.ht.rc2 th:nth-child(1){width:45%}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
 .ht.sa{table-layout:fixed}.ht.sa th:nth-child(1),.ht.sa th:nth-child(2){width:31%}.ht.sa td>span.ar{font-size:19px;line-height:1.6}
 .pchip.stag{font-size:12px;padding:3px 9px;min-height:0}
 .hubl{display:flex;flex-direction:column}
@@ -676,7 +689,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.19.1",STATE_VER=2;
+const APP_VERSION="3.20.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -899,6 +912,7 @@ function buildData(){
   const seenM=new Set();
   STEPS.forEach(st=>{st.marks=[];const ars=[...st.W,...st.P].map(x=>x.ar);
     MARKS.forEach(m=>{if(seenM.has(m.k))return;const ex=ars.find(m.test);if(ex){seenM.add(m.k);st.marks.push(Object.assign({ex},m))}})});
+  buildTopics();
 }
 const isDone=st=>S.done.includes(st.id);
 /* 3.19: every lesson is a topic (a set of words and phrases) or a principle (a rule); a story is a reading */
@@ -1244,7 +1258,7 @@ function renderStep(){
   /* order of a step: the learning cards, then the Drill card (it marks the step done), then Easy reading with its own questions.
      The drill sits in the page between the two, never floating, so a drill and a text's questions are never on screen as twins. */
   let h=`<button type="button" class="back" data-back>← ${bi("Path","Путь")}</button>
-  <section class="card"><span class="kind">${famIcon(famOfStep(st))} ${bi("Lesson","Урок")} ${st.si+1} · ${ltag(st)}${kindLabel(st)?" "+kindLabel(st):""}</span>
+  <section class="card"><span class="kind">${famIcon(famOfStep(st))} ${bi("Lesson","Урок")} ${st.si+1} · ${ltag(st)}${kindLabel(st)?" "+kindLabel(st):""}</span>${st.T?`<div class="row wkchips ptopic">${wkB("Tp:"+st.T.id,`${bi("Part of","Часть темы")}: <b>${bi(esc(st.T.t[0]),esc(st.T.t[1]))}</b> ›`,"pchip")}</div>`:""}
    <h2 style="font-size:19px">${bi(esc(st.t[0]),esc(st.t[1]))}</h2>
    ${st.en?`<p class="lead bl">${bi(esc(st.en),esc(st.ru))}</p>`:""}</section>`;
   const G0=gOf(st);
@@ -1276,7 +1290,7 @@ function renderStep(){
   const fs=uniq(factsOf(st).concat(G0?gFacts(G0):[]));if(fs.length)h+=`<section class="card"><h2>${bi("Did you know","А вы знали")}</h2>${fs.map(factHtml).join("")}</section>`;
   /* ---- Drill ---- */
   const cOnly=st.kind==="concept",cN=cOnly?conceptItems(st).length:0;
-  if(cOnly&&done&&G0)h+=`<section class="card" id="stage-drill"><h2>✓ ${bi("Drill this lesson","Тренировка урока")}</h2>${practiceBlock("G:"+G0.id)}</section>`;
+  if(cOnly&&done&&st.T)h+=`<section class="card" id="stage-drill"><h2>✓ ${bi("Its topic","Её тема")}: ${bi(esc(st.T.t[0]),esc(st.T.t[1]))}</h2>${topicBox(st.T)}</section>`;
   else if(cOnly&&cN<3)h+=`<section class="card" id="stage-drill"><h2>${bi("Drill this lesson","Тренировка урока")}</h2><p class="lead">${bi("Its examples come from lessons further on, so there is nothing to drill yet. Read it and mark it done; its drill opens here once those lessons are done.","Его примеры из следующих уроков, поэтому тренировать пока нечего. Прочитайте и отметьте; тренировка появится здесь, когда те уроки будут пройдены.")}</p>
    <button type="button" class="btn primary big" data-readdone="${st.id}">${bi("Read: mark it done","Прочитано: отметить")}</button></section>`;
   else{
@@ -1284,12 +1298,12 @@ function renderStep(){
    <button type="button" class="btn primary big" data-stepquiz="${st.id}">${done?bi("Drill again","Повторить"):bi("I'm ready: drill it","Готово: тренировка")}</button>
    ${done?"":`<button type="button" class="btn link" data-skip="${st.id}" style="align-self:center">${bi("I already know this, skip","Я это знаю, пропустить")}</button>`}</section>`;
   /* a lesson with its own words that is also a concept's lesson (c01, s22…): the concept's bar, mix-ups and drill follow */
-  if(G0&&done)h+=`<section class="card">${practiceBlock("G:"+G0.id)}</section>`;}
+}
   /* ---- Easy reading: after the drill. Its questions check understanding; they don't mark the step. ---- */
   if(tx.length)h+=`<section class="card" id="stage-read"><h2>${bi("Easy reading","Лёгкое чтение")}</h2><p class="lead">${done?bi("A short text from words you know. Read it through, then answer a few questions about it.","Короткий текст из знакомых слов. Прочитайте целиком, потом ответьте на пару вопросов."):bi("Best after the drill: a short text from this lesson's words and earlier ones, with a few questions about it.","Лучше после тренировки: короткий текст из слов этого и прошлых уроков и пара вопросов к нему.")}</p>${tx.map(t=>textCard(t,!done)).join("")}</section>`;
   /* ---- extras, outside the order ---- */
   {const gs=WG().filter(g=>g.steps.includes(st.id)&&g.id!==st.g).map(g=>"G:"+g.id),more=G0?gSee(G0).concat(G0.steps.filter(x=>x!==st.id).map(x=>"S:"+x)):[];if(st.root&&ROOTM[st.root])more.push("R:"+st.root);if(st.pat)more.push("Pt:"+st.pat);
-   h+=`<section class="card"><h2>📖 ${bi("Go deeper","Подробнее")}</h2><p class="lead">${bi("Tap any Arabic word on this page, or follow a thread. Nothing here changes your progress.","Нажмите на любое арабское слово на этой странице или идите по ссылкам. Прогресс от этого не меняется.")}</p>${wkChips(gs.concat(more,st.kind==="theme"?["Th:"+st.id]:[],famById(famOfStep(st))&&famOfStep(st)!=="texts"?["H:"+famOfStep(st)]:[]))}</section>`}
+   h+=`<section class="card"><h2>📖 ${bi("Go deeper","Подробнее")}</h2><p class="lead">${bi("Tap any Arabic word on this page, or follow a thread. Nothing here changes your progress.","Нажмите на любое арабское слово на этой странице или идите по ссылкам. Прогресс от этого не меняется.")}</p>${wkChips(uniq(gs.concat(more).map(wkNorm)).filter(k=>k!=="Tp:"+(st.T&&st.T.id)&&k!=="S:"+st.id&&k!=="I"))}</section>`}
   h+=fbBox("s:"+st.id,()=>({kind:"step",src:`Lesson ${st.si+1} “${st.t[0]}” (${plain(kindLabel(st))}, id ${st.id})`}));
   return h;
 }
@@ -2137,6 +2151,8 @@ function buildTalk(){
 /* Saudi words and phrases are always marked, in answers and in the wiki; their Standard twins say so too */
 const isSa=it=>!!(it&&it.type!=="L"&&(DIA_BY[it.key]||(it.step&&it.step.kind==="spoken")||(it.text&&it.text.spoken)));
 const msaOf=it=>it?DIA.find(x=>x.mi===it)||null:null;
+/* the Saudi twin of a Standard word; a Standard side written with a final vowel (أُريدُ) still finds the course word (أُريد) */
+const saOf=w=>DIA.find(d=>d.mi===w)||DIA.find(d=>!d.mi&&!d.ph&&bareW(d.msa)===bareW(w.ar));
 const SA_MARK=`<span class="dtag sa sam">🇸🇦 ${bi("Saudi","Саудовский")}</span>`;
 /* the pair side by side, each side labelled, the one you're on outlined */
 function dpairHtml(d,me){
@@ -2221,6 +2237,7 @@ function wkLabel(k){
   if(t==="W"||t==="P"||t==="T")return `<span class="ar">${esc(v)}</span>${saFlag(ITEMS[t+":"+v])}`;
   if(t==="R")return `<span class="ar">${spaced(v.split(":")[0])}</span>`;
   if(t==="H")return famIcon(v)+" "+famName(v);
+  if(t==="Tp"){const T=topicById(v);return T?bi(esc(T.t[0]),esc(T.t[1])):esc(v)}
   if(t==="Th"){const s=STEPS.find(x=>x.id===v);return s?bi(esc(s.t[0]),esc(s.t[1])):esc(v)}
   if(t==="X")return `<span class="ar">${spaced(v.split(":")[0])}</span> × ${bi("patterns","шаблоны")}`;
   if(t==="Pt")return C.pats[v]?`<span class="ar">${patT(v)}</span>`:esc(v);
@@ -2561,11 +2578,15 @@ function wkSearch(q){
 }
 function wkIndexBody(){
   return `<input type="search" class="wksearch" data-wksearch placeholder="${esc(S.lang==="ru"?"Поиск: арабский, русский или английский":"Search Arabic, English or Russian")}" autocomplete="off"><div class="wkres"></div>
-   ${wkH(bi("Families","Разделы"))}<div class="hubl">${FAM.map(f=>{const a=accOf("F:"+f.id),[n,t]=famLearned(f.id);
-     return `<button type="button" class="skr hubr" data-wk="H:${f.id}"><div class="skr-t"><span>${famIcon(f.id)} <b>${famName(f.id)}</b><small class="hubd">${bi(esc(f.d[0]),esc(f.d[1]))}</small></span><small>${n}/${t}</small></div>${skBar(a,f.line)}<span class="skc" aria-hidden="true">›</span></button>`}).join("")}</div>
+   ${["vocab","rule","script"].map(ty=>{const ts=TOPICS.filter(T=>T.type===ty);return wkH(`${bi(TTYPE[ty][0],TTYPE[ty][1])}`,ts.length)+topicRows(ts,false)}).join("")}
    ${wkH(`${FTEXT.ic} ${bi("Texts","Тексты")}`,`${S.readT.length}/${TEXTS.length}`)}<p class="lead">${bi("Short texts made only of words from the path. Each belongs after its lesson, and any can be read anytime.","Короткие тексты только из слов пути. Каждый относится к своему уроку, читать можно любой и когда угодно.")}</p>
    <div class="tlist">${TEXTS.map(t=>`<button type="button" class="tli${isDone(t.step)?"":" later"}" data-opentext="${t.id}"><span>${S.readT.includes(t.id)?"✓":t.step.si+1}</span><b>${bi(esc(t.t[0]),esc(t.t[1]))}</b></button>`).join("")}</div>
    ${wkH(bi("Fun facts","Интересные факты"),FACTS.length)}${wkB("F",`${bi("Culture, history, faith, parallels","Культура, история, вера, параллели")} ›`)}`;
+}
+/* topic rows: name, lessons done, score; a topic not started is grey. On Practice, lowest first with what holds it back and a drill */
+function topicRows(ts,practice){
+  return `<div class="trows">${ts.map(T=>{const sc=topicScore(T),dn=T.steps.filter(isDone).length,lowN={acc:bi("accuracy","точность"),vol:bi("volume","объём"),asp:bi("aspects","аспекты")};
+    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t">${practice?ttag(T)+" ":""}<b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${practice&&sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
 function wkUnknown(tok){
@@ -2687,7 +2708,6 @@ function anNote(w){
 function recapTable(st){
   const gs=recapOf(st);if(!gs.length)return "";
   /* the Saudi twin; a Standard side written with a final vowel (أُريدُ) still finds the course word (أُريد) */
-  const saOf=w=>DIA.find(d=>d.mi===w)||DIA.find(d=>!d.mi&&!d.ph&&bareW(d.msa)===bareW(w.ar));
   /* no Saudi twin anywhere in the table (Home): two columns, so the meanings get the room */
   const hasSa=gs.some(g=>g.its.some(saOf));
   return htab([bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),gs.flatMap(g=>[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{const d=saOf(w);
@@ -2813,7 +2833,7 @@ function wkPage(key){
   if(t==="W"){const w=ITEMS["W:"+v];return w?wkWordPage(w):wkUnknown(v)}
   if(t==="P"||t==="T"){const it=ITEMS[t+":"+v];if(it)return wkPhrasePage(it)}
   if(t==="R"&&ROOTM[v.split(":")[0]])return wkRootPage(v);
-  if(t==="H"&&famById(v))return wkHubPage(v);
+  if(t==="Tp"){const T=topicById(v);if(T)return wkTopicPage(T)}
   if(t==="Th"){const st=STEPS.find(x=>x.id===v);if(st)return wkThemePage(st)}
   if(t==="Pt"&&C.pats[v])return wkPatPage(v);
   if(t==="L"&&byC[v])return wkLetterPage(byC[v]);
@@ -2841,12 +2861,14 @@ function wkFb(key){
 function wkNorm(key){
   const i=key.indexOf(":"),t=i<0?key:key.slice(0,i),v=i<0?"":key.slice(i+1);
   if(t==="X")return "R:"+v;
-  if(t==="F"&&v)return "H:"+v;
-  /* 3.19: a concept with its own lesson opens that lesson */
-  if(t==="G"){const L=lessonOfG(v);if(L)return "S:"+L.id}
-  if(t==="G"&&v==="saudi")return "H:saudi";
-  if(t==="C")return "H:sounds";
-  if(t==="K")return wkNorm(({shapes:"H:script",sounds:"H:sounds",vowels:"G:vowels",roots:"G:roots",clitics:"G:clitics",saudi:"H:saudi",words:"H:vocab",typing:"H:vocab",sentences:"H:grammar",conversation:"H:grammar",listening:"H:sounds"})[v]||"I");
+  /* 3.20: one page per topic. Families, theme pages and concept pages open their topic; a family without one opens the wiki home */
+  if(t==="F")return v?wkNorm("H:"+v):"F";
+  if(t==="H")return ({saudi:"Tp:saudi",script:"Tp:letters",sounds:"Tp:sounds",build:"Tp:patterns"})[v]||"I";
+  if(t==="Th"){const st=STEPS.find(x=>x.id===v);return st&&st.T?"Tp:"+st.T.id:"I"}
+  if(t==="G"){const T=TOPIC_G[v]||(v==="join"?topicById("letters"):null);if(T)return "Tp:"+T.id}
+  if(t==="R"){const tp=Object.keys(ROOT_TOPIC).find(k=>ROOT_TOPIC[k]===v);if(tp&&topicById(tp))return "Tp:"+tp}
+  if(t==="C")return "Tp:sounds";
+  if(t==="K")return wkNorm(({shapes:"Tp:letters",sounds:"Tp:sounds",vowels:"Tp:vowels",roots:"Tp:patterns",clitics:"Tp:clitics",saudi:"Tp:saudi",words:"I",typing:"I",sentences:"I",conversation:"I",listening:"Tp:sounds"})[v]||"I");
   return key;
 }
 function wikiOpen(key){key=wkNorm(key);
@@ -2967,12 +2989,13 @@ function buildReview(){
   const all=learnedItems().filter(it=>!earOnly(it)),d=today(),dt=S.dt||{},rec0=x=>x.step&&dt[x.step.id]!=null&&d-dt[x.step.id]<=7;
   const r=it=>S.srs[it.key]||{b:0,d:0,n:0,w:0};
   const isRec=it=>it.type!=="L"&&(rec0(it)||(r(it).n||0)<4);
-  const weak=new Set(FAM.filter(f=>{const a=accOf("F:"+f.id);return a&&a.p<f.line*100}).map(f=>f.id));
-  const due=it=>{const x=r(it);return (x.d<=d?0:100)+x.b*3+(x.d-d)+Math.random()*2-(x.w||0)*.3-(weak.has(famOfItem(it))?2:0)};
+  const scored=TOPICS.map(T=>[T,topicScore(T)]).filter(x=>x[1]),weak=new Set(scored.filter(x=>x[1].p<100).sort((a,b)=>a[1].p-b[1].p).slice(0,3).map(x=>x[0]));
+  const due=it=>{const x=r(it);return (x.d<=d?0:100)+x.b*3+(x.d-d)+Math.random()*2-(x.w||0)*.3-(weak.has(it.topic)?6:0)};
   const taken=new Set(),take=(arr,n)=>{const o=[];for(const it of arr){if(o.length>=n)break;if(!taken.has(it.key)){taken.add(it.key);o.push(it)}}return o};
   const recent=take(shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)),5);
   const dueI=take(all.filter(it=>!isRec(it)).map(it=>[due(it),it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),5);
-  const solid=take(shuffle(all.filter(it=>r(it).b>=5&&r(it).d>d)),2);
+  /* a topic at or near full marks, in turn, so a 100 is checked now and then */
+  const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0],solid=take(shuffle(all.filter(it=>top?it.topic===top:r(it).b>=5&&r(it).d>d)),2);
   const its=recent.concat(dueI,solid),out=[];
   /* matching pairs: four words, the recent ones first */
   const mw=uniq(its.concat(shuffle(all)).filter(x=>x.type==="W")).slice(0,4);
@@ -3250,7 +3273,7 @@ function answer(ok,shownAns){
   const q=cur();Q.answered=true;
   const dg=!ok&&!q.nograde?diagnose(q,GOT):null;GOT=null;if(dg)recordDiag(q,dg);
   /* a guess at a word not met yet is not graded and not counted against the score */
-  if(!q.nograde){grade(q.item.key,ok);skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);recordTG(q,q.item,ok);push40(S.ab,abilityOf(q),ok);famsOf(q,q.item).forEach(f=>push40(S.fm,f,ok))}
+  if(!q.nograde){grade(q.item.key,ok);skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);recordTG(q,q.item,ok);recordTopics(q,q.item,ok,dg);push40(S.ab,abilityOf(q),ok);famsOf(q,q.item).forEach(f=>push40(S.fm,f,ok))}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
   save();
@@ -3279,7 +3302,7 @@ function matchTap(btn){
 }
 function answerMatch(){
   const q=cur(),miss=q.items.filter(w=>Q.mmiss.has(w.key)),ok=!miss.length;Q.answered=true;
-  skillsOf(q).forEach(k=>push40(S.sk,k,ok));q.items.forEach(w=>recordTG(q,w,!Q.mmiss.has(w.key)));push40(S.ab,abilityOf(q),ok);uniq(q.items.flatMap(w=>famsOf(q,w))).forEach(f=>push40(S.fm,f,ok));if(ok)Q.ok++;else miss.forEach(w=>Q.wrong.push(w));
+  skillsOf(q).forEach(k=>push40(S.sk,k,ok));q.items.forEach(w=>{recordTG(q,w,!Q.mmiss.has(w.key));recordTopics(q,w,!Q.mmiss.has(w.key),null)});push40(S.ab,abilityOf(q),ok);uniq(q.items.flatMap(w=>famsOf(q,w))).forEach(f=>push40(S.fm,f,ok));if(ok)Q.ok++;else miss.forEach(w=>Q.wrong.push(w));
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);save();
   const fb=$("#fb");fb.className="fb "+(ok?"right":"wrong");
   fb.innerHTML=(ok?`<b>${pick([bi("All matched!","Всё верно!"),bi("Nice!","Отлично!")])}</b>`:`<b>${bi("Worth another look","Стоит повторить")}</b>`)+(miss.length?miss.map(itemReveal).join(""):"");
@@ -3408,6 +3431,157 @@ function pathSections(){
   return out.map((x,i)=>Object.assign(x,{n:i+1}));
 }
 
+/* ================= topics (3.20) =================
+   Every lesson belongs to one topic, and every letter, word, phrase and text line counts toward one topic: its home.
+   A topic is one wiki page (Tp:id) with its one-pager, its lessons, its score and its drill. Three types:
+   vocab (a set of words and phrases), rule (a principle), script (letters and sounds). Standard and Saudi lessons can share one. */
+let TOPICS=[],TOPIC_G={};
+const TTYPE={vocab:["Vocabulary","Лексика"],rule:["Principle","Правило"],script:["Script and sound","Письмо и звуки"]};
+const topicById=id=>TOPICS.find(t=>t.id===id)||null;
+const ttag=T=>`<span class="ltag tt-${T.type}">${bi(TTYPE[T.type][0],TTYPE[T.type][1])}</span>`;
+/* the six root-family topics show their root page as the one-pager; the root page opens the topic */
+const ROOT_TOPIC={"r-ktb":"كتب","r-hbb":"حبب","r-drs":"درس","r-shrb":"شرب","r-elm":"علم","r-aml":"عمل"};
+function buildTopics(){
+  TOPICS=(C.topics||[]).map(r=>({id:r[0],type:r[1],t:[r[2],r[3]],steps:r[4].split(" ").map(id=>STEPS.find(x=>x.id===id)).filter(Boolean),g:r[5]?r[5].split(" "):[]}));
+  STEPS.forEach(st=>{let T=TOPICS.find(t=>t.steps.includes(st));
+    /* an added lesson names its topic (topic: "food"), or becomes a topic of its own */
+    if(!T&&typeof st.topic==="string"){T=topicById(st.topic);if(T)T.steps.push(st)}
+    if(!T){T={id:"x-"+st.id,type:ltypeOf(st)==="principle"?"rule":"vocab",t:st.t,steps:[st],g:st.g?[st.g]:[],added:true};TOPICS.push(T)}
+    st.T=T});
+  TOPICS.forEach(T=>T.steps.sort((a,b)=>a.si-b.si));
+  TOPIC_G={};TOPICS.forEach(T=>T.g.forEach(g=>{TOPIC_G[g]=T}));
+  WG().forEach(g=>{if(!TOPIC_G[g.id]){const L=lessonOfG(g.id);if(L)TOPIC_G[g.id]=L.T}});
+  /* homes: a word listed in course.js home; else the first topic table that gathers it; else its lesson's topic */
+  const H=C.home||{},rc={};
+  STEPS.forEach(st=>recapOf(st).forEach(g=>g.its.forEach(it=>{if(!rc[it.key])rc[it.key]=st.T})));
+  const all=[...LET,...WORDS,...PHRASES,...TEXTS.flatMap(t=>t.items)];
+  all.forEach(it=>{it.topic=(it.type!=="L"&&H[it.ar]&&topicById(H[it.ar]))||rc[it.key]||(it.step&&it.step.T)||null});
+  /* a phrase or text line read in a letter lesson counts toward the topic of its first word that has one */
+  all.forEach(it=>{if(it.type==="L"||it.type==="W"||!it.topic||it.topic.type!=="script")return;
+    const w=(it.parts||[]).map(a=>ITEMS["W:"+a]).find(x=>x&&x.topic&&x.topic.type!=="script");if(w)it.topic=w.topic});
+}
+/* ---------- a topic's score ----------
+   Only learnt items count. Three parts, and the score is the lowest of them, so 100 needs all three full:
+   accuracy (the last 100 answers on the topic), volume (100 right answers; 10 per item when it has fewer than 10 items),
+   aspects (every learnt item answered right in every way its type is asked). A 100 stays until a mistake. */
+const ASP={read:"r",hear:"h",spell:"s",build:"b",reply:"p"};
+const ASPN={r:["meaning","значение"],h:["by ear","на слух"],s:["spelling","написание"],b:["in a sentence","в предложении"]};
+function topicItems(T){
+  const own=[...LET,...WORDS,...PHRASES].filter(it=>it.topic===T&&learned(it));
+  if(T.type!=="rule")return own;
+  const gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
+  return uniq(own.concat(gs.flatMap(g=>principleItems(g)).filter(it=>learned(it)&&!earOnly(it))));
+}
+/* the ways each item is asked: a rule's examples from other topics only need to be got right once here */
+const needAsp=(T,it)=>T.type==="rule"&&it.topic!==T?["*"]:it.type==="L"?(hasA(it.key)?["r","h"]:["r"]):earOnly(it)?["h"]:it.type==="W"?(hasA(it.key)?["r","s","h"]:["r","s"]):(hasA(it.key)?["r","b","h"]:["r","b"]);
+function topicScore(T){
+  const its=topicItems(T);if(!its.length)return null;
+  const o=(S.to||{})[T.id]||{a:"",r:0,c:{}},n=o.a.length,ones=(o.a.match(/1/g)||[]).length;
+  const acc=n?ones/n:0,target=Math.min(100,10*its.length),vol=Math.min(1,o.r/target);
+  let need=0,got=0;its.forEach(it=>{const c=o.c[it.key]||"";needAsp(T,it).forEach(x=>{need++;if(x==="*"?c.length>0:c.includes(x))got++})});
+  const asp=need?got/need:1,parts={acc,vol,asp},low=["vol","asp","acc"].sort((a,b)=>parts[a]-parts[b])[0];
+  return {p:Math.floor(Math.min(acc,vol,asp)*100),acc,vol,asp,low,n,ones,r:o.r,target,its:its.length,need,got};
+}
+function tally(T,it,ok,asp){
+  if(!T)return;S.to=S.to||{};const o=S.to[T.id]||(S.to[T.id]={a:"",r:0,c:{}});
+  o.a=(o.a+(ok?"1":"0")).slice(-100);
+  if(ok){o.r++;if(it){const c=o.c[it.key]||"";if(!c.includes(asp))o.c[it.key]=c+asp}}
+}
+/* where an answer counts: the item's topic and the topics of the rules the question tests. A wrong answer whose
+   cause is clear counts only there: a letter or sound slip toward that letter's topic, a wrong form toward the rule's. */
+function recordTopics(q,it,ok,dg){
+  if(!it||!TOPICS.length)return;
+  const asp=ASP[abilityOf(q)]||"r";
+  let ts=uniq([it.topic].concat(principlesOf(q,it).map(g=>TOPIC_G[g]))).filter(Boolean);
+  if(!ok&&dg){
+    if(dg.pair||["shapes","sounds","vowels"].includes(dg.sk)){const t=topicById(dg.pair==="length"||dg.sk==="vowels"?"vowels":dg.pair||dg.sk==="sounds"?"sounds":"letters");if(t)ts=[t]}
+    else if(dg.g&&dg.g.length){const gt=uniq(dg.g.map(g=>TOPIC_G[g]).filter(Boolean));if(gt.length)ts=gt}
+  }
+  ts.forEach(T=>tally(T,it,ok,asp));
+}
+/* once per saved state: scores start from the answers already given (each item's right and wrong counts; a rule's last answers) */
+function seedTopics(){
+  if(S.to320)return;S.to=S.to||{};
+  TOPICS.forEach(T=>{if(S.to[T.id])return;let R=0,W=0,a="";const c={};
+    [...LET,...WORDS,...PHRASES].filter(it=>it.topic===T).forEach(it=>{const r=S.srs[it.key];if(r&&r.n){const w=Math.min(r.w||0,r.n);R+=r.n-w;W+=w;if(r.n>w)c[it.key]="r"}});
+    if(T.type==="rule"){const arr=T.g.flatMap(g=>S.gp[g]||[]);a=arr.map(x=>x?"1":"0").join("").slice(-100);
+      topicItems(T).forEach(it=>{const r=S.srs[it.key];if(r&&r.n>(r.w||0)&&!c[it.key])c[it.key]="r"});R=Math.max(R,(a.match(/1/g)||[]).length)}
+    if(!a&&R+W){const N=Math.min(100,R+W),k=Math.round(N*R/(R+W));a="0".repeat(N-k)+"1".repeat(k)}
+    if(a||R)S.to[T.id]={a,r:R,c}});
+  S.to320=1;
+}
+/* the score as a small block: number, bar, the three parts, what holds it back, the drill */
+function topicBox(T,full){
+  const sc=topicScore(T);
+  if(!sc)return `<div class="tbox"><p class="lead">${bi("Not started: its score begins with its first lesson.","Ещё не начата: счёт начнётся с первого урока.")}</p></div>`;
+  const pc=x=>Math.round(x*100),why={acc:bi(`Accuracy: ${sc.ones} of the last ${sc.n} answers right. Mistakes drop out as new right answers come in.`,`Точность: ${sc.ones} из последних ${sc.n} ответов верны. Ошибки уходят по мере новых верных ответов.`),
+    vol:bi(`Volume: ${sc.r} of ${sc.target} right answers so far. More drilling lifts it.`,`Объём: пока ${sc.r} из ${sc.target} верных ответов. Больше тренировок поднимут его.`),
+    asp:bi(`Aspects: ${sc.got} of ${sc.need} ways of asking its items answered right. The drill asks the missing ones first.`,`Аспекты: ${sc.got} из ${sc.need} способов спросить её элементы отвечены верно. Тренировка сначала спросит недостающие.`)};
+  return `<div class="tbox"><div class="tb-top"><b class="tb-n">${sc.p}</b><small>/100</small></div><div class="tbar"><i style="width:${sc.p}%"></i></div>
+   ${full?`<div class="tparts">${[["acc",bi("Accuracy","Точность")],["vol",bi("Volume","Объём")],["asp",bi("Aspects","Аспекты")]].map(([k,n])=>`<div class="${k===sc.low&&sc.p<100?"low":""}"><small>${n}</small><b>${pc(sc[k])}%</b></div>`).join("")}</div>`:""}
+   <p class="lead">${sc.p>=100?bi("Full marks. It stays at 100 until a mistake, and comes back now and then to check.","Полный балл. Он держится до первой ошибки, а тема иногда возвращается для проверки."):why[sc.low]}</p>
+   ${focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему"))}</div>`;
+}
+/* the topic's drill: its learnt items, the ways not yet answered first, then the weakest; matching for words; sentences that use it */
+const ASPG={r:{L:[gL_name,gL_pick],W:[gW_mean,gW_pick,gW_pic],P:[gP_mean]},s:{W:[gW_spell,gW_miss,gT_type]},h:{L:[gL_sound],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},b:{P:[gP_order,gP_gap]}};
+function buildTopicDrill(T,countOnly){
+  const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(countOnly)return its.length;
+  setPool();const o=(S.to||{})[T.id]||{c:{}},miss=it=>needAsp(T,it).filter(x=>x!=="*"&&!(o.c[it.key]||"").includes(x));
+  const ord=its.map(it=>{const r=S.srs[it.key]||{b:0,w:0};return [-miss(it).length*3+r.b*2-(r.w||0)+Math.random()*2,it]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12);
+  const out=[],gs=T.g.filter(g=>GFOCUS[g]);
+  const ws=ord.filter(x=>x.type==="W"&&!earOnly(x));if(T.type==="vocab"&&ws.length>=4){const q=gW_match(ws.slice(0,4));if(q)out.push(q)}
+  ord.forEach(it=>{let q=null;const m=miss(it);
+    for(const a of m){const fs=(ASPG[a]||{})[it.type]||[];q=shuffle(fs).map(f=>f(it)).find(Boolean);if(q)break}
+    if(!q&&T.type==="rule"&&gs.length)q=GFOCUS[pick(gs)](it);
+    if(!q)q=genFor(it,tierOf(it));if(q)out.push(q)});
+  const toks=Object.keys(GTOK).filter(k=>GTOK[k].some(g=>T.g.includes(g))),keys=new Set(ord.map(x=>x.ar));
+  const sp=specs().filter(x=>toks.length?x.uses.some(a=>toks.includes(a)):x.uses.some(a=>keys.has(a))),seen=new Set();
+  for(const x of shuffle(sp)){if(seen.size>=3)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
+  return shuffle(out).slice(0,14);
+}
+/* the mix-ups of a topic: wrong picks on its items, or on the rules it explains */
+function topicMix(T){
+  const by={};S.mx.filter(m=>{const it=[...m.a].length===1&&byC[m.a]?ITEMS["L:"+m.a]:itemOf(m.a);return (it&&it.topic===T)||(m.g||[]).some(g=>T.g.includes(g))}).forEach(m=>{const k=m.a+"|"+m.b;(by[k]=by[k]||{a:m.a,b:m.b,n:0}).n++});
+  const ps=Object.values(by).sort((x,y)=>y.n-x.n).slice(0,6);if(!ps.length)return "";
+  const side=v=>{const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"):`<span class="ar">${esc(v)}</span>`};
+  return wkH(bi("Most common mistakes","Частые ошибки"))+`<p class="lead">${bi("The right one first, then what you picked instead.","Сначала верное, потом то, что вы выбрали вместо него.")}</p><div class="tmix">${ps.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}${x.n>1?` <small class="muted">×${x.n}</small>`:""}</div>`).join("")}</div>`;
+}
+/* the one-pager of a vocabulary topic: its words and phrases grouped (a lesson's own table where it has one), Saudi beside
+   Standard, anything not learnt yet in grey */
+function topicTable(T){
+  const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=it=>it.topic===T,used=new Set(),groups=[];
+  const earlier=[...WORDS,...PHRASES].filter(it=>mine(it)&&!T.steps.includes(it.step)&&!(it.step&&it.step.recap));
+  T.steps.forEach(st=>{
+    if(st.recap){recapOf(st).forEach(g=>{const its=g.its.filter(it=>mine(it)&&!used.has(it.key));its.forEach(it=>used.add(it.key));if(its.length)groups.push({t:g.t,its})});return}
+    if(st.kind==="story")return;
+    const its=[...st.W,...st.P].filter(it=>mine(it)&&!used.has(it.key)&&!DIA_SA.has(it.key));its.forEach(it=>used.add(it.key));
+    if(its.length)groups.push({t:st.t,its,st})});
+  const left=earlier.filter(it=>!used.has(it.key)&&!DIA_SA.has(it.key));if(left.length){left.forEach(it=>used.add(it.key));groups.unshift({t:["Met in earlier lessons","Из прошлых уроков"],its:left})}
+  /* Saudi words with no Standard twin in this topic get their own group */
+  const saOnly=[...WORDS,...PHRASES].filter(it=>mine(it)&&DIA_SA.has(it.key)&&!used.has(it.key)&&!groups.some(g=>g.its.some(x=>saOf(x)&&saOf(x).it===it)));
+  if(saOnly.length)groups.push({t:["Saudi","Саудовский"],its:saOnly,sa:1});
+  if(!groups.length)return "";
+  const hasSa=groups.some(g=>g.sa||g.its.some(saOf));
+  const cell=(it,html)=>`<div class="sacell">${wkB(it.key,html,"wk")}${spk(it.key)}</div>`;
+  return htab([bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),groups.flatMap(g=>[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{
+    const d=g.sa?null:saOf(w),nl=!learned(w),dn=d&&!learned(d.it);
+    if(g.sa)return `<tr class="${nl?"nl":""}"><td>${cell(w,`<span class="ar">${hlx(w.ar,w.root)}</span>`)}</td><td colspan="2">🇸🇦 ${bi(esc(w.en),esc(w.ru))}</td></tr>`;
+    return `<tr class="${nl?"nl":""}"><td>${cell(w,w.type==="W"?anW(w.ar,w.root||""):`<span class="ar">${esc(w.ar)}</span>`)}</td><td${hasSa&&!d&&w.type!=="W"?' colspan="2"':""}>${bi(esc(w.en),esc(w.ru))}</td>${hasSa&&(d||w.type==="W")?`<td class="${dn?"nl":""}">${d?cell(d.it,`<span class="ar">${esc(d.sa)}</span>`):""}</td>`:""}</tr>`}))),!hasSa?"rc rc2":groups.some(g=>g.its.some(w=>w.type!=="W"))?"rc":"rc rcw");
+}
+function wkTopicPage(T){
+  const dn=T.steps.filter(isDone).length,gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
+  let h=`<div class="wkhead"><span class="kind">${ttag(T)} ${bi("Topic","Тема")}</span></div><h2 class="wkt">${bi(esc(T.t[0]),esc(T.t[1]))}</h2>`;
+  if(T.type!=="vocab"&&gs[0]&&T.id!=="saudi")h+=gs.map(g=>`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`).join("");
+  h+=wkH(bi("Score","Счёт"))+topicBox(T,true)+topicMix(T);
+  h+=wkH(bi("Its lessons","Её уроки"),`${dn}/${T.steps.length}`)+`<div class="tlist">${T.steps.map(st=>`<button type="button" class="tli${isDone(st)?"":" later"}" data-wk="S:${st.id}"><span>${isDone(st)?"✓":st.si+1}</span><b>${bi(esc(st.t[0]),esc(st.t[1]))}</b></button>`).join("")}</div>`;
+  /* the one-pager: the table or the rule, each kind its own */
+  const one=T.id==="letters"?hubScript()+gs.map(g=>gBody(g)).join(""):T.id==="sounds"?hubSounds():T.id==="saudi"?hubSaudi():T.id==="patterns"?hubBuild():ROOT_TOPIC[T.id]?wkRootPage(ROOT_TOPIC[T.id],true):
+    T.type==="vocab"?topicTable(T)+gs.map(g=>gBody(g)).join(""):gs.map(g=>gBody(g)).join("")+(T.steps.some(st=>st.W.length)?topicTable(T):"");
+  h+=one;
+  const fs=uniq(T.steps.flatMap(factsOf).concat(gs.flatMap(gFacts)));if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
+  return h;
+}
+
 /* ================= skills and benchmarks =================
    Three kinds of rows, each one opens a wiki page to read and drill: skills (K:), principles (G:, the wiki grammar pages) and topics (S:, the steps).
    Accuracy is the last 40 answers. Until a topic or principle has 5 of those, it falls back to all answers so far on its items (from review data). */
@@ -3513,6 +3687,7 @@ const GFOCUS={
   hamza:it=>it.type==="L"?gL_pick(it):null
 };
 function buildFocus(key,countOnly){
+  if(key.startsWith("Tp:")){const T=topicById(key.slice(3));return T?buildTopicDrill(T,countOnly):countOnly?0:[]}
   const t=key.slice(0,1),id=key.slice(2);let its=[],sf=null,sp=null;
   if(t==="S"){const st=STEPS.find(x=>x.id===id);if(!st||!isDone(st))return countOnly?0:[];its=stepItems(st).filter(learned);sf=s=>s.uses.some(a=>{const i=itemOf(a);return i&&i.step===st})}
   else if(t==="G"){const g=WG().find(x=>x.id===id);if(!g)return countOnly?0:[];its=principleItems(g,true).filter(learned);sp=GFOCUS[id];
@@ -3910,33 +4085,26 @@ function drillMeta(){const na=audioCount();return {
   spell:["كِتا؟","Missing letters, build the word, spot the right spelling","Пропущенные буквы, собрать слово, найти верное написание"],
   type:["⌨",na?"Hear a word, type it on an Arabic keyboard":"See a meaning, type the word on an Arabic keyboard",na?"Слушайте слово и печатайте на арабской клавиатуре":"Видите значение — печатайте слово на арабской клавиатуре"],
   saudi:["وِش ⇄ ماذا","Saudi words and phrases, side by side with Standard Arabic","Саудовские слова и фразы рядом с литературным арабским"]}}
+/* Practice (3.20): one session to start, then every topic with its score, lowest first, each with what holds it back and
+   a drill; how you use what you know; drills by kind folded away; Listen. */
 function renderPractice(){
-  if(!S.done.length)return `<section class="card"><h2>${bi("Practice","Тренировка")}</h2><p class="lead">${bi("Finish the first lesson on the Path to unlock drills.","Пройдите первый урок на вкладке «Путь», чтобы открыть тренировки.")}</p><button type="button" class="btn primary" data-tab="path">${bi("Go to Path","К пути")}</button></section>`;
+  if(!S.done.length)return `<section class="card"><h2>${bi("Practice","Тренировка")}</h2><p class="lead">${bi("Finish the first lesson on the Path to unlock drills.","Пройдите первый урок на вкладке «Путь», чтобы открыть тренировки.")}</p><button type="button" class="btn primary" data-tab="path">${bi("Go to the Path","Перейти к пути")}</button></section>`;
   const M=drillMeta();
-  const d=(id,cls)=>{const D=DRILLS[id],ok=D.ok(),m=M[id]||["","",""];return `<button type="button" class="dr${cls?" "+cls:""}" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${m[0]}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(m[1],m[2]):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
-  /* below the line: the families and abilities that need it most */
-  const weak=FAM.map(f=>({k:"F",f,a:accOf("F:"+f.id),line:f.line})).concat(AB.map(x=>({k:"A",x,a:accOf("A:"+x.id),line:x.line}))).filter(o=>o.a&&o.a.p<o.line*100).sort((a,b)=>(a.a.p-a.line*100)-(b.a.p-b.line*100)).slice(0,3);
+  const d=id=>{const D=DRILLS[id],ok=D.ok(),m=M[id]||["","",""];return `<button type="button" class="dr" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${m[0]}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(m[1],m[2]):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
   const R=DRILLS.review,rok=R.ok();
-  return `<section class="card rvcard"><button type="button" class="dr main" data-drill="review" ${rok?"":"disabled"}><span class="ar">↻</span><b>${bi(R.t[0],R.t[1])}</b><small>${bi("A mix from everything you've learned, weakest first","Смесь из пройденного, сначала самое слабое")}</small></button>
-   ${weak.length?`<small class="muted">${bi("Needs it most","Больше всего нужно")}:</small><div class="row wkchips">${weak.map(o=>o.k==="F"?wkB("H:"+o.f.id,`${famIcon(o.f.id)} ${famName(o.f.id)} <small>${o.a.p}%</small> ›`):`<button type="button" class="pchip" data-drill="${o.x.drill}">${bi(o.x.t[0],o.x.t[1])} <small>${o.a.p}%</small> ▶</button>`).join("")}</div>`:""}</section>
-   ${FAM.map(f=>`<h3 class="dgh">${famIcon(f.id)} ${famName(f.id)}</h3><div class="drills">${f.drills.filter(k=>DRILLS[k]).map(k=>d(k)).join("")}</div>`).join("")}
-   ${progressCard()}${listenCard()}`;
-}
-/* Progress: what you know (one row per family, opening its hub) and how you use it (one row per ability, starting its drill) */
-function progressCard(){
-  const famRow=f=>{const a=accOf("F:"+f.id),[n,t]=famLearned(f.id);
-    return `<button type="button" class="skr" data-wk="H:${f.id}"><div class="skr-t"><span>${famIcon(f.id)} ${famName(f.id)} <small class="muted">· ${n}/${t} ${bi("learned","выучено")}</small></span><small>${skNum(a)}</small></div>${skBar(a,f.line)}<span class="skc" aria-hidden="true">›</span></button>`};
+  const ts=TOPICS.map(T=>[T,topicScore(T)]),on=ts.filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[0].steps[0].si-b[0].steps[0].si).map(x=>x[0]),off=ts.filter(x=>!x[1]).length;
   const abRow=x=>{const a=accOf("A:"+x.id),D=DRILLS[x.drill],ok=!!(D&&D.ok());
     return `<button type="button" class="skr" data-drill="${x.drill}" ${ok?"":"disabled"}><div class="skr-t"><span>${bi(x.t[0],x.t[1])} <small class="muted">· ${bi(x.d[0],x.d[1])}</small></span><small>${skNum(a)}</small></div>${skBar(a,x.line)}<span class="skc" aria-hidden="true">▶</span></button>`};
-  return `<section class="card skills"><h2>${bi("Progress","Прогресс")}</h2><small class="muted">${bi("Accuracy on your last 40 answers","Точность по последним 40 ответам")}</small>
-   <h3>${bi("What you know","Что вы знаете")}</h3>${FAM.map(famRow).join("")}
-   <h3>${bi("How you use it","Как вы этим пользуетесь")}</h3>${AB.map(abRow).join("")}
-   <p class="lead">${bi("The thin line is the benchmark: about 85%, the level at which learning research finds people learn fastest (90% for hearing contrasts and vowels, 80% for typing). Far above it, the row is solid and ready for new material; far below, open it, read, and drill. A direction, not a test.","Тонкая линия — ориентир: около 85%, уровень, на котором, по исследованиям, учатся быстрее всего (90% для различения звуков и гласных, 80% для набора). Сильно выше — строка прочная и готова к новому; сильно ниже — откройте её, прочитайте и потренируйте. Это направление, а не экзамен.")}</p></section>`;
+  return `<section class="card rvcard"><button type="button" class="dr main" data-drill="review" ${rok?"":"disabled"}><span class="ar">↻</span><b>${bi("Today's session","Сегодняшняя сессия")}</b><small>${bi("Every kind of question: your recent lessons, what's due, your weakest topics, and something solid now and then","Все виды вопросов: недавние уроки, то, что пора повторить, самые слабые темы и иногда то, что уже прочно")}</small></button></section>
+   <section class="card"><h2>${bi("Your topics","Ваши темы")}</h2><p class="lead">${bi("Lowest first. Tap a topic to see what holds it back; ▶ drills it.","Сначала самые низкие. Нажмите на тему, чтобы увидеть, что её сдерживает; ▶ — тренировка.")}</p>
+    ${topicRows(on,true)}${off?`<small class="muted">${bi(`${off} more topics start with their first lesson.`,`Ещё ${off} тем начнутся с первого урока.`)}</small>`:""}</section>
+   <section class="card skills"><h2>${bi("How you use it","Как вы этим пользуетесь")}</h2><small class="muted">${bi("Accuracy on your last 40 answers of each kind","Точность по последним 40 ответам каждого вида")}</small>${AB.map(abRow).join("")}</section>
+   <section class="card"><details class="drk"><summary><h2>${bi("Drills by kind","Тренировки по видам")}</h2></summary><div class="drills">${Object.keys(DRILLS).filter(k=>k!=="review").map(d).join("")}</div></details></section>
+   ${listenCard()}`;
 }
-
 /* ================= Roots tab ================= */
 function renderRoots(){
-  return `<section class="card"><h2>📖 ${bi("Wiki","Вики")}</h2><p class="lead">${bi("Everything in Jidr, in six families. Tap any word, root, pattern or letter, here or anywhere in the app, and follow it. Reading never changes your progress.","Всё в Jidr — в шести разделах. Нажмите на любое слово, корень, шаблон или букву, здесь или в любом месте приложения, и идите дальше. Чтение не меняет прогресс.")}</p>${wkIndexBody()}</section>`;
+  return `<section class="card"><h2>📖 ${bi("Wiki","Вики")}</h2><p class="lead">${bi("Everything in Jidr, as topics: words, rules, and letters and sounds. Tap any word, root, pattern or letter, here or anywhere in the app, and follow it. Reading never changes your progress.","Всё в Jidr — по темам: слова, правила, буквы и звуки. Нажмите на любое слово, корень, шаблон или букву, здесь или в любом месте приложения, и идите дальше. Чтение не меняет прогресс.")}</p>${wkIndexBody()}</section>`;
 }
 
 /* ================= More tab: recordings, lessons, settings, backup ================= */
@@ -4102,7 +4270,7 @@ function restoreText(text){
   if(errs.length)return setMsg("backup","bad","<b>Some lesson packs in this backup could not be read.</b>"+errList(errs));
   if(!confirm("Replace the progress and lessons on this device with this backup?"))return;
   if(!savePacks(packs))return setMsg("backup","bad","Could not save: browser storage is full or blocked.");
-  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));adopt319();save();
+  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));adopt319();seedTopics();save();
   MSG.backup={kind:"ok",html:bi("Backup restored.","Копия восстановлена.")};render();
 }
 async function importAudioText(text){
@@ -4330,7 +4498,7 @@ window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(
     if(Array.isArray(a)){const ok=[];a.forEach(p=>{const r=validatePack(p,ok);if(r.pack)ok.push(r.pack)});PACKS=ok}}catch(e){}
   buildData();
   S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));
-  adopt319();
+  adopt319();seedTopics();
   const h=location.hash.slice(1);if(TABS.includes(h))S.tab=h;else if(h==="letters")S.tab="roots";if(!TABS.includes(S.tab))S.tab="path";
   render();
   loadAudio();

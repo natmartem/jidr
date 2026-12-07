@@ -658,7 +658,7 @@ steps: [
   t:["Describing things","Описание"],
   en:"Words that say what something is like, gathered in pairs of opposites where they have one.",
   ru:"Слова, которые говорят, какое что-то, — парами противоположностей, где они есть.",
-  recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد"],["Hot and cold","Горячее и холодное","حارّ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and nice","Хорошее","جَميل طَيِّب"],["Near and far","Близко и далеко","قَريب بَعيد"],["Price","Цена","غالي رَخيص"]] },
+  recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد"],["Hot and cold","Горячее и холодное","حارّ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and nice","Хорошее","جَميل طَيِّب"],["Near and far","Близко и далеко","قَريب بَعيد"]] },
 
 { id:"d03", kind:"spoken",
   t:["Saudi: at the café and the shop","Саудовский: в кафе и в магазине"],
@@ -1411,6 +1411,61 @@ forms: {
  "بيع":{w:[["v","باعَ","sell","продавать"],["dr","بائِع","seller","продавец"],["dn","مَبيع","sold","проданный"]],
    cj:{v:[["|بِع|تُ","|بِع|تَ","|بِع|تِ","|باعَ|","|باعَ|ت","|بِع|نا","|بِع|تُم","|باع|وا"],["أَ|بيعُ|","تَ|بيعُ|","تَ|بيع|ينَ","يَ|بيعُ|","تَ|بيعُ|","نَ|بيعُ|","تَ|بيع|ونَ","يَ|بيع|ونَ"]]},
    n:["Hollow with ي in the middle: باعَ, but بِعتُ with a short i; in the present the ي stays long: أَبيعُ.","Полый корень с ي в середине: باعَ, но بِعتُ с коротким и; в настоящем ي остаётся долгим: أَبيعُ."]}
+},
+
+/* Topics (3.20): every lesson belongs to one topic; a topic is one wiki page with its one-pager, score and drill.
+   [id, type, English title, Russian title, its lessons in path order, concepts it explains]
+   type: "vocab" (a set of words and phrases), "rule" (a principle), "script" (letters and sounds).
+   Standard and Saudi lessons can share a topic: the topic page shows them side by side. */
+topics: [
+ ["letters","script","Letters","Буквы","s01 g-hamza s02 s04 s05 s07 s09 s12","join hamza"],
+ ["vowels","script","Vowel marks","Знаки гласных","g-vowels v01","vowels"],
+ ["sounds","script","Heavy and throat sounds","Тяжёлые и гортанные звуки","e01 e02",""],
+ ["al","script","The word for “the”","Слово «the»: الـ","g-al","al"],
+ ["pronouns","rule","I, you, he, she","Я, ты, он, она","g-pronouns","pronouns"],
+ ["this","rule","This and that","Этот и эта","g-this","this"],
+ ["questions","rule","Questions","Вопросы","g-qwords g-questions","qwords questions"],
+ ["nominal","rule","No “is” in the present","Без «есть» в настоящем","g-nominal","nominal"],
+ ["clitics","rule","Little words that stick","Прилипающие слова","c01","clitics"],
+ ["prepositions","rule","In, on, from, to, with","В, на, из, к, с","g-prepositions","prepositions"],
+ ["gender","rule","Masculine and feminine","Мужской и женский род","g-gender","gender"],
+ ["plurals","rule","Plurals","Множественное число","g-plurals","plurals"],
+ ["present","rule","The present: I, you, he, we","Настоящее время: я, ты, он, мы","s22","present"],
+ ["patterns","rule","Roots and patterns","Корни и шаблоны","g-roots s16 s17 s21","roots"],
+ ["verbforms","rule","Verb forms","Формы глагола","f01 f02","verbforms"],
+ ["saudi","rule","Saudi and Standard","Саудовский и литературный","g-saudi","saudi"],
+ ["r-ktb","vocab","Writing: ك ت ب","Письмо: ك ت ب","s03",""],
+ ["r-hbb","vocab","Love: ح ب ب","Любовь: ح ب ب","s08",""],
+ ["r-drs","vocab","Study: د ر س","Учёба: د ر س","s10",""],
+ ["r-shrb","vocab","Eat and drink","Есть и пить","s11",""],
+ ["r-elm","vocab","Know: ع ل م","Знание: ع ل م","s13",""],
+ ["r-aml","vocab","Work: ع م ل","Работа: ع م ل","s14",""],
+ ["food","vocab","Food and drink","Еда и напитки","s06 d03 r03",""],
+ ["home","vocab","Home","Дом","r01 t-home",""],
+ ["family","vocab","Family and people","Семья и люди","s18",""],
+ ["time","vocab","Time","Время","s15 r02",""],
+ ["around","vocab","Getting around","В городе","s19",""],
+ ["shopping","vocab","Shopping","Покупки","s20",""],
+ ["feel","vocab","How I feel","Как я себя чувствую","s23",""],
+ ["greet","vocab","Greetings and polite words","Приветствия и вежливость","d01 s25 d04",""],
+ ["iwords","vocab","Everyday “I” words","Повседневные «я»-слова","t-iwords d02",""],
+ ["describe","vocab","Describing things","Описание","t-describe",""],
+ ["link","vocab","Linking words","Связки","t-link",""],
+ ["numbers","vocab","Numbers","Числа","s24","numbers"]
+],
+/* a word or phrase first read in a letter lesson counts toward the topic it is about (its home), not toward Letters.
+   Words a topic's table gathers (recap) are home there already; these are the rest. */
+home: {
+ "أَنا":"pronouns","أَنتَ":"pronouns","أَنتِ":"pronouns","هُوَ":"pronouns","هِيَ":"pronouns",
+ "بَيتي":"clitics","هٰذا":"this","هٰذِهِ":"this",
+ "أَينَ":"questions","مَن":"questions","ما":"questions","كَم":"questions","كَيفَ":"questions","ماذا":"questions","لا":"questions","نَعَم":"questions","هَل":"questions",
+ "مِن":"prepositions","في":"prepositions","عَلى":"prepositions","مَعَ":"prepositions","هُنا":"prepositions","إِلى":"prepositions",
+ "بِنت":"family","اِبن":"family","أَب":"family","أُمّ":"family","أَخ":"family","أُخت":"family","رَجُل":"family","وَلَد":"family","صَديق":"family",
+ "قَهوة":"food","حَليب":"food","لَحم":"food","خُبز":"food","رُزّ":"food","شاي":"food","بَيض":"food","طَعام":"food","مَطعَم":"food",
+ "يَوم":"time","اليَوم":"time","وَقت":"time","صَباح":"time","مَساء":"time","ساعة":"time","غَداً":"time","ظُهر":"time",
+ "أَهلاً":"greet","شُكراً":"greet","اِسم":"greet","عَرَبيّ":"greet",
+ "قَلب":"feel","فَم":"feel","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
+ "أُمّي وَأَبي":"family","أُحِبُّ القَهوة":"r-hbb","اِسمي ناتاليا":"greet","السَّلامُ عَلَيكُم":"greet","وَعَلَيكُمُ السَّلام":"greet","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"greet"
 },
 
 /* Mix and match: tables the app crosses with each other to build new sentences from words and grammar the learner already has.
