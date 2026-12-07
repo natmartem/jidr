@@ -92,20 +92,34 @@ details.sec>summary::-webkit-details-marker{display:none}
 "use strict";
 const C=window.COURSE,$=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const MAXS={L:4,W:6,P:12,T:12};
+const MAXS={L:4,W:6,P:12,T:12,X:12};
 /* speaker 2 (or 3) records into its own storage and file: record.html?speaker=2 */
 const SP=(()=>{const n=+new URLSearchParams(location.search).get("speaker");return [1,2,3].includes(n)?n:1})();
 const FILE=SP===1?"jidr-audio.json":`jidr-audio-${SP}.json`;
-/* ---- item list: letters first, then each step's words and phrases ---- */
-const SECTIONS=[{t:"Letter sounds",items:C.letters.map(l=>({key:"L:"+l[0],ar:l[0],say:l[8],tr:l[2],en:l[1]}))}];
-C.steps.forEach((s,i)=>{const items=(s.words||[]).map(w=>({key:"W:"+w[0],ar:w[0],tr:w[1],en:w[2]})).concat((s.phrases||[]).map(p=>({key:"P:"+p[0],ar:p[0],tr:p[1],en:p[2],ph:1})));
-  if(items.length)SECTIONS.push({t:"Step "+(i+1)+" · "+s.t[0],items,rec:s.rec||""})});
-/* the Standard side of the Saudi ↔ Standard pairs, where it is not already a course word or phrase (آتي, أَرى, هُناكَ…), so the app can play both sides */
-{const have=new Set(SECTIONS.flatMap(x=>x.items.map(i=>i.ar))),seen=new Set(),items=[];
- (C.dia||[]).forEach(d=>{const a=d[1];if(have.has(a)||seen.has(a))return;seen.add(a);items.push({key:(/\s/.test(a)?"P:":"W:")+a,ar:a,tr:"",en:d[2],ph:/\s/.test(a)?1:0})});
- if(items.length)SECTIONS.push({t:"Saudi & Standard · the Standard forms",items,rec:"Standard Arabic (fuṣḥā), as a news reader would say it: clear and unhurried. These sit next to the Saudi words in the app."})}
-(C.texts||[]).forEach(t=>SECTIONS.push({t:"Reading · "+t.t[0],items:t.lines.map(l=>({key:"T:"+l[0],ar:l[0],tr:l[1],en:l[2],ph:1})),rec:(t.spoken?"Saudi dialect. ":"")+"A short text: read each line naturally, as if telling it to a friend."}));
-const ALL=SECTIONS.flatMap(s=>s.items);
+/* ---- item list: letters first, then lesson by lesson: its words and phrases, then (from rec-extra.json) the word forms
+   the app makes from them (البَيت, بَيتُكِ, تَكتُبينَ…) and the sentences it builds once that lesson is done ---- */
+let SECTIONS=[],ALL=[],EXTRA=null;
+function buildSections(){
+  SECTIONS=[{t:"Letter sounds",items:C.letters.map(l=>({key:"L:"+l[0],ar:l[0],say:l[8],tr:l[2],en:l[1]})),kind:"core"}];
+  const ex={};((EXTRA&&EXTRA.lessons)||[]).forEach(l=>{ex[l.id]=l});
+  C.steps.forEach((s,i)=>{const t=s.t?s.t[0]:s.g||s.id,items=(s.words||[]).map(w=>({key:"W:"+w[0],ar:w[0],tr:w[1],en:w[2]})).concat((s.phrases||[]).map(p=>({key:"P:"+p[0],ar:p[0],tr:p[1],en:p[2],ph:1})));
+    if(items.length)SECTIONS.push({t:"Lesson "+(i+1)+" · "+t,items,rec:s.rec||"",kind:"core"});
+    const x=ex[s.id];if(!x)return;
+    if(x.forms.length)SECTIONS.push({t:"Lesson "+(i+1)+" · word forms",kind:"forms",rec:"Single words the app makes from this lesson's words (with “the”, “my”, another person…). Say each on its own, clearly. Once these are recorded the app can also play any sentence word by word.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))});
+    if(x.sents.length)SECTIONS.push({t:"Lesson "+(i+1)+" · sentences",kind:"sents",rec:"Sentences the app builds once this lesson is done. Say them naturally, as one phrase. As many as you like: the app plays the recorded ones whole and the rest word by word.",items:x.sents.map(([a,e])=>({key:"X:"+a,ar:a,tr:"",en:e||"",ph:1}))});
+  });
+  {const x=ex.more;if(x&&x.forms.length)SECTIONS.push({t:"More · roots not in the course yet",kind:"forms",rec:"Forms of roots the wiki shows but the lessons don't teach yet. Lowest priority.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))})}
+  /* the Standard side of the Saudi ↔ Standard pairs, where it is not already a course word or phrase (آتي, أَرى, هُناكَ…), so the app can play both sides */
+  {const have=new Set(SECTIONS.flatMap(x=>x.items.map(i=>i.ar))),seen=new Set(),items=[];
+   (C.dia||[]).forEach(d=>{const a=d[1];if(have.has(a)||seen.has(a))return;seen.add(a);items.push({key:(/\s/.test(a)?"P:":"W:")+a,ar:a,tr:"",en:d[2],ph:/\s/.test(a)?1:0})});
+   if(items.length)SECTIONS.push({t:"Saudi & Standard · the Standard forms",items,kind:"core",rec:"Standard Arabic (fuṣḥā), as a news reader would say it: clear and unhurried. These sit next to the Saudi words in the app."})}
+  (C.texts||[]).forEach(t=>SECTIONS.push({t:"Reading · "+t.t[0],kind:"core",items:t.lines.map(l=>({key:"T:"+l[0],ar:l[0],tr:l[1],en:l[2],ph:1})),rec:(t.spoken?"Saudi dialect. ":"")+"A short text: read each line naturally, as if telling it to a friend."}));
+  /* a form can come up in two lessons: it is listed once, where it first appears */
+  const seenK=new Set();SECTIONS.forEach(x=>{x.items=x.items.filter(i=>{if(seenK.has(i.key))return false;seenK.add(i.key);return true})});
+  SECTIONS=SECTIONS.filter(x=>x.items.length);
+  ALL=SECTIONS.flatMap(s=>s.items);
+}
+buildSections();
 /* ---- storage (IndexedDB on this phone) ---- */
 function db(){return new Promise((res,rej)=>{const r=indexedDB.open(SP===1?"jidr-rec":"jidr-rec-"+SP,1);r.onupgradeneeded=()=>r.result.createObjectStore("clips");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function op(mode,fn){const d=await db();return new Promise((res,rej)=>{const t=d.transaction("clips",mode),r=fn(t.objectStore("clips"));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})}
@@ -115,9 +129,9 @@ let CLIPS={};
 /* ---- UI ---- */
 function msg(kind,text){$("#msg").innerHTML=text?`<div class="msg ${kind}">${text}</div>`:""}
 function progress(){
-  const n=ALL.filter(i=>CLIPS[i.key]).length;
+  const n=ALL.filter(i=>CLIPS[i.key]).length,part=k=>{const its=SECTIONS.filter(s=>s.kind===k).flatMap(s=>s.items);return its.filter(i=>CLIPS[i.key]).length+"/"+its.length};
   $("#pbar").style.width=Math.round(n/ALL.length*100)+"%";
-  $("#ptext").textContent=n+" of "+ALL.length+" recorded";
+  $("#ptext").textContent=n+" of "+ALL.length+" recorded · words and phrases "+part("core")+" · forms "+part("forms")+" · sentences "+part("sents");
   $("#ftext").textContent=n?n+" ready to send":"Nothing recorded yet";
   document.querySelectorAll("details.sec").forEach((d,i)=>{const s=SECTIONS[i],k=s.items.filter(x=>CLIPS[x.key]).length,c=d.querySelector(".cnt");c.textContent=k+"/"+s.items.length;c.classList.toggle("full",k===s.items.length)});
 }
@@ -222,7 +236,7 @@ async function send(){
 async function load(file){
   let o;try{o=JSON.parse(await file.text())}catch(e){return msg("bad","That is not a recordings file.")}
   if(!o||o.app!=="jidr-audio"||!o.clips)return msg("bad","That is not a recordings file.");
-  let n=0;for(const k of Object.keys(o.clips)){const c=o.clips[k];if(/^[LWP]:/.test(k)&&c&&typeof c.m==="string"&&typeof c.d==="string"){await put(k,{m:c.m,d:c.d});CLIPS[k]={m:c.m,d:c.d};n++}}
+  let n=0;for(const k of Object.keys(o.clips)){const c=o.clips[k];if(/^[LWPTX]:/.test(k)&&c&&typeof c.m==="string"&&typeof c.d==="string"){await put(k,{m:c.m,d:c.d});CLIPS[k]={m:c.m,d:c.d};n++}}
   renderList();msg("ok","Loaded "+n+" recordings.");
 }
 /* ---- events ---- */
@@ -237,7 +251,9 @@ $("#hide").addEventListener("change",e=>$("#list").classList.toggle("hidedone",e
 $("#load").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(f)load(f)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stopRec()});
 if(SP>1)document.getElementById("sptag").textContent=" · speaker "+SP;
-(async()=>{try{CLIPS=await getAll()}catch(e){msg("bad","This browser cannot save recordings (private mode?). Please use a normal window.")}renderList()})();
+(async()=>{try{CLIPS=await getAll()}catch(e){msg("bad","This browser cannot save recordings (private mode?). Please use a normal window.")}
+  try{const r=await fetch("rec-extra.json",{cache:"no-cache"});if(r.ok){const o=await r.json();if(o&&o.app==="jidr-rec-extra"){EXTRA=o;buildSections()}}}catch(e){}
+  renderList()})();
 </script>
 </body>
 </html>

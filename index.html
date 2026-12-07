@@ -120,6 +120,8 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .ltag{display:inline-block;font:600 11px/1.5 var(--f-body);border-radius:5px;padding:0 6px;vertical-align:1px;white-space:nowrap}
 .lt-topic{background:var(--tint);color:var(--accent)}
 .slot{color:var(--root)}
+.spk.sm{width:28px;height:28px;vertical-align:middle;margin-inline-start:6px}
+.sayx{cursor:pointer;text-decoration:underline dotted var(--accent);text-underline-offset:.35em;text-decoration-thickness:1px}
 .tdelta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.tdelta b.up{color:var(--accent)}.tdelta b.dn{color:var(--root)}
 .tt-vocab{background:var(--tint);color:var(--accent)}.tt-rule{background:var(--root-tint);color:var(--root)}.tt-script{background:var(--line);color:var(--ink)}
 /* 3.20 topics: rows with a score, the score block, grey for what isn't learnt yet */
@@ -691,7 +693,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.20.3",STATE_VER=2;
+const APP_VERSION="3.20.4",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -977,12 +979,31 @@ const AUD={};const player=$("#player");let playingBtn=null;
 const SPK=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const hasA=k=>!!(AUD[k]&&AUD[k].length);
 const SPEAKERS=[1,2,3];
+/* any Arabic on screen can be heard (3.20.4): a course item's own clip, a recorded form or sentence (X: keys, listed in
+   rec-extra.json for the recorder), or, for a sentence, its words one after another when each of them is recorded */
+const sayNorm=t=>String(t||"").replace(/\u0640/g,"").replace(/[؟?!.،,:؛«»"“”()]/g," ").replace(/\s+/g," ").trim();
+const sayKeyOf=t=>{const a=sayNorm(t);return ["W:","P:","T:","X:","L:"].map(p=>p+a).find(hasA)||null};
+const sayKeys=t=>{const k=sayKeyOf(t);if(k)return [k];const ws=sayNorm(t).split(" ");if(ws.length<2)return null;const ks=ws.map(sayKeyOf);return ks.every(Boolean)?ks:null};
+function playText(t,btn){const ks=sayKeys(t);if(!ks)return;if(ks.length===1)return play(ks[0],btn);let i=0;const nx=()=>{if(i<ks.length){play(ks[i++],btn);player.onended=()=>setTimeout(nx,120)}else player.onended=null};nx()}
+/* Arabic that can be heard: plain text (a table cell, a form) becomes tap-to-hear with a dotted underline and no extra width;
+   a line whose words are links (a sentence) gets a small speaker after it, since tapping a word opens its page */
+function decorateSay(root){
+  if(!root||!Object.keys(AUD).length)return;
+  root.querySelectorAll(".ar,[lang=ar]").forEach(e=>{
+    if(e.dataset.sayx||e.dataset.sayd||e.closest("button,a,[data-sayx],.opts,.tiles,.vb")||e.parentElement.closest(".ar,[lang=ar]"))return;
+    const vb=e.querySelector(".vb"),links=e.querySelectorAll("button[data-wk]"),t=vb?vb.textContent:e.textContent;
+    if(!/[\u0621-\u064A]/.test(t)||!sayKeys(t))return;
+    if(!e.querySelector("button")||vb){e.dataset.sayx=sayNorm(t);e.classList.add("sayx");return}
+    /* already has its own speaker (a course phrase): nothing to add */
+    const nx=e.nextElementSibling;if(e.querySelector("[data-play]")||(nx&&nx.matches("[data-play],[data-sayt]")))return;
+    if(links.length){e.dataset.sayd=1;e.insertAdjacentHTML("afterend",`<button type="button" class="spk sm" data-sayt="${esc(sayNorm(t))}" aria-label="Play">${SPK}</button>`)}});
+}
 const spk=(k,big)=>hasA(k)?`<button type="button" class="spk${big?" big":""}" data-play="${esc(k)}" aria-label="Play">${SPK}</button>`:"";
 function addClips(o,src,spOverride){
   if(!o||o.app!=="jidr-audio"||!o.clips||typeof o.clips!=="object")return -1;
   const sp=spOverride||(SPEAKERS.includes(+o.speaker)?+o.speaker:1);let n=0;
   Object.keys(o.clips).forEach(k=>{const c=o.clips[k];
-    if(/^[LWPT]:/.test(k)&&c&&typeof c.m==="string"&&/^audio\//.test(c.m)&&typeof c.d==="string"&&c.d.length<3e6&&/^[A-Za-z0-9+/=]+$/.test(c.d.slice(0,200))){
+    if(/^[LWPTX]:/.test(k)&&c&&typeof c.m==="string"&&/^audio\//.test(c.m)&&typeof c.d==="string"&&c.d.length<3e6&&/^[A-Za-z0-9+/=]+$/.test(c.d.slice(0,200))){
       const arr=(AUD[k]||[]).filter(x=>{if(x.sp===sp&&x.src===src){if(x.url)URL.revokeObjectURL(x.url);return false}return true});
       arr.push({m:c.m,d:c.d,src,sp});AUD[k]=arr;n++}});
   return n;
@@ -1177,7 +1198,7 @@ function openSheet(inner){
   if(!box){box=document.createElement("div");box.id="sheet";document.body.appendChild(box)}
   if(!sheetOpen){history.pushState({sheet:1},"");sheetOpen=true}
   box.innerHTML=`<div class="sheet-bg" data-closesheet></div><div class="sheet" role="dialog" aria-modal="true">${inner}</div>`;
-  const sh=$(".sheet",box);if(sh)sh.scrollTop=0;document.body.classList.add("noscroll");
+  const sh=$(".sheet",box);if(sh)sh.scrollTop=0;document.body.classList.add("noscroll");decorateSay(sh);
 }
 function openPat(code){
   let box=$("#sheet");
@@ -3310,7 +3331,7 @@ function answer(ok,shownAns){
   const fb=$("#fb");
   fb.className="fb "+(ok?"right":"wrong");
   fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}${diagHtml(dg)}`)+(q.after||"")+(/class="dpair/.test(q.after||"")?"":itemReveal(q.showItem||q.item,q.revealAr))+(q.tail||"");
-  wkify(fb);
+  wkify(fb);decorateSay(fb);
   const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde)setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
   $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;
   if(ok&&S.auto&&q.kind==="choice"){const i=Q.i;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
@@ -4359,7 +4380,7 @@ function renderManage(){
   const na=audioCount(),total=Object.keys(ITEMS).length;
   const by=t=>Object.keys(AUD).filter(k=>k[0]===t&&ITEMS[k]).length;
   const loc=Object.values(AUD).flat().filter(a=>a.src==="local").length;
-  const perSp=sp=>Object.keys(AUD).filter(k=>ITEMS[k]&&AUD[k].some(x=>x.sp===sp)).length;
+  const perSp=sp=>Object.keys(AUD).filter(k=>(ITEMS[k]||k.startsWith("X:"))&&AUD[k].some(x=>x.sp===sp)).length;
   const last=S.lastBackup?new Date(S.lastBackup).toLocaleDateString():null;
   /* learner first (settings, backup, feedback), maintainer tools folded below */
   return `<section class="card"><h2>${bi("Settings","Настройки")}</h2>
@@ -4379,7 +4400,7 @@ function renderManage(){
   `+fbCard()+`
   <details class="card fold"><summary><h2>${bi("Recordings","Записи")}</h2><span class="skc" aria-hidden="true">›</span></summary>
    <div class="bar"><i style="width:${Math.round(na/total*100)}%"></i></div>
-   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("letters","буквы")} ${by("L")} · ${bi("words","слова")} ${by("W")} · ${bi("phrases","фразы")} ${by("P")} · ${bi("reading","чтение")} ${by("T")}</small>
+   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("letters","буквы")} ${by("L")} · ${bi("words","слова")} ${by("W")} · ${bi("phrases","фразы")} ${by("P")} · ${bi("reading","чтение")} ${by("T")} · ${bi("forms and sentences","формы и предложения")} ${Object.keys(AUD).filter(k=>k.startsWith("X:")).length}</small>
    <p class="lead">${bi("Each speaker records on their own phone and sends you one file. Load it here, or upload it to your GitHub repo next to index.html so every device gets it. With two voices the app mixes them at random, which trains your ear much better than one.","Каждый диктор записывает на своём телефоне и присылает один файл. Загрузите его здесь или положите в репозиторий GitHub рядом с index.html — тогда записи будут на всех устройствах. С двумя голосами приложение чередует их случайно, и слух тренируется гораздо лучше.")}</p>
    ${[1,2].map(sp=>`<div class="spk-row"><div><b>${bi("Speaker","Голос")} ${sp}</b><small>${perSp(sp)} ${bi("items recorded","записей")} · ${bi("file","файл")} <span class="mono">${sp===1?"jidr-audio.json":"jidr-audio-2.json"}</span></small></div>
     <div class="row"><button type="button" class="btn${sp===1?" primary":""}" data-act="share" data-sp="${sp}">${bi("Share link","Ссылка")}</button><button type="button" class="btn" data-act="copylink" data-sp="${sp}">${bi("Copy","Копировать")}</button></div></div>`).join("")}
@@ -4479,15 +4500,18 @@ function render(){
   document.body.classList.toggle("focus",!!Q);
   renderStats();renderFoot();
   const v=$("#view");
-  if(Q){v.innerHTML=Q.i>=Q.qs.length?(finishQuiz(),renderStats(),renderEnd()):renderQuiz();apUI();return}
+  if(Q){const end=Q.i>=Q.qs.length;v.innerHTML=end?(finishQuiz(),renderStats(),renderEnd()):renderQuiz();if(end)decorateSay(v);apUI();return}
   const map={path:()=>UI.step?renderStep():renderPath(),practice:()=>UI.listen==="play"&&AP.sess?vListenPlay():UI.listen?vListen():renderPractice(),roots:renderRoots,manage:renderManage};
   v.innerHTML=(map[S.tab]||renderPath)();
+  decorateSay(v);
   apShown=-1;apUI();
 }
 function go(tab){if(tab!==S.tab)MSG={};S.tab=tab;UI.step=null;UI.listen=null;if(Q){Q=null}save();render();window.scrollTo(0,0);if(location.hash!=="#"+tab)history.replaceState(null,"","#"+tab)}
 function openStep(id){UI.step=id;S.tab="path";Q=null;history.pushState({s:1},"");render();window.scrollTo(0,0)}
 document.addEventListener("click",e=>{
   if(e.target.matches&&e.target.matches(".sheet-bg"))return closeSheet();
+  {const sx=e.target.closest("[data-sayx]");if(sx&&!e.target.closest("button,a")){playText(sx.dataset.sayx,sx);return}}
+  {const st=e.target.closest("[data-sayt]");if(st){e.stopPropagation();playText(st.dataset.sayt,st);return}}
   const t=e.target.closest("button");if(!t)return;
   const d=t.dataset;
   if(d.play!==undefined){e.stopPropagation();return play(d.play,t)}
