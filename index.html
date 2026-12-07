@@ -693,7 +693,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.20.4",STATE_VER=2;
+const APP_VERSION="3.20.5",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1036,6 +1036,17 @@ async function loadAudio(){
   if(!Q)render();else renderStats();
 }
 const audioCount=()=>Object.keys(AUD).filter(k=>ITEMS[k]).length;
+/* the full list the recorder offers (3.20.5): course items, the Standard side of Saudi pairs, and rec-extra.json's word forms
+   and sentences. Loaded once in the background; the Recordings card counts against it, so both show the same total. */
+let REX=null;
+function loadRex(){if(REX)return;fetch("rec-extra.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(o=>{if(o&&o.app==="jidr-rec-extra"){REX=o;if(S.tab==="manage")render()}}).catch(()=>{})}
+function recParts(){
+  const core=new Set(Object.keys(ITEMS).filter(k=>/^[LWPT]:/.test(k)));
+  DIA.forEach(d=>{const a=d.msa;if(!a)return;const k=(/\s/.test(a)?"P:":"W:")+a;core.add(k)});
+  const forms=new Set(),sents=new Set();((REX&&REX.lessons)||[]).forEach(l=>{l.forms.forEach(([a])=>{const k="X:"+a;if(!core.has(k))forms.add(k)});l.sents.forEach(([a])=>{const k="X:"+a;if(!core.has(k)&&!forms.has(k))sents.add(k)})});
+  const n=set=>[...set].filter(k=>AUD[k]).length;
+  return {core:[n(core),core.size],forms:[n(forms),forms.size],sents:[n(sents),sents.size]};
+}
 
 /* ================= progress ================= */
 const IV=[0,1,2,4,8,16,32];
@@ -4377,7 +4388,7 @@ function deviceInner(){
 }
 const refreshDevice=()=>{const el=$("#dev-card");if(el)el.innerHTML=deviceInner()};
 function renderManage(){
-  const na=audioCount(),total=Object.keys(ITEMS).length;
+  loadRex();const RP=recParts(),na=RP.core[0]+RP.forms[0]+RP.sents[0],total=RP.core[1]+RP.forms[1]+RP.sents[1];
   const by=t=>Object.keys(AUD).filter(k=>k[0]===t&&ITEMS[k]).length;
   const loc=Object.values(AUD).flat().filter(a=>a.src==="local").length;
   const perSp=sp=>Object.keys(AUD).filter(k=>(ITEMS[k]||k.startsWith("X:"))&&AUD[k].some(x=>x.sp===sp)).length;
@@ -4400,7 +4411,8 @@ function renderManage(){
   `+fbCard()+`
   <details class="card fold"><summary><h2>${bi("Recordings","Записи")}</h2><span class="skc" aria-hidden="true">›</span></summary>
    <div class="bar"><i style="width:${Math.round(na/total*100)}%"></i></div>
-   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("letters","буквы")} ${by("L")} · ${bi("words","слова")} ${by("W")} · ${bi("phrases","фразы")} ${by("P")} · ${bi("reading","чтение")} ${by("T")} · ${bi("forms and sentences","формы и предложения")} ${Object.keys(AUD).filter(k=>k.startsWith("X:")).length}</small>
+   <small>${na}/${total} ${bi("recorded","записано")} · ${bi("words and phrases","слова и фразы")} ${RP.core.join("/")} · ${bi("word forms","формы слов")} ${REX?RP.forms.join("/"):"…"} · ${bi("sentences","предложения")} ${REX?RP.sents.join("/"):"…"}</small>
+   <p class="lead">${bi("Word forms matter most: once they are recorded, any sentence can be played word by word. Sentences recorded whole sound more natural.","Формы слов важнее всего: когда они записаны, любое предложение можно проиграть по словам. Целиком записанные предложения звучат естественнее.")}</p>
    <p class="lead">${bi("Each speaker records on their own phone and sends you one file. Load it here, or upload it to your GitHub repo next to index.html so every device gets it. With two voices the app mixes them at random, which trains your ear much better than one.","Каждый диктор записывает на своём телефоне и присылает один файл. Загрузите его здесь или положите в репозиторий GitHub рядом с index.html — тогда записи будут на всех устройствах. С двумя голосами приложение чередует их случайно, и слух тренируется гораздо лучше.")}</p>
    ${[1,2].map(sp=>`<div class="spk-row"><div><b>${bi("Speaker","Голос")} ${sp}</b><small>${perSp(sp)} ${bi("items recorded","записей")} · ${bi("file","файл")} <span class="mono">${sp===1?"jidr-audio.json":"jidr-audio-2.json"}</span></small></div>
     <div class="row"><button type="button" class="btn${sp===1?" primary":""}" data-act="share" data-sp="${sp}">${bi("Share link","Ссылка")}</button><button type="button" class="btn" data-act="copylink" data-sp="${sp}">${bi("Copy","Копировать")}</button></div></div>`).join("")}
