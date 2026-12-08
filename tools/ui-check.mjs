@@ -1,6 +1,6 @@
 // Jidr · interface scan in a real browser, at phone width. Run: node tools/ui-check.mjs   (also runs on GitHub for every push)
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// It opens every tab, every step page, every Practice drill (before and after an answer), the step quizzes and every wiki page,
+// It opens every tab (and the Listen menu in both styles), every step page, every Practice drill (before and after an answer), the step quizzes and every wiki page,
 // for a new learner and for one with 14 steps done, in Russian and in English + Russian, at 360 and 390 px, and looks for:
 //   tap      a visible button or link that is covered by something else, so a tap lands elsewhere (the 3.13.0 bug)
 //   clip     a button cut off by its box or by the screen edge (the hidden vowel-marks "Off" option)
@@ -133,15 +133,20 @@ async function session(width, lang, stepsDone) {
   await page.reload({ waitUntil: "load" });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   const go = js => page.evaluate(js);
-  for (const tab of ["path", "roots", "practice", "manage"]) {
+  for (const tab of ["home", "path", "roots", "manage"]) {
     await go(`(()=>{if(sheetOpen)closeSheet();Q=null;go(${JSON.stringify(tab)})})()`);
     await scan(page, `${label} · tab ${tab}`);
   }
   /* the done-steps fold and other folds, opened */
   await go(`(()=>{go("path");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
   await scan(page, `${label} · path, folds open`);
-  await go(`(()=>{go("practice");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
-  await scan(page, `${label} · practice, folds open`);
+  await go(`(()=>{go("roots");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
+  await scan(page, `${label} · wiki, folds open`);
+  for (const st of ["easy", "repeat"]) {
+    await go(`(()=>{go("home");S.au=Object.assign({},S.au||{},{style:${JSON.stringify(st)}});openListen("menu")})()`);
+    await scan(page, `${label} · listen menu, ${st}`);
+  }
+  await go(`(()=>{UI.listen=null;go("home")})()`);
   await go(`(()=>{go("manage");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);
   await scan(page, `${label} · more, folds open`);
   /* step pages */
