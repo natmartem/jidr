@@ -336,9 +336,9 @@ details.disc>summary::-webkit-details-marker{display:none}
 .cont-k{grid-area:k;font-size:12.5px;opacity:.85}.cont b{grid-area:t;font-size:18px;line-height:1.3}.cont small{grid-area:s;font-size:12.5px;opacity:.85;color:inherit}
 .cont-ar{grid-area:ar;font-size:26px;max-width:38vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cont.ok{background:var(--tint);color:var(--ink)}
-/* Home (3.21): three ways in */
+/* Home (3.21): the ways in, all alike (3.22.2: no coloured card) */
 .home{display:flex;flex-direction:column;gap:12px;margin-top:6px}
-.ha{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 14px;align-items:center;text-align:left;width:100%;min-height:92px;
+.ha{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;align-items:center;text-align:left;width:100%;min-height:92px;
  border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);padding:16px}
 .ha:disabled{opacity:.55}
 .ha-i{width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--accent);display:grid;place-items:center}
@@ -346,10 +346,7 @@ details.disc>summary::-webkit-details-marker{display:none}
 .ha-t b{font:700 18px/1.25 var(--f-display)}
 .ha-k{font-size:12.5px;color:var(--mute)}
 .ha-t small{font-size:13px;line-height:1.4}
-.ha-ar{font-size:26px;max-width:30vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ha.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);min-height:116px}
-.ha.main .ha-i{background:rgba(255,255,255,.18);color:inherit}
-.ha.main .ha-k,.ha.main small,.ha.main .l-ru{color:inherit;opacity:.85}
+.ha-ar{align-self:flex-start;font-size:22px;line-height:1.5;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .devin{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .pathlist{display:flex;flex-direction:column;gap:8px;margin-top:4px}
 .sec{display:flex;flex-direction:column;gap:8px}
@@ -710,7 +707,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.22.1",STATE_VER=2;
+const APP_VERSION="3.22.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1280,17 +1277,19 @@ function openFact(){
 /* today's session: four parts, done marks reset each day, nothing is counted against you */
 const sDone=id=>!!(S.sess&&S.sess.day===today()&&S.sess.b.includes(id));
 function markSess(id){if(!S.sess||S.sess.day!==today())S.sess={day:today(),b:[]};if(!S.sess.b.includes(id))S.sess.b.push(id);save()}
-/* ================= Home (3.21): three ways in, nothing else =================
-   Continue the path, a practice drill, or Listen. Path, Wiki (topics with their scores) and More are the secondary tabs. */
+/* ================= Home (3.21): the ways in, nothing else =================
+   Continue the path, the next reading (3.22.2, when there is an unread text), a practice drill, or Listen. Path, Wiki (topics with their scores) and More are the secondary tabs. */
 const PATHI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+const READI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zM12 6.5v13"/></svg>';
 const DRILLI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/><path d="M9 12.2l2 2 4-4.2"/></svg>';
 function renderHome(){
   const ci=curIndex(),cur=STEPS[ci],started=S.done.length>0,rok=DRILLS.review.ok(),na=audioCount(),easy=AU().style==="easy";
-  const card=(cls,attrs,ic,k,title,sub,ar)=>`<button type="button" class="ha${cls}" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${sub?`<small>${sub}</small>`:""}</span>${ar?`<span class="ha-ar ar" lang="ar">${esc(ar)}</span>`:""}</button>`;
-  const lsnOn=AP.sess&&!AP.done;
+  const card=(cls,attrs,ic,k,title,sub,ar)=>`<button type="button" class="ha${cls}" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${ar?`<span class="ha-ar ar" lang="ar" dir="rtl">${esc(ar)}</span>`:""}${sub?`<small>${sub}</small>`:""}</span></button>`;
+  const lsnOn=AP.sess&&!AP.done,nt=nextText();
   return `<section class="home">
-   ${cur?card(" main",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
-     :card(" main",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}
+   ${cur?card("",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
+     :card("",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}
+   ${nt?card("",`data-opentext="${nt.id}"`,READI,`${bi("Next reading","Следующее чтение")} · ${bi("after lesson","после урока")} ${nt.step.si+1}`,bi(esc(nt.t[0]),esc(nt.t[1])),nt.spoken?bi("A short Saudi dialogue, only words you know.","Короткий саудовский диалог, только знакомые слова."):bi("A short text, only words you know.","Короткий текст, только знакомые слова."),(nt.items[0]||{}).ar||""):""}
    ${card("",rok?'data-drill="review"':"disabled",DRILLI,"",bi("Practice drill","Тренировка"),rok?bi("A dozen or so questions from what you've learnt: recent lessons, what's due and your weakest topics.","Около дюжины вопросов из пройденного: недавние уроки, то, что пора повторить, и самые слабые темы."):bi("Opens after your first lesson.","Откроется после первого урока."),"")}
    ${card("",lsnOn?'data-ap="open"':'data-listen="menu"',HEADI.replace(/width="20" height="20"/,'width="26" height="26"'),"",lsnOn?bi("Listening: back to the player","Слушание: вернуться к плееру"):bi("Listen","Слушать"),
      !na?bi("Hands-free with headphones. Needs recordings first.","Без рук, в наушниках. Сначала нужны записи."):easy?bi("Hands-free: Arabic with its English, for a walk or the bus.","Без рук: арабский с английским переводом — для прогулки или автобуса."):bi("Hands-free: hear each item and say it aloud in the pause.","Без рук: слушайте и повторяйте вслух в паузе."),"")}
