@@ -90,6 +90,20 @@ pats: {
 },
 
 roots: {
+ "لغو":["language; idle talk","язык; пустословие"], "بطء":["slow","медленный"], "طبع":["nature; print","природа; печатать"], "شيأ":["thing; will","вещь; желать"],
+ "هتف":["call out","восклицать, звать"], "حسب":["count, reckon","считать"], "قطط":["cat","кошка"], "صور":["form, picture","форма, образ"],
+ "مرأ":["woman; person","женщина; человек"], "شخص":["person, figure","личность, фигура"], "عصر":["press, squeeze; afternoon","выжимать; после полудня"],
+ "شري":["buy, sell","покупать, продавать"], "دفع":["push, pay","толкать, платить"], "سعر":["price; kindle","цена; разжигать"], "بطق":["card, label","карточка, ярлык"],
+ "نقد":["examine coins; cash; criticise","проверять монеты; наличные; критика"], "كيس":["bag; clever","мешок; смышлёный"], "عشر":["ten","десять"],
+ "مأي":["hundred","сто"], "ألف":["thousand; familiar","тысяча; привычный"], "ذكر":["remember, mention","помнить, упоминать"], "طرق":["knock; road","стучать; дорога"],
+ "حفل":["gather, fill","собираться, наполняться"], "درج":["step, stairs; go step by step","ступень; продвигаться"], "تحف":["treasure, gift","редкость, подарок"],
+ "جسر":["bridge; dare","мост; осмелиться"], "وسط":["middle","середина"], "رأس":["head","голова"], "عين":["eye; spring; same","глаз; источник; тот самый"],
+ "يدي":["hand","рука"], "بطن":["belly; inside","живот; внутреннее"], "سنن":["tooth; age; custom","зуб; возраст; обычай"], "طبب":["medicine, heal","лечить"],
+ "دوي":["remedy","лекарство"], "عور":["hurt; one-eyed","болеть; одноглазый"], "وصف":["describe; prescribe","описывать; прописывать"], "جود":["good, generous","хороший, щедрый"],
+ "سوأ":["bad","плохой"], "متع":["enjoy","наслаждаться"], "سخن":["hot","горячий"], "دفأ":["warm","тёплый"], "جوو":["air","воздух"], "شتو":["winter","зима"],
+ "أحد":["one","один"], "ثني":["two; fold","два; сгибать"], "ثلث":["three","три"], "ربع":["four","четыре"], "خمس":["five","пять"], "سبت":["rest; Sabbath","покой; суббота"],
+ "عطل":["idle, out of order","простой, поломка"], "قرأ":["read, recite","читать"], "نظر":["look","смотреть"], "فكر":["think","думать"], "قول":["say","говорить"],
+ "جول":["roam","бродить"],
  "شقق":["split; apartment","раскалывать; квартира"], "غرف":["scoop; room","черпать; комната"], "شبك":["interlace, net","сплетать, сеть"],
  "طبق":["layer, cover","слой, накрывать"], "جور":["neighbour","соседство"], "سكن":["settle, live","селиться, жить"], "فتح":["open","открывать"],
  "غلق":["close, lock","закрывать, запирать"], "سرر":["joy; bed","радость; ложе"], "كرس":["chair, base","стул, основа"], "خزن":["store","хранить"],
@@ -632,10 +646,32 @@ steps: [
    ["تَكتُبُ","taktubu","you write","ты пишешь","كتب",""],
    ["يَكتُبُ","yaktubu","he writes","он пишет","كتب","yf"],
    ["نَكتُبُ","naktubu","we write","мы пишем","كتب",""],
-   ["رِسالة","risāla","letter, message","письмо, сообщение","رسل",""]],
+   ["رِسالة","risāla","letter, message","письмо, сообщение","رسل",""],
+   ["نَحنُ","naḥnu","we","мы","",""],
+   ["هُم","hum","they","они","",""]],
   phrases:[
    ["أَكتُبُ رِسالة","aktubu risāla","I'm writing a message","Я пишу сообщение"],
-   ["ماذا تَكتُبُ؟","mādhā taktubu?","What are you writing?","Что ты пишешь?"]]},
+   ["ماذا تَكتُبُ؟","mādhā taktubu?","What are you writing?","Что ты пишешь?"],
+   ["نَحنُ نَكتُبُ","naḥnu naktubu","We are writing","Мы пишем"]]},
+
+{ id:"w01", kind:"theme",
+  t:["Talking and understanding","Говорить и понимать"],
+  en:"Survival words for a real conversation: ask what something means, ask to slow down, say it again. مَعنى (meaning) shares its root with the Saudi filler يَعني, “it means”.",
+  ru:"Слова, чтобы выжить в настоящем разговоре: спросить, что значит слово, попросить говорить медленнее, повторить. مَعنى (значение) — один корень с саудовским يَعني, «это значит».",
+  words:[
+   ["لُغة","lugha","language","язык","لغو",""],
+   ["مَعنى","maʿnā","meaning","значение, смысл","عني",""],
+   ["بِبُطء","bibuṭʾ","slowly","медленно","بطء",""],
+   ["طَبعاً","ṭabʿan","of course","конечно","طبع",""],
+   ["شَيء","shayʾ","thing, something","вещь, что-то","شيأ",""],
+   ["إِنجليزيّ","injlīzī","English","английский","",""]],
+  phrases:[
+   ["تَشَرَّفنا","tasharrafnā","Nice to meet you","Очень приятно"],
+   ["ما مَعنى هٰذا؟","mā maʿnā hādhā?","What does this mean?","Что это значит?"],
+   ["بِبُطء، مِن فَضلِكَ","bibuṭʾ, min faḍlika","Slowly, please (to a man)","Помедленнее, пожалуйста (мужчине)"],
+   ["أَعِد، مِن فَضلِكَ","aʿid, min faḍlika","Say it again, please (to a man)","Повтори, пожалуйста (мужчине)"],
+   ["هَل تَتَكَلَّمُ الإِنجليزيّة؟","hal tatakallamu l-injlīziyya?","Do you speak English? (to a man)","Ты говоришь по-английски? (мужчине)"],
+   ["كُلُّ شَيءٍ تَمام","kullu shayʾin tamām","Everything's fine","Всё в порядке"]]},
 
 { id:"h01", kind:"theme",
   t:["My apartment","Моя квартира"],
@@ -715,10 +751,28 @@ steps: [
    ["مِكنَسة","miknasa","broom","веник, метла","كنس","tl"],
    ["مِقَصّ","miqaṣṣ","scissors","ножницы","قصص","tl"],
    ["مِروَحة","mirwaḥa","fan","вентилятор","روح","tl"],
-   ["مِغسَلة","mighsala","sink, washbasin","раковина","غسل","tl"]],
+   ["مِغسَلة","mighsala","sink, washbasin","раковина","غسل","tl"],
+   ["مِصباح","miṣbāḥ","lamp","лампа","صبح","tl"]],
   phrases:[
    ["المِصعَدُ لا يَعمَلُ","al-miṣʿadu lā yaʿmalu","The elevator isn't working","Лифт не работает"],
    ["أَينَ المِلعَقة؟","ayna l-milʿaqa?","Where is the spoon?","Где ложка?"]]},
+
+{ id:"h06", kind:"theme",
+  t:["Phone, laptop, cat","Телефон, компьютер, кошка"],
+  en:"The things you reach for every day. حاسوب, the computer, is “the counter”, from ح س ب, to count: the same root as الحِساب, the bill. Saudis call a mobile جَوّال, “the wanderer”.",
+  ru:"Вещи, за которыми тянешься каждый день. حاسوب, компьютер, — «считающий», от ح س ب «считать»: тот же корень, что الحِساب, счёт в кафе. Мобильный саудовцы называют جَوّال — «бродяга».",
+  words:[
+   ["هاتِف","hātif","phone","телефон","هتف","dr"],
+   ["حاسوب","ḥāsūb","computer","компьютер","حسب",""],
+   ["فِنجان","finjān","small coffee cup","чашечка","",""],
+   ["كَنَبة","kanaba","sofa","диван","",""],
+   ["قِطّة","qiṭṭa","cat","кошка","قطط",""],
+   ["صورة","ṣūra","picture, photo","картинка, фото","صور",""]],
+  phrases:[
+   ["أَينَ مَفاتيحي؟","ayna mafātīḥī?","Where are my keys?","Где мои ключи?"],
+   ["عِندي قِطّة","ʿindī qiṭṭa","I have a cat","У меня есть кошка"],
+   ["هَل هٰذا هاتِفُكَ؟","hal hādhā hātifuka?","Is this your phone? (to a man)","Это твой телефон? (мужчине)"],
+   ["الصّورةُ جَميلة","aṣ-ṣūratu jamīla","The picture is beautiful","Картинка красивая"]]},
 
 { id:"v02", kind:"theme",
   t:["My day: verbs","Мой день: глаголы"],
@@ -784,7 +838,9 @@ steps: [
    ["جَدّة","jadda","grandmother","бабушка","",""],
    ["طِفل","ṭifl","child","ребёнок","طفل",""],
    ["أَطفال","aṭfāl","children","дети","طفل","afl"],
-   ["ناس","nās","people","люди","",""]],
+   ["ناس","nās","people","люди","",""],
+   ["اِمرَأة","imraʾa","woman","женщина","مرأ",""],
+   ["شَخص","shakhṣ","person","человек","شخص",""]],
   phrases:[
    ["هٰذِهِ عائِلَتي","hādhihi ʿāʾilatī","This is my family","Это моя семья"],
    ["هَل عِندَكَ أَطفال؟","hal ʿindaka aṭfāl?","Do you have children?","У тебя есть дети?"]]},
@@ -804,11 +860,14 @@ steps: [
    ["وَجبة","wajba","a meal","приём пищи, блюдо","وجب",""],
    ["لَذيذ","ladhīdh","delicious","вкусный","لذذ","fy"],
    ["حُلو","ḥulw","sweet; nice","сладкий; милый","حلو",""],
-   ["جاهِز","jāhiz","ready","готовый","جهز","dr"]],
+   ["جاهِز","jāhiz","ready","готовый","جهز","dr"],
+   ["عَصير","ʿaṣīr","juice","сок","عصر","fy"],
+   ["شوربة","shūrba","soup","суп","",""]],
   phrases:[
    ["الأَكلُ لَذيذ","al-aklu ladhīdh","The food is delicious","Еда вкусная"],
    ["الفُطورُ جاهِز","al-fuṭūru jāhiz","Breakfast is ready","Завтрак готов"],
-   ["ماذا نَأكُلُ لِلغَداء؟","mādhā naʾkulu lil-ghadāʾ?","What are we having for lunch?","Что у нас на обед?"]]},
+   ["ماذا نَأكُلُ لِلغَداء؟","mādhā naʾkulu lil-ghadāʾ?","What are we having for lunch?","Что у нас на обед?"],
+   ["قَهوة بِالحَليب، مِن فَضلِكَ","qahwa bil-ḥalīb, min faḍlika","Coffee with milk, please","Кофе с молоком, пожалуйста"]]},
 
 { id:"s20", kind:"theme",
   t:["Shopping","Покупки"],
@@ -824,6 +883,23 @@ steps: [
    ["بِكَم هٰذا؟","bikam hādhā?","How much is this?","Сколько это стоит?"],
    ["هٰذا غالي جِدّاً","hādhā ghālī jiddan","This is very expensive","Это очень дорого"],
    ["أُريدُ هٰذا","urīdu hādhā","I want this","Я хочу это"]]},
+
+{ id:"v05", kind:"theme",
+  t:["Buying and paying","Покупать и платить"],
+  en:"At the till. أَشتَري (I buy) and أَدفَعُ (I pay) take the thing straight after them, no preposition: أَدفَعُ الحِساب. نَقداً, in cash, has the -an ending of صَباحاً.",
+  ru:"На кассе. أَشتَري (покупаю) и أَدفَعُ (плачу) берут предмет сразу, без предлога: أَدفَعُ الحِساب. نَقداً, наличными, с окончанием -ан, как صَباحاً.",
+  words:[
+   ["أَشتَري","ashtarī","I buy","я покупаю","شري",""],
+   ["أَدفَعُ","adfaʿu","I pay","я плачу","دفع",""],
+   ["سِعر","siʿr","price","цена","سعر",""],
+   ["بِطاقة","biṭāqa","card","карта, карточка","بطق",""],
+   ["نَقداً","naqdan","in cash","наличными","نقد",""],
+   ["كيس","kīs","bag (plastic)","пакет","كيس",""]],
+  phrases:[
+   ["أَشتَري الخُبزَ مِنَ المَخبَز","ashtarī l-khubza mina l-makhbaz","I buy bread at the bakery","Я покупаю хлеб в пекарне"],
+   ["أَدفَعُ بِالبِطاقة","adfaʿu bil-biṭāqa","I'll pay by card","Я заплачу картой"],
+   ["كَمِ السِّعر؟","kami s-siʿr?","What's the price?","Какая цена?"],
+   ["كيس، مِن فَضلِكَ","kīs, min faḍlika","A bag, please","Пакет, пожалуйста"]]},
 
 { id:"k02", kind:"theme",
   t:["At the market: fruit and vegetables","На рынке: фрукты и овощи"],
@@ -858,7 +934,8 @@ steps: [
   phrases:[
    ["أُحِبُّ السَّمَك","uḥibbu s-samak","I love fish","Я люблю рыбу"],
    ["الأَكلُ مالِح جِدّاً","al-aklu māliḥ jiddan","The food is very salty","Еда очень солёная"],
-   ["دَجاج مَعَ رُزّ","dajāj maʿa ruzz","Chicken with rice","Курица с рисом"]]},
+   ["دَجاج مَعَ رُزّ","dajāj maʿa ruzz","Chicken with rice","Курица с рисом"],
+   ["لا آكُلُ اللَّحم","lā ākulu l-laḥm","I don't eat meat","Я не ем мясо"]]},
 
 { id:"k04", kind:"root", root:"طبخ",
   t:["Cook: ط ب خ","Готовить: ط ب خ"],
@@ -928,7 +1005,8 @@ steps: [
    ["سُفرة دايمة","sufra dāyma","Thanks for the meal","Спасибо за угощение"],
    ["الله يِديمها","allāh yidīmha","(reply) May God keep it so","(ответ) Дай Бог, чтобы так и было"],
    ["زيادة رُز، لَو سَمَحت","ziyādat ruz, law samaḥt","More rice, please","Ещё риса, пожалуйста"],
-   ["لا، شُكراً، شَبعان","lā, shukran, shabʿān","No, thanks, I'm full","Нет, спасибо, я сыт"]]},
+   ["لا، شُكراً، شَبعان","lā, shukran, shabʿān","No, thanks, I'm full","Нет, спасибо, я сыт"],
+   ["شَبكة وَلّا كاش؟","shabaka walla kāsh?","Card or cash?","Картой или наличными?"]]},
 
 { id:"r03", kind:"story", spoken:1,
   t:["Story: a café in Riyadh","Рассказ: кафе в Эр-Рияде"],
@@ -960,9 +1038,14 @@ steps: [
    ["سَبعة","sabʿa","seven","семь","",""],
    ["ثَمانية","thamāniya","eight","восемь","",""],
    ["تِسعة","tisʿa","nine","девять","",""],
-   ["عَشَرة","ʿashara","ten","десять","",""]],
+   ["عَشَرة","ʿashara","ten","десять","",""],
+   ["عِشرون","ʿishrūn","twenty","двадцать","عشر",""],
+   ["مِئة","miʾa","a hundred","сто","مأي",""],
+   ["أَلف","alf","a thousand","тысяча","ألف",""],
+   ["رِيال","riyāl","riyal (Saudi money)","риял","",""]],
   phrases:[
-   ["كَم عُمرُكَ؟","kam ʿumruka?","How old are you?","Сколько тебе лет?"]]},
+   ["كَم عُمرُكَ؟","kam ʿumruka?","How old are you?","Сколько тебе лет?"],
+   ["مِئة رِيال","miʾat riyāl","A hundred riyals","Сто риялов"]]},
 
 { id:"s19", kind:"theme",
   t:["Getting around","В городе"],
@@ -1035,6 +1118,22 @@ steps: [
    ["أَنزِلُ هُنا","anzilu hunā","I'm getting off here","Я выхожу здесь"],
    ["نَصِلُ مَساءً","naṣilu masāʾan","We arrive in the evening","Мы приезжаем вечером"]]},
 
+{ id:"m04", kind:"theme",
+  t:["Tickets, stops and roads","Билеты, остановки и дороги"],
+  en:"Getting about without a car. مَوقِف, the stop, is the place shape of وَقَفَ, to stand: the same root as the Saudi وَقِّف, stop! In Saudi Arabia مَوقِف is also a parking space.",
+  ru:"Как передвигаться без машины. مَوقِف, остановка, — шаблон места от وَقَفَ «стоять»: тот же корень, что саудовское وَقِّف «стой!». В Саудовской Аравии مَوقِف — это ещё и парковка.",
+  words:[
+   ["تَذكَرة","tadhkara","ticket","билет","ذكر",""],
+   ["مَوقِف","mawqif","stop; parking","остановка; парковка","وقف","pl"],
+   ["طَريق","ṭarīq","road, way","дорога, путь","طرق","fy"],
+   ["حافِلة","ḥāfila","bus","автобус","حفل","dr"],
+   ["دَرّاجة","darrāja","bicycle","велосипед","درج","pr"],
+   ["مَشياً","mashyan","on foot","пешком","مشي",""]],
+  phrases:[
+   ["تَذكَرة واحِدة، مِن فَضلِكَ","tadhkara wāḥida, min faḍlika","One ticket, please","Один билет, пожалуйста"],
+   ["أَينَ مَوقِفُ الحافِلة؟","ayna mawqifu l-ḥāfila?","Where's the bus stop?","Где автобусная остановка?"],
+   ["أَذهَبُ مَشياً","adhhabu mashyan","I go on foot","Я иду пешком"]]},
+
 { id:"m03", kind:"pattern", pat:"pr",
   t:["Who works there: فَعّال","Кто там работает: فَعّال"],
   en:"فَعّال, with the middle letter doubled, is someone who does it all the time, usually for a living: خَبّاز bakes, حَلّاق shaves (حَلَقَ). Add ة and you often get a machine or a shop: غَسّالة washes, ثَلّاجة makes ice, بَقّالة sells groceries. سَيّارة, the car, is “the one that travels a lot”.",
@@ -1071,6 +1170,57 @@ steps: [
    ["فيه زَحمة مَرّة","fīh zaḥma marra","There's a lot of traffic","Ужасные пробки"],
    ["كَم المِشوار؟","kam al-mishwār?","How much for the ride?","Сколько стоит поездка?"]]},
 
+{ id:"m05", kind:"theme",
+  t:["Going out","Куда сходить"],
+  en:"Where a city spends its evenings. In Riyadh summers the mall is where people walk; cinemas reopened in Saudi Arabia in 2018.",
+  ru:"Где город проводит вечера. Летом в Эр-Рияде гуляют в торговых центрах; кинотеатры в Саудовской Аравии вновь открылись в 2018 году.",
+  words:[
+   ["مول","mōl","mall","торговый центр","",""],
+   ["سينِما","sīnimā","cinema","кино, кинотеатр","",""],
+   ["مَتحَف","matḥaf","museum","музей","تحف","pl"],
+   ["جِسر","jisr","bridge","мост","جسر",""],
+   ["وَسَط","wasaṭ","centre, middle","центр, середина","وسط",""]],
+  phrases:[
+   ["نَذهَبُ إِلى المول","nadhhabu ilā l-mōl","We're going to the mall","Мы идём в торговый центр"],
+   ["أُحِبُّ السّينِما","uḥibbu s-sīnimā","I love the cinema","Я люблю кино"],
+   ["المَتحَفُ في وَسَطِ المَدينة","al-matḥafu fī wasaṭi l-madīna","The museum is in the city centre","Музей в центре города"]]},
+
+{ id:"b01", kind:"theme",
+  t:["The body: where it hurts","Тело: где болит"],
+  en:"For the pharmacy and the doctor. يُؤلِمُني is “it hurts me”: the thing that hurts comes first or last, رَأسي يُؤلِمُني, my head hurts me. يَد is the whole arm, like Russian рука.",
+  ru:"Для аптеки и врача. يُؤلِمُني — «мне болит»: то, что болит, стоит до или после, رَأسي يُؤلِمُني — у меня болит голова. يَد — вся рука, как русское «рука».",
+  words:[
+   ["رَأس","raʾs","head","голова","رأس",""],
+   ["عَين","ʿayn","eye","глаз","عين",""],
+   ["يَد","yad","hand, arm","рука","يدي",""],
+   ["بَطن","baṭn","belly","живот","بطن",""],
+   ["سِنّ","sinn","tooth","зуб","سنن",""],
+   ["ظَهر","ẓahr","back","спина","ظهر",""],
+   ["طَبيب","ṭabīb","doctor","врач","طبب","fy"],
+   ["دَواء","dawāʾ","medicine","лекарство","دوي",""]],
+  phrases:[
+   ["رَأسي يُؤلِمُني","raʾsī yuʾlimunī","I have a headache","У меня болит голова"],
+   ["أَينَ يُؤلِمُكَ؟","ayna yuʾlimuka?","Where does it hurt? (to a man)","Где болит? (мужчине)"],
+   ["أَينَ الطَّبيب؟","ayna ṭ-ṭabīb?","Where is the doctor?","Где врач?"],
+   ["دَواء لِلرَّأس، مِن فَضلِكَ","dawāʾ lir-raʾs, min faḍlika","Something for a headache, please","Что-нибудь от головной боли, пожалуйста"]]},
+
+{ id:"d09", kind:"spoken",
+  t:["Saudi: at the doctor's","Саудовский: у врача"],
+  en:"Saudis say يِعَوِّرني for “it hurts me”, and anyone who mentions being ill hears سَلامتَك, “your safety”, at once.",
+  ru:"«Мне больно» саудовцы говорят يِعَوِّرني, а тот, кто скажет, что болеет, сразу слышит سَلامتَك — «твоё здоровье».",
+  rec:"Saudi pronunciation, please.",
+  words:[
+   ["يِعَوِّرني","yiʿawwirnī","it hurts me","у меня болит","عور",""],
+   ["دَكتور","daktōr","doctor","доктор","",""],
+   ["مُستَوصَف","mustawṣaf","clinic","поликлиника","وصف",""],
+   ["حَبّة","ḥabba","pill; a piece (one)","таблетка; штука","حبب",""]],
+  phrases:[
+   ["راسي يِعَوِّرني","rāsī yiʿawwirnī","My head hurts","У меня болит голова"],
+   ["سَلامتَك!","salāmtak!","Get well soon! (to a man)","Выздоравливай! (мужчине)"],
+   ["الله يِسَلمَك","allāh yisallmak","(reply) Thank you (God keep you safe)","(ответ) Спасибо (храни тебя Бог)"],
+   ["وَين المُستَوصَف؟","wēn al-mustawṣaf?","Where's the clinic?","Где поликлиника?"],
+   ["حَبّة بَعد الأَكل","ḥabba baʿd al-akl","One pill after meals","Одна таблетка после еды"]]},
+
 { id:"r05", kind:"story",
   t:["Story: a day in town","Рассказ: день в городе"],
   en:"A day out in seven sentences: metro, park, café, errands, taxi home.",
@@ -1085,11 +1235,29 @@ steps: [
    ["المَحَلّاتُ مَفتوحة، وَالشّارِعُ جَميل.","al-maḥallātu maftūḥa, wa-sh-shāriʿu jamīl.","The shops are open, and the street is beautiful.","Магазины открыты, и улица красивая."],
    ["مَساءً أَرجِعُ إِلى البَيتِ بِالتّاكسي.","masāʾan arjiʿu ilā l-bayti bit-tāksī.","In the evening I go back home by taxi.","Вечером я возвращаюсь домой на такси."]]},
 
+{ id:"x01", kind:"theme",
+  t:["Good, bad, old, and the weather","Хорошо, плохо, старое и погода"],
+  en:"Words for judging things and the day. ساخِن is hot to the touch (soup, water); حارّ, which you know, is hot weather and spicy food. جَوّ is the air, so الجَوُّ بارِد is “it's cold (out)”.",
+  ru:"Слова, чтобы оценить вещь и день. ساخِن — горячий на ощупь (суп, вода); знакомое حارّ — жаркая погода и острая еда. جَوّ — воздух, так что الجَوُّ بارِد — «на улице холодно».",
+  words:[
+   ["جَيِّد","jayyid","good","хороший","جود",""],
+   ["سَيِّئ","sayyiʾ","bad","плохой","سوأ",""],
+   ["قَديم","qadīm","old (not new)","старый (не новый)","قدم","fy"],
+   ["مُمتِع","mumtiʿ","fun, enjoyable","интересный, увлекательный","متع",""],
+   ["ساخِن","sākhin","hot (to the touch)","горячий","سخن","dr"],
+   ["دافِئ","dāfiʾ","warm","тёплый","دفأ","dr"],
+   ["جَوّ","jaww","weather, air","погода, воздух","جوو",""],
+   ["شِتاء","shitāʾ","winter","зима","شتو",""]],
+  phrases:[
+   ["الجَوُّ بارِد اليَوم","al-jawwu bārid al-yawm","It's cold today","Сегодня холодно"],
+   ["بَيتي قَديم لٰكِن جَميل","baytī qadīm lākin jamīl","My house is old but beautiful","Мой дом старый, но красивый"],
+   ["هٰذا مُمتِع جِدّاً","hādhā mumtiʿ jiddan","That's really fun","Это очень интересно"]]},
+
 { id:"t-describe", kind:"theme",
   t:["Describing things","Описание"],
   en:"Words that say what something is like, gathered in pairs of opposites where they have one.",
   ru:"Слова, которые говорят, какое что-то, — парами противоположностей, где они есть.",
-  recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد"],["Hot and cold","Горячее и холодное","حارّ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and nice","Хорошее","جَميل طَيِّب"],["Near and far","Близко и далеко","قَريب بَعيد"]] },
+  recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد قَديم"],["Hot and cold","Горячее и холодное","حارّ ساخِن دافِئ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and bad","Хорошее и плохое","جَيِّد سَيِّئ جَميل طَيِّب مُمتِع"],["Near and far","Близко и далеко","قَريب بَعيد"]] },
 
 { id:"j01", kind:"theme",
   t:["When: before, after, always","Когда: до, после, всегда"],
@@ -1107,6 +1275,24 @@ steps: [
    ["مَتى تَرجِعُ؟","matā tarjiʿu?","When are you coming back? (to a man)","Когда ты вернёшься? (мужчине)"],
    ["أَشرَبُ القَهوةَ بَعدَ الفُطور","ashrabu l-qahwata baʿda l-fuṭūr","I drink coffee after breakfast","Я пью кофе после завтрака"],
    ["أَحياناً أَمشي إِلى العَمَل","aḥyānan amshī ilā l-ʿamal","Sometimes I walk to work","Иногда я хожу на работу пешком"]]},
+
+{ id:"j05", kind:"theme",
+  t:["Days of the week","Дни недели"],
+  en:"Most Arabic days are numbers: الأَحَد is day one, الاِثنَين two, الثُّلاثاء three, الأَربِعاء four, الخَميس five. Friday is the day of gathering, Saturday the Sabbath. The Saudi weekend is Friday and Saturday.",
+  ru:"Большинство арабских дней — числа: الأَحَد — день первый, الاِثنَين — второй, الثُّلاثاء — третий, الأَربِعاء — четвёртый, الخَميس — пятый. Пятница — день собрания, суббота — шаббат. Выходные в Саудовской Аравии — пятница и суббота.",
+  words:[
+   ["الأَحَد","al-aḥad","Sunday","воскресенье","أحد",""],
+   ["الاِثنَين","al-ithnayn","Monday","понедельник","ثني",""],
+   ["الثُّلاثاء","ath-thulāthāʾ","Tuesday","вторник","ثلث",""],
+   ["الأَربِعاء","al-arbiʿāʾ","Wednesday","среда","ربع",""],
+   ["الخَميس","al-khamīs","Thursday","четверг","خمس",""],
+   ["الجُمُعة","al-jumuʿa","Friday","пятница","جمع",""],
+   ["السَّبت","as-sabt","Saturday","суббота","سبت",""],
+   ["عُطلة","ʿuṭla","day off, holiday","выходной, отпуск","عطل",""]],
+  phrases:[
+   ["أَعمَلُ يَومَ الأَربِعاء","aʿmalu yawma l-arbiʿāʾ","I work on Wednesday","Я работаю в среду"],
+   ["الجُمُعةُ وَالسَّبتُ عُطلة","al-jumuʿatu wa-s-sabtu ʿuṭla","Friday and Saturday are the weekend","Пятница и суббота — выходные"],
+   ["اليَومُ الخَميس","al-yawmu l-khamīs","Today is Thursday","Сегодня четверг"]]},
 
 { id:"j02", kind:"theme",
   t:["Because, if, or, maybe","Потому что, если, или, может быть"],
@@ -1145,6 +1331,24 @@ steps: [
    ["أَحتاجُ تاكسي","aḥtāju tāksī","I need a taxi","Мне нужно такси"],
    ["أُحاوِلُ أَن أَفهَم","uḥāwilu an afham","I'm trying to understand","Я пытаюсь понять"]]},
 
+{ id:"v04", kind:"theme",
+  t:["Read, wait, think, rest","Читать, ждать, думать, отдыхать"],
+  en:"Seven more verbs for daily life, all said about yourself. Several are derived forms: أُفَكِّرُ (II, doubled middle letter), أُساعِدُ (III, long ا), أَنتَظِرُ (VIII, ت after the first root letter). Their “I” starts with أُ, not أَ.",
+  ru:"Ещё семь глаголов на каждый день, о себе. Несколько — производные формы: أُفَكِّرُ (II, удвоенная средняя), أُساعِدُ (III, долгое ا), أَنتَظِرُ (VIII, ت после первой буквы корня). У форм II и III «я» начинается на أُ, а не на أَ.",
+  words:[
+   ["أَقرَأُ","aqraʾu","I read","я читаю","قرأ",""],
+   ["أَنتَظِرُ","antaẓiru","I wait","я жду","نظر",""],
+   ["أُفَكِّرُ","ufakkiru","I think","я думаю","فكر",""],
+   ["أَرتاحُ","artāḥu","I rest","я отдыхаю","روح",""],
+   ["أَقولُ","aqūlu","I say","я говорю (сказать)","قول",""],
+   ["أُساعِدُ","usāʿidu","I help","я помогаю","سعد",""],
+   ["أَلعَبُ","alʿabu","I play","я играю","لعب",""]],
+  phrases:[
+   ["أَنتَظِرُ صَديقَتي","antaẓiru ṣadīqatī","I'm waiting for my friend","Я жду подругу"],
+   ["أُريدُ أَن أَرتاحَ","urīdu an artāḥa","I want to rest","Я хочу отдохнуть"],
+   ["ماذا تَقولُ؟","mādhā taqūlu?","What are you saying? (to a man)","Что ты говоришь? (мужчине)"],
+   ["أُفَكِّرُ في العَمَل","ufakkiru fī l-ʿamal","I'm thinking about work","Я думаю о работе"]]},
+
 { id:"d08", kind:"spoken",
   t:["Saudi: texting","Саудовский: переписка"],
   en:"The little words that fill every Saudi chat. They're written as they're said, mostly without vowel marks: بس, كمان, يعني. Texting has its own letters too: 7 for ح, 3 for ع.",
@@ -1157,7 +1361,8 @@ steps: [
    ["بَعدين","baʿdēn","later, then","потом, позже","بعد",""],
    ["أَكيد","akīd","sure, of course","конечно, точно","أكد","fy"],
    ["جاي","jāy","coming, on my way","иду, уже еду","جيء",""],
-   ["أَسَوّي","asawwi","I do, I make","я делаю","سوي",""]],
+   ["أَسَوّي","asawwi","I do, I make","я делаю","سوي",""],
+   ["جَوّال","jawwāl","mobile phone","мобильный телефон","جول","pr"]],
   phrases:[
    ["وينِك؟","wēnik?","Where are you? (to a woman)","Ты где? (женщине)"],
    ["جاي، خَمس دَقايِق","jāy, khams dagāyig","Coming, five minutes","Иду, пять минут"],
@@ -1364,7 +1569,9 @@ pics: {
  "شَقّة":"🏢","سَرير":"🛏️","كُرسيّ":"🪑","مِفتاح":"🔑","تِلفاز":"📺","شُبّاك":"🪟","مِكنَسة":"🧹","مِلعَقة":"🥄","مِقَصّ":"✂️","مِصعَد":"🛗",
  "مَوز":"🍌","بُرتُقال":"🍊","عِنَب":"🍇","طَماطِم":"🍅","بَصَل":"🧅","بَطاطِس":"🥔","خُضار":"🥦","دَجاج":"🍗","سَمَك":"🐟","مِلح":"🧂",
  "مُستَشفى":"🏥","صَيدَلية":"💊","بَنك":"🏦","فُندُق":"🏨","مَطار":"🛫","حَديقة":"🌳","طائِرة":"✈️","تاكسي":"🚕","مِترو":"🚇","حَلّاق":"💈",
- "طَبّاخ":"🧑‍🍳","طَيّار":"🧑‍✈️","نَجّار":"🪚"
+ "طَبّاخ":"🧑‍🍳","طَيّار":"🧑‍✈️","نَجّار":"🪚",
+ "هاتِف":"☎️","حاسوب":"💻","قِطّة":"🐈","مِصباح":"💡","كَنَبة":"🛋️","بِطاقة":"💳","تَذكَرة":"🎫","حافِلة":"🚌","دَرّاجة":"🚲","جِسر":"🌉",
+ "سينِما":"🎬","مَتحَف":"🏛️","عَين":"👁️","يَد":"✋","سِنّ":"🦷","طَبيب":"🧑‍⚕️","عَصير":"🧃","شوربة":"🍲","جَوّال":"📱","شِتاء":"❄️"
 },
 
 /* Fun facts: [step id or "" for anytime, kind, EN, RU]. kinds: parallel, culture, structure, mnemonic, saudi. Append only: position is the fact's id. */
@@ -1537,7 +1744,35 @@ facts: [
  ["d08","saudi","أَسَوّي (I do, I make) is the Saudi all-purpose verb: أَسَوّي قَهوة, I'm making coffee; وِش تِسَوّي؟, what are you up to? Standard Arabic would use أَعمَلُ or أَفعَلُ.","أَسَوّي (делаю) — саудовский глагол на все случаи: أَسَوّي قَهوة — варю кофе; وِش تِسَوّي؟ — чем занят? В литературном было бы أَعمَلُ или أَفعَلُ.","W:أَسَوّي"],
  ["j04","parallel","The past marks the person at the end, like Spanish: fui, fuiste, fue = ذَهَبتُ، ذَهَبتَ، ذَهَبَ. Russian past marks gender instead: ходил, ходила.","Прошедшее время отмечает лицо в конце, как в испанском: fui, fuiste, fue = ذَهَبتُ، ذَهَبتَ، ذَهَبَ. Русское прошедшее вместо этого отмечает род: ходил, ходила.","G:past"],
  ["j04","mnemonic","The endings of the past hide the pronouns: ـتَ and ـتِ are the end of أَنتَ and أَنتِ, ـنا is the start of نَحنُ, we.","Окончания прошедшего прячут местоимения: ـتَ и ـتِ — это конец أَنتَ и أَنتِ, ـنا — начало نَحنُ «мы».","G:past W:أَنتَ"],
- ["j04","mnemonic","ذَهَب also means gold. Same three letters, two words; an old joke says gold is what goes away fastest.","ذَهَب значит ещё и «золото». Те же три буквы — два слова; старая шутка говорит, что золото уходит быстрее всего.","W:ذَهَبَ R:ذهب"]
+ ["j04","mnemonic","ذَهَب also means gold. Same three letters, two words; an old joke says gold is what goes away fastest.","ذَهَب значит ещё и «золото». Те же три буквы — два слова; старая шутка говорит, что золото уходит быстрее всего.","W:ذَهَبَ R:ذهب"],
+ ["w01","structure","مَعنى (meaning) and the Saudi filler يَعني (it means) share the root ع ن ي, to mean, to intend. ما مَعنى…؟ asks for the meaning of any word you hear.","مَعنى (значение) и саудовское يَعني («это значит») — один корень ع ن ي «иметь в виду». ما مَعنى…؟ спрашивает значение любого услышанного слова.","W:مَعنى W:يَعني"],
+ ["w01","culture","تَشَرَّفنا, “we have been honoured”, is what you say on meeting someone: form V of ش ر ف, honour, the root of شَريف, noble, and the Sherif of Mecca.","تَشَرَّفنا, «мы удостоились чести», говорят при знакомстве: форма V от ش ر ف «честь» — корень слова شَريف «благородный» и титула шерифа Мекки.","P:تَشَرَّفنا"],
+ ["h06","structure","حاسوب (computer) is “the reckoner”, from ح س ب, to count: الحِساب is the bill you count up, and حَسَب means “according to”. Most Saudis just say كُمبيوتَر or لابتوب.","حاسوب (компьютер) — «счётчик», от ح س ب «считать»: الحِساب — счёт, который подсчитывают, а حَسَب значит «согласно». Большинство саудовцев говорят просто كُمبيوتَر или لابتوب.","W:حاسوب R:حسب"],
+ ["h06","saudi","A mobile phone in Saudi Arabia is a جَوّال, “the wanderer” (from جال, to roam), and a cat is a بِسّة, as in many dialects: the call “pss-pss” turned into a word.","Мобильный в Саудовской Аравии — جَوّال, «бродяга» (от جال «бродить»), а кошка — بِسّة, как во многих диалектах: подзывное «кис-кис» стало словом.","W:جَوّال W:قِطّة"],
+ ["h06","parallel","فِنجان, the small cup for Arabic coffee, travelled the other way too: Turkish fincan, Greek filtzáni, and the Russian word финджан for a Turkish coffee cup.","فِنجان, маленькая чашка для арабского кофе, путешествовал и дальше: турецкое fincan, греческое filtzáni и русское «финджан» — чашка для кофе по-турецки.","W:فِنجان"],
+ ["h05","mnemonic","مِصباح, the lamp, is the tool shape of ص ب ح, morning: the thing that makes morning, as in صَباحُ الخَير.","مِصباح, лампа, — инструмент от ص ب ح «утро»: то, что делает утро, как в صَباحُ الخَير.","W:مِصباح Pt:tl"],
+ ["v05","history","نَقد is cash, and also criticism: the root first meant examining coins to pick the real ones from the fakes. A critic, ناقِد, is a coin-tester of ideas; نُقود is money.","نَقد — наличные, а ещё критика: корень сначала значил «проверять монеты, отделяя настоящие от фальшивых». Критик, ناقِد, — проверяльщик монет для идей; نُقود — деньги.","W:نَقداً W:نُقود"],
+ ["v05","saudi","At a Saudi till you hear شَبكة وَلّا كاش؟, “network or cash?”: paying by card is called شَبكة, the same net-and-network word as شُبّاك, window.","На саудовской кассе спрашивают شَبكة وَلّا كاش؟ — «сеть или наличные?»: оплата картой называется شَبكة, тем же словом «сеть», что в شُبّاك, окно.","P:شَبكة_وَلّا_كاش؟ W:شُبّاك"],
+ ["s24","history","رِيال comes from the Spanish real, “royal”, the silver coin that once circulated across the Indian Ocean and the Gulf.","رِيال — от испанского real, «королевский»: серебряная монета, которая когда-то ходила по всему Индийскому океану и Заливу.","W:رِيال"],
+ ["s24","structure","عِشرون (twenty) is عَشَرة (ten) with the plural ending ـون: literally “tens”. Thirty to ninety are built the same way from three to nine: ثَلاثون, أَربَعون…","عِشرون (двадцать) — это عَشَرة (десять) с окончанием множественного ـون: буквально «десятки». От тридцати до девяноста так же: ثَلاثون, أَربَعون…","W:عِشرون W:عَشَرة"],
+ ["m04","history","Gibraltar is جَبَل طارِق, “Tariq's mountain”, after Tariq ibn Ziyad, who landed there in 711. طارِق, “the one who knocks (at night)”, shares ط ر ق with طَريق, road.","Гибралтар — جَبَل طارِق, «гора Тарика», по имени Тарика ибн Зияда, высадившегося там в 711 году. طارِق, «стучащий (ночью)», — один корень ط ر ق с طَريق «дорога».","W:طَريق R:طرق"],
+ ["m04","mnemonic","تَذكَرة (ticket) is from ذ ك ر, to remember: a ticket is a little reminder. تَذكار is a souvenir.","تَذكَرة (билет) — от ذ ك ر «помнить»: билет — маленькое напоминание. تَذكار — сувенир.","W:تَذكَرة R:ذكر"],
+ ["m04","saudi","Saudis say باص for the bus more often than حافِلة, and مَواقِف on a sign means parking. دَرّاجة (bicycle) is the فَعّالة machine shape of د ر ج, to go step by step.","Саудовцы чаще говорят باص, чем حافِلة, а مَواقِف на вывеске — это парковка. دَرّاجة (велосипед) — машина по шаблону فَعّالة от د ر ج «продвигаться шаг за шагом».","W:باص W:مَوقِف W:دَرّاجة"],
+ ["m05","history","Cinemas were closed in Saudi Arabia for about 35 years and reopened in April 2018, with a screening in Riyadh.","Кинотеатры в Саудовской Аравии были закрыты около 35 лет и вновь открылись в апреле 2018 года показом в Эр-Рияде.","W:سينِما"],
+ ["m05","structure","مَتحَف (museum) is the place shape of تُحفة, a treasure, a rare thing: “the place of treasures”.","مَتحَف (музей) — шаблон места от تُحفة «редкость, сокровище»: «место сокровищ».","W:مَتحَف Pt:pl"],
+ ["x01","saudi","Saudis say الجَوّ حِلو for nice weather, and in Riyadh's winter nights it really can get close to freezing.","Про хорошую погоду саудовцы говорят الجَوّ حِلو, а зимними ночами в Эр-Рияде и правда бывает около нуля.","W:جَوّ W:حُلو"],
+ ["b01","structure","عَين is an eye, a spring of water and the name of the letter ع, which once was a picture of an eye.","عَين — это глаз, родник и название буквы ع, которая когда-то была рисунком глаза.","W:عَين L:ع"],
+ ["b01","mnemonic","ظَهر (back) and ظُهر (noon) share ظ ه ر, to appear, to be on top: noon is the back, the ridge, of the day. صَلاة الظُّهر is the noon prayer.","ظَهر (спина) и ظُهر (полдень) — один корень ظ ه ر «появляться, быть наверху»: полдень — хребет дня. صَلاة الظُّهر — полуденная молитва.","W:ظَهر"],
+ ["b01","history","Medieval Europe learned medicine from Arabic books: Ibn Sina's Canon of Medicine, القانون في الطِّبّ, was taught in European universities for centuries. طِبّ, medicine, is the root of طَبيب.","Средневековая Европа училась медицине по арабским книгам: «Канон врачебной науки» Ибн Сины, القانون في الطِّبّ, веками изучали в европейских университетах. طِبّ, медицина, — корень слова طَبيب.","W:طَبيب R:طبب"],
+ ["d09","saudi","سَلامتَك, “your safety”, is said to anyone who is ill or has had a small accident; the answer is الله يِسَلمَك, “God keep you safe”. To a woman: سَلامتِك.","سَلامتَك, «твоя целость», говорят всякому, кто болеет или ушибся; отвечают الله يِسَلمَك — «храни тебя Бог». Женщине — سَلامتِك.","P:سَلامتَك!"],
+ ["d09","structure","مُستَوصَف, the local clinic, is the form X place shape of و ص ف, to describe: where you go to have something prescribed. وَصفة is a prescription, and also a recipe.","مُستَوصَف, поликлиника, — шаблон места от формы X корня و ص ف «описывать»: куда идут, чтобы тебе что-то прописали. وَصفة — рецепт врача и кулинарный рецепт.","W:مُستَوصَف"],
+ ["j05","parallel","Arabic counts the week: الأَحَد one, الاِثنَين two, الثُّلاثاء three, الأَربِعاء four, الخَميس five. Russian does it partly too: вторник (второй), четверг (четвёртый), пятница (пять).","Арабский считает неделю: الأَحَد — один, الاِثنَين — два, الثُّلاثاء — три, الأَربِعاء — четыре, الخَميس — пять. Русский отчасти тоже: вторник (второй), четверг (четвёртый), пятница (пять).","W:الأَحَد W:الخَميس"],
+ ["j05","faith","الجُمُعة is the day of gathering (ج م ع), for the Friday congregational prayer. السَّبت is the Sabbath: Hebrew Shabbat, Russian суббота, Spanish sábado.","الجُمُعة — день собрания (ج م ع), ради пятничной общей молитвы. السَّبت — шаббат: иврит Shabbat, русское «суббота», испанское sábado.","W:الجُمُعة W:السَّبت"],
+ ["j05","culture","Saudi Arabia moved its weekend from Thursday–Friday to Friday–Saturday in 2013, to overlap more with the rest of the world.","В 2013 году Саудовская Аравия перенесла выходные с четверга–пятницы на пятницу–субботу, чтобы больше совпадать с остальным миром.","W:عُطلة"],
+ ["v04","parallel","Turkish delight is rahat lokum, Arabic راحة الحُلقوم, “ease of the throat”: راحة, rest, ease, is the root of أَرتاحُ, I rest.","Рахат-лукум — арабское راحة الحُلقوم, «отрада горла»: راحة, покой, — корень глагола أَرتاحُ «отдыхаю».","W:أَرتاحُ"],
+ ["v04","mnemonic","أَنتَظِرُ (I wait) is form VIII of ن ظ ر, to look: waiting is looking out for someone. نَظّارة, the فَعّالة shape, is a pair of glasses.","أَنتَظِرُ (жду) — форма VIII от ن ظ ر «смотреть»: ждать — значит высматривать. نَظّارة, по шаблону فَعّالة, — очки.","W:أَنتَظِرُ"],
+ ["v04","faith","The first word revealed of the Quran was اِقرَأ, “Read!” (or “Recite!”), from the same root as أَقرَأُ, I read, and قُرآن itself.","Первое ниспосланное слово Корана — اِقرَأ, «Читай!», от того же корня, что أَقرَأُ «я читаю» и само слово قُرآن.","W:أَقرَأُ R:قرأ"],
+ ["v04","mnemonic","أُساعِدُ (I help) shares س ع د with سَعيد, happy: helping and happiness, one root.","أُساعِدُ (помогаю) — один корень س ع د с سَعيد «счастливый»: помощь и счастье из одного корня.","W:أُساعِدُ W:سَعيد"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -1784,7 +2019,19 @@ nouns: {
  "حَلّاق":["m","حَلّاقون","barbers","парикмахеры"], "نَجّار":["m","نَجّارون","carpenters","плотники"], "طَيّار":["m","طَيّارون","pilots","лётчики"],
  "بَقّالة":["f","بَقّالات","corner shops","продуктовые магазинчики"], "غَسّالة":["f","غَسّالات","washing machines","стиральные машины"],
  "دولاب":["m","دَواليب","wardrobes","шкафы"], "مَجلِس":["m","مَجالِس","sitting rooms; councils","гостиные; советы"], "سَطح":["m","أَسطُح","roofs","крыши"],
- "صَحن":["m","صُحون","plates","тарелки"], "مِشوار":["m","مَشاوير","rides, errands","поездки, дела"]
+ "صَحن":["m","صُحون","plates","тарелки"], "مِشوار":["m","مَشاوير","rides, errands","поездки, дела"],
+ "لُغة":["f","لُغات","languages","языки"], "مَعنى":["m","مَعانٍ","meanings","значения","-"], "شَيء":["m","أَشياء","things","вещи"],
+ "هاتِف":["m","هَواتِف","phones","телефоны"], "حاسوب":["m","حَواسيب","computers","компьютеры"], "فِنجان":["m","فَناجين","small cups","чашечки"],
+ "كَنَبة":["f","كَنَبات","sofas","диваны"], "قِطّة":["f","قِطَط","cats","кошки"], "صورة":["f","صُوَر","pictures, photos","картинки, фото"], "مِصباح":["m","مَصابيح","lamps","лампы"],
+ "سِعر":["m","أَسعار","prices","цены"], "بِطاقة":["f","بِطاقات","cards","карты"], "كيس":["m","أَكياس","bags","пакеты"],
+ "تَذكَرة":["f","تَذاكِر","tickets","билеты"], "مَوقِف":["m","مَواقِف","stops, parking spaces","остановки, парковки"], "طَريق":["m","طُرُق","roads","дороги"],
+ "حافِلة":["f","حافِلات","buses","автобусы"], "دَرّاجة":["f","دَرّاجات","bicycles","велосипеды"], "مول":["m","مولات","malls","торговые центры"],
+ "مَتحَف":["m","مَتاحِف","museums","музеи"], "جِسر":["m","جُسور","bridges","мосты"], "جَوّ":["m","","",""], "شِتاء":["m","","",""],
+ "رَأس":["m","رُؤوس","heads","головы"], "عَين":["f","عُيون","eyes","глаза"], "يَد":["f","أَيدٍ","hands","руки","-"], "بَطن":["m","بُطون","bellies","животы"],
+ "سِنّ":["f","أَسنان","teeth","зубы"], "ظَهر":["m","ظُهور","backs","спины"], "طَبيب":["m","أَطِبّاء","doctors","врачи"], "دَواء":["m","أَدوِية","medicines","лекарства"],
+ "عُطلة":["f","عُطَل","holidays, days off","выходные, отпуска"], "اِمرَأة":["f","نِساء","women","женщины"], "شَخص":["m","أَشخاص","persons","лица, люди"],
+ "عَصير":["m","عَصائِر","juices","соки"], "شوربة":["f","","",""], "رِيال":["m","رِيالات","riyals","риялы"], "جَوّال":["m","جَوّالات","mobile phones","мобильные"],
+ "مُستَوصَف":["m","مُستَوصَفات","clinics","поликлиники"], "حَبّة":["f","حُبوب","pills","таблетки"]
 },
 /* collective nouns: the plain word is the whole kind (apples, eggs, dates); ـة makes one of them. [one of them, EN, RU] */
 coll: {
@@ -1925,7 +2172,12 @@ dia: [
  ["يَعني","أَي","I mean, that is","то есть","","","react"],
  ["أَكيد","بِالتَّأكيد","sure","конечно","","","much"],
  ["جاي","قادِم","coming","иду, еду","","","do"],
- ["أَسَوّي","أَعمَلُ","I do, I make","я делаю","","","do"]
+ ["أَسَوّي","أَعمَلُ","I do, I make","я делаю","","","do"],
+ ["جَوّال","هاتِف","mobile phone","мобильный телефон","","","home"],
+ ["يِعَوِّرني","يُؤلِمُني","it hurts me","у меня болит","","","do"],
+ ["دَكتور","طَبيب","doctor","врач","","","city"],
+ ["مُستَوصَف","عِيادة","clinic","поликлиника","","","city"],
+ ["حَبّة","قُرص","pill","таблетка","","","city"]
 ],
 
 /* Root × pattern tables (wiki only: never drilled, never counted). Per root:
@@ -2023,16 +2275,18 @@ topics: [
  ["r-fth","vocab","Open: ف ت ح","Открывать: ف ت ح","h02",""],
  ["r-tbkh","vocab","Cook: ط ب خ","Готовить: ط ب خ","k04",""],
  ["food","vocab","Food and drink","Еда и напитки","s06 k01 k02 k03 d03 d06 r03",""],
- ["home","vocab","Home","Дом","r01 t-home h01 h03 d05 r04",""],
- ["verbs","vocab","My day: verbs","Мой день: глаголы","v02 v03",""],
+ ["home","vocab","Home","Дом","r01 t-home h01 h03 h06 d05 r04",""],
+ ["verbs","vocab","My day: verbs","Мой день: глаголы","v02 v03 v04",""],
+ ["talk","vocab","Talking and understanding","Говорить и понимать","w01",""],
+ ["body","vocab","The body and health","Тело и здоровье","b01 d09",""],
  ["family","vocab","Family and people","Семья и люди","s18",""],
- ["time","vocab","Time","Время","s15 r02 j01",""],
- ["around","vocab","Getting around","В городе","s19 m01 m02 d07 r05",""],
- ["shopping","vocab","Shopping","Покупки","s20",""],
+ ["time","vocab","Time","Время","s15 r02 j01 j05",""],
+ ["around","vocab","Getting around","В городе","s19 m01 m02 m04 d07 m05 r05",""],
+ ["shopping","vocab","Shopping","Покупки","s20 v05",""],
  ["feel","vocab","How I feel","Как я себя чувствую","s23",""],
  ["greet","vocab","Greetings and polite words","Приветствия и вежливость","d01 d04 s25",""],
  ["iwords","vocab","Everyday “I” words","Повседневные «я»-слова","t-iwords d02 j03",""],
- ["describe","vocab","Describing things","Описание","t-describe",""],
+ ["describe","vocab","Describing things","Описание","x01 t-describe",""],
  ["link","vocab","Linking words","Связки","t-link j02 d08",""],
  ["numbers","vocab","Numbers","Числа","s24","numbers"]
 ],
@@ -2085,7 +2339,10 @@ places: [
  ["مَقهى","at the café","в кафе","to the café","в кафе","m","n"],
  ["حَديقة","in the park","в парке","to the park","в парк","f","m"],
  ["مَحَلّ","at the shop","в магазине","to the shop","в магазин","m","m"],
- ["بَقّالة","at the corner shop","в магазинчике","to the corner shop","в магазинчик","f","m"]
+ ["بَقّالة","at the corner shop","в магазинчике","to the corner shop","в магазинчик","f","m"],
+ ["مول","at the mall","в торговом центре","to the mall","в торговый центр","m","m"],
+ ["مَتحَف","at the museum","в музее","to the museum","в музей","m","m"],
+ ["سينِما","at the cinema","в кино","to the cinema","в кино","",""]
 ],
 /* things to eat and drink: [course word, d = drink / f = food, EN, RU object (accusative), RU nominative, Arabic gender, RU gender] */
 food: [
@@ -2106,7 +2363,9 @@ food: [
  ["فَواكِه","f","fruit","фрукты","фрукты","",""],
  ["مَوز","f","bananas","бананы","бананы","",""],
  ["بُرتُقال","f","oranges","апельсины","апельсины","",""],
- ["عِنَب","f","grapes","виноград","виноград","",""]
+ ["عِنَب","f","grapes","виноград","виноград","",""],
+ ["عَصير","d","juice","сок","сок","m","m"],
+ ["شوربة","f","soup","суп","суп","",""]
 ],
 /* people: [as said in Arabic, course word it needs, EN, RU, gender] */
 people: [
@@ -2149,7 +2408,8 @@ adjs: [
  ["مُغلَق","closed","закрыт","закрыта","закрыто","b","مَفتوح"],
  ["لَذيذ","delicious","вкусный","вкусная","вкусное","d",""],
  ["حُلو","sweet","сладкий","сладкая","сладкое","d",""],
- ["جاهِز","ready","готов","готова","готово","d",""]
+ ["جاهِز","ready","готов","готова","готово","d",""],
+ ["قَديم","old","старый","старая","старое","bt","جَديد"]
 ],
 /* things that take adjectives: [course word, EN, RU, Arabic gender, RU gender] */
 things: [
@@ -2158,7 +2418,10 @@ things: [
  ["سَرير","bed","кровать","m","f"],
  ["طاوِلة","table","стол","f","m"],
  ["ثَلّاجة","fridge","холодильник","f","m"],
- ["شُبّاك","window","окно","m","n"]
+ ["شُبّاك","window","окно","m","n"],
+ ["هاتِف","phone","телефон","m","m"],
+ ["حاسوب","computer","компьютер","m","m"],
+ ["صورة","picture","картинка","f","f"]
 ],
 /* verbs: [course word or phrase that teaches it, [I, you, he, we], EN, EN he-form, EN -ing, [RU я, ты, он, мы], what follows,
    RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу)].
@@ -2178,7 +2441,11 @@ verbs: [
  ["أَجلِسُ",["أَجلِسُ","تَجلِسُ","يَجلِسُ","نَجلِسُ"],"sit","sits","sitting",["сижу","сидишь","сидит","сидим"],"in","","مَطبَخ صالة غُرفة حَديقة مَقهى مَطعَم مَكتَبة"],
  ["أَرجِعُ",["أَرجِعُ","تَرجِعُ","يَرجِعُ","نَرجِعُ"],"come back","comes back","coming back",["возвращаюсь","возвращаешься","возвращается","возвращаемся"],"to","","بَيت شَقّة مَكتَب مَدرَسة جامِعة مَدينة فُندُق"],
  ["أَمشي",["أَمشي","تَمشي","يَمشي","نَمشي"],"walk","walks","walking",["хожу пешком","ходишь пешком","ходит пешком","ходим пешком"],"to","","مَكتَب مَدرَسة جامِعة سوق مَسجِد مَحَطّة مَخبَز حَديقة مَقهى مَحَلّ بَقّالة صَيدَلية",["иду пешком","идёшь пешком","идёт пешком","идём пешком"]],
- ["أَطبُخُ",["أَطبُخُ","تَطبُخُ","يَطبُخُ","نَطبُخُ"],"cook","cooks","cooking",["готовлю","готовишь","готовит","готовим"],"in","","بَيت مَطبَخ مَطعَم"]
+ ["أَطبُخُ",["أَطبُخُ","تَطبُخُ","يَطبُخُ","نَطبُخُ"],"cook","cooks","cooking",["готовлю","готовишь","готовит","готовим"],"in","","بَيت مَطبَخ مَطعَم"],
+ ["أَقرَأُ",["أَقرَأُ","تَقرَأُ","يَقرَأُ","نَقرَأُ"],"read","reads","reading",["читаю","читаешь","читает","читаем"],"in","","بَيت مَكتَبة مَقهى غُرفة حَديقة جامِعة"],
+ ["أَلعَبُ",["أَلعَبُ","تَلعَبُ","يَلعَبُ","نَلعَبُ"],"play","plays","playing",["играю","играешь","играет","играем"],"in","","حَديقة مَلعَب بَيت شارِع"],
+ ["أَنتَظِرُ",["أَنتَظِرُ","تَنتَظِرُ","يَنتَظِرُ","نَنتَظِرُ"],"wait","waits","waiting",["жду","ждёшь","ждёт","ждём"],"in","","مَحَطّة مَقهى مَطار مَكتَب مُستَشفى"],
+ ["أَرتاحُ",["أَرتاحُ","تَرتاحُ","يَرتاحُ","نَرتاحُ"],"rest","rests","resting",["отдыхаю","отдыхаешь","отдыхает","отдыхаем"],"in","","بَيت غُرفة صالة حَديقة"]
 ],
 /* when: [Arabic, course word it needs ("+" joins two), EN, RU, s = goes first / e = goes last] */
 when: [
@@ -2188,7 +2455,9 @@ when: [
  ["كُلَّ يَوم","كُلّ+يَوم","every day","каждый день","e"],
  ["مَساءً","مَساءً","In the evening","Вечером","s"],
  ["أَحياناً","أَحياناً","Sometimes","Иногда","s"],
- ["عادةً","عادةً","Usually","Обычно","s"]
+ ["عادةً","عادةً","Usually","Обычно","s"],
+ ["يَومَ الجُمُعة","يَوم+الجُمُعة","on Friday","в пятницу","e"],
+ ["يَومَ الخَميس","يَوم+الخَميس","on Thursday","в четверг","e"]
 ],
 /* replies: [what you hear, the answers that fit, lines never offered as wrong (they half-fit)]. Wrong options are answers to the other lines, so only one option fits. */
 replies: [
@@ -2217,7 +2486,11 @@ replies: [
  ["وينِك؟",["جاي، خَمس دَقايِق"],["أَنا في البَيت","أَنا في المَقهى"]],
  ["مَتى تَرجِعُ؟",["أَرجِعُ مَساءً"],["رُبَّما غَداً"]],
  ["قَهوة أَو شاي؟",["شاي فَقَط"],["أُريدُ قَهوة"]],
- ["وِش تِسَوّين؟",["أَنا في المَقهى","أَنا في المَطبَخ"]]
+ ["وِش تِسَوّين؟",["أَنا في المَقهى","أَنا في المَطبَخ"]],
+ ["سَلامتَك!",["الله يِسَلمَك"]],
+ ["تَشَرَّفنا",["أَهلاً وَسَهلاً"]],
+ ["شَبكة وَلّا كاش؟",["أَدفَعُ بِالبِطاقة"]],
+ ["أَينَ يُؤلِمُكَ؟",["رَأسي يُؤلِمُني"]]
 ],
 /* situations: [what you say, EN situation, RU situation, group: lines with the same group could both fit, so they are never options together] */
 situ: [
@@ -2266,7 +2539,14 @@ situ: [
  ["مُمكِن الحِساب؟","You've finished your coffee and want to pay","Вы допили кофе и хотите расплатиться","pay"],
  ["يَجِبُ أَن أَذهَبَ الآن","Your host offers more tea, but it's time to leave","Хозяйка предлагает ещё чаю, а вам пора","bye"],
  ["أُحاوِلُ أَن أَفهَم","Someone explains something complicated, and you're doing your best","Вам объясняют что-то сложное, и вы стараетесь","lost"],
- ["أَنا كَمان","A friend texts that she's tired of the heat. So are you","Подруга пишет, что устала от жары. Вы тоже",""]
+ ["أَنا كَمان","A friend texts that she's tired of the heat. So are you","Подруга пишет, что устала от жары. Вы тоже",""],
+ ["بِبُطء، مِن فَضلِكَ","Someone answers your question in very fast Arabic","Вам отвечают очень быстро по-арабски","lost"],
+ ["ما مَعنى هٰذا؟","You see a word on a sign and don't know it","Вы видите на вывеске незнакомое слово","lost"],
+ ["تَذكَرة واحِدة، مِن فَضلِكَ","You're at the ticket window of the metro","Вы у кассы метро",""],
+ ["رَأسي يُؤلِمُني","At the pharmacy, the pharmacist asks what's wrong","В аптеке фармацевт спрашивает, что случилось",""],
+ ["سَلامتَك!","A colleague tells you he's been ill all week","Коллега говорит, что болел всю неделю",""],
+ ["كيس، مِن فَضلِكَ","At the till you have too much to carry","На кассе у вас слишком много покупок в руках",""],
+ ["أَينَ مَفاتيحي؟","You're about to leave home and your keys aren't on the hook","Вы уходите из дома, а ключей нет на месте",""]
 ]
 }
 };
