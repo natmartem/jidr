@@ -2,7 +2,8 @@
 /* Jidr service worker.
    - index.html, course.js, rec-extra.json, jidr-audio*.json: network first (a new upload shows up the next time you open the app online),
      falling back to the saved copy when offline or the network is slow.
-   - everything else (icons, fonts, manifest): saved on first install, served from the phone.
+   - audio/en/index.json (the list of English meaning clips): network first too.
+   - everything else (icons, fonts, manifest, the English clips in audio/en/): saved on first install or first use, served from the phone.
    If you ever change an icon, a font or the manifest, bump CACHE so phones fetch the new files. */
 const CACHE = "jidr-static-v3";
 const ASSETS = [
@@ -41,9 +42,9 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const fresh = req.mode === "navigate" || /\/(course\.js|rec-extra\.json|jidr-audio(-\d)?\.json)$/.test(url.pathname);
+  const fresh = req.mode === "navigate" || /\/(course\.js|rec-extra\.json|jidr-audio(-\d)?\.json|audio\/en\/index\.json)$/.test(url.pathname);
   if (fresh) {
-    const keyName = url.pathname.split("/").pop() || "index.html";
+    const keyName = url.pathname.endsWith("audio/en/index.json") ? "audio/en/index.json" : (url.pathname.split("/").pop() || "index.html");
     const network = fetch(req, { cache: "no-cache" }).then(res => {
       if (!res.ok) throw new Error("bad status");
       const copy = res.clone();
