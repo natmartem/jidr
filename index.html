@@ -710,7 +710,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.21.0",STATE_VER=2;
+const APP_VERSION="3.22.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1951,6 +1951,9 @@ function usesOf(s){
   return u;
 }
 /* all sentences the learner can make right now (cached per quiz) */
+/* adjectives that sound odd with a place: close / far / open / closed for a room inside the home, open / closed for a home or a town */
+const ROOMS=new Set(["مَطبَخ","غُرفة","صالة","حَمّام"]),HOMES=new Set(["بَيت","شَقّة","مَنزِل","مَدينة"]);
+function oddAdj(a,n){const w=n.word,x=a.ar;return ROOMS.has(w)&&/^(قَريب|بَعيد|مَفتوح|مُغلَق)$/.test(x)||HOMES.has(w)&&/^(مَفتوح|مُغلَق)$/.test(x)}
 function specs(){
   if(SPECS)return SPECS;const {V,P,A,Wn}=cb(),out=[];
   const add=s=>{s.uses=usesOf(s);if(s.uses.every(a=>a[0]==="#"||knows(a)))out.push(s)};
@@ -1960,14 +1963,14 @@ function specs(){
     if(G.neg())add(Object.assign({},b,{neg:true}));
     if(G.q()&&(p===1||p===2))add(Object.assign({},b,{q:true}));
     /* time words only where they sound natural: not with like / want, and “today”, “tomorrow” only with going, working, studying somewhere */
-    const wok=wn.filter(w=>c.type!=="msg"&&!/^(أُحِبّ|أُريد)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
+    const wok=wn.filter(w=>c.type!=="msg"&&!/^(أُحِبّ|أُريد|أَسكُنُ)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
     if(wok.length)add(Object.assign({},b,{w:pick(wok)}));
   })));
   const N=nounSubjects();
   if(G.loc())N.filter(n=>n.cat==="h"&&n.word!=="عائِلة").concat(cb().H.filter(h=>!h.g&&knows(h.need)).map(h=>({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,ag:"",cat:"h"})))
     .forEach(n=>P.filter(p=>knows(p.ar)&&sunOk(p.ar)).forEach(pl=>{const b={t:"L",n,pl};add(b);if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{q:true}))}));
   /* close / far: not for a room inside the house */
-  const fitsN=(a,n)=>a.fits.includes(n.cat)&&!(n.word==="مَطبَخ"&&(a.ar==="قَريب"||a.ar==="بَعيد"));
+  const fitsN=(a,n)=>a.fits.includes(n.cat)&&!oddAdj(a,n);
   if(G.adj())N.filter(n=>n.ag).forEach(n=>A.filter(a=>knows(a.ar)&&fitsN(a,n)).forEach(a=>{const b={t:"A",n,a};add(b);if(G.q())add(Object.assign({},b,{q:true}))}));
   if(G.where())N.filter(n=>!n.pron||n.ar==="هُوَ"||n.ar==="هِيَ").forEach(n=>add({t:"W",n}));
   return SPECS=out;
@@ -2023,7 +2026,7 @@ function variants(s){
     cb().P.filter(p=>p!==s.pl&&knows(p.ar)&&sunOk(p.ar)).forEach(pl=>out.push(Object.assign({},s,{pl,why:"place"})));
   }
   else if(s.t==="A"){
-    A.filter(a=>a!==s.a&&knows(a.ar)&&a.fits.includes(s.n.cat)&&!(s.n.word==="مَطبَخ"&&(a.ar==="قَريب"||a.ar==="بَعيد"))).forEach(a=>out.push(Object.assign({},s,{a,why:a.ar===s.a.opp?"opp":"adj"})));
+    A.filter(a=>a!==s.a&&knows(a.ar)&&a.fits.includes(s.n.cat)&&!oddAdj(a,s.n)).forEach(a=>out.push(Object.assign({},s,{a,why:a.ar===s.a.opp?"opp":"adj"})));
     N.filter(n=>n.cat===s.n.cat&&n.ag&&n.ar!==s.n.ar).forEach(n=>out.push(Object.assign({},s,{n,why:"who"})));
     out.push(Object.assign({},s,{bad:true,why:"gender"}));
   }
@@ -3242,7 +3245,7 @@ function skillsOf(q){
 }
 const push40=(o,k,v)=>{const a=o[k]||(o[k]=[]);a.push(v?1:0);if(a.length>40)a.shift()};
 /* every topic (step) and every principle (wiki grammar page) keeps its own last 40 answers too */
-const GCORE={vowels:["v01"],clitics:["c01"],present:["s22"],roots:["s03"],verbforms:["f01","f02"],saudi:["d01","d02","d03","d04"],numbers:["s24"]};
+const GCORE={vowels:["v01"],clitics:["c01"],present:["s22"],past:["j04"],roots:["s03"],verbforms:["f01","f02"],saudi:["d01","d02","d03","d04"],numbers:["s24"]};
 const GTOK={"#you":["present"],"#we":["present"],"#q":["questions"],"لا":["questions"],"هَل":["questions"],"أَينَ":["questions"],"#adj":["nominal","gender"],"#poss":["clitics"]};
 const GLBL={"What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels",
   "Find its middle form":"join","Find its start form":"join","Find its end form":"join","Which letter is pink?":"join",
@@ -3521,7 +3524,7 @@ const TTYPE={vocab:["Vocabulary","Лексика"],rule:["Principle","Прави
 const topicById=id=>TOPICS.find(t=>t.id===id)||null;
 const ttag=T=>`<span class="ltag tt-${T.type}">${bi(TTYPE[T.type][0],TTYPE[T.type][1])}</span>`;
 /* the six root-family topics show their root page as the one-pager; the root page opens the topic */
-const ROOT_TOPIC={"r-ktb":"كتب","r-hbb":"حبب","r-drs":"درس","r-shrb":"شرب","r-elm":"علم","r-aml":"عمل"};
+const ROOT_TOPIC={"r-ktb":"كتب","r-hbb":"حبب","r-drs":"درس","r-shrb":"شرب","r-elm":"علم","r-aml":"عمل","r-fth":"فتح","r-tbkh":"طبخ"};
 function buildTopics(){
   TOPICS=(C.topics||[]).map(r=>({id:r[0],type:r[1],t:[r[2],r[3]],steps:r[4].split(" ").map(id=>STEPS.find(x=>x.id===id)).filter(Boolean),g:r[5]?r[5].split(" "):[]}));
   STEPS.forEach(st=>{let T=TOPICS.find(t=>t.steps.includes(st));
