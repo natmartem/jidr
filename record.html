@@ -50,6 +50,7 @@ details.sec>summary::-webkit-details-marker{display:none}
 .play:disabled{opacity:.3}
 .timer{font:600 13px var(--f-display);color:var(--rec);min-width:28px}
 .hidedone .it.done{display:none}
+.tier{margin:22px 2px 0}.tier h2{font-size:16px}.tier p{margin:2px 0 0;font-size:14px;color:var(--muted,#667)}
 .recnote{margin:0;padding:8px 16px;background:var(--tint);font-size:14px;font-weight:500}
 .msg{border-radius:10px;padding:10px 12px;font-size:14px}
 .msg.ok{background:var(--good-tint)}
@@ -96,25 +97,46 @@ const MAXS={L:4,W:6,P:12,T:12,X:12};
 /* speaker 2 (or 3) records into its own storage and file: record.html?speaker=2 */
 const SP=(()=>{const n=+new URLSearchParams(location.search).get("speaker");return [1,2,3].includes(n)?n:1})();
 const FILE=SP===1?"jidr-audio.json":`jidr-audio-${SP}.json`;
-/* ---- item list: letters first, then lesson by lesson: its words and phrases, then (from rec-extra.json) the word forms
-   the app makes from them (البَيت, بَيتُكِ, تَكتُبينَ…) and the sentences it builds once that lesson is done ---- */
+/* ---- item list, in priority order (Dec 2026): what the app needs most comes first.
+   1 Letters, then every lesson's own words and phrases in path order; each reading text and the Standard side of each
+     Saudi pair right after the lesson that teaches it.
+   2 Word forms (البَيت, بَيتُكِ, تَكتُبينَ…), lesson by lesson: once these exist the app can play any sentence word by word.
+   3 Whole sentences the app builds, lesson by lesson, most useful first (plain and short first, one verb or subject after another).
+   4 Forms of roots the lessons don't teach yet.
+   Keys never change, so the order can change without losing a take. ---- */
 let SECTIONS=[],ALL=[],EXTRA=null;
+const TIERS={1:["Words and phrases first","Сначала слова и фразы","Every lesson's own words and phrases, in the order of the path, with its readings."],
+ 2:["Then word forms","Потом формы слов","The app makes these from lesson words. With them it can play any sentence word by word."],
+ 3:["Then whole sentences","Потом целые предложения","Optional: the app plays the recorded ones whole, the rest word by word. Most useful first within each lesson."],
+ 4:["Last","В последнюю очередь","Roots the wiki shows but the lessons don't teach yet."]};
 function buildSections(){
-  SECTIONS=[{t:"Letter sounds",items:C.letters.map(l=>({key:"L:"+l[0],ar:l[0],say:l[8],tr:l[2],en:l[1]})),kind:"core"}];
+  const core=[{t:"Letter sounds",items:C.letters.map(l=>({key:"L:"+l[0],ar:l[0],say:l[8],tr:l[2],en:l[1]})),kind:"core",tier:1}],forms=[],sents=[],last=[];
   const ex={};((EXTRA&&EXTRA.lessons)||[]).forEach(l=>{ex[l.id]=l});
-  C.steps.forEach((s,i)=>{const t=s.t?s.t[0]:s.g||s.id,items=(s.words||[]).map(w=>({key:"W:"+w[0],ar:w[0],tr:w[1],en:w[2]})).concat((s.phrases||[]).map(p=>({key:"P:"+p[0],ar:p[0],tr:p[1],en:p[2],ph:1})));
-    if(items.length)SECTIONS.push({t:"Lesson "+(i+1)+" · "+t,items,rec:s.rec||"",kind:"core"});
+  /* where each Saudi word lives, so the Standard side of its pair is recorded right after that lesson */
+  const stepOf={};C.steps.forEach(s=>[...(s.words||[]),...(s.phrases||[])].forEach(w=>{if(!(w[0] in stepOf))stepOf[w[0]]=s.id}));
+  (C.texts||[]).forEach(t=>t.lines.forEach(l=>{if(!(l[0] in stepOf))stepOf[l[0]]=t.after}));
+  const course=new Set(Object.keys(stepOf)),diaAt={},seenD=new Set();
+  (C.dia||[]).forEach(d=>{const a=d[1];if(course.has(a)||seenD.has(a))return;seenD.add(a);(diaAt[stepOf[d[0]]]=diaAt[stepOf[d[0]]]||[]).push({key:(/\s/.test(a)?"P:":"W:")+a,ar:a,tr:"",en:d[2],ph:/\s/.test(a)?1:0})});
+  /* most useful first: plain statements before negatives, questions and time words, short before long,
+     and taken in turn from each verb or subject so the top of a lesson isn't ten variants of one sentence */
+  const EXTRA_W=new Set(["لا","هَل","صَباحاً","مَساءً","اليَومَ","غَداً","كُلَّ","يَوم","أَحياناً","عادةً"]);
+  const cost=a=>{const ws=a.replace(/[؟.،!]/g,"").split(/\s+/);return ws.length+(ws.includes("لا")?2:0)+(/؟/.test(a)?2:0)+(ws.some(w=>EXTRA_W.has(w)&&w!=="لا"&&w!=="هَل")?1:0)};
+  const head=a=>a.replace(/[؟.،!]/g,"").split(/\s+/).find(w=>!EXTRA_W.has(w))||a;
+  const byUse=list=>{const g={};list.forEach((o,k)=>{o.c=cost(o.a);o.k=k;(g[head(o.a)]=g[head(o.a)]||[]).push(o)});
+    const gs=Object.values(g).map(v=>v.sort((p,q)=>p.c-q.c||p.k-q.k)).sort((p,q)=>p[0].c-q[0].c||p[0].k-q[0].k),out=[];
+    for(let r=0;out.length<list.length;r++)gs.forEach(v=>{if(v[r])out.push(v[r])});return out};
+  C.steps.forEach((s,i)=>{const n="Lesson "+(i+1),t=s.t?s.t[0]:s.g||s.id,items=(s.words||[]).map(w=>({key:"W:"+w[0],ar:w[0],tr:w[1],en:w[2]})).concat((s.phrases||[]).map(p=>({key:"P:"+p[0],ar:p[0],tr:p[1],en:p[2],ph:1})));
+    if(items.length)core.push({t:n+" · "+t,items,rec:s.rec||"",kind:"core",tier:1});
+    (C.texts||[]).filter(x=>x.after===s.id).forEach(x=>core.push({t:n+" · reading · "+x.t[0],kind:"core",tier:1,items:x.lines.map(l=>({key:"T:"+l[0],ar:l[0],tr:l[1],en:l[2],ph:1})),rec:(x.spoken?"Saudi dialect. ":"")+"A short text: read each line naturally, as if telling it to a friend."}));
+    if(diaAt[s.id])core.push({t:n+" · the Standard twins",kind:"core",tier:1,items:diaAt[s.id],rec:"Standard Arabic (fuṣḥā) for this lesson's Saudi words, as a news reader would say it: clear and unhurried. The app plays them next to the Saudi ones."});
     const x=ex[s.id];if(!x)return;
-    if(x.forms.length)SECTIONS.push({t:"Lesson "+(i+1)+" · word forms",kind:"forms",rec:"Single words the app makes from this lesson's words (with “the”, “my”, another person…). Say each on its own, clearly. Once these are recorded the app can also play any sentence word by word.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))});
-    if(x.sents.length)SECTIONS.push({t:"Lesson "+(i+1)+" · sentences",kind:"sents",rec:"Sentences the app builds once this lesson is done. Say them naturally, as one phrase. As many as you like: the app plays the recorded ones whole and the rest word by word.",items:x.sents.map(([a,e])=>({key:"X:"+a,ar:a,tr:"",en:e||"",ph:1}))});
+    if(x.forms.length)forms.push({t:n+" · word forms",kind:"forms",tier:2,rec:"Single words the app makes from this lesson's words (with “the”, “my”, another person…). Say each on its own, clearly.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))});
+    if(x.sents.length){const ss=byUse(x.sents.map(([a,e])=>({a,e})));
+      sents.push({t:n+" · sentences",kind:"sents",tier:3,rec:"Say them naturally, as one phrase. Most useful first; stop whenever you like.",items:ss.map(o=>({key:"X:"+o.a,ar:o.a,tr:"",en:o.e||"",ph:1}))})}
   });
-  {const x=ex.more;if(x&&x.forms.length)SECTIONS.push({t:"More · roots not in the course yet",kind:"forms",rec:"Forms of roots the wiki shows but the lessons don't teach yet. Lowest priority.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))})}
-  /* the Standard side of the Saudi ↔ Standard pairs, where it is not already a course word or phrase (آتي, أَرى, هُناكَ…), so the app can play both sides */
-  {const have=new Set(SECTIONS.flatMap(x=>x.items.map(i=>i.ar))),seen=new Set(),items=[];
-   (C.dia||[]).forEach(d=>{const a=d[1];if(have.has(a)||seen.has(a))return;seen.add(a);items.push({key:(/\s/.test(a)?"P:":"W:")+a,ar:a,tr:"",en:d[2],ph:/\s/.test(a)?1:0})});
-   if(items.length)SECTIONS.push({t:"Saudi & Standard · the Standard forms",items,kind:"core",rec:"Standard Arabic (fuṣḥā), as a news reader would say it: clear and unhurried. These sit next to the Saudi words in the app."})}
-  (C.texts||[]).forEach(t=>SECTIONS.push({t:"Reading · "+t.t[0],kind:"core",items:t.lines.map(l=>({key:"T:"+l[0],ar:l[0],tr:l[1],en:l[2],ph:1})),rec:(t.spoken?"Saudi dialect. ":"")+"A short text: read each line naturally, as if telling it to a friend."}));
-  /* a form can come up in two lessons: it is listed once, where it first appears */
+  {const x=ex.more;if(x&&x.forms.length)last.push({t:"More · roots not in the course yet",kind:"forms",tier:4,rec:"Lowest priority.",items:x.forms.map(([a,h])=>({key:"X:"+a,ar:a,tr:"",en:h||""}))})}
+  SECTIONS=core.concat(forms,sents,last);
+  /* an item can come up twice: it is listed once, at its first (highest-priority) place */
   const seenK=new Set();SECTIONS.forEach(x=>{x.items=x.items.filter(i=>{if(seenK.has(i.key))return false;seenK.add(i.key);return true})});
   SECTIONS=SECTIONS.filter(x=>x.items.length);
   ALL=SECTIONS.flatMap(s=>s.items);
@@ -144,7 +166,7 @@ function rowHtml(it){
 }
 function renderList(){
   const firstOpen=SECTIONS.findIndex(s=>s.items.some(i=>!CLIPS[i.key]));
-  $("#list").innerHTML=SECTIONS.map((s,i)=>`<details class="sec"${i===firstOpen?" open":""}><summary><h2>${esc(s.t)}</h2><span class="cnt"></span></summary>${s.rec?`<p class="recnote">${esc(s.rec)}</p>`:""}${s.items.map(rowHtml).join("")}</details>`).join("");
+  $("#list").innerHTML=SECTIONS.map((s,i)=>`${i===0||SECTIONS[i-1].tier!==s.tier?`<div class="tier"><h2>${s.tier} · ${esc(TIERS[s.tier][0])}</h2><p>${esc(TIERS[s.tier][2])}</p></div>`:""}<details class="sec"${i===firstOpen?" open":""}><summary><h2>${esc(s.t)}</h2><span class="cnt"></span></summary>${s.rec?`<p class="recnote">${esc(s.rec)}</p>`:""}${s.items.map(rowHtml).join("")}</details>`).join("");
   progress();
 }
 /* ---- recording ----
