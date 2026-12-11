@@ -132,6 +132,12 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .tr-n{font:600 18px/1 var(--f-body);color:var(--ink)}.tbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:block}.tbar i{display:block;height:100%;background:var(--accent);border-radius:3px}
 .tr-go{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent)}
 .trow.nl .tr-main{opacity:.5}
+/* 3.25 Wiki, after Корень: section heads with jump buttons, level pills, a chevron on every row */
+.wkjump{margin:10px 0 2px;flex-wrap:wrap}.wkjump button{color:var(--ink)}
+.wksec{margin:22px 0 2px;font-size:20px;scroll-margin-top:72px}.wksec small{font-size:14px;color:var(--mute);font-weight:500}
+.tr-h{font-weight:600}.ways .tr-h{font-weight:400}.ways .tr-h b{font-weight:700}.tr-e{color:var(--mute);font-size:18px;white-space:nowrap}.okm{color:var(--accent);font-size:14px;font-weight:700}
+.tr-l{margin-top:3px}.lvp{display:inline-block;font-size:12px;line-height:1.5;padding:0 8px;border-radius:999px;background:var(--line);color:var(--ink);margin-right:2px}
+.lvp.l1{background:var(--tint);color:var(--accent)}.lvp.l2,.lvp.l3{background:var(--accent);color:var(--accent-ink)}
 .tbox{display:flex;flex-direction:column;gap:8px}.tb-top{display:flex;align-items:baseline;gap:4px}.tb-n{font:700 34px/1 var(--f-body)}
 
 .tmix{display:flex;flex-direction:column;gap:6px}
@@ -697,7 +703,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.24.0",STATE_VER=2;
+const APP_VERSION="3.25.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -904,7 +910,7 @@ function buildData(){
     st.W.forEach(w=>{WORDS.push(w);ITEMS[w.key]=w});
     st.P.forEach(p=>{PHRASES.push(p);ITEMS[p.key]=p});
   });
-  TEXTS=(C.texts||[]).concat(PACKS.flatMap(p=>(p.texts||[]).map((t,i)=>({id:p.id+":t"+i,t:t.t,after:p.id+":"+t.after,lines:t.lines})))).map(t=>{const st=STEPS.find(x=>x.id===t.after)||STEPS[0];const T={id:t.id,t:t.t,step:st,spoken:!!t.spoken};
+  TEXTS=(C.texts||[]).concat(PACKS.flatMap(p=>(p.texts||[]).map((t,i)=>({id:p.id+":t"+i,t:t.t,after:p.id+":"+t.after,lines:t.lines})))).map(t=>{const st=STEPS.find(x=>x.id===t.after)||STEPS[0];const T={id:t.id,t:t.t,step:st,spoken:!!t.spoken,tp:t.topic||""};
     T.items=t.lines.map(l=>({type:"T",key:"T:"+l[0],ar:l[0],tr:l[1]||"",en:l[2],ru:l[3],step:st,text:T,need:reqLetters(l[0]),parts:l[0].split(/\s+/).filter(Boolean)}));
     T.items.forEach(it=>{ITEMS[it.key]=it});return T});
   PAIRS={};STEPS.forEach(st=>(st.pairs||[]).forEach(([a,b])=>{PAIRS[a]=b;PAIRS[b]=a}));
@@ -2862,27 +2868,69 @@ function wkSearch(q){
    (ws.length?`<div class="row wkchips">${ws.map(w=>wkB(w.key,`<span class="ar">${esc(w.ar)}</span> <small>${bi(esc(sense1(w.en)),esc(sense1(w.ru)))}</small>${saFlag(w)}`,"pchip"+(learned(w)?"":" later"))).join("")}</div>`:"")+
    (ps.length?`<div class="row wkchips">${ps.map(p=>wkB(p.key,`<span class="ar">${esc(p.ar)}</span>`)).join("")}</div>`:"");
 }
-function wkIndexBody(){
-  return `<input type="search" class="wksearch" data-wksearch placeholder="${esc(S.lang==="ru"?"Поиск: арабский, русский или английский":"Search Arabic, English or Russian")}" autocomplete="off"><div class="wkres"></div>
-   ${abRows()}${FAM.map(f=>famBlock(f)).join("")}
-   ${wkH(`${FTEXT.ic} ${bi("Texts","Тексты")}`,`${S.readT.length}/${TEXTS.length}`)}<p class="lead">${bi("Short texts made only of words from the path. Each belongs after its lesson, and any can be read anytime.","Короткие тексты только из слов пути. Каждый относится к своему уроку, читать можно любой и когда угодно.")}</p>
-   <div class="tlist">${TEXTS.map(t=>`<button type="button" class="tli${isDone(t.step)?"":" later"}" data-opentext="${t.id}"><span>${S.readT.includes(t.id)?"✓":t.step.si+1}</span><b>${bi(esc(t.t[0]),esc(t.t[1]))}</b></button>`).join("")}</div>
-   ${wkH(bi("Fun facts","Интересные факты"),FACTS.length)}${wkB("F",`${bi("Culture, history, faith, parallels","Культура, история, вера, параллели")} ›`)}`;
+/* the Wiki (3.25, after Корень): browsing first, scores last. Topics (the words you need in a place) and their readings;
+   Principles (how Arabic is built) by family, each with one line on what it lets you do; Roots; Fun facts; then How it's going
+   (what you can do, the families, weakest first). Three buttons at the top jump between Topics, Principles and How it's going. */
+const lvPill=lv=>`<span class="lvp l${lv}">${bi(LVN[lv][0],LVN[lv][1])}</span>`;
+const CHEV=`<span class="tr-e" aria-hidden="true">›</span>`;
+const wkRow=(open,title,sub,drill,dim,end)=>`<div class="trow${dim?" nl":""}"><button type="button" class="tr-main" ${open}><span class="tr-t"><span class="tr-h">${title}</span>${sub||""}</span>${end||CHEV}</button>${drill?`<button type="button" class="tr-go" data-focus="${esc(drill)}" aria-label="Drill">▶</button>`:""}</div>`;
+const wkSec=(id,t,n)=>`<h2 class="wksec" data-anchor="${id}">${t}${n!=null?` <small>· ${n}</small>`:""}</h2>`;
+const isVocabTopic=T=>famOfTopic(T)==="vocab"&&!ROOT_TOPIC[T.id];
+function wkTopics(){
+  return `<div class="trows">${TOPICS.filter(isVocabTopic).map(T=>{
+    const ws=WORDS.filter(w=>w.topic===T&&!earOnly(w)),its=ws.length?ws:PHRASES.filter(p=>p.topic===T),n=its.filter(learned).length,sc=topicScore(T),m=its.length;
+    const sub=n?`<small class="muted">${sc?lvPill(sc.lv)+" ":""}${ws.length?bi(`${n} of ${m} words met`,`${n} из ${m} слов встречено`):bi(`${n} of ${m} phrases met`,`${n} из ${m} фраз встречено`)}</small>`
+      :`<small class="muted">${ws.length?bi(`${m} words`,`слов: ${m}`):bi(`${m} phrases`,`фраз: ${m}`)}</small>`;
+    return wkRow(`data-wk="Tp:${esc(T.id)}"`,bi(esc(T.t[0]),esc(T.t[1])),sub,sc?"Tp:"+T.id:"",!n)}).join("")}</div>`;
 }
-/* the Wiki ranking (3.24): what you can do (six ways of knowing, from memory), then the six families in a fixed order,
-   each with its score and its parts weakest first, parts not started grey at the end */
-const scRow=(open,title,sub,sc,drill,strong)=>`<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" ${open}><span class="tr-t">${strong?`<b>${title}</b>`:`<span>${title}</span>`}<small class="muted">${sub}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${sc&&drill?`<button type="button" class="tr-go" data-focus="${esc(drill)}" aria-label="Drill">▶</button>`:""}</div>`;
+/* a reading's topic: the one course.js gives it (topic:), else the vocabulary topic most of its words come from */
+function textTopic(t){
+  if(t.tp&&topicById(t.tp))return topicById(t.tp);
+  const c=new Map(),add=w=>{const T=w&&w.topic;if(T&&T.type==="vocab"&&!ROOT_TOPIC[T.id])c.set(T,(c.get(T)||0)+1)};
+  (t.items||[]).forEach(it=>it.type==="W"?add(it):(it.parts||[]).forEach(a=>add(ITEMS["W:"+a])));
+  const best=[...c.entries()].sort((a,b)=>b[1]-a[1])[0];return best?best[0]:t.step&&t.step.T||null;
+}
+function wkReadings(){
+  return `${wkH(`${FTEXT.ic} ${bi("Readings","Тексты")}`,`${S.readT.length}/${TEXTS.length}`)}<p class="lead">${bi("Short texts made only of words from the path, each under the topic it practises. Any can be read anytime.","Короткие тексты только из слов пути, у каждого — тема, которую он тренирует. Читать можно любой и когда угодно.")}</p>
+   <div class="trows">${TEXTS.map(t=>{const T=textTopic(t),rd=S.readT.includes(t.id);
+    return wkRow(`data-opentext="${t.id}"`,bi(esc(t.t[0]),esc(t.t[1])),T?`<small class="muted">${bi(esc(T.t[0]),esc(T.t[1]))}${t.spoken?" · 🇸🇦":""}</small>`:"","",!isDone(t.step),`<span class="tr-e">${rd?`<span class="okm">✓</span> `:""}›</span>`)}).join("")}</div>`;
+}
+function wkPrinciples(){
+  return FAM.filter(f=>f.id!=="vocab").map(f=>{const ts=TOPICS.filter(T=>famOfTopic(T)===f.id&&!ROOT_TOPIC[T.id]);if(!ts.length)return "";
+    return `${wkH(`${famIcon(f.id)} ${bi(esc(f.t[0]),esc(f.t[1]))}`)}<div class="trows">${ts.map(T=>{const sc=topicScore(T),c=(C.can||{})[T.id];
+      return wkRow(`data-wk="Tp:${esc(T.id)}"`,bi(esc(T.t[0]),esc(T.t[1])),(c?`<small class="muted">${bi(esc(c[0]),esc(c[1]))}</small>`:"")+(sc?`<span class="tr-l">${lvPill(sc.lv)}</span>`:""),sc?"Tp:"+T.id:"",!sc&&!T.steps.some(isDone))}).join("")}</div>`}).join("");
+}
+/* the roots met so far, in the order the path brings them; every root, with its patterns, is one tap away */
+function wkRoots(){
+  const all=Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r));if(!all.length)return "";
+  const first=r=>Math.min(...rootWords(r).map(w=>w.step.si)),met=rootsMet().filter(r=>all.includes(r)).sort((a,b)=>first(a)-first(b));
+  return `${wkH(`${famIcon("build")} ${bi("Roots","Корни")}`,`${met.length}/${all.length}`)}<p class="lead">${bi("One root, a family of words: each page shows them all. Here are the roots you've met, in the order the path brings them.","Один корень — семья слов: на странице корня они все. Здесь корни, которые вы уже встретили, в порядке пути.")}</p>
+   <div class="row wkchips">${met.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}${wkB("Tp:patterns",`${bi(`All ${all.length} roots, and the patterns`,`Все корни (${all.length}) и шаблоны`)} ›`,"pchip later")}</div>`;
+}
+function wkIndexBody(){
+  return `<div class="wkidx"><input type="search" class="wksearch" data-wksearch placeholder="${esc(S.lang==="ru"?"Поиск: арабский, русский или английский":"Search Arabic, English or Russian")}" autocomplete="off"><div class="wkres"></div>
+   <div class="seg wkjump"><button type="button" data-jump="topics">${bi("Topics","Темы")}</button><button type="button" data-jump="principles">${bi("Principles","Правила")}</button><button type="button" data-jump="rank">${bi("How it's going","Как идут дела")}</button></div>
+   ${wkSec("topics",bi("Topics","Темы"))}<p class="lead">${bi("The words you need in a place: tap one for its words and phrases, ▶ to drill what you've learnt in it.","Слова, нужные в конкретном месте: нажмите на тему, чтобы увидеть её слова и фразы, ▶ — тренировать пройденное.")}</p>${wkTopics()}${wkReadings()}
+   ${wkSec("principles",bi("Principles","Правила"))}<p class="lead">${bi("How Arabic is built: what each one lets you do.","Как устроен арабский: что каждое правило позволяет делать.")}</p>${wkPrinciples()}${wkRoots()}
+   ${wkH(bi("Fun facts","Интересные факты"),FACTS.length)}${wkB("F",`${bi("Culture, history, faith, parallels","Культура, история, вера, параллели")} ›`)}
+   ${wkSec("rank",bi("How it's going","Как идут дела"))}${abRows()}${FAM.map(f=>famBlock(f)).join("")}
+   <p class="lead">${bi("Each level means what you've learnt so far is held, not how much of the course is done: the lessons sit beside it. Reading these pages never changes them, only drills do.","Уровень значит, что пройденное держится, а не какая доля курса пройдена: уроки указаны рядом. Чтение этих страниц их не меняет, только тренировки.")}</p></div>`;
+}
+/* How it's going (3.24, shown as in Корень since 3.25): what you can do (six ways of knowing, from memory), then the families in a fixed
+   order, each with its level word and its parts weakest first, parts not started grey at the end. Level words only; the number
+   behind each stays on the topic's own page. The weakest way is in bold; ▶ drills just that. */
+const scRow=(open,title,sub,sc,drill,strong,end)=>wkRow(open,strong?`<b>${title}</b>`:title,`<small class="muted">${sc?lvPill(sc.lv)+" ":""}${sub}</small>`,sc&&drill?drill:"",!sc,end);
 function abRows(){
   const rs=ABX.map(([f,t,d])=>({f,t,d,sc:abScore(f)})).filter(x=>x.sc);if(!rs.length)return "";
   const low=rs.slice().sort((a,b)=>a.sc.p-b.sc.p)[0];
-  return wkH(bi("What you can do","Что вы умеете"))+`<p class="lead">${bi("Everything you've learnt, by the way it's asked. 100: all of it held three weeks or more.","Всё пройденное — по видам заданий. 100: всё держится три недели и больше.")}</p><div class="trows">${rs.map(x=>
-    scRow(`data-focus="Ab:${x.f}"`,bi(x.t[0],x.t[1]),`${bi(x.d[0],x.d[1])} · ${x.sc.held}/${x.sc.n} ${bi("held a week","держится неделю")} · ${bi(LVN[x.sc.lv][0],LVN[x.sc.lv][1])}`,x.sc,"Ab:"+x.f,x===low&&x.sc.p<100)).join("")}</div>`;
+  return wkH(bi("What you can do","Что вы умеете"))+`<p class="lead">${bi("Read from your memories of everything you've learnt so far. The weakest is in bold; ▶ drills just that.","По памяти обо всём пройденном. Самое слабое — жирным; ▶ тренирует только его.")}</p><div class="trows ways">${rs.map(x=>
+    scRow(`data-focus="Ab:${x.f}"`,bi(x.t[0],x.t[1]),`${bi(x.d[0],x.d[1])} · ${x.sc.held}/${x.sc.n} ${bi("held a week","держится неделю")}`,x.sc,"Ab:"+x.f,x===low&&x.sc.p<100,"<span></span>")).join("")}</div>`;
 }
 function famBlock(f){
   const sc=famScore(f.id),rows=famRows(f.id),on=rows.filter(r=>r.sc).sort((a,b)=>a.sc.p-b.sc.p),off=rows.filter(r=>!r.sc);
-  const sub=r=>r.T?`${r.T.steps.filter(isDone).length}/${r.T.steps.length} ${bi("lessons","уроков")}${r.sc?" · "+bi(LVN[r.sc.lv][0],LVN[r.sc.lv][1]):""}`:r.key==="Rt"?(r.sc?`${r.sc.n} ${bi("roots met","корней")} · ${bi(LVN[r.sc.lv][0],LVN[r.sc.lv][1])}`:""):r.sc?`${r.sc.ones}/${r.sc.n} ${bi("right","верно")} · ${bi(LVN[r.sc.lv][0],LVN[r.sc.lv][1])}`:"";
+  const sub=r=>r.T?`${r.T.steps.filter(isDone).length}/${r.T.steps.length} ${bi("lessons","уроков")}`:r.key==="Rt"?(r.sc?`${r.sc.n} ${bi("roots met","корней")}`:""):r.sc?(r.sc.n?`${r.sc.ones}/${r.sc.n} ${bi("right","верно")}`:bi("Not asked yet","Ещё не спрашивалось")):"";
   const drillOf=r=>r.drill||r.key;
-  return `<h3 class="wkh famh"><span>${famIcon(f.id)} ${bi(esc(f.t[0]),esc(f.t[1]))}</span>${sc?` <span class="famn">${sc.p} · ${bi(LVN[sc.lv][0],LVN[sc.lv][1])}</span>`:""}</h3><div class="trows">${on.concat(off).map(r=>
+  return `<h3 class="wkh famh"><span>${famIcon(f.id)} ${bi(esc(f.t[0]),esc(f.t[1]))}</span>${sc?lvPill(sc.lv):`<span class="famn">${bi("Not started","Не начато")}</span>`}</h3><div class="trows">${on.concat(off).map(r=>
     scRow(`data-wk="${esc(r.key==="Rt"?"Tp:patterns":r.key)}"`,bi(esc(r.t[0]),esc(r.t[1])),sub(r),r.sc,drillOf(r),false)).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
@@ -4532,7 +4580,7 @@ async function checkAudio(){
 function renderRoots(){
   const M=drillMeta(),started=S.done.length>0;
   const d=id=>{const D=DRILLS[id],ok=D.ok(),m=M[id]||["","",""];return `<button type="button" class="dr" data-drill="${id}" ${ok?"":"disabled"}><span class="ar">${m[0]}</span><b>${bi(D.t[0],D.t[1])}</b><small>${ok?bi(m[1],m[2]):bi("Opens as you go along the path","Откроется по ходу пути")}</small></button>`};
-  return `<section class="card"><h2>📖 ${bi("Wiki","Вики")}</h2><p class="lead">${bi("Everything in Jidr as topics, each with its score: tap one to read it and see what holds it back, ▶ to drill it. Tap any Arabic word anywhere in the app to follow it here.","Всё в Jidr по темам, у каждой свой счёт: нажмите, чтобы прочитать и увидеть, что сдерживает, ▶ — тренировка. Любое арабское слово в приложении ведёт сюда.")}</p>${wkIndexBody()}</section>
+  return `<section class="card"><h2>📖 ${bi("Wiki","Вики")}</h2><p class="lead">${bi("Everything in Jidr: topics, the words you need in a place, and principles, how Arabic is built. Tap one to read it, ▶ to drill what you've learnt in it. Any Arabic word in the app leads here.","Всё в Jidr: темы — слова, нужные в конкретном месте, и правила — как устроен арабский. Нажмите, чтобы прочитать, ▶ — тренировать пройденное. Любое арабское слово в приложении ведёт сюда.")}</p>${wkIndexBody()}</section>
    ${started?`<section class="card"><details class="drk"><summary><h2>${bi("Drills by kind of question","Тренировки по видам вопросов")}</h2></summary>
     <p class="lead">${bi("A drill for each kind of question, across everything you've learnt.","Тренировка для каждого вида вопросов по всему пройденному.")}</p>
     <div class="drills">${Object.keys(DRILLS).filter(k=>k!=="review").map(d).join("")}</div></details></section>`:""}`;
@@ -4907,6 +4955,7 @@ document.addEventListener("click",e=>{
     if(d.endq!==undefined){const st=d.step,wr=d.wkret;Q=null;if(st)return openStep(st);UI.step=null;render();if(wr)wikiOpen(wr);return}
   }
   if(d.lang){S.lang=d.lang;save();return render()}
+  if(d.jump){const el=(t.closest(".wkidx")||document).querySelector(`[data-anchor="${d.jump}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});return}
   if(d.tab)return go(d.tab);
   if(d.step)return openStep(d.step);
   if(d.back!==undefined){UI.step=null;return render()}
