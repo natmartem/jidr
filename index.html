@@ -133,7 +133,7 @@ main{padding-top:16px;display:flex;flex-direction:column;gap:12px}
 .tr-go{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent)}
 .trow.nl .tr-main{opacity:.5}
 .tbox{display:flex;flex-direction:column;gap:8px}.tb-top{display:flex;align-items:baseline;gap:4px}.tb-n{font:700 34px/1 var(--f-body)}
-.tparts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tparts div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;flex-direction:column}.tparts .low{border-color:var(--root);background:var(--root-tint)}
+
 .tmix{display:flex;flex-direction:column;gap:6px}
 tr.nl td,td.nl{opacity:.45}.ptopic{margin-top:6px}
 .drk summary{list-style:none;cursor:pointer}.drk summary::-webkit-details-marker{display:none}.drk summary h2{display:inline}.drk summary::after{content:" ›";color:var(--mute)}.drk[open] summary::after{content:" ⌄"}.drk .drills{margin-top:10px}.lt-principle{background:var(--root-tint);color:var(--root)}.lt-reading{background:var(--line);color:var(--mute)}
@@ -482,6 +482,7 @@ body.focus .quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .fxl{margin:14px 0 6px}.fxl .qlabel{margin:0 0 6px}.fxr{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;line-height:1.35;border-top:1px solid var(--line);padding-top:8px}
 .fxr b{font-weight:600;text-align:right}.fxr .nl{color:var(--mute);font-weight:400}
 .tlv{margin:0;font-size:15px}.tlv b{font-weight:700}
+.tways{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;font-size:14px}.tways .tbar{margin:0 0 8px}.tways small{color:var(--mute);text-align:right}.tways .low{font-weight:700}
 .q-snd{font:700 34px var(--f-display);color:var(--accent)}
 .q-root{font-size:34px;line-height:1.4}
 .q-root .r{color:var(--root);letter-spacing:.25em}
@@ -711,7 +712,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.23.0",STATE_VER=2;
+const APP_VERSION="3.23.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1143,10 +1144,10 @@ const fxRet=(it,f)=>{const m=(S.fx[it.key]||{})[f];return m?fsR(today()-m[2],m[0
 const needFx=it=>it.type==="L"?(hasA(it.key)?["m","h"]:["m"]):earOnly(it)?["h"]:it.type==="W"?(hasA(it.key)?["m","s","h"]:["m","s"]):(hasA(it.key)?["m","b","h"]:["m","b"]);
 const LVN=[["Needs practice","Нужна практика"],["Developing","Развивается"],["Known","Знаю"],["Solid","Прочно"]];
 const lvOfS=s=>s>=21?3:s>=7?2:s>=3?1:0;
-const LVD=[["Most of it was met, not yet held for three days.","Большую часть вы встретили, но ещё не удерживаете три дня."],
-  ["You recognise most of it; spelling and hearing it are not held a week yet.","Большую часть вы узнаёте; написание и слух пока не держатся неделю."],
+const LVD=[["Met, but most of it isn't held for three days yet.","Встречено, но большая часть пока не держится и трёх дней."],
+  ["You recognise most of it; the harder ways are not held a week yet.","Большую часть вы узнаёте; более трудные виды заданий пока не держатся неделю."],
   ["Most of it is held a week or more in every way it is asked.","Большая часть держится неделю и больше во всех видах заданий."],
-  ["Most of it is held three weeks or more in every way.","Большая часть держится три недели и больше во всех видах заданий."]];
+  ["Everything held three weeks or more in every way.","Всё держится три недели и больше во всех видах заданий."]];
 /* on a word or phrase page: each way it is asked, with its level; grey until asked */
 function fxLine(it){
   if(!learned(it)||!isFxItem(it))return "";const av=fxAvail(it);if(!av.length)return "";const o=S.fx[it.key]||{};
@@ -1158,10 +1159,7 @@ function itemLevel(it){
   if(mn>=21)return 3;if(mn>=7)return 2;return fxS(it,need[0])>=3?1:0;
 }
 /* a topic's level: the one reached by at least 80% of its learnt items */
-function topicLevel(T){
-  const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(!its.length)return null;
-  const lv=its.map(itemLevel).sort((a,b)=>a-b);return lv[Math.floor(lv.length*.2)];
-}
+function topicLevel(T){const sc=topicScore(T);return sc?sc.lv:null}
 /* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
 function fxSeed(){
   if(S.fxSeed)return;S.fx=S.fx||{};const IVS=[.5,1,2,4,8,16,32],d=today();
@@ -2799,8 +2797,8 @@ function wkIndexBody(){
 }
 /* topic rows: name, lessons done, score and ▶ to drill it; a topic not started is grey (3.21: the Wiki is also where scores live) */
 function topicRows(ts,practice){
-  return `<div class="trows">${ts.map(T=>{const sc=topicScore(T),dn=T.steps.filter(isDone).length,lowN={acc:bi("accuracy","точность"),vol:bi("volume","объём"),asp:bi("aspects","аспекты")};
-    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t"><b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}${sc&&topicLevel(T)!=null?` · ${bi(LVN[topicLevel(T)][0],LVN[topicLevel(T)][1])}`:""}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
+  return `<div class="trows">${ts.map(T=>{const sc=topicScore(T),dn=T.steps.filter(isDone).length,lowN=sc&&sc.kind==="mem"&&sc.low?bi(FXN[sc.low][0],FXN[sc.low][1]):sc&&sc.low==="own"?bi("its words","её слова"):bi("answers on the rule","ответы на правило");
+    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t"><b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN:bi("solid","прочно")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}${sc?` · ${bi(LVN[sc.lv][0],LVN[sc.lv][1])}`:""}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
 function wkUnknown(tok){
@@ -3721,10 +3719,14 @@ function buildTopics(){
   all.forEach(it=>{if(it.type==="L"||it.type==="W"||!it.topic||it.topic.type!=="script")return;
     const w=(it.parts||[]).map(a=>ITEMS["W:"+a]).find(x=>x&&x.topic&&x.topic.type!=="script");if(w)it.topic=w.topic});
 }
-/* ---------- a topic's score ----------
-   Only learnt items count. Three parts, and the score is the lowest of them, so 100 needs all three full:
-   accuracy (the last 100 answers on the topic), volume (100 right answers; 10 per item when it has fewer than 10 items),
-   aspects (every learnt item answered right in every way its type is asked). A 100 stays until a mistake. */
+/* ---------- a topic's score (3.23) ----------
+   One number that always agrees with the level word, read from memory, not from counts.
+   Vocabulary and script topics: each learnt item counts 0 (Needs practice), 1/3 (Developing), 2/3 (Known) or 1 (Solid);
+   the score is their average, so 100 means every item held three weeks or more in every way it is asked. One row per way
+   (meaning, spelling, by ear, in a sentence) shows which way holds it back; the topic drill starts there.
+   Rule topics (gender, possessives…) are skills tried on ever new examples: their score is the share right of the last 20
+   answers on the rule, scaled by how many there are (20 needed); the level also asks the rule's own words to be Known for Solid.
+   Stability only drops on a miss, so nothing sinks overnight. */
 const ASP={read:"r",hear:"h",spell:"s",build:"b",reply:"p"};
 const ASPN={r:["meaning","значение"],h:["by ear","на слух"],s:["spelling","написание"],b:["in a sentence","в предложении"]};
 function topicItems(T){
@@ -3733,15 +3735,26 @@ function topicItems(T){
   const gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
   return uniq(own.concat(gs.flatMap(g=>principleItems(g)).filter(it=>learned(it)&&!earOnly(it))));
 }
-/* the ways each item is asked: a rule's examples from other topics only need to be got right once here */
+/* the ways each item is asked (topic aspects, still kept: Review asks a way never answered before others) */
 const needAsp=(T,it)=>T.type==="rule"&&it.topic!==T?["*"]:it.type==="L"?(hasA(it.key)?["r","h"]:["r"]):earOnly(it)?["h"]:it.type==="W"?(hasA(it.key)?["r","s","h"]:["r","s"]):(hasA(it.key)?["r","b","h"]:["r","b"]);
+const LVW=[0,1/3,2/3,1],WAYS=["m","s","h","b"];
+function memScore(its){
+  if(!its.length)return null;
+  /* the level word is read from the number itself: under 33 Needs practice, 33–66 Developing, 67–99 Known, 100 Solid */
+  const p=its.reduce((a,it)=>a+LVW[itemLevel(it)],0)/its.length,lv=Math.min(3,Math.floor(p*3+1e-9));
+  const ways=WAYS.map(f=>{const xs=its.filter(it=>needFx(it).includes(f));if(!xs.length)return null;
+    const v=xs.reduce((a,it)=>a+LVW[lvOfS(fxS(it,f))],0)/xs.length;return {f,v,n:xs.length,held:xs.filter(it=>fxS(it,f)>=7).length}}).filter(Boolean);
+  const low=ways.length?ways.slice().sort((a,b)=>a.v-b.v)[0].f:null;
+  return {p,lv,ways,low};
+}
 function topicScore(T){
-  const its=topicItems(T);if(!its.length)return null;
-  const o=(S.to||{})[T.id]||{a:"",r:0,c:{}},n=o.a.length,ones=(o.a.match(/1/g)||[]).length;
-  const acc=n?ones/n:0,target=Math.min(100,10*its.length),vol=Math.min(1,o.r/target);
-  let need=0,got=0;its.forEach(it=>{const c=o.c[it.key]||"";needAsp(T,it).forEach(x=>{need++;if(x==="*"?c.length>0:c.includes(x))got++})});
-  const asp=need?got/need:1,parts={acc,vol,asp},low=["vol","asp","acc"].sort((a,b)=>parts[a]-parts[b])[0];
-  return {p:Math.floor(Math.min(acc,vol,asp)*100),acc,vol,asp,low,n,ones,r:o.r,target,its:its.length,need,got};
+  const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(!its.length)return null;
+  if(T.type!=="rule"){const m=memScore(its);return {kind:"mem",p:Math.floor(m.p*100+1e-9),lv:m.lv,ways:m.ways,low:m.low,its:its.length}}
+  const o=(S.to||{})[T.id]||{a:""},a=o.a.slice(-20),n=a.length,ones=(a.match(/1/g)||[]).length,acc=n?ones/n:0;
+  const own=memScore(its.filter(it=>it.topic===T)),ownOk=!own||own.lv>=2;
+  /* 100 = 18 of the last 20 right (90%) and its own words Known; the level word reads from the number, as for other topics */
+  const p=Math.min(ownOk?100:99,Math.floor(100*Math.min(1,acc/.9)*Math.min(1,n/20)+1e-9)),lv=Math.min(3,Math.floor(p/100*3+1e-9));
+  return {kind:"rule",p,lv,n,ones,acc,own,low:n<20?"few":acc<.9?"acc":!ownOk?"own":null,its:its.length};
 }
 function tally(T,it,ok,asp){
   if(!T)return;S.to=S.to||{};const o=S.to[T.id]||(S.to[T.id]={a:"",r:0,c:{}});
@@ -3771,19 +3784,24 @@ function seedTopics(){
     if(a||R)S.to[T.id]={a,r:R,c}});
   S.to320=1;
 }
-/* the score as a small block: number, bar, the three parts, what holds it back, the drill */
+/* the score as a small block: number, bar, level word, one row per way (or the rule's answers), what holds it back, the drill */
+const LVDR=[["Few answers on this rule yet, or many of them wrong.","Пока мало ответов на это правило или много неверных."],
+  ["Getting there: more answers, and more of them right, lift it.","На пути: больше ответов и больше верных поднимут его."],
+  ["Mostly right over enough answers.","В основном верно на достаточном числе ответов."],
+  ["18 or more of the last 20 answers right, and its own words known.","18 и больше из последних 20 ответов верны, и её слова известны."]];
 function topicBox(T,full){
   const sc=topicScore(T);
   if(!sc)return `<div class="tbox"><p class="lead">${bi("Not started: its score begins with its first lesson.","Ещё не начата: счёт начнётся с первого урока.")}</p></div>`;
-  const pc=x=>Math.round(x*100),why={acc:bi(`Accuracy: ${sc.ones} of the last ${sc.n} answers right. Mistakes drop out as new right answers come in.`,`Точность: ${sc.ones} из последних ${sc.n} ответов верны. Ошибки уходят по мере новых верных ответов.`),
-    vol:bi(`Volume: ${sc.r} of ${sc.target} right answers so far. More drilling lifts it.`,`Объём: пока ${sc.r} из ${sc.target} верных ответов. Больше тренировок поднимут его.`),
-    asp:bi(`Aspects: ${sc.got} of ${sc.need} ways of asking its items answered right. The drill asks the missing ones first.`,`Аспекты: ${sc.got} из ${sc.need} способов спросить её элементы отвечены верно. Тренировка сначала спросит недостающие.`)};
-  const lv=topicLevel(T);
-  return `<div class="tbox"><div class="tb-top"><b class="tb-n">${sc.p}</b><small>/100</small></div><div class="tbar"><i style="width:${sc.p}%"></i></div>
-   ${lv!=null?`<p class="tlv">${bi("Level","Уровень")}: <b>${bi(LVN[lv][0],LVN[lv][1])}</b>${full?` <small class="muted">${bi(LVD[lv][0],LVD[lv][1])}</small>`:""}</p>`:""}
-   ${full?`<div class="tparts">${[["acc",bi("Accuracy","Точность")],["vol",bi("Volume","Объём")],["asp",bi("Aspects","Аспекты")]].map(([k,n])=>`<div class="${k===sc.low&&sc.p<100?"low":""}"><small>${n}</small><b>${pc(sc[k])}%</b></div>`).join("")}</div>`:""}
-   <p class="lead">${sc.p>=100?bi("Full marks. It stays at 100 until a mistake, and comes back now and then to check.","Полный балл. Он держится до первой ошибки, а тема иногда возвращается для проверки."):why[sc.low]}</p>
-   ${focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему"))}</div>`;
+  const lv=sc.lv,D=sc.kind==="rule"?LVDR:LVD;
+  let h=`<div class="tbox"><div class="tb-top"><b class="tb-n">${sc.p}</b><small>/100</small></div><div class="tbar"><i style="width:${sc.p}%"></i></div>
+   <p class="tlv">${bi("Level","Уровень")}: <b>${bi(LVN[lv][0],LVN[lv][1])}</b>${full?` <small class="muted">${bi(D[lv][0],D[lv][1])}</small>`:""}</p>`;
+  if(full&&sc.kind==="mem")h+=`<div class="tways">${sc.ways.map(w=>`<span class="${w.f===sc.low&&sc.p<100?"low":""}">${bi(FXN[w.f][0],FXN[w.f][1])}</span><small>${w.held}/${w.n} ${bi("held a week","держится неделю")}</small><span class="tbar sm"><i style="width:${Math.round(w.v*100)}%"></i></span>`).join("")}</div>`;
+  if(full&&sc.kind==="rule")h+=`<div class="tways"><span class="${sc.low==="acc"||sc.low==="few"?"low":""}">${bi("Answers on the rule","Ответы на правило")}</span><small>${sc.ones}/${sc.n} ${bi("right","верно")}</small><span class="tbar sm"><i style="width:${Math.round(sc.acc*100)}%"></i></span>${sc.own?`<span class="${sc.low==="own"?"low":""}">${bi("Its own words","Её слова")}</span><small>${bi(LVN[sc.own.lv][0],LVN[sc.own.lv][1])}</small><span class="tbar sm"><i style="width:${Math.round(sc.own.p*100)}%"></i></span>`:""}</div>`;
+  const lowTxt=sc.kind==="mem"?(sc.p>=100?bi("Everything held three weeks or more. It comes back now and then to check.","Всё держится три недели и больше. Тема иногда возвращается для проверки."):bi(`Held back by ${FXN[sc.low][0]}. The drill starts there.`,`Сдерживает: ${FXN[sc.low][1]}. Тренировка начнёт с этого.`))
+    :sc.low==="few"?bi(`${sc.n} of 20 answers on the rule so far. The drill adds more.`,`Пока ${sc.n} из 20 ответов на правило. Тренировка добавит.`)
+    :sc.low==="acc"?bi("Some of the last answers were wrong. Reading the rule above and a short drill usually fix it.","Часть последних ответов неверна. Обычно помогают правило выше и короткая тренировка.")
+    :sc.low==="own"?bi("The rule is solid; its own words need more practice.","Правило держится; её словам нужна практика."):bi("Solid. It comes back now and then to check.","Прочно. Тема иногда возвращается для проверки.");
+  return h+`<p class="lead">${lowTxt}</p>`+focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему"))+`</div>`;
 }
 /* the topic's drill: its learnt items, the ways not yet answered first, then the weakest; matching for words; sentences that use it */
 const ASPG={r:{L:[gL_name,gL_pick],W:[gW_mean,gW_pick,gW_pic],P:[gP_mean]},s:{W:[gW_spell,gW_miss,gT_type]},h:{L:[gL_sound],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},b:{P:[gP_order,gP_gap]}};
@@ -3801,8 +3819,11 @@ function buildTopicDrill(T,countOnly){
   const ord=its.map(it=>{const r=S.srs[it.key]||{b:0,w:0};return [-miss(it).length*3+fxWeak(it)*12-(r.w||0)*.5+Math.random()*2,it]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12);
   const out=[],gs=T.g.filter(g=>GFOCUS[g]);
   const ws=ord.filter(x=>x.type==="W"&&!earOnly(x));if(T.type==="vocab"&&ws.length>=4){const q=gW_match(ws.slice(0,4));if(q)out.push(q)}
-  ord.forEach(it=>{let q=null;const m=miss(it);
-    for(const a of m){const fs=(ASPG[a]||{})[it.type]||[];q=shuffle(fs).map(f=>f(it)).find(Boolean);if(q)break}
+  const sc0=topicScore(T),lowW=sc0&&sc0.kind==="mem"&&sc0.p<100?sc0.low:null;
+  ord.forEach((it,i)=>{let q=null;const m=miss(it);
+    /* 3.23: about half the items in the way that holds the topic back (spelling holds back → typing counts too) */
+    if(lowW&&i%2===0&&fxAvail(it).includes(lowW)){q=fxGen(it,lowW);if(!q&&lowW==="s")q=fxGen(it,"t")}
+    if(!q)for(const a of m){const fs=(ASPG[a]||{})[it.type]||[];q=shuffle(fs).map(f=>f(it)).find(Boolean);if(q)break}
     if(!q&&T.type==="rule"&&gs.length)q=GFOCUS[pick(gs)](it);
     if(!q)for(const p of fxPairs([it]).sort((x,y)=>(x.r??.5)-(y.r??.5))){q=fxGen(it,p.fc);if(q)break} /* 3.23: its most faded way */
     if(!q)q=genFor(it,tierOf(it));if(q)out.push(q)});
