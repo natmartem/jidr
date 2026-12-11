@@ -2263,7 +2263,7 @@ topics: [
  ["plurals","rule","Plurals","Множественное число","g-plurals","plurals"],
  ["present","rule","The present: I, you, he, we","Настоящее время: я, ты, он, мы","s22","present"],
  ["past","rule","The past: I did","Прошедшее время: я сделала","j04","past"],
- ["patterns","rule","Roots and patterns","Корни и шаблоны","g-roots s16 s17 h05 m03 s21","roots"],
+ ["patterns","rule","Patterns","Шаблоны","g-roots s16 s17 h05 m03 s21","roots"],
  ["verbforms","rule","Verb forms","Формы глагола","f01 f02","verbforms"],
  ["saudi","rule","Saudi and Standard","Саудовский и литературный","g-saudi","saudi"],
  ["r-ktb","vocab","Writing: ك ت ب","Письмо: ك ت ب","s03",""],
