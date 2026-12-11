@@ -713,7 +713,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.23.3",STATE_VER=2;
+const APP_VERSION="3.23.4",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -3633,7 +3633,8 @@ function answer(ok,shownAns){
   wkify(fb);decorateSay(fb);
   const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde&&q.kind!=="say")setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
   $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;
-  if(ok&&S.auto&&q.kind==="choice"){const i=Q.i;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
+  /* auto-advance after a right answer, except where each option has notes to compare (px), and never after you tap ▶ (Q.hold, 3.23.4) */
+  if(ok&&S.auto&&q.kind==="choice"&&!q.px){const i=Q.i;Q.hold=false;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!Q.hold&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
   else nx.focus({preventScroll:true});
   renderStats();
 }
@@ -4884,7 +4885,7 @@ document.addEventListener("click",e=>{
   {const st=e.target.closest("[data-sayt]");if(st){e.stopPropagation();playText(st.dataset.sayt,st);return}}
   const t=e.target.closest("button");if(!t)return;
   const d=t.dataset;
-  if(d.play!==undefined){e.stopPropagation();return play(d.play,t)}
+  if(d.play!==undefined){e.stopPropagation();if(Q&&Q.answered)Q.hold=true;return play(d.play,t)}
   if(d.closesheet!==undefined)return closeSheet();
   if(d.discover!==undefined){const nt=t.closest(".sess")&&nextText();if(nt)return openText(nt.id);return openFact()}
   if(d.textquiz){const tx=TEXTS.find(x=>x.id===d.textquiz);if(!tx)return;if(sheetOpen)closeSheet();return startQuiz(buildTextQuiz(tx),{text:tx.id})}
