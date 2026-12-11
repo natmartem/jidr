@@ -5,7 +5,7 @@
    - audio/en/index.json (the list of English meaning clips): network first too.
    - everything else (icons, fonts, manifest, the English clips in audio/en/): saved on first install or first use, served from the phone.
    If you ever change an icon, a font or the manifest, bump CACHE so phones fetch the new files. */
-const CACHE = "jidr-static-v3";
+const CACHE = "jidr-static-v4";
 const ASSETS = [
   "index.html",
   "course.js",

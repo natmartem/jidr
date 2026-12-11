@@ -33,6 +33,26 @@ In short:
 - **Lessons:** you may share and adapt them for non-commercial purposes, with credit, under the same license.
 - **Recordings:** do not reuse them without the speaker's permission.
 
+## Credits
+
+What Jidr uses that others made, and the ideas it is built on.
+
+**Bundled files**
+- Fonts (SIL Open Font License 1.1, licence files in `fonts/`): Noto Naskh Arabic, © 2022 The Noto Project Authors; Onest, © 2021 The Onest Project Authors; Unbounded, © 2022 The Unbounded Project Authors.
+- English meaning audio in `audio/en/`: generated with the Kokoro-82M text-to-speech model by hexgrad (Apache-2.0), voice af_heart.
+- The GitHub mark in the footer: from GitHub's Octicons (MIT).
+- Emoji are drawn by the phone's own emoji font; none are bundled.
+- Arabic recordings: made by the speakers who recorded them, who keep all rights.
+
+**Methods** (implemented from their published descriptions; no code copied)
+- Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition.
+- Knowing a word in separate ways (recognition and recall, form and meaning): I.S.P. Nation, *Learning Vocabulary in Another Language*; B. Laufer and Z. Goldstein (2004), "Testing vocabulary knowledge: size, strength, and computer adaptiveness", *Language Learning*.
+- Wrong options that teach: J.L. Little and E.L. Bjork, research on multiple-choice tests with competitive alternatives (2012, 2015).
+- Mixing look-alikes to learn their differences (interleaving): N. Kornell and R.A. Bjork (2008), "Learning concepts and categories: is spacing the 'enemy of induction'?", *Psychological Science*.
+- The 85% practice line: R.C. Wilson, A. Shenhav, M. Straccia and J.D. Cohen (2019), "The Eighty Five Percent Rule for optimal learning", *Nature Communications*.
+- Guessing a new word from its root, pattern and context: the approach of *Al-Kitaab fii Ta'allum al-'Arabiyya* (K. Brustad, M. Al-Batal, A. Al-Tonsi).
+- Listen mode: the engine of Koren, natmartem's Russian learning app.
+
 ## How it was made
 
 Built with AI assistance (Claude, by Anthropic). The design, learning approach and lesson selection were directed by natmartem, who also reviewed and curated every change and tested the app hands-on on a real device, reporting the bugs and inconsistencies that shaped each version. Purely machine-written parts may not be protected by copyright in some countries; the licenses above apply to everything that is.
