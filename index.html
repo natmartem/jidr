@@ -478,6 +478,10 @@ body.focus .quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .q-word{font-size:60px;line-height:1.45}
 .q-phrase{font-size:38px;line-height:1.6}
 .q-mean{font:600 22px/1.35 var(--f-body)}
+.sayr{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}.sayr[hidden]{display:none}.sayb{justify-content:center;gap:10px}
+.fxl{margin:14px 0 6px}.fxl .qlabel{margin:0 0 6px}.fxr{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;line-height:1.35;border-top:1px solid var(--line);padding-top:8px}
+.fxr b{font-weight:600;text-align:right}.fxr .nl{color:var(--mute);font-weight:400}
+.tlv{margin:0;font-size:15px}.tlv b{font-weight:700}
 .q-snd{font:700 34px var(--f-display);color:var(--accent)}
 .q-root{font-size:34px;line-height:1.4}
 .q-root .r{color:var(--root);letter-spacing:.25em}
@@ -707,7 +711,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.22.2",STATE_VER=2;
+const APP_VERSION="3.23.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -744,7 +748,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},ab:{},fm:{},dt:{}};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},ct:{},tp:{},gp:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},ab:{},fm:{},dt:{},fx:{}};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -765,6 +769,7 @@ function migrate(s){
   if(!Array.isArray(s.mx))s.mx=[];
   if(!Array.isArray(s.readT))s.readT=[];
   if(!s.au||typeof s.au!=="object")s.au={};
+  if(!s.fx||typeof s.fx!=="object"||Array.isArray(s.fx))s.fx={};
   /* 3.15: Letters became the Script hub in the Wiki; the five abilities start from the old skill rows they replace */
   if(s.tab==="letters")s.tab="roots";if(s.tab==="practice")s.tab="home";
   s.fm=s.fm&&typeof s.fm==="object"?Object.assign({},s.fm):{};
@@ -1076,6 +1081,115 @@ function markDone(st){
   S.dt=S.dt||{};S.dt[st.id]=today(); /* when it was done: Practice gives the last week's lessons a share */
   [...st.letters,...st.W,...st.P].forEach(it=>{if(!S.srs[it.key])S.srs[it.key]={b:1,d:today()+1,n:0,w:0}});
   save();
+}
+
+/* ================= memory per item and skill (3.23) =================
+   Each learnt item keeps one memory per facet, the way it is asked: meaning (m), finding it among look-alikes (f), by ear (h),
+   spelling from tiles or a missing letter (s), typing with nothing to copy (t), saying it aloud (o), in a sentence (b, phrases).
+   Memories follow FSRS-4.5 with its default weights: S stability (days until recall falls to 90%), D difficulty (1–10).
+   S.fx[key][facet] = [S, D, last day, reps, lapses]. Grades come from the answer itself (wrong, slow, right, fast typed),
+   never from a button. Retrievability only ranks practice in silence; levels come from stability, which drops only on a miss.
+   The old box in S.srs is still kept and updated: lesson ladders and the topic score read it. */
+const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
+const fsR=(t,s)=>Math.pow(1+19/81*Math.max(0,t)/Math.max(.1,s),-.5);
+const fsClD=d=>Math.min(10,Math.max(1,d));
+const fsD0=g=>fsClD(FW[4]-(g-3)*FW[5]);
+function fsNext(m,g,day){
+  if(!m)return [+FW[g-1].toFixed(2),+fsD0(g).toFixed(2),day,1,g===1?1:0];
+  const [s,d,last,reps,lap]=m,r=fsR(day-last,s);
+  const nd=fsClD(FW[7]*fsD0(3)+(1-FW[7])*(d-FW[6]*(g-3)));
+  let ns;
+  if(g===1)ns=Math.min(s,FW[11]*Math.pow(d,-FW[12])*(Math.pow(s+1,FW[13])-1)*Math.exp(FW[14]*(1-r)));
+  else ns=s*(1+Math.exp(FW[8])*(11-d)*Math.pow(s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
+  return [+Math.max(.1,Math.min(3650,ns)).toFixed(2),+nd.toFixed(2),day,(reps||0)+1,(lap||0)+(g===1?1:0)];
+}
+const FX_M=new Set(["What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which letter is this?","Which sound?"]);
+const FX_F=new Set(["Find the word","Find the letter","Which spelling is right?","Heavy or light: which spelling?","Which letter is pink?","Find its middle form","Find its start form","Find its end form","Read it without marks"]);
+const FX_S=new Set(["Build the word","Which letter is missing?"]);
+const FX_T=new Set(["Type the word","Listen and type","Type the missing word"]);
+const FX_B=new Set(["Put the words in order","Fill the gap","Build the sentence","Listen and build"]);
+/* the facet a question asks, or null when it tests a relation (root, pattern, Saudi twin, number, reply) rather than one item */
+function facetOf(q){
+  const l=q.label[0];if(l==="Say it aloud")return "o";if(FX_T.has(l))return "t";if(q.audio)return "h";
+  if(FX_S.has(l))return "s";if(FX_B.has(l))return "b";if(FX_F.has(l))return "f";if(FX_M.has(l))return "m";return null;
+}
+/* a right answer on a harder rung also reviews the easier ones, but only those already fading (so fresh ones don't inflate) */
+const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],o:["f","m"],b:["m"]};
+/* a facet is asked once the one below it is held (prerequisites first: no spelling drill while finding it still fails) */
+const FX_PRE={f:"m",s:"f",t:"s",h:"m",o:"f",b:"m"};
+const FX_UP={m:["m","f","s","t","o","b"],f:["f","s","t","o"],s:["s","t"],h:["h"],b:["b"],t:["t"],o:["o"]};
+const FXN={m:["meaning","значение"],f:["finding it","узнавание"],h:["by ear","на слух"],s:["spelling","написание"],t:["typing","набор"],o:["saying it","вслух"],b:["in a sentence","в предложении"]};
+const isFxItem=it=>!!(it&&it.key&&/^[LWP]:/.test(it.key)&&ITEMS[it.key]);
+function fxAvail(it){
+  if(!isFxItem(it)||earOnly(it))return [];const a=hasA(it.key);
+  if(it.type==="L")return a?["m","f","h"]:["m","f"];
+  if(it.type==="W")return a?["m","f","s","t","h","o"]:["m","f","s","t","o"];
+  return a?["m","b","h","o"]:["m","b","o"];
+}
+/* slow lines: a right answer after them counts as Hard; typed fast and right, as Easy */
+function fxGrade(q,ok,ms){
+  if(!ok)return 1;if(q.kind==="say")return 3;
+  const lim=q.kind==="type"?40e3:q.kind==="tiles"?25e3:12e3;
+  if(ms>lim)return 2;if(q.kind==="type"&&ms<lim/2)return 4;return 3;
+}
+function fxRec(it,fc,g){
+  if(!fc||!isFxItem(it))return;const d=today(),o=S.fx[it.key]||(S.fx[it.key]={});
+  o[fc]=fsNext(o[fc],g,d);
+  if(g>1)(FX_DOWN[fc]||[]).forEach(x=>{const m=o[x];if(m&&fsR(d-m[2],m[0])<.9)o[x]=fsNext(m,3,d)});
+}
+const fxS=(it,f)=>{const o=S.fx[it.key]||{};return Math.max(0,...(FX_UP[f]||[f]).map(x=>o[x]?o[x][0]:0))};
+const fxRet=(it,f)=>{const m=(S.fx[it.key]||{})[f];return m?fsR(today()-m[2],m[0]):null};
+/* the ways an item must be held for its level: meaning; spelling for words; ear when recorded; a sentence for phrases */
+const needFx=it=>it.type==="L"?(hasA(it.key)?["m","h"]:["m"]):earOnly(it)?["h"]:it.type==="W"?(hasA(it.key)?["m","s","h"]:["m","s"]):(hasA(it.key)?["m","b","h"]:["m","b"]);
+const LVN=[["Needs practice","Нужна практика"],["Developing","Развивается"],["Known","Знаю"],["Solid","Прочно"]];
+const lvOfS=s=>s>=21?3:s>=7?2:s>=3?1:0;
+const LVD=[["Most of it was met, not yet held for three days.","Большую часть вы встретили, но ещё не удерживаете три дня."],
+  ["You recognise most of it; spelling and hearing it are not held a week yet.","Большую часть вы узнаёте; написание и слух пока не держатся неделю."],
+  ["Most of it is held a week or more in every way it is asked.","Большая часть держится неделю и больше во всех видах заданий."],
+  ["Most of it is held three weeks or more in every way.","Большая часть держится три недели и больше во всех видах заданий."]];
+/* on a word or phrase page: each way it is asked, with its level; grey until asked */
+function fxLine(it){
+  if(!learned(it)||!isFxItem(it))return "";const av=fxAvail(it);if(!av.length)return "";const o=S.fx[it.key]||{};
+  return `<div class="fxl"><p class="qlabel">${bi("How well you know it","Насколько вы это знаете")}</p><div class="fxr">${av.map(f=>{const m=o[f],lv=m?lvOfS(m[0]):-1;
+    return `<span class="${lv<0?"nl":""}">${bi(FXN[f][0],FXN[f][1])}</span><b class="${lv<0?"nl":""}">${lv<0?bi("not asked yet","ещё не было"):bi(LVN[lv][0],LVN[lv][1])}</b>`}).join("")}</div></div>`;
+}
+function itemLevel(it){
+  const need=needFx(it),mn=Math.min(...need.map(f=>fxS(it,f)));
+  if(mn>=21)return 3;if(mn>=7)return 2;return fxS(it,need[0])>=3?1:0;
+}
+/* a topic's level: the one reached by at least 80% of its learnt items */
+function topicLevel(T){
+  const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(!its.length)return null;
+  const lv=its.map(itemLevel).sort((a,b)=>a-b);return lv[Math.floor(lv.length*.2)];
+}
+/* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
+function fxSeed(){
+  if(S.fxSeed)return;S.fx=S.fx||{};const IVS=[.5,1,2,4,8,16,32],d=today();
+  Object.entries(S.srs||{}).forEach(([k,r])=>{const it=ITEMS[k];if(!isFxItem(it)||!r||!r.n)return;
+    const s=IVS[Math.max(0,Math.min(6,r.b||0))],w=Math.min(r.w||0,r.n),last=Math.min(d,(r.d||d)-Math.round(s)),D=fsClD(5+4*w/r.n);
+    const mk=x=>[+x.toFixed(2),+D.toFixed(2),last,r.n,w],o=S.fx[k]||(S.fx[k]={}),av=fxAvail(it);
+    if(!o.m&&av.includes("m"))o.m=mk(s);
+    const c=(it.topic&&S.to&&S.to[it.topic.id]&&S.to[it.topic.id].c[k])||"";
+    ["h","s","b"].forEach(f=>{if(c.includes(f)&&!o[f]&&(f==="h"||av.includes(f)))o[f]=mk(Math.max(1,s/2))}); /* recordings may not be loaded yet: trust the aspect */
+    if(r.n>=3&&!o.f&&av.includes("f"))o.f=mk(Math.max(1,s*.7));
+    if(earOnly(it)&&!o.h)o.h=mk(s);});
+  S.fxSeed=1;
+}
+/* item × facet pairs worth asking now, weakest first; facets never asked carry r = null */
+function fxPairs(items){
+  const d=today(),out=[];
+  items.forEach(it=>{const o=S.fx[it.key]||{},av=fxAvail(it);
+    av.forEach(fc=>{const pre=FX_PRE[fc];if(pre&&av.includes(pre)){const pm=o[pre];if(!pm||fsR(d-pm[2],pm[0])<.8)return}
+      const m=o[fc];out.push({it,fc,r:m?fsR(d-m[2],m[0]):null})})});
+  return out;
+}
+/* how faded an item is: its lowest recall chance over the ways it can be asked now (a way never asked counts as .5) */
+const fxWeak=it=>{const ps=fxPairs([it]);return ps.length?Math.min(...ps.map(p=>p.r??.5)):.5};
+/* one question for an item in a facet; null when no generator fits */
+function fxGen(it,fc){
+  const gs=((FXG[fc]||{})[it.type])||[];
+  for(const g of shuffle(gs)){const q=g(it);if(q&&facetOf(q)===fc)return q}
+  return null;
 }
 
 /* ================= header ================= */
@@ -1668,6 +1782,32 @@ function gS_vowel(l){
       tail:`${other.map(o=>`<small>${bi(`${esc(o.ar)} = ${esc(o.en)}`,`${esc(o.ar)} = ${esc(o.ru)}`)}</small>`).join("")}`};
   }
   return null;
+}
+/* read it without marks (3.23): the word as real texts print it, letters only, with its meaning; which full reading is it?
+   Wrong options are other real words with the same letters first, then readings with one vowel changed. */
+function gW_vow(w){
+  if(!w||w.type!=="W"||/\s/.test(w.ar)||earOnly(w))return null;
+  const sk=skel(w.ar);if(sk.length<3||sk.length>8||(w.ar.match(/[َُِّ]/g)||[]).length<2)return null;
+  const same=WORDS.filter(x=>x!==w&&skel(x.ar)===sk&&x.ar!==w.ar&&!sameSense(x,w)).map(x=>x.ar);
+  const vv=shuffle(clusters(w.ar).map((c,i)=>i)).flatMap(i=>vowelVariants(w.ar,i)).filter(a=>skel(a)===sk&&a!==w.ar);
+  const ds=uniq(shuffle(same).concat(shuffle(vv))).filter(a=>{const o=ITEMS["W:"+a];return !o||!sameSense(o,w)}).slice(0,3);
+  if(ds.length<2)return null;
+  const other=ds.map(a=>ITEMS["W:"+a]).filter(Boolean);
+  return {kind:"choice",item:w,label:["Read it without marks","Прочитайте без огласовок"],prompt:bigAr(esc(sk),"q-word")+meanHtml(w)+spk(w.key),
+    opts:shuffle([w.ar,...ds]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:w.ar,
+    tail:other.map(o=>`<small>${bi(`${esc(o.ar)} = ${esc(o.en)}`,`${esc(o.ar)} = ${esc(o.ru)}`)}</small>`).join("")};
+}
+/* say it aloud (3.23): the meaning, then the Arabic and its recording to compare; the learner says whether it came out */
+function gW_say(it){
+  if(!it||(it.type!=="W"&&it.type!=="P")||earOnly(it))return null;
+  if(it.type==="P"&&(it.parts||[]).length>6)return null;
+  return {kind:"say",item:it,label:["Say it aloud","Скажите вслух"],prompt:meanHtml(it)+(picOf(it)?`<div class="q-pic">${picOf(it)}</div>`:""),showAr:it.ar};
+}
+/* a mix-up side by side (3.23): the word and the one picked instead of it twice or more, both as options */
+function gW_vs(a,b){
+  if(!a||!b||a.type!=="W"||b.type!=="W")return null;
+  const ds=similarWords(a,5).filter(x=>x!==b&&nrm(x.ar)!==nrm(b.ar)).slice(0,2);
+  return {kind:"choice",item:a,label:LBL.findW,prompt:meanHtml(a),opts:shuffle([a,b,...ds]).map(x=>({k:x.key,html:`<span class="ar">${esc(x.ar)}</span>`})),ans:a.key};
 }
 /* ear: two words that differ by one sound (heavy/light, throat, vowel length) */
 function gW_pair(w){
@@ -2453,7 +2593,7 @@ function wkWordPage(w,peel){
   }else{
     const an=/\u064B/.test(w.ar)&&!/\s/.test(w.ar);
     h+=`<div class="wkbig ar" lang="ar">${an?anW(w.ar,w.root):hl(w.ar,w.root)}</div>
-     <p class="wkmean">${bi(esc(w.en),esc(w.ru))}</p><div class="row" style="justify-content:center">${spk(w.key)}${w.root?splitBtn(w.ar):""}</div>${genderLine(w)}${an?anNote(w):""}`;
+     <p class="wkmean">${bi(esc(w.en),esc(w.ru))}</p><div class="row" style="justify-content:center">${spk(w.key)}${w.root?splitBtn(w.ar):""}</div>${genderLine(w)}${an?anNote(w):""}${fxLine(w)}`;
     if(peel&&peel.person)h+=`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(peel.tok)}</span>: the same verb with ${({"ت":"تَـ “you” (or “she”)","ي":"يَـ “he”","ن":"نَـ “we”"})[peel.person]} in front.`,`Вы нажали <span class="ar">${esc(peel.tok)}</span>: тот же глагол с ${({"ت":"تَـ «ты» (или «она»)","ي":"يَـ «он»","ن":"نَـ «мы»"})[peel.person]} в начале.`)}</p>`+wkChips(["G:present"]);
   }
   if(tw&&tw.w)h+=`<div class="row wkchips" style="justify-content:center">${wkB(tw.w.key,`${tw.fem?bi("Feminine","Женский род"):bi("Masculine","Мужской род")}: <span class="ar">${esc(tw.w.ar)}</span> <small>${bi(esc(sense1(tw.w.en)),esc(sense1(tw.w.ru)))}</small> ›`)}</div>`;
@@ -2523,7 +2663,7 @@ function wkVerbPage(vp,tok){
 }
 function wkPhrasePage(it){
   let h=`<div class="wkhead"><span class="kind">${it.type==="T"?bi("Reading line","Строка текста"):bi("Phrase","Фраза")}</span>${stepTag(it)}</div>${regBand(it)}
-   <div class="wkbig ar sm" lang="ar">${wkText(it.ar)}</div><div class="row" style="justify-content:center">${spk(it.key)}<button type="button" class="trv" data-split>${bi("Translation","Перевод")}</button><span class="tlx" hidden>${bi(esc(it.en),esc(it.ru))}</span></div>`;
+   <div class="wkbig ar sm" lang="ar">${wkText(it.ar)}</div><div class="row" style="justify-content:center">${spk(it.key)}<button type="button" class="trv" data-split>${bi("Translation","Перевод")}</button><span class="tlx" hidden>${bi(esc(it.en),esc(it.ru))}</span></div>${it.type==="P"?fxLine(it):""}`;
   const rows=it.parts.map(a=>{const a0=a.replace(/[؟،.!?,]/g,""),ex=ITEMS["W:"+a0],pe=ex?{w:ex,parts:[]}:peelTok(a),pp=!pe?ppOf(a):null,g=pe&&pe.w?(ex?[sense1(pe.w.en),sense1(pe.w.ru)]:tokGloss(pe.w,pe.parts,a)):null;
     if(pp)return `<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(pp[2]),esc(pp[3]))}</small></div>`;
     return pe&&pe.w?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(g[0]),esc(g[1]))}</small></div>`:pe&&pe.v?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(["I","you","he","we"][pe.v.p]+" "+(pe.v.p===2?pe.v.v.en3:pe.v.v.en)),esc(["я","ты","он","мы"][pe.v.p]+" "+pe.v.v.ru[pe.v.p]))}</small></div>`:(gl=>gl?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(gl.en.split(/[:;]/)[0]),esc(gl.ru.split(/[:;]/)[0]))}</small></div>`:`<div class="wkw"><span class="ar">${esc(a)}</span><small class="muted">${bi("not in the word list","нет в списке слов")}</small></div>`)(glossOf(a))});
@@ -2660,7 +2800,7 @@ function wkIndexBody(){
 /* topic rows: name, lessons done, score and ▶ to drill it; a topic not started is grey (3.21: the Wiki is also where scores live) */
 function topicRows(ts,practice){
   return `<div class="trows">${ts.map(T=>{const sc=topicScore(T),dn=T.steps.filter(isDone).length,lowN={acc:bi("accuracy","точность"),vol:bi("volume","объём"),asp:bi("aspects","аспекты")};
-    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t"><b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
+    return `<div class="trow${sc?"":" nl"}"><button type="button" class="tr-main" data-wk="Tp:${T.id}"><span class="tr-t"><b>${bi(esc(T.t[0]),esc(T.t[1]))}</b><small class="muted">${practice&&sc?(sc.p<100?bi("held back by ","сдерживает: ")+lowN[sc.low]:bi("full marks","полный балл")):`${dn}/${T.steps.length} ${bi("lessons","уроков")}`}${sc&&topicLevel(T)!=null?` · ${bi(LVN[topicLevel(T)][0],LVN[topicLevel(T)][1])}`:""}</small></span><span class="tr-n">${sc?sc.p:""}</span>${sc?`<span class="tbar sm"><i style="width:${sc.p}%"></i></span>`:""}</button>${sc?`<button type="button" class="tr-go" data-focus="Tp:${T.id}" aria-label="Drill">▶</button>`:""}</div>`}).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
 function wkUnknown(tok){
@@ -2955,8 +3095,8 @@ function wkify(root){
 }
 
 const TIERS={L:[[gL_name,gL_pick,gS_vowel,gL_form],[gL_pick,gL_sound,gL_inword,gS_vowel,gL_form],[gL_inword,gL_sound,gL_form,gS_vowel]],
-  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean]],
-  P:[[gP_mean,gP_order],[gP_order,gP_gap,gH_mean],[gP_order,gP_gap,gH_mean,gH_order]]};
+  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean,gW_vow],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean,gW_vow,gW_say]],
+  P:[[gP_mean,gP_order],[gP_order,gP_gap,gH_mean],[gP_order,gP_gap,gH_mean,gH_order,gW_say]]};
 function genFor(it,tier){
   /* pair words from Ear steps come back as pairs (their meaning is shown next to the twin), never as plain vocabulary */
   if(earOnly(it)){const q=gW_pair(it);return q&&q.audio?q:null}
@@ -3055,33 +3195,59 @@ function buildStepQuiz(st){
   return out.concat(mt,mn,pr,tail).slice(0,cap);
 
 }
-/* Review (3.19.1): one session that mixes every kind of question, all about what has been learnt.
-   About a third comes from lessons done in the last week (or, for lessons done before dates were kept, items asked
-   fewer than four times), then what is due and weakest, and one or two solid items in turn, so nothing is left unchecked.
-   Four of the words come back as matching pairs, a few as sentences built from what is known, one by ear when recorded. */
+/* Review (3.23): one session that mixes every kind of question, all about what has been learnt, ranked by memory per facet.
+   About a third comes from lessons done in the last week, each in its weakest way; then the ways that are fading most
+   (lowest recall chance, prerequisites first); up to four ways never asked yet; one or two solid items in turn, so nothing is left
+   unchecked; and up to two of your repeated mix-ups side by side. Four words come back as matching pairs, a sentence or two
+   built from what is known, one by ear when recorded. Nothing here is shown as "due". */
+function mixPairs(){
+  const d=today(),by={};
+  (S.mx||[]).filter(m=>d-(m.d||0)<=30).forEach(m=>{const a=ITEMS["W:"+m.a],b=ITEMS["W:"+m.b];if(!a||!b||a===b||!learned(a)||!learned(b))return;const k=a.key+"|"+b.key;const x=by[k]||(by[k]={a,b,n:0,d:0});x.n++;x.d=Math.max(x.d,m.d||0)});
+  /* a pair retires once finding the word was answered on a later day than the last mix-up and not missed since */
+  const done=x=>{const f=(S.fx[x.a.key]||{}).f;return f&&f[2]>x.d&&fsR(d-f[2],f[0])>.85};
+  return Object.values(by).filter(x=>x.n>=2&&!done(x)).sort((x,y)=>y.n-x.n);
+}
 function buildReview(){
   setPool();
   const all=learnedItems().filter(it=>!earOnly(it)),d=today(),dt=S.dt||{},rec0=x=>x.step&&dt[x.step.id]!=null&&d-dt[x.step.id]<=7;
   const r=it=>S.srs[it.key]||{b:0,d:0,n:0,w:0};
   const isRec=it=>it.type!=="L"&&(rec0(it)||(r(it).n||0)<4);
   const scored=TOPICS.map(T=>[T,topicScore(T)]).filter(x=>x[1]),weak=new Set(scored.filter(x=>x[1].p<100).sort((a,b)=>a[1].p-b[1].p).slice(0,3).map(x=>x[0]));
-  const due=it=>{const x=r(it);return (x.d<=d?0:100)+x.b*3+(x.d-d)+Math.random()*2-(x.w||0)*.3-(weak.has(it.topic)?6:0)};
-  const taken=new Set(),take=(arr,n)=>{const o=[];for(const it of arr){if(o.length>=n)break;if(!taken.has(it.key)){taken.add(it.key);o.push(it)}}return o};
-  const recent=take(shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)),5);
-  const dueI=take(all.filter(it=>!isRec(it)).map(it=>[due(it)-missAsp(it).length*4,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]),10-recent.length);
+  const pairs=fxPairs(all),byIt=new Map();pairs.forEach(p=>{const a=byIt.get(p.it);a?a.push(p):byIt.set(p.it,[p])});
+  /* an item's weakest way: a topic aspect still missing first (so the score moves), then lowest recall, then a way never asked */
+  const ASPFX={r:"m",h:"h",s:"s",b:"b"};
+  const weakest=it=>{const ps=byIt.get(it)||[];if(!ps.length)return null;const miss=new Set(missAsp(it).map(a=>ASPFX[a]));
+    return ps.slice().sort((x,y)=>(miss.has(y.fc)-miss.has(x.fc))||((x.r??.5)-(y.r??.5))+Math.random()*.02)[0]};
+  const taken=new Set(),plan=[],add=(it,fc)=>{if(taken.has(it.key))return false;taken.add(it.key);plan.push([it,fc]);return true};
+  let says=0;const okFc=fc=>fc!=="o"||says++<2; /* at most two to say aloud per session */
+  /* this week's lessons, each in its weakest way */
+  shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p&&okFc(p.fc))add(it,p.fc);else if(!p)add(it,null)});
+  /* fading memories, lowest recall first; the three weakest topics get a nudge */
+  pairs.filter(p=>p.r!=null&&p.r<.95).map(p=>[p.r-(weak.has(p.it.topic)?.04:0)+Math.random()*.01,p]).sort((a,b)=>a[0]-b[0])
+    .forEach(([,p])=>{if(plan.length<9&&okFc(p.fc))add(p.it,p.fc)});
+  /* ways never asked yet, easier rungs first, the most recent lessons first */
+  const RUNG={m:0,f:1,h:2,b:2,s:3,t:4,o:5};let fresh=0;
+  pairs.filter(p=>p.r==null).sort((a,b)=>RUNG[a.fc]-RUNG[b.fc]||((b.it.step&&b.it.step.si)||0)-((a.it.step&&a.it.step.si)||0))
+    .forEach(p=>{if(fresh<4&&plan.length<11&&okFc(p.fc)&&add(p.it,p.fc))fresh++});
   /* a topic at or near full marks, in turn, so a 100 is checked now and then */
-  const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0],solid=take(shuffle(all.filter(it=>top?it.topic===top:r(it).b>=5&&r(it).d>d)),2);
-  const its=recent.concat(dueI,solid),out=[];
+  const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0];
+  shuffle(all.filter(it=>top?it.topic===top:itemLevel(it)>=2)).slice(0,6).forEach(it=>{if(plan.length<12){const p=weakest(it);add(it,p?p.fc:null)}});
+  const its=plan.map(x=>x[0]),out=[];
   /* matching pairs: four words, the recent ones first */
   const mw=uniq(its.concat(shuffle(all)).filter(x=>x.type==="W")).slice(0,4);
   if(mw.length===4){const q=gW_match(mw);if(q)out.push(q)}
-  its.forEach(it=>{if(mw.includes(it)&&Math.random()<.5)return;const q=genAsp(it)||genFor(it,tierOf(it));if(q)out.push(q)});
-  /* sentences from combinations of known words, preferring the ones in this session */
+  /* your repeated mix-ups, the two words side by side */
+  mixPairs().slice(0,2).forEach(x=>{const q=gW_vs(x.a,x.b);if(q){q.vs=1;out.push(q)}});
+  plan.forEach(([it,fc])=>{if(mw.includes(it)&&fc==="m")return;const q=(fc&&fxGen(it,fc))||genAsp(it)||genFor(it,tierOf(it));if(q)out.push(q)});
+  /* a sentence from combinations of known words, preferring the ones in this session */
   const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));
-  const seen=new Set();for(const x of pref){if(seen.size>=2)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
-  /* one by ear, when something learnt is recorded */
-  const au=shuffle(all.filter(x=>x.type!=="L"&&hasA(x.key)));if(au.length){const q=gH_mean(au[0])||(au[0].type==="W"?gW_listen(au[0]):null);if(q)out.push(q)}
-  return shuffle(out).slice(0,14);
+  const seen=new Set();for(const x of pref){if(seen.size>=2||out.length>=14)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
+  /* one by ear, when something learnt is recorded and nothing in the session is by ear yet */
+  let earQ=null;
+  if(!out.some(q=>q.audio)){const au=shuffle(all.filter(x=>x.type!=="L"&&hasA(x.key)));if(au.length){earQ=gH_mean(au[0])||(au[0].type==="W"?gW_listen(au[0]):null);if(earQ)out.push(earQ)}}
+  /* the matching first is gentle; the rest mixed. Mix-ups and the one by ear always stay; the plan is trimmed to fit 15 */
+  const keep=q=>q.kind==="match"||q.vs||q===earQ,m=out.filter(q=>q.kind==="match"),must=out.filter(q=>keep(q)&&q.kind!=="match"),opt=out.filter(q=>!keep(q));
+  return m.concat(shuffle(must.concat(opt.slice(0,Math.max(0,15-m.length-must.length)))));
 }
 function buildEar(){
   setPool();const out=[];
@@ -3098,7 +3264,14 @@ const DRILLS={
   saudi:{t:["Saudi & Standard","Саудовский и литературный"],ok:()=>[...WORDS,...PHRASES].filter(x=>learned(x)&&x.step.kind==="spoken").length>=3,build:()=>{setPool();const it=shuffle([...WORDS,...PHRASES].filter(x=>learned(x)&&(x.step.kind==="spoken"||x.step.spoken)));
     /* about half the questions compare Saudi with Standard Arabic */
     return it.slice(0,14).map((x,i)=>(i%2===0&&DIA_BY[x.key]?genDia(x):null)||(x.type==="W"?(pick([gW_mean,gW_pick,gW_pic,gW_miss])(x)||gW_mean(x)):(pick([gP_order,gP_mean,gP_gap])(x)||gP_mean(x)))).filter(Boolean).slice(0,12)}},
-  syll:{t:["Vowel marks","Знаки гласных"],ok:()=>{setPool();return pool.L.filter(l=>gS_vowel(l)).length>=2},build:()=>{setPool();const c=pool.L.filter(l=>gS_vowel(l));return shuffle(c.concat(c,c)).slice(0,12).map(gS_vowel).filter(Boolean)}},
+  syll:{t:["Vowel marks","Знаки гласных"],ok:()=>{setPool();return pool.L.filter(l=>gS_vowel(l)).length>=2},build:()=>{setPool();const c=pool.L.filter(l=>gS_vowel(l));
+    /* 3.23: about half are whole words printed without marks, as in real texts */
+    const ws=shuffle(pool.W.filter(w=>learned(w))).sort((a,b)=>fxWeak(a)-fxWeak(b)).map(gW_vow).filter(Boolean).slice(0,6);
+    return shuffle(shuffle(c.concat(c,c)).slice(0,12-ws.length).map(gS_vowel).filter(Boolean).concat(ws))}},
+  say:{t:["Say it aloud","Скажите вслух"],ok:()=>[...WORDS,...PHRASES].filter(x=>learned(x)&&!earOnly(x)).length>=4,build:()=>{setPool();
+    /* the words and phrases least often said, or not said yet; you say whether it came out */
+    const its=[...WORDS,...PHRASES].filter(x=>learned(x)&&!earOnly(x)).map(x=>[(fxRet(x,"o")??.6)+Math.random()*.2,x]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+    return its.map(gW_say).filter(Boolean).slice(0,10)}},
   inside:{t:["Letters inside words","Буквы внутри слов"],ok:()=>{setPool();return pool.L.filter(l=>gL_form(l)).length>=2},build:()=>{setPool();const ls=pool.L.filter(l=>gL_form(l));const out=[];for(let i=0;i<14;i++){const g=pick([gL_form,gL_form,gL_inword,"spot"]);const q=g==="spot"?gW_spot(pick(pool.W.filter(learned).length?pool.W.filter(learned):pool.W)):g(pick(ls));if(q)out.push(q)}return out.slice(0,12)}},
   alike:{t:["Look-alike letters","Похожие буквы"],ok:()=>{setPool();return pool.L.length>=3},build:()=>{setPool();return shuffle(pool.L).concat(shuffle(pool.L)).slice(0,12).map(l=>pick([gL_pick,gL_inword,gL_name])(l)||gL_pick(l)).filter(Boolean)}},
   sound:{t:["Sound twins","Звуковые близнецы"],ok:()=>{setPool();return pool.L.some(l=>gL_sound(l))},build:()=>{setPool();const c=pool.L.filter(l=>gL_sound(l));return shuffle(c.concat(c)).slice(0,12).map(gL_sound).filter(Boolean)}},
@@ -3114,7 +3287,7 @@ const DRILLS={
   sent:{t:["Make sentences","Составляйте предложения"],ok:()=>{setPool();return specs().length>=6},build:buildSent},
   talk:{t:["Say it","Скажите это"],ok:()=>{setPool();const c=cb();return c.R.filter(r=>knows(r[0])&&r[1].some(knows)).length+c.S.filter(x=>x[1]&&knows(x[0])).length>=3},build:buildTalk},
   vocab:{t:["Words","Слова"],ok:()=>WORDS.filter(w=>learned(w)&&!earOnly(w)).length>=4,build:()=>{setPool();
-    const ws=WORDS.filter(w=>learned(w)&&!earOnly(w)).map(w=>{const r=S.srs[w.key]||{b:0,w:0};return [r.b*2-(r.w||0)+Math.random()*3,w]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
+    const ws=WORDS.filter(w=>learned(w)&&!earOnly(w)).map(w=>{const r=S.srs[w.key]||{b:0,w:0};return [fxWeak(w)*12-(r.w||0)*.5+Math.random()*3,w]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
     const out=[];[gW_match(ws.slice(0,4)),gW_match(ws.slice(4,8))].forEach(q=>{if(q)out.push(q)});
     ws.slice(0,4).forEach(w=>{const q=gW_mean(w)||gW_pic(w);if(q)out.push(q)});
     ws.slice(2,7).forEach(w=>{const q=gW_pick(w)||gW_spot(w);if(q)out.push(q)});
@@ -3171,6 +3344,7 @@ function qCtx(q,i){
 function renderQuiz(){
   if(Q.i>=Q.qs.length)return renderEnd();
   const q=cur(),pct=Math.round(Q.i/Q.qs.length*100);
+  if(Q.tq!==Q.i){Q.tq=Q.i;Q.t0=Date.now()} /* when this question first showed: a slow right answer counts as Hard */
   let h=`<section class="quiz"><div class="qhead"><button type="button" class="x" data-quit aria-label="Stop">×</button><div class="bar"><i style="width:${pct}%"></i></div><small>${Q.i+1}/${Q.qs.length}</small></div>${qTitle()}
   <p class="qlabel">${bi(q.label[0],q.label[1])}</p><div class="qbox">${q.prompt}</div>`;
   if(q.kind==="type")h+=`<div class="built ar typed" id="typed" lang="ar" dir="rtl"></div><small class="hint ar" dir="rtl">${q.hint}</small>
@@ -3180,11 +3354,15 @@ function renderQuiz(){
   else if(q.kind==="match")h+=`<div class="match"><div class="mcol">${q.left.map((w,i)=>`<button type="button" class="mt ar" lang="ar" data-ml="${i}">${esc(vz(w))}</button>`).join("")}</div><div class="mcol">${q.right.map((w,j)=>`<button type="button" class="mt" data-mr="${j}">${bi(esc(w.en),esc(w.ru))}</button>`).join("")}</div></div>`;
   else if(q.kind==="choice"&&q.snd)h+=`<p class="muted" style="text-align:center;margin:0">${bi("Play each sound, then pick the one that matches","Прослушайте каждый звук и выберите подходящий")}</p><div class="opts">${q.opts.map(o=>`<div class="sndopt">${spk(o.play,true)}<button type="button" class="opt" data-opt="${esc(o.k)}">${o.html}</button></div>`).join("")}</div>`;
   else if(q.kind==="choice"&&q.px)h+=`<div class="opts">${q.opts.map(o=>`<div class="pxo"><button type="button" class="opt" data-opt="${esc(o.k)}">${o.html}</button><div class="pxi" hidden>${q.px[o.k]||""}</div></div>`).join("")}</div>`;
+  else if(q.kind==="say")h+=`<p class="muted" style="text-align:center;margin:0">${bi("Say it out loud, then check.","Скажите вслух, потом проверьте.")}</p>
+   <div id="sayr" class="sayr" hidden><div class="ar q-word" lang="ar" dir="rtl">${esc(vz(q.item))}</div>${spk(q.item.key,true)}
+   <p class="muted" style="margin:0">${bi("Did you say it?","Получилось сказать?")}</p><div class="row sayb"><button type="button" class="btn" data-said="0">${bi("I missed it","Не получилось")}</button><button type="button" class="btn primary" data-said="1">${bi("I said it","Получилось")}</button></div></div>`;
   else if(q.kind==="choice")h+=`<div class="opts${q.one?" one":""}">${q.opts.map(o=>`<button type="button" class="opt" data-opt="${esc(o.k)}">${o.html}</button>`).join("")}</div>`;
   else h+=`<div class="built ar" id="built" lang="ar"></div><div class="tiles" dir="rtl">${q.tiles.map((t,i)=>`<button type="button" class="tile${q.words?" w":""}" data-tile="${i}">${esc(t)}</button>`).join("")}</div>
 `;
   /* one action bar, always in the same place at the bottom: Check before answering, Next after */
   const pre=q.kind==="type"?`<button type="button" class="btn primary big pre" data-tcheck>${bi("Check","Проверить")}</button>`
+   :q.kind==="say"?`<button type="button" class="btn primary big pre" data-sayshow>${bi("Show","Показать")}</button>`
    :!["match","choice"].includes(q.kind)?`<div class="row pre"><button type="button" class="btn" data-undo>⌫ ${bi("Undo","Назад")}</button><button type="button" class="btn primary" data-check disabled>${bi("Check","Проверить")}</button></div>`:"";
   h+=`<div id="fb"></div>${fbBox("q:"+Q.qid+":"+Q.i,qCtx(q,Q.i))}<div class="qact">${pre}<button type="button" class="btn primary big" data-next hidden>${bi("Next","Дальше")}</button></div></section>`;
   return h;
@@ -3223,13 +3401,13 @@ function rootSheet(r){
 const SKILLS=[
  ["shapes",["Letter shapes","Формы букв"],.85,["Find the letter","Which letter is pink?","Which letter is this?","Find its middle form","Find its start form","Find its end form"]],
  ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
- ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?"]],
+ ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?","Read it without marks"]],
  ["words",["Word meaning","Значение слов"],.85,["Find the word","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?"]],
  ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + pattern: build it","Root + pattern = ?","Which pattern?","Which word has a different root?"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
  ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
  ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence","Listen and build"]],
- ["conversation",["Replies and everyday phrases","Ответы и бытовые фразы"],.85,["What do you answer?","What do you say?"]],
+ ["conversation",["Replies and everyday phrases","Ответы и бытовые фразы"],.85,["What do you answer?","What do you say?","Say it aloud"]],
  ["listening",["Listening (with audio)","Аудирование (со звуком)"],.85,[]],
  ["saudi",["Saudi & Standard","Саудовский и литературный"],.85,[]]
 ];
@@ -3246,7 +3424,7 @@ const push40=(o,k,v)=>{const a=o[k]||(o[k]=[]);a.push(v?1:0);if(a.length>40)a.sh
 /* every topic (step) and every principle (wiki grammar page) keeps its own last 40 answers too */
 const GCORE={vowels:["v01"],clitics:["c01"],present:["s22"],past:["j04"],roots:["s03"],verbforms:["f01","f02"],saudi:["d01","d02","d03","d04"],numbers:["s24"]};
 const GTOK={"#you":["present"],"#we":["present"],"#q":["questions"],"لا":["questions"],"هَل":["questions"],"أَينَ":["questions"],"#adj":["nominal","gender"],"#poss":["clitics"]};
-const GLBL={"What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels",
+const GLBL={"What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels","Read it without marks":"vowels",
   "Find its middle form":"join","Find its start form":"join","Find its end form":"join","Which letter is pink?":"join",
   "Tap the root letters in order":"roots","Root + pattern: build it":"roots","Root + pattern = ?":"roots","Which pattern?":"roots","Which word has a different root?":"roots"};
 let GEX=null;
@@ -3355,7 +3533,7 @@ function answer(ok,shownAns){
   const q=cur();Q.answered=true;
   const dg=!ok&&!q.nograde?diagnose(q,GOT):null;GOT=null;if(dg)recordDiag(q,dg);
   /* a guess at a word not met yet is not graded and not counted against the score */
-  if(!q.nograde){grade(q.item.key,ok);skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);recordTG(q,q.item,ok);recordTopics(q,q.item,ok,dg);push40(S.ab,abilityOf(q),ok);famsOf(q,q.item).forEach(f=>push40(S.fm,f,ok))}
+  if(!q.nograde){grade(q.item.key,ok);fxRec(q.item,facetOf(q),fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));skillsOf(q).forEach(k=>push40(S.sk,k,ok));if(q.ct)push40(S.ct,q.ct,ok);recordTG(q,q.item,ok);recordTopics(q,q.item,ok,dg);push40(S.ab,abilityOf(q),ok);famsOf(q,q.item).forEach(f=>push40(S.fm,f,ok))}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
   save();
@@ -3364,7 +3542,7 @@ function answer(ok,shownAns){
   fb.className="fb "+(ok?"right":"wrong");
   fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}${diagHtml(dg)}`)+(q.after||"")+(/class="dpair/.test(q.after||"")?"":itemReveal(q.showItem||q.item,q.revealAr))+(q.tail||"");
   wkify(fb);decorateSay(fb);
-  const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde)setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
+  const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde&&q.kind!=="say")setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
   $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;
   if(ok&&S.auto&&q.kind==="choice"){const i=Q.i;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
   else nx.focus({preventScroll:true});
@@ -3378,7 +3556,7 @@ function matchTap(btn){
   const L=side==="l"?q.left[idx]:q.left[Q.msel.idx],R=side==="r"?q.right[idx]:q.right[Q.msel.idx],other=Q.msel.btn;Q.msel=null;
   $$(".mt.sel").forEach(b=>b.classList.remove("sel"));
   Q.mmiss=Q.mmiss||new Set();Q.mdone=Q.mdone||0;
-  if(L===R){[btn,other].forEach(b=>{b.classList.remove("bad");b.classList.add("ok");b.disabled=true});grade(L.key,!Q.mmiss.has(L.key));if(hasA(L.key))play(L.key);if(++Q.mdone===q.left.length)answerMatch()}
+  if(L===R){[btn,other].forEach(b=>{b.classList.remove("bad");b.classList.add("ok");b.disabled=true});grade(L.key,!Q.mmiss.has(L.key));fxRec(L,"m",Q.mmiss.has(L.key)?1:3);if(hasA(L.key))play(L.key);if(++Q.mdone===q.left.length)answerMatch()}
   else{[btn,other].forEach(b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),700)});
     if(!Q.mmiss.has(L.key)){const d=itemDiag(L,R);if(d){d.g=d.g||[];d.a=L.ar;d.b=R.ar;recordDiag(q,d)}}Q.mmiss.add(L.key)}
 }
@@ -3466,7 +3644,7 @@ const FAM=[
  {id:"sounds",t:["Sounds","Звуки"],ic:"👂",d:["How it's said: heavy and light letters, throat letters, short and long vowels","Как звучит: тяжёлые и лёгкие, гортанные, краткие и долгие гласные"],g:[],drills:["ear","sound","listen"],line:.9},
  {id:"build",t:["Word building","Словообразование"],ic:"🧱",d:["The shape of one word: root and pattern, verb forms and persons, plurals, gender","Форма одного слова: корень и шаблон, формы и лица глагола, мн. число, род"],g:["roots","plurals","verbforms","gender","present"],drills:["roots"],line:.85},
  {id:"grammar",t:["Grammar","Грамматика"],ic:"🔗",d:["Small words and how words combine","Маленькие слова и как слова соединяются"],g:["al","clitics","pronouns","this","prepositions","qwords","questions","nominal","numbers"],drills:["clitic","phrases","sent","talk"],line:.85},
- {id:"vocab",t:["Vocabulary","Словарь"],ic:"📚",d:["Words by topic: food, time, family, shopping","Слова по темам: еда, время, семья, покупки"],g:[],drills:["vocab","spell","type"],line:.85},
+ {id:"vocab",t:["Vocabulary","Словарь"],ic:"📚",d:["Words by topic: food, time, family, shopping","Слова по темам: еда, время, семья, покупки"],g:[],drills:["vocab","spell","type","say"],line:.85},
  {id:"saudi",t:["Saudi & Standard","Саудовский и литературный"],ic:"🇸🇦",d:["What Saudis say, beside what is written","Как говорят саудовцы — рядом с тем, как пишут"],g:["saudi"],drills:["saudi"],line:.85}
 ];
 const FTEXT={id:"texts",t:["Texts","Тексты"],ic:"📖"};
@@ -3490,7 +3668,7 @@ const AB=[
  {id:"reply",t:["Reply","Отвечать"],d:["Choose what to answer or say","Выбрать, что ответить или сказать"],drill:"talk",line:.85}];
 const AB_SPELL=new Set(["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic","Root + pattern: build it"]);
 const AB_BUILD=new Set(["Put the words in order","Fill the gap","Build the sentence","Listen and build"]);
-const AB_REPLY=new Set(["What do you answer?","What do you say?"]);
+const AB_REPLY=new Set(["What do you answer?","What do you say?","Say it aloud"]);
 const abilityOf=q=>{const l=q.label[0];if(AB_REPLY.has(l))return "reply";if(q.audio)return "hear";if(AB_SPELL.has(l))return "spell";if(AB_BUILD.has(l))return "build";return "read"};
 /* the families an answer counts toward: the item's own, and those of the pages the question tests */
 const famsOf=(q,it)=>uniq([famOfItem(it)].concat(principlesOf(q,it).map(famOfG))).filter(Boolean);
@@ -3600,13 +3778,19 @@ function topicBox(T,full){
   const pc=x=>Math.round(x*100),why={acc:bi(`Accuracy: ${sc.ones} of the last ${sc.n} answers right. Mistakes drop out as new right answers come in.`,`Точность: ${sc.ones} из последних ${sc.n} ответов верны. Ошибки уходят по мере новых верных ответов.`),
     vol:bi(`Volume: ${sc.r} of ${sc.target} right answers so far. More drilling lifts it.`,`Объём: пока ${sc.r} из ${sc.target} верных ответов. Больше тренировок поднимут его.`),
     asp:bi(`Aspects: ${sc.got} of ${sc.need} ways of asking its items answered right. The drill asks the missing ones first.`,`Аспекты: ${sc.got} из ${sc.need} способов спросить её элементы отвечены верно. Тренировка сначала спросит недостающие.`)};
+  const lv=topicLevel(T);
   return `<div class="tbox"><div class="tb-top"><b class="tb-n">${sc.p}</b><small>/100</small></div><div class="tbar"><i style="width:${sc.p}%"></i></div>
+   ${lv!=null?`<p class="tlv">${bi("Level","Уровень")}: <b>${bi(LVN[lv][0],LVN[lv][1])}</b>${full?` <small class="muted">${bi(LVD[lv][0],LVD[lv][1])}</small>`:""}</p>`:""}
    ${full?`<div class="tparts">${[["acc",bi("Accuracy","Точность")],["vol",bi("Volume","Объём")],["asp",bi("Aspects","Аспекты")]].map(([k,n])=>`<div class="${k===sc.low&&sc.p<100?"low":""}"><small>${n}</small><b>${pc(sc[k])}%</b></div>`).join("")}</div>`:""}
    <p class="lead">${sc.p>=100?bi("Full marks. It stays at 100 until a mistake, and comes back now and then to check.","Полный балл. Он держится до первой ошибки, а тема иногда возвращается для проверки."):why[sc.low]}</p>
    ${focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему"))}</div>`;
 }
 /* the topic's drill: its learnt items, the ways not yet answered first, then the weakest; matching for words; sentences that use it */
 const ASPG={r:{L:[gL_name,gL_pick],W:[gW_mean,gW_pick,gW_pic],P:[gP_mean]},s:{W:[gW_spell,gW_miss,gT_type]},h:{L:[gL_sound],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},b:{P:[gP_order,gP_gap]}};
+/* 3.23: questions per facet (fxGen keeps only one whose facet really matches, so a recorded “Find the letter” counts as ear) */
+const FXG={m:{L:[gL_name,gL_form],W:[gW_mean,gW_pic],P:[gP_mean]},f:{L:[gL_inword,gL_pick],W:[gW_pick,gW_spot,gW_vow],P:[]},
+  h:{L:[gL_sound,gL_pick],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},s:{W:[gW_miss,w=>gW_spell(w)]},t:{W:[gT_type,w=>gW_spell(w,true)]},
+  o:{W:[gW_say],P:[gW_say]},b:{P:[gP_order,gP_gap]}};
 /* the ways an item is still missing in its topic, and a question that asks one of them (3.20.3): Review and lesson-free
    practice use this, so every session moves the score instead of asking meanings it already counted */
 const missAsp=it=>{const T=it&&it.topic;if(!T)return [];const c=(((S.to||{})[T.id]||{}).c||{})[it.key]||"";return needAsp(T,it).filter(x=>x!=="*"&&!c.includes(x))};
@@ -3614,12 +3798,13 @@ function genAsp(it){for(const a of shuffle(missAsp(it))){const fs=(ASPG[a]||{})[
 function buildTopicDrill(T,countOnly){
   const its=topicItems(T).filter(it=>!(earOnly(it)&&!hasA(it.key)));if(countOnly)return its.length;
   setPool();const o=(S.to||{})[T.id]||{c:{}},miss=it=>needAsp(T,it).filter(x=>x!=="*"&&!(o.c[it.key]||"").includes(x));
-  const ord=its.map(it=>{const r=S.srs[it.key]||{b:0,w:0};return [-miss(it).length*3+r.b*2-(r.w||0)+Math.random()*2,it]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12);
+  const ord=its.map(it=>{const r=S.srs[it.key]||{b:0,w:0};return [-miss(it).length*3+fxWeak(it)*12-(r.w||0)*.5+Math.random()*2,it]}).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12);
   const out=[],gs=T.g.filter(g=>GFOCUS[g]);
   const ws=ord.filter(x=>x.type==="W"&&!earOnly(x));if(T.type==="vocab"&&ws.length>=4){const q=gW_match(ws.slice(0,4));if(q)out.push(q)}
   ord.forEach(it=>{let q=null;const m=miss(it);
     for(const a of m){const fs=(ASPG[a]||{})[it.type]||[];q=shuffle(fs).map(f=>f(it)).find(Boolean);if(q)break}
     if(!q&&T.type==="rule"&&gs.length)q=GFOCUS[pick(gs)](it);
+    if(!q)for(const p of fxPairs([it]).sort((x,y)=>(x.r??.5)-(y.r??.5))){q=fxGen(it,p.fc);if(q)break} /* 3.23: its most faded way */
     if(!q)q=genFor(it,tierOf(it));if(q)out.push(q)});
   const toks=Object.keys(GTOK).filter(k=>GTOK[k].some(g=>T.g.includes(g))),keys=new Set(ord.map(x=>x.ar));
   const sp=specs().filter(x=>toks.length?x.uses.some(a=>toks.includes(a)):x.uses.some(a=>keys.has(a))),seen=new Set();
@@ -3674,7 +3859,7 @@ function wkTopicPage(T){
    Accuracy is the last 40 answers. Until a topic or principle has 5 of those, it falls back to all answers so far on its items (from review data). */
 const pct=a=>a&&a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100):null;
 const SKD=()=>(C.wiki&&C.wiki.skills||[]).reduce((o,r)=>(o[r[0]]={en:r[1],ru:r[2],why:[r[3],r[4]],tip:[r[5],r[6]],see:r[7].split(" ").filter(Boolean)},o),{});
-const SK_DRILLS={shapes:["alike","inside"],sounds:["ear","sound"],vowels:["syll"],words:["vocab"],roots:["roots"],clitics:["clitic"],typing:["type","spell"],sentences:["sent","phrases"],conversation:["talk"],listening:["listen"],saudi:["saudi"]};
+const SK_DRILLS={shapes:["alike","inside"],sounds:["ear","sound"],vowels:["syll"],words:["vocab"],roots:["roots"],clitics:["clitic"],typing:["type","spell"],sentences:["sent","phrases"],conversation:["talk","say"],listening:["listen"],saudi:["saudi"]};
 const GTARGET=.85;
 const stepItems=st=>[...st.letters,...st.W,...st.P].concat(st.W.length?[]:drillW(st)); /* a topic made of earlier words (3.19) practises those */
 /* items a principle covers; for drilling, also the items its special questions work on */
@@ -4423,7 +4608,7 @@ function restoreText(text){
   if(errs.length)return setMsg("backup","bad","<b>Some lesson packs in this backup could not be read.</b>"+errList(errs));
   if(!confirm("Replace the progress and lessons on this device with this backup?"))return;
   if(!savePacks(packs))return setMsg("backup","bad","Could not save: browser storage is full or blocked.");
-  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));adopt319();seedTopics();save();
+  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));adopt319();seedTopics();try{fxSeed()}catch(e){console.warn("fxSeed",e)}save();
   MSG.backup={kind:"ok",html:bi("Backup restored.","Копия восстановлена.")};render();
 }
 async function importAudioText(text){
@@ -4612,6 +4797,8 @@ document.addEventListener("click",e=>{
     if(d.kbsp!==undefined){if(!Q.answered)typedSet((Q.typed||"")+" ");return}
     if(d.kbbk!==undefined){if(!Q.answered)typedSet([...(Q.typed||"")].slice(0,-1).join(""));return}
     if(d.tcheck!==undefined)return typeCheck();
+    if(d.sayshow!==undefined){const r=$("#sayr"),q=cur();if(!r||Q.answered)return;r.hidden=false;t.hidden=true;if(hasA(q.item.key))play(q.item.key,$("#sayr .spk"));return}
+    if(d.said!==undefined){if(Q.answered)return;const r=$("#sayr");if(r)r.hidden=true;return answer(d.said==="1")}
     if(d.ml!==undefined||d.mr!==undefined)return matchTap(t);
     if(d.opt!==undefined)return pickOpt(t);
     if(d.tile!==undefined)return tileTap(t);
@@ -4656,7 +4843,7 @@ window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(
     if(Array.isArray(a)){const ok=[];a.forEach(p=>{const r=validatePack(p,ok);if(r.pack)ok.push(r.pack)});PACKS=ok}}catch(e){}
   buildData();
   S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));
-  adopt319();seedTopics();
+  adopt319();seedTopics();try{fxSeed()}catch(e){console.warn("fxSeed",e)}
   /* the app always opens on Home (3.21); an address with a tab (#roots) opens that tab */
   const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:h==="letters"?"roots":"home";
   render();
