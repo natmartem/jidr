@@ -675,6 +675,46 @@ button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);fon
 .mini-t .ar{font-size:19px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .mini-t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+
+/* ================= Al-Balad look (3.26) =================
+   Evening in Al-Balad, old Jeddah, after the maghrib prayer: coral-stone houses, carved wooden rawashin (bay windows),
+   a dusk sky with a new crescent, a lantern over a door, a little grain on top. One rawshan lights up for each share
+   of the path you finish. Jidr's own colours stay: teal accent (the paint on many rawashin), amber roots, pink for the asked letter.
+   An option since 3.26 (the Neighbourhood is the default); both share these colours. More → Settings → Look also has Classic, which follows the phone's light or dark mode. */
+html[data-look]{
+  --bg:#17171d; --surface:#211f25; --ink:#e8dfd0; --mute:#a59c90; --line:#35313a;
+  --accent:#7cbcb2; --accent-ink:#10211f; --tint:#2a3434;
+  --root:#eaa95e; --root-tint:#3b2d1c; --hit:#f28fb6;
+  --good:#94c79f; --good-tint:#213026; --bad:#f0a196; --bad-tint:#3a2422; --vw:#7cbcb2;
+  --stone:#ece2d1; --f-disp-ar:'Amiri','Noto Naskh Arabic',serif; --f-display:'Onest','Noto Sans',system-ui,sans-serif; color-scheme:dark}
+html[data-look] body{background:linear-gradient(#121319,#1b1a20 380px,#17171d 760px) no-repeat,#17171d}
+html[data-look] .top,html[data-look] body::before{background:#121319}
+html[data-look] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:30;
+  background:radial-gradient(ellipse 100% 85% at 50% 42%,transparent 62%,rgba(10,6,4,.30) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .09 0 0 0 0 .06 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html[data-look] h1,html[data-look] h2{color:var(--stone)}
+html[data-look] .brand-ar{font:700 34px/1 var(--f-disp-ar);color:var(--root);text-shadow:0 0 14px rgba(234,169,94,.25)}
+html[data-look] .brand b{color:var(--stone)}
+/* the lane on Home */
+.balad,.bl-cap{display:none}
+html[data-look] .balad{display:block;position:relative;margin:-16px -16px 0;overflow:hidden;line-height:0}
+.balad svg{display:block;width:100%;height:auto;max-height:240px}
+.bl-w .gl{opacity:0;transition:opacity .6s}
+.bl-w.on .gl{opacity:.5}
+.bl-w .pane{fill:#1d1a18}
+.bl-w.on .pane{fill:url(#bl-lamp)}
+.bl-w .lat{stroke-opacity:.9}
+.bl-w.on .lat{stroke:#5a3c1e;stroke-opacity:.75}
+.bl-frieze{display:none}
+html[data-look] .bl-frieze{display:block;height:14px;margin:0 -16px;opacity:.5;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='14'%3E%3Cg fill='none' stroke='%23b8a88f' stroke-width='1'%3E%3Crect x='8' y='2' width='10' height='10'/%3E%3Crect x='8' y='2' width='10' height='10' transform='rotate(45 13 7)'/%3E%3Ccircle cx='13' cy='7' r='1.6'/%3E%3Cpath d='M0 7h4.5M21.5 7H26'/%3E%3C/g%3E%3C/svg%3E") repeat-x center/26px 14px}
+html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 2px;padding:0;border:0;background:none;text-align:start;color:inherit;width:100%}
+.bl-cap .bl-ar{font:400 22px/1.7 var(--f-disp-ar);color:var(--stone);direction:rtl;text-align:right}
+.bl-cap small{font-size:13.5px;line-height:1.45;color:var(--mute)}
+.bl-cap small u{text-decoration:none;color:var(--accent);white-space:nowrap}
+.bl-fact .bl-big{font:700 44px/1.4 var(--f-disp-ar);color:var(--root);text-align:center}
+.bl-fact .bl-pair{display:flex;justify-content:center;gap:22px;font:400 26px/1.6 var(--f-disp-ar)}
+.bl-fact .bl-pair small{display:block;font:400 12.5px var(--f-body);color:var(--mute);text-align:center}
 </style>
 </head>
 <body data-lang="both">
@@ -703,7 +743,7 @@ body.has-mini .wrap{padding-bottom:calc(130px + env(safe-area-inset-bottom,0px))
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.25.0",STATE_VER=2;
+const APP_VERSION="3.26.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -740,7 +780,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},pt:{}};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},pt:{},look:"hayy"};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -754,6 +794,7 @@ function migrate(s){
   if(!["off","tap"].includes(s.tr))s.tr="off";
   if(!Array.isArray(s.seenF))s.seenF=[];
   if(!["full","fade","off"].includes(s.vz))s.vz="full";
+  if(!["balad","hayy","classic"].includes(s.look))s.look="hayy";
   if(!s.sk||typeof s.sk!=="object")s.sk={};
   if(!Array.isArray(s.mx))s.mx=[];
   if(!Array.isArray(s.readT))s.readT=[];
@@ -1447,6 +1488,150 @@ function openFact(){
 /* today's session: four parts, done marks reset each day, nothing is counted against you */
 const sDone=id=>!!(S.sess&&S.sess.day===today()&&S.sess.b.includes(id));
 function markSess(id){if(!S.sess||S.sess.day!==today())S.sess={day:today(),b:[]};if(!S.sess.b.includes(id))S.sess.b.push(id);save()}
+
+/* ================= Al-Balad look (3.26) ================= */
+const look=()=>["balad","classic"].includes(S.look)?S.look:"hayy";
+function applyLook(){
+  const L=look(),b=L!=="classic",d=document.documentElement;
+  if(b)d.dataset.look=L;else delete d.dataset.look;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m=>{if(!m.dataset.orig)m.dataset.orig=m.content;m.content=b?"#121319":m.dataset.orig});
+}
+/* 21 rawashin, two of them the tall kind that runs over two floors; they light up in a fixed, scattered order,
+   one share of the path each. Window = [x,y,paint,height]. */
+const BL_WIN=[[16,66,0,68],[60,66,1],[60,104,2],[60,142,0],
+  [114,92,2],[158,92,1],[114,130,1],[158,130,2],
+  [210,54,0],[210,92,1],[210,130,2],[244,54,2,68],[278,54,1],[278,92,0],[278,130,1],
+  [326,82,1],[364,82,0],[326,120,2],[364,120,1],[364,158,0],[16,142,1]];
+const BL_ORDER=[11,3,17,7,0,14,9,5,19,1,16,8,12,4,20,2,6,18,13,10,15];
+const BL_PAINT=["#35524d","#4a3829","#33435a"];
+function rawshan([x,y,p,h=30],on){
+  const w=22,c=BL_PAINT[p],m=x+w/2;
+  let lat="";for(let k=1;k<Math.floor((h-6)/5.2);k++)lat+=`M${x+2} ${y+3+k*5.2}h${w-4}`;for(let k=1;k<4;k++)lat+=`M${x+2+k*4.5} ${y+3}v${h-6}`;
+  return `<g class="bl-w${on?" on":""}"><rect class="gl" x="${x-8}" y="${y-6}" width="${w+16}" height="${h+12}" rx="10" fill="#e9a956" filter="url(#bl-blur)"/>
+   <path d="M${x-3} ${y-1}H${x+w+3}L${x+w-1} ${y-5}H${m+3}L${m} ${y-10}L${m-3} ${y-5}H${x+1}z" fill="${c}"/><rect x="${x-1}" y="${y-1}" width="${w+2}" height="${h+2}" fill="${c}"/>
+   <rect class="pane" x="${x+2}" y="${y+3}" width="${w-4}" height="${h-6}"/><path class="lat" d="${lat}" stroke="${c}" stroke-width="1.1" fill="none"/>
+   ${h>40?`<rect x="${x-1}" y="${y+h/2-1}" width="${w+2}" height="3" fill="${c}"/>`:""}<path d="M${x-2} ${y+h+1}h${w+4}l-4 5h${-w+4}z" fill="${c}"/></g>`;
+}
+const blCount=done=>{const N=BL_WIN.length,n=STEPS.length?Math.min(N,Math.round(done/STEPS.length*N)):0;return done&&!n?1:n};
+function balad(done){
+  const k=blCount(done),lit=new Set(BL_ORDER.slice(0,k));
+  const house=(x,y,w)=>`<rect x="${x}" y="${y}" width="${w}" height="${206-y}" fill="url(#bl-stone)"/>${[...Array(Math.floor((196-y)/38))].map((_,j)=>`<rect x="${x}" y="${y+12+j*38}" width="${w}" height="2" fill="#2c241e" opacity=".8"/>`).join("")}
+    <rect x="${x}" y="${y-5}" width="${w}" height="5" fill="#5f554b"/>${[...Array(Math.floor(w/8))].map((_,j)=>`<rect x="${x+3+j*8}" y="${y-9}" width="4" height="4" fill="#5f554b"/>`).join("")}<rect x="${x+w-1}" y="${y-5}" width="1.5" height="${211-y}" fill="#1e1a17" opacity=".5"/>`;
+  const door=(x,y,w)=>`<path d="M${x-2} 206V${y+w/2}a${w/2+2} ${w/2+2} 0 0 1 ${w+4} 0V206z" fill="#2c241e"/><path d="M${x} 206V${y+w/2}a${w/2} ${w/2} 0 0 1 ${w} 0V206z" fill="#3b2c20"/><path d="M${x+w/2} ${y+2}V206" stroke="#231a13" stroke-width="1"/>`;
+  const stars=[[24,12],[78,26],[132,10],[150,40],[300,14],[388,30],[230,10],[372,54],[52,40]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%3?.7:1}" fill="#efe6d2" opacity="${i%2?.45:.8}"/>`).join("");
+  return `<div class="balad" aria-hidden="true"><svg viewBox="0 0 400 214" preserveAspectRatio="xMidYMax slice">
+   <defs><linearGradient id="bl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101118"/><stop offset=".5" stop-color="#22202c"/><stop offset=".85" stop-color="#43323b"/><stop offset="1" stop-color="#5a4040"/></linearGradient>
+    <linearGradient id="bl-stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5148"/><stop offset="1" stop-color="#3e3731"/></linearGradient>
+    <radialGradient id="bl-lamp" cx=".5" cy=".55" r=".7"><stop offset="0" stop-color="#ffd58e"/><stop offset=".6" stop-color="#e9a956"/><stop offset="1" stop-color="#b8752f"/></radialGradient>
+    <filter id="bl-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <mask id="bl-moon"><rect width="400" height="214" fill="#fff"/><circle cx="347" cy="27" r="10.5" fill="#000"/></mask></defs>
+   <rect width="400" height="214" fill="url(#bl-sky)"/>${stars}
+   <circle cx="342" cy="30" r="11" fill="#eadfc4" mask="url(#bl-moon)"/>
+   <g fill="#272430"><rect x="175" y="34" width="10" height="60"/><rect x="171" y="50" width="18" height="3"/><rect x="173" y="47" width="14" height="3"/><rect x="176.5" y="22" width="7" height="12"/><rect x="173" y="31" width="14" height="2.5"/><path d="M176 22a4 5 0 0 1 8 0z"/><path d="M180 12v6" stroke="#272430" stroke-width="1"/><circle cx="180" cy="11" r="1.3"/></g>
+   ${house(0,52,98)}${house(98,80,98)}${house(196,40,114)}${house(310,68,90)}
+   ${door(32,176,20)}${door(136,176,20)}${door(232,168,30)}${door(320,176,22)}
+   <circle cx="247" cy="160" r="16" fill="#e9a956" opacity=".25" filter="url(#bl-blur)"/><path d="M247 152v3" stroke="#2a2018"/><path d="M243.5 155h7l-1 6h-5z" fill="#f2c27c"/><path d="M242.5 155h9l-4.5-3z" fill="#3a2b20"/>
+   ${BL_WIN.map((wn,i)=>rawshan(wn,lit.has(i))).join("")}
+   <rect x="0" y="205" width="400" height="9" fill="#5e5143"/><rect x="0" y="205" width="400" height="1.2" fill="#857258" opacity=".7"/>
+  </svg></div><div class="bl-frieze" aria-hidden="true"></div>`;
+}
+/* the caption is real Arabic, fully vowelled; numbers in Arabic-Indic digits as on Saudi signs, with the gloss below */
+const arNum=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+function baladCap(done){
+  const N=BL_WIN.length,k=blCount(done);
+  const ar=!k?"حَلَّ المَساءُ، وَلا نورَ في الرَّواشينِ بَعْدُ.":k>=N?"حَلَّ اللَّيْلُ، وَالبَلَدُ كُلُّهُ مُضاءٌ.":`حَلَّ المَساءُ. رَواشينُ مُضاءَةٌ: ${arNum(k)} مِن ${arNum(N)}.`;
+  const gl=!k?bi("Evening in old Jeddah, and the rawashin are still dark. One lights up for each part of the path you finish.","Вечер в старой Джидде, рошаны ещё не горят. За каждую пройденную часть пути загорается один.")
+    :k>=N?bi("Night in old Jeddah, and every rawshan is lit.","Ночь в старой Джидде, и горят все рошаны.")
+    :bi(`Evening in old Jeddah. Rawashin lit: ${k} of ${N}, one for each part of the path.`,`Вечер в старой Джидде. Горят рошаны: ${k} из ${N}, по одному за каждую часть пути.`);
+  return `<button type="button" class="bl-cap" data-blfact><span class="bl-ar" lang="ar">${ar}</span><small>${gl} <u>${bi("What's a rawshan?","Что такое рошан?")}</u></small></button>`;
+}
+function openBaladFact(){
+  openSheet(`<div class="row" style="justify-content:space-between"><span class="kind">${bi("Read and discover","Читать и узнавать")}</span><button type="button" class="x" data-closesheet aria-label="Close">×</button></div>
+   <div class="bl-fact"><div class="bl-big ar" lang="ar">رَوْشَن</div>
+   <p>${bi("A <b>rawshan</b> is the carved wooden bay window of the old Hijazi house. The lattice lets the sea breeze in and lets the family look out without being seen. Al-Balad, the old town of Jeddah, is full of them, and it has been a UNESCO World Heritage site since 2014.","<b>Рошан</b> — резной деревянный эркер старого хиджазского дома. Решётка впускает морской ветер и позволяет смотреть на улицу, оставаясь невидимым. Ими полон Аль-Балад, старый город Джидды; с 2014 года он в списке Всемирного наследия ЮНЕСКО.")}</p>
+   <p>${bi("The word isn't built from an Arabic root: dictionaries call it Persian, from <i>rowzan</i>, “opening, window”. But its plural is pure Arabic: it took the same broken-plural shape as another borrowed word, Greek <i>kanōn</i> → “law”:","Слово не из арабского корня: словари считают его персидским, от <i>rowzan</i> «проём, окно». Но множественное число у него чисто арабское: оно приняло ту же «ломаную» форму, что и другое заимствование, греческое <i>kanōn</i> → «закон» (ср. русское «канон»):")}</p>
+   <div class="bl-pair"><span class="ar" lang="ar">رَواشين<small>${bi("rawashin","рошаны")}</small></span><span class="ar" lang="ar">قَوانين<small>${bi("laws","законы")}</small></span></div>
+   <p class="lead">${bi("Arabic folds loanwords into its own patterns, so a pattern you know can carry a word that never had a root.","Арабский встраивает заимствования в свои модели, поэтому знакомая модель может нести слово, у которого никогда не было корня.")}</p></div>
+   <button type="button" class="btn" data-closesheet>${bi("Close","Закрыть")}</button>`);
+}
+
+/* ================= Neighbourhood look (3.26, the default): زمن الطيبين =================
+   Maghrib in a Saudi neighbourhood of the 80s and 90s, the time Gulf millennials call زمن الطيبين: a plastered villa behind
+   its wall, an apartment block over the corner baqala, window AC boxes, water tanks and dishes on the roofs, a sodium street
+   lamp, the mosque's minaret with its green light. Home windows light up with the path; the baqala is always open.
+   String lights hang on a balcony only while it is Ramadan (Umm al-Qura calendar). Window = [x,y,light,grille]; light 0 warm, 1 tube, 2 TV. */
+const HY_WIN=[[14,104,0],[50,104,1],[86,104,0],[14,140,1,1],[86,140,2,1],
+  [138,58,0],[176,58,2],[214,58,1],[138,90,1],[176,90,0],[214,90,0],[138,122,2],[176,122,1],[214,122,0],
+  [268,84,1],[304,84,0],[340,84,2],[376,84,0],[268,118,0],[304,118,1],[340,118,0],[376,118,2],[340,152,1,1],[376,152,0,1]];
+const HY_ORDER=[9,2,17,5,13,21,0,11,7,19,3,15,23,10,1,16,6,12,20,4,14,22,8,18];
+const HY_LIGHT=[["#ffd896","#e8a85a"],["#f4f6ee","#cfd8d2"],["#a9cdf2","#5f86c4"]];
+const hyCount=done=>{const N=HY_WIN.length,n=STEPS.length?Math.min(N,Math.round(done/STEPS.length*N)):0;return done&&!n?1:n};
+function ramadanNow(){try{return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{month:"numeric"}).format(new Date()).replace(/\D/g,"")==="9"}catch(e){return false}}
+function hyWin([x,y,t,g],i,on){
+  const w=20,h=24,[c1,c2]=HY_LIGHT[t];
+  return `<g class="bl-w${on?" on":""}"><rect class="gl" x="${x-8}" y="${y-7}" width="${w+16}" height="${h+14}" rx="8" fill="${c2}" filter="url(#bl-blur)"/>
+   <rect x="${x-1.5}" y="${y-1.5}" width="${w+3}" height="${h+3}" fill="#6d6f74"/>
+   <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${on?`url(#hy-l${t})`:"#1a1c22"}"/>${on?"":`<path d="M${x+2} ${y+h-3}L${x+w-6} ${y+3}" stroke="#2e323b" stroke-width="3"/>`}
+   <path d="M${x+w/2} ${y}V${y+h}" stroke="#6d6f74" stroke-width="1.4"/>
+   ${g?`<g stroke="#2a2a2e" stroke-width="1" fill="none"><path d="M${x} ${y+8}h${w}M${x} ${y+16}h${w}M${x+5} ${y}v${h}M${x+15} ${y}v${h}"/><path d="M${x+10} ${y+4}a4 4 0 1 1 0 .1"/></g>`:""}
+   <rect x="${x-2}" y="${y+h+1.5}" width="${w+4}" height="2.5" fill="#5f5a53"/></g>`;
+}
+function hayy(done){
+  const k=hyCount(done),lit=new Set(HY_ORDER.slice(0,k)),ram=ramadanNow();
+  const parapet=(x,y,w)=>[...Array(Math.floor(w/10))].map((_,j)=>`<path d="M${x+2+j*10} ${y}l4 -6l4 6z" fill="#5c564e"/>`).join("");
+  const ac=(x,y)=>`<rect x="${x}" y="${y}" width="15" height="9" fill="#8a8984"/><path d="M${x+2} ${y+2.5}h11M${x+2} ${y+4.5}h11M${x+2} ${y+6.5}h11" stroke="#5d5c58" stroke-width=".8"/><path d="M${x+7} ${y+9}v5" stroke="#3a3a3a" stroke-width=".6"/>`;
+  const split=(x,y)=>`<rect x="${x}" y="${y}" width="14" height="10" fill="#9a9994"/><circle cx="${x+6}" cy="${y+5}" r="3.2" fill="#6d6c68"/>`;
+  const tank=(x,y)=>`<rect x="${x}" y="${y}" width="16" height="13" rx="2" fill="#8d8f8c"/><ellipse cx="${x+8}" cy="${y}" rx="8" ry="2" fill="#a3a5a1"/>`;
+  const dish=(x,y)=>`<path d="M${x} ${y}a8 8 0 0 0 14 -6z" fill="#9a9b98"/><path d="M${x+7} ${y-3}l4 -4" stroke="#6b6c69"/><path d="M${x+6} ${y}v6" stroke="#6b6c69" stroke-width="1.2"/>`;
+  const lights=ram?`<path d="M128 114q59 12 118 0" stroke="#3a332c" stroke-width=".7" fill="none"/>${[...Array(15)].map((_,j)=>{const t=j/14,x=128+118*t,y=114+12*4*t*(1-t)*.98;return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.6" fill="${["#ffd27a","#7fe0a0","#ff9fb8","#9cc8ff"][j%4]}"/>`}).join("")}`:"";
+  return `<div class="balad" aria-hidden="true"><svg viewBox="0 0 400 214" preserveAspectRatio="xMidYMax slice">
+   <defs><linearGradient id="hy-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#131420"/><stop offset=".45" stop-color="#2b2636"/><stop offset=".8" stop-color="#6a4842"/><stop offset="1" stop-color="#9a6446"/></linearGradient>
+    <linearGradient id="hy-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e675d"/><stop offset="1" stop-color="#4a453f"/></linearGradient>
+    ${HY_LIGHT.map(([a,b],i)=>`<radialGradient id="hy-l${i}" cx=".5" cy=".6" r=".75"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`).join("")}
+    <filter id="bl-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    <mask id="hy-moon"><rect width="400" height="214" fill="#fff"/><circle cx="64" cy="25" r="9.5" fill="#000"/></mask></defs>
+   <rect width="400" height="214" fill="url(#hy-sky)"/>
+   ${[[30,40],[110,14],[200,22],[262,10],[380,24],[330,48]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?.7:1}" fill="#efe6d2" opacity="${i%2?.45:.75}"/>`).join("")}
+   <circle cx="60" cy="28" r="10" fill="#eadfc4" mask="url(#hy-moon)"/>
+   <g fill="#2a2633"><rect x="303" y="22" width="9" height="60"/><path d="M298 30h19l-3 -5h-13z"/><rect x="304.5" y="12" width="6" height="10"/><path d="M304.5 12a3 4 0 0 1 6 0z"/></g>
+   <rect x="300" y="29" width="15" height="2.2" fill="#6fe39a"/><rect x="296" y="23" width="23" height="12" fill="#6fe39a" opacity=".22" filter="url(#bl-blur)"/>
+   <g fill="#29263a"><rect x="249" y="44" width="5" height="40"/><path d="M234 46q17 -14 35 0z"/></g>
+   <rect x="0" y="90" width="120" height="116" fill="url(#hy-wall)"/>${parapet(0,90,120)}${tank(18,76)}${dish(92,86)}
+   <rect x="124" y="46" width="126" height="160" fill="url(#hy-wall)"/><rect x="124" y="44" width="126" height="3" fill="#5c564e"/>${tank(136,32)}${tank(156,32)}${dish(222,42)}
+   <rect x="254" y="72" width="146" height="134" fill="url(#hy-wall)"/>${parapet(254,72,146)}${tank(286,58)}${dish(356,68)}
+   ${HY_WIN.map((wn,i)=>hyWin(wn,i,lit.has(i))).join("")}
+   ${ac(52,131)}${ac(178,81)}${ac(216,113)}${ac(306,109)}${split(197,62)}${split(360,102)}${split(160,126)}
+   ${lights}
+   <rect x="128" y="160" width="118" height="46" fill="#232327"/><rect x="128" y="146" width="118" height="13" fill="#efeadb"/><rect x="128" y="146" width="118" height="13" fill="#efeadb" opacity=".35" filter="url(#bl-blur)"/>
+   <text x="187" y="156.4" text-anchor="middle" direction="rtl" style="font:700 10.5px 'Noto Naskh Arabic',serif" fill="#b3261e">بَقالة</text>
+   <rect x="132" y="163" width="110" height="43" fill="#e9f0e6"/><rect x="128" y="162" width="118" height="44" fill="#e9f0e6" opacity=".3" filter="url(#bl-blur)"/>
+   <g stroke="#a9b3a6" stroke-width="1.6"><path d="M134 174h38M134 186h38M202 174h38M202 186h38"/></g><g fill="#c98a4a"><rect x="136" y="168" width="5" height="6"/><rect x="146" y="169" width="6" height="5"/><rect x="158" y="180" width="5" height="6"/><rect x="205" y="168" width="6" height="6"/><rect x="226" y="180" width="6" height="6"/></g>
+   <rect x="180" y="166" width="16" height="40" fill="#cfd8cc"/><path d="M188 166v40" stroke="#8f9a8c"/>
+   <rect x="0" y="166" width="120" height="40" fill="#5a544c"/>${parapet(0,166,120)}<rect x="44" y="172" width="34" height="34" fill="#3b3e3d"/><path d="M48 172v34M53 172v34M58 172v34M63 172v34M68 172v34M73 172v34" stroke="#2a2c2b"/>
+   <rect x="262" y="170" width="52" height="36" fill="#4d4f50"/><path d="M262 176h52M262 182h52M262 188h52M262 194h52M262 200h52" stroke="#3c3e3f" stroke-width=".8"/>
+   <rect x="0" y="206" width="400" height="8" fill="#2a2a2e"/><path d="M0 206h400" stroke="#6b6660" stroke-width="1.2"/>
+   <path d="M122 206V128q0 -4 4 -4h8" stroke="#3a3a3d" stroke-width="2.2" fill="none"/><path d="M129 123h11l-1.5 4h-8z" fill="#ffc27a"/><ellipse cx="134.5" cy="127.5" rx="5" ry="1.4" fill="#fff0c8"/>
+   <ellipse cx="134" cy="160" rx="40" ry="38" fill="#f29a45" opacity=".16" filter="url(#bl-blur)"/><ellipse cx="133" cy="207" rx="44" ry="4" fill="#f29a45" opacity=".28"/>
+   <g><path d="M322 205v-6q2 -9 14 -10l8 -7h26l10 7q12 1 13 10v6z" fill="#1c1c22"/><path d="M346 184h22l6 5h-34z" fill="#3a4250" opacity=".8"/><circle cx="336" cy="206" r="5" fill="#111"/><circle cx="374" cy="206" r="5" fill="#111"/><rect x="389" y="196" width="4" height="2.5" fill="#d2463a"/></g>
+  </svg></div><div class="bl-frieze" aria-hidden="true"></div>`;
+}
+function hayyCap(done){
+  const N=HY_WIN.length,k=hyCount(done);
+  const ar=!k?"حَلَّ المَغْرِبُ، وَلا نورَ في الشَّبابيكِ بَعْدُ.":k>=N?"حَلَّ اللَّيْلُ، وَالحَيُّ كُلُّهُ مُضاءٌ.":`حَلَّ المَغْرِبُ. شَبابيكُ مُضاءَةٌ: ${arNum(k)} مِن ${arNum(N)}.`;
+  const gl=!k?bi("Maghrib in the neighbourhood, and the windows are still dark. One lights up for each part of the path you finish.","Магриб в квартале, окна ещё не горят. За каждую пройденную часть пути загорается одно.")
+    :k>=N?bi("Night has fallen, and the whole neighbourhood is lit.","Наступила ночь, и весь квартал в огнях.")
+    :bi(`Maghrib in the neighbourhood. Windows lit: ${k} of ${N}, one for each part of the path.`,`Магриб в квартале. Горят окна: ${k} из ${N}, по одному за каждую часть пути.`);
+  return `<button type="button" class="bl-cap" data-blfact><span class="bl-ar" lang="ar">${ar}</span><small>${gl} <u class="ar" lang="ar">زَمَنُ الطَّيِّبين؟</u></small></button>`;
+}
+function openHayyFact(){
+  openSheet(`<div class="row" style="justify-content:space-between"><span class="kind">${bi("Read and discover","Читать и узнавать")}</span><button type="button" class="x" data-closesheet aria-label="Close">×</button></div>
+   <div class="bl-fact"><div class="bl-big ar" lang="ar">زَمَنُ الطَّيِّبين</div>
+   <p>${bi("“The time of the good people”: how Saudis and other Gulf Arabs fondly name the 80s and 90s of their childhood. The corner baqala, football in the street, the whole family around one TV, the call to maghrib calling everyone home.","«Время хороших людей» — так саудовцы и другие жители Залива с нежностью называют 80-е и 90-е своего детства. Бакала на углу, футбол на улице, вся семья у одного телевизора, азан на магриб, который зовёт всех домой.")}</p>
+   <p>${bi("<b class=\"ar\">طَيِّب</b> “good, kind” (and in speech simply “OK”) is from the root ط ي ب, like <span class=\"ar\">طِيب</span> “fragrance”. Spoken Saudi always ends the plural in <i>-īn</i>. Standard Arabic has <i>-ūn</i> for a subject, but here it says <i>-īn</i> too, because the word follows <span class=\"ar\">زَمَن</span> in an “of” phrase.","<b class=\"ar\">طَيِّب</b> «хороший, добрый» (а в речи просто «ладно») — от корня ط ي ب, как <span class=\"ar\">طِيب</span> «благовоние». В саудовской речи множественное число всегда на <i>-īn</i>. В литературном языке у подлежащего <i>-ūn</i>, но здесь тоже <i>-īn</i>: слово стоит после <span class=\"ar\">زَمَن</span> в сочетании «время кого».")}</p>
+   <div class="bl-pair"><span class="ar" lang="ar">بَقْل<small>${bi("greens, herbs","зелень")}</small></span><span class="ar" lang="ar">بَقّال<small>${bi("grocer","бакалейщик")}</small></span><span class="ar" lang="ar">بَقالة<small>${bi("grocery","бакалея")}</small></span></div>
+   <p class="lead">${bi("The sign on the corner: a <b>baqqāl</b> first sold greens, <span class=\"ar\">بَقْل</span>. <span class=\"ar\">فَعّال</span> is the pattern of trades, like <span class=\"ar\">خَبّاز</span> “baker”. Russian <i>бакалея</i> comes from the same Arabic word, by way of Turkish.","Вывеска на углу: <b>баккаль</b> сначала торговал зеленью, <span class=\"ar\">بَقْل</span>. <span class=\"ar\">فَعّال</span> — модель профессий, как <span class=\"ar\">خَبّاز</span> «пекарь». Русская <i>бакалея</i> — от того же арабского слова, через турецкий.")}</p></div>
+   <button type="button" class="btn" data-closesheet>${bi("Close","Закрыть")}</button>`);
+}
 /* ================= Home (3.21): the ways in, nothing else =================
    Continue the path, the next reading (3.22.2, when there is an unread text), a practice drill, or Listen. Path, Wiki (topics with their scores) and More are the secondary tabs. */
 const PATHI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
@@ -1456,7 +1641,8 @@ function renderHome(){
   const ci=curIndex(),cur=STEPS[ci],started=S.done.length>0,rok=DRILLS.review.ok(),na=audioCount(),easy=AU().style==="easy";
   const card=(cls,attrs,ic,k,title,sub,ar)=>`<button type="button" class="ha${cls}" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${ar?`<span class="ha-ar ar" lang="ar" dir="rtl">${esc(ar)}</span>`:""}${sub?`<small>${sub}</small>`:""}</span></button>`;
   const lsnOn=AP.sess&&!AP.done,nt=nextText();
-  return `<section class="home">
+  const nd=S.done.length;
+  return `${look()==="balad"?balad(nd)+baladCap(nd):look()==="hayy"?hayy(nd)+hayyCap(nd):""}<section class="home">
    ${cur?card("",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
      :card("",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}
    ${nt?card("",`data-opentext="${nt.id}"`,READI,`${bi("Next reading","Следующее чтение")} · ${bi("after lesson","после урока")} ${nt.step.si+1}`,bi(esc(nt.t[0]),esc(nt.t[1])),nt.spoken?bi("A short Saudi dialogue, only words you know.","Короткий саудовский диалог, только знакомые слова."):bi("A short text, only words you know.","Короткий текст, только знакомые слова."),(nt.items[0]||{}).ar||""):""}
@@ -4796,6 +4982,8 @@ function renderManage(){
     ${loc?`<button type="button" class="btn" data-act="rmaudio">${bi("Remove loaded recordings","Удалить загруженные записи")}</button>`:""}</div>
    <div id="msg-audio" aria-live="polite">${msgInner("audio")}</div></section>
 <details class="card fold"><summary><h2>${bi("Settings","Настройки")}</h2><span class="skc" aria-hidden="true">›</span></summary>
+   <div class="kv"><span>${bi("Look","Оформление")}</span><span class="seg"><button type="button" data-set="look:hayy" aria-pressed="${look()==="hayy"}">${bi("Neighbourhood","Квартал")}</button><button type="button" data-set="look:balad" aria-pressed="${look()==="balad"}">${bi("Al-Balad","Аль-Балад")}</button><button type="button" data-set="look:classic" aria-pressed="${look()==="classic"}">${bi("Classic","Классика")}</button></span></div>
+   <p class="lead" style="font-size:13px">${bi("Neighbourhood: maghrib in a Saudi street of the 80s and 90s, its windows lighting up as you go. Al-Balad: an evening in old Jeddah, its rawashin lighting up as you go. Classic follows your phone's light or dark mode.","Квартал: магриб на саудовской улице 80-х и 90-х, окна загораются по ходу пути. Аль-Балад: вечер в старой Джидде, рошаны загораются по ходу пути. «Классика» следует светлой или тёмной теме телефона.")}</p>
    <div class="kv"><span>${bi("Explanations in","Язык пояснений")}</span><span class="seg lang" role="group" aria-label="Explanation language">${[["en","EN"],["both","EN+RU"],["ru","RU"]].map(([k,t])=>`<button type="button" data-lang="${k}" aria-pressed="${S.lang===k}">${t}</button>`).join("")}</span></div>
    <div class="kv"><span>${bi("Transliteration under words","Транслитерация слов")}</span><span class="seg"><button type="button" data-set="tr:off" aria-pressed="${S.tr==="off"}">${bi("Off","Нет")}</button><button type="button" data-set="tr:tap" aria-pressed="${S.tr==="tap"}">${bi("Tap Aa","По нажатию")}</button></span></div>
    <div class="kv"><span>${bi("Vowel marks in drills and texts","Огласовки в упражнениях и текстах")}</span><span class="seg"><button type="button" data-set="vz:full" aria-pressed="${S.vz==="full"}">${bi("Full","Все")}</button><button type="button" data-set="vz:fade" aria-pressed="${S.vz==="fade"}">${bi("Fade","Убывают")}</button><button type="button" data-set="vz:off" aria-pressed="${S.vz==="off"}">${bi("Off","Нет")}</button></span></div>
@@ -4900,6 +5088,7 @@ document.addEventListener("change",e=>{
 /* ================= router and events ================= */
 const TABS=["home","path","roots","manage"];
 function render(){
+  applyLook();
   document.body.classList.toggle("focus",!!Q);
   renderStats();renderFoot();
   const v=$("#view");
@@ -4919,6 +5108,7 @@ document.addEventListener("click",e=>{
   const d=t.dataset;
   if(d.play!==undefined){e.stopPropagation();if(Q&&Q.answered)Q.hold=true;return play(d.play,t)}
   if(d.closesheet!==undefined)return closeSheet();
+  if(d.blfact!==undefined)return look()==="hayy"?openHayyFact():openBaladFact();
   if(d.discover!==undefined){const nt=t.closest(".sess")&&nextText();if(nt)return openText(nt.id);return openFact()}
   if(d.textquiz){const tx=TEXTS.find(x=>x.id===d.textquiz);if(!tx)return;if(sheetOpen)closeSheet();return startQuiz(buildTextQuiz(tx),{text:tx.id})}
   if(d.opentext)return openText(d.opentext);
