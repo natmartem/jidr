@@ -86,6 +86,7 @@ pats: {
  f8:  {t:"اِفتَعَلَ", en:"do it for yourself, together (form VIII)", ru:"делать для себя, вместе (VIII)"},
  f10: {t:"اِستَفعَلَ",en:"seek it, use it (form X)", ru:"искать, использовать (X)"},
  tl:  {t:"مِفعال",  en:"the tool for it (also مِفعَل, مِفعَلة)", ru:"инструмент для этого (также مِفعَل, مِفعَلة)"},
+ cl:  {t:"أَفعَل",  en:"a colour (she-form فَعلاء)", ru:"цвет (женская форма فَعلاء)"},
  pr:  {t:"فَعّال",  en:"someone who does it for a living (+ة: a machine or shop)", ru:"тот, кто этим занимается (+ة: машина или лавка)"}
 },
 
@@ -104,6 +105,13 @@ roots: {
  "أحد":["one","один"], "ثني":["two; fold","два; сгибать"], "ثلث":["three","три"], "ربع":["four","четыре"], "خمس":["five","пять"], "سبت":["rest; Sabbath","покой; суббота"],
  "عطل":["idle, out of order","простой, поломка"], "قرأ":["read, recite","читать"], "نظر":["look","смотреть"], "فكر":["think","думать"], "قول":["say","говорить"],
  "جول":["roam","бродить"],
+ "حمر":["red","красный"], "بيض":["white; eggs","белый; яйца"], "سود":["black; master","чёрный; господин"], "زرق":["blue","синий"], "صفر":["yellow","жёлтый"],
+ "لون":["colour; kind","цвет; вид"], "رمد":["ash","пепел"], "حذو":["be level with; shoe","быть напротив; обувь"], "عطف":["bend, wrap; kindness","сгибать, обёртывать; сочувствие"],
+ "حقب":["carry behind; era","везти позади; эпоха"], "ثوب":["garment; come back","одежда; возвращаться"], "عقل":["tie; mind","связывать; разум"], "نعل":["sole, sandal","подошва, сандалия"],
+ "سمو":["be high","быть высоким"], "قمر":["moon","луна"], "نجم":["star; appear","звезда; появляться"], "مطر":["rain","дождь"], "ريح":["wind; rest","ветер; покой"],
+ "غيم":["clouds","облака"], "أرض":["earth","земля"], "بحر":["sea","море"], "نهر":["river; flow","река; течь"], "جبل":["mountain; nature","гора; природа"],
+ "صحر":["tawny; desert","рыжеватый; пустыня"], "شجر":["trees","деревья"], "ورد":["rose; come to water","роза; приходить к воде"], "نخل":["palm trees; sift","пальмы; просеивать"],
+ "برر":["land; righteous","суша; праведный"], "غبر":["dust","пыль"], "خيم":["tent; settle","шатёр; располагаться"],
  "شقق":["split; apartment","раскалывать; квартира"], "غرف":["scoop; room","черпать; комната"], "شبك":["interlace, net","сплетать, сеть"],
  "طبق":["layer, cover","слой, накрывать"], "جور":["neighbour","соседство"], "سكن":["settle, live","селиться, жить"], "فتح":["open","открывать"],
  "غلق":["close, lock","закрывать, запирать"], "سرر":["joy; bed","радость; ложе"], "كرس":["chair, base","стул, основа"], "خزن":["store","хранить"],
@@ -351,7 +359,7 @@ steps: [
    ["شَمس","shams","sun","солнце","",""],
    ["كَثير","kathīr","a lot, many","много","كثر","fy"],
    ["أَيضاً","ayḍan","also","тоже","",""],
-   ["بَيض","bayḍ","eggs","яйца","",""]],
+   ["بَيض","bayḍ","eggs","яйца","بيض",""]],
   phrases:[
    ["صَباحُ الخَير","ṣabāḥu l-khayr","Good morning","Доброе утро"],
    ["مَساءُ الخَير","masāʾu l-khayr","Good evening","Добрый вечер"],
@@ -673,6 +681,19 @@ steps: [
    ["هَل تَتَكَلَّمُ الإِنجليزيّة؟","hal tatakallamu l-injlīziyya?","Do you speak English? (to a man)","Ты говоришь по-английски? (мужчине)"],
    ["كُلُّ شَيءٍ تَمام","kullu shayʾin tamām","Everything's fine","Всё в порядке"]]},
 
+{ id:"d10", kind:"spoken",
+  t:["Saudi: talking and understanding","Саудовский: говорить и понимать"],
+  en:"The same survival kit, the way you'll hear it. Saudis say ق as g and write English with it: إِنقِليزي, ingilīzi. A past verb with ما is “didn't”: ما فِهِمت, I didn't get it.",
+  ru:"Тот же набор для выживания — так, как вы его услышите. Саудовцы произносят ق как «г» и этой буквой пишут «английский»: إِنقِليزي, ингилизи. Глагол в прошедшем с ما — «не»: ما فِهِمت, я не поняла.",
+  rec:"Saudi pronunciation, please: ق as g in إِنقِليزي.",
+  words:[
+   ["إِنقِليزي","ingilīzi","English (Saudi)","английский (по-саудовски)","",""]],
+  phrases:[
+   ["تِتكَلَّم إِنقِليزي؟","titkallam ingilīzi?","Do you speak English? (to a man)","Ты говоришь по-английски? (мужчине)"],
+   ["ما فِهِمت","mā fihimt","I didn't get it","Я не поняла"],
+   ["شْوَيّ شْوَيّ","shwayy shwayy","Slowly, little by little","Помедленнее, потихоньку"],
+   ["وِش يَعني؟","wish yaʿni?","What does it mean?","Что это значит?"]]},
+
 { id:"h01", kind:"theme",
   t:["My apartment","Моя квартира"],
   en:"Where you live, room by room. أَسكُنُ is “I live, I reside”: the same أَ for “I” as in أَكتُبُ. Its root س ك ن means to settle, to be still: a home is where you come to rest.",
@@ -790,6 +811,47 @@ steps: [
    ["أَنامُ في غُرفَتي","anāmu fī ghurfatī","I sleep in my room","Я сплю в своей комнате"],
    ["أَلبَسُ مَلابِسي","albasu malābisī","I get dressed","Я одеваюсь"]]},
 
+{ id:"o01", kind:"theme",
+  t:["Clothes: what I wear","Одежда: что я ношу"],
+  en:"You know مَلابِس, clothes, and أَلبَسُ, I wear; here is what you put on. بِنطال is Italian pantaloni, Spanish pantalón, Russian панталоны. مِعطَف is the tool shape مِفعَل of ع ط ف, to wrap: a coat is “the wrapper”.",
+  ru:"Вы знаете مَلابِس — одежда и أَلبَسُ — ношу; вот что надевают. بِنطال — итальянское pantaloni, испанское pantalón, русское «панталоны». مِعطَف — шаблон инструмента مِفعَل от ع ط ف «оборачивать»: пальто — «то, во что заворачиваются».",
+  words:[
+   ["قَميص","qamīṣ","shirt","рубашка","",""],
+   ["بِنطال","binṭāl","trousers","брюки","",""],
+   ["فُستان","fustān","dress","платье","",""],
+   ["حِذاء","ḥidhāʾ","shoes, a pair of shoes","обувь, ботинки","حذو",""],
+   ["مِعطَف","miʿṭaf","coat","пальто","عطف","tl"],
+   ["حَقيبة","ḥaqība","bag","сумка","حقب",""],
+   ["نَظّارة","naẓẓāra","glasses","очки","نظر","pr"]],
+  phrases:[
+   ["أَينَ حِذائي؟","ayna ḥidhāʾī?","Where are my shoes?","Где моя обувь?"],
+   ["صَباحاً أَلبَسُ المِعطَف","ṣabāḥan albasu l-miʿṭaf","In the morning I put on my coat","Утром я надеваю пальто"],
+   ["أُحِبُّ هٰذا الفُستان","uḥibbu hādhā l-fustān","I like this dress","Мне нравится это платье"],
+   ["حَقيبَتي في السَّيّارة","ḥaqībatī fī s-sayyāra","My bag is in the car","Моя сумка в машине"]]},
+
+{ id:"o03", kind:"theme",
+  t:["Colours","Цвета"],
+  en:"Six basic colours share one shape, أَفعَل, and it has its own she-form, فَعلاء, not ة: قَميص أَحمَر, a red shirt, but سَيّارة حَمراء, a red car. Two more are made from things with ـيّ, as in عَرَبيّ: بُنّيّ brown, from بُنّ, coffee beans; رَماديّ grey, from رَماد, ash.",
+  ru:"Шесть основных цветов — один шаблон, أَفعَل, и у него своя женская форма, فَعلاء, а не ة: قَميص أَحمَر — красная рубашка, но سَيّارة حَمراء — красная машина. Ещё два сделаны от предметов с ـيّ, как عَرَبيّ: بُنّيّ — коричневый, от بُنّ «кофейные зёрна»; رَماديّ — серый, от رَماد «пепел».",
+  words:[
+   ["لَون","lawn","colour","цвет","لون",""],
+   ["أَحمَر","aḥmar","red","красный","حمر","cl"],
+   ["أَبيَض","abyaḍ","white","белый","بيض","cl"],
+   ["أَسوَد","aswad","black","чёрный","سود","cl"],
+   ["أَخضَر","akhḍar","green","зелёный","خضر","cl"],
+   ["أَزرَق","azraq","blue","синий, голубой","زرق","cl"],
+   ["أَصفَر","aṣfar","yellow","жёлтый","صفر","cl"],
+   ["بُنّيّ","bunnī","brown","коричневый","",""],
+   ["رَماديّ","ramādī","grey","серый","رمد",""]],
+  phrases:[
+   ["ما لَونُهُ؟","mā lawnuhu?","What colour is it? (a he-word)","Какого он цвета?"],
+   ["سَيّارة حَمراء","sayyāra ḥamrāʾ","a red car","красная машина"],
+   ["قَهوة سَوداء","qahwa sawdāʾ","black coffee","чёрный кофе"],
+   ["قَميص أَبيَض","qamīṣ abyaḍ","a white shirt","белая рубашка"],
+   ["بَيتي أَبيَض وَأَزرَق","baytī abyaḍ wa-azraq","My house is white and blue","Мой дом бело-голубой"]]},
+
+{ id:"g-colours", kind:"concept", g:"colours" },
+
 { id:"d05", kind:"spoken",
   t:["Saudi: at home","Саудовский: дома"],
   en:"How Saudis talk about the house. The majlis, مَجلِس, is the sitting room for guests: مَـ + ج ل س (sit), the place pattern you know. Saudis say upstairs and downstairs with plain فوق and تحت.",
@@ -809,6 +871,24 @@ steps: [
    ["المُكَيِّف شَغّال؟","al-mukayyif shaghghāl?","Is the AC on?","Кондиционер работает?"],
    ["الكَهرَبا طافية","al-kahraba ṭāfya","The power is off","Свет отключили"],
    ["أَنا فوق","anā fōg","I'm upstairs","Я наверху"]]},
+
+{ id:"d11", kind:"spoken",
+  t:["Saudi: what people wear","Саудовский: что носят"],
+  en:"Look around a Saudi street: men in a white ثوب (thōb) with a غُترة or a red-checked شْماغ held by a black عِقال; women in a black عَباية. Saudi speech drops the last hamza of she-colours: سَودا, حَمرا. لابِس, “wearing”, is the فاعِل shape used as a state, like Russian «одет».",
+  ru:"Оглянитесь на саудовской улице: мужчины в белом ثوب (тоб) и в غُترة или красно-клетчатом شْماغ, который держит чёрный عِقال; женщины в чёрной عَباية. В саудовской речи у женских цветов пропадает конечная хамза: سَودا, حَمرا. لابِس «одетый в» — шаблон فاعِل в значении состояния, как русское «одет».",
+  rec:"Saudi pronunciation, please: ثوب as thōb, عِقال as ʿgāl.",
+  words:[
+   ["ثوب","thōb","thobe (men's long robe)","тоб (мужская длинная рубаха)","ثوب",""],
+   ["غُترة","ghutra","white men's headscarf","белый мужской платок","",""],
+   ["شْماغ","shmāgh","red-checked men's headscarf","красно-клетчатый мужской платок","",""],
+   ["عِقال","ʿgāl","black cord that holds the headscarf","чёрный шнур, держащий платок","عقل",""],
+   ["عَباية","ʿabāya","abaya (women's black cloak)","абая (женская чёрная накидка)","",""],
+   ["نِعال","niʿāl","sandals","сандалии","نعل",""]],
+  phrases:[
+   ["ثوبي أَبيَض","thōbi abyaḍ","My thobe is white","Мой тоб белый"],
+   ["عَبايَتي سَودا","ʿabāyti sōda","My abaya is black","Моя абая чёрная"],
+   ["وين شْماغي؟","wēn shmāghi?","Where's my shmagh?","Где мой шмаг?"],
+   ["لابِس ثوب جَديد","lābis thōb jdīd","(He's) wearing a new thobe","(Он) в новом тобе"]]},
 
 { id:"r04", kind:"story",
   t:["Story: my apartment","Рассказ: моя квартира"],
@@ -918,6 +998,8 @@ steps: [
    ["بِكَمِ المَوز؟","bikami l-mawz?","How much are the bananas?","Почём бананы?"],
    ["أُحِبُّ الفَواكِه","uḥibbu l-fawākih","I love fruit","Я люблю фрукты"],
    ["الطَّماطِمُ رَخيصة اليَوم","aṭ-ṭamāṭimu rakhīṣa al-yawm","Tomatoes are cheap today","Помидоры сегодня дешёвые"]]},
+
+{ id:"g-coll", kind:"concept", g:"coll" },
 
 { id:"k03", kind:"theme",
   t:["Chicken, fish and spices","Курица, рыба и специи"],
@@ -1259,6 +1341,60 @@ steps: [
   ru:"Слова, которые говорят, какое что-то, — парами противоположностей, где они есть.",
   recap:[["Size and age","Размер и возраст","كَبير صَغير جَديد قَديم"],["Hot and cold","Горячее и холодное","حارّ ساخِن دافِئ بارِد"],["How much","Сколько","كَثير قَليل جِدّاً"],["Good and bad","Хорошее и плохое","جَيِّد سَيِّئ جَميل طَيِّب مُمتِع"],["Near and far","Близко и далеко","قَريب بَعيد"]] },
 
+{ id:"n01", kind:"theme",
+  t:["Sky and weather","Небо и погода"],
+  en:"Look up. You know شَمس, the sun; القَمَر, the moon, is a moon letter, and that is where the name comes from: ash-shams loses its l, al-qamar keeps it. Rain doesn't fall, it comes down: يَنزِلُ المَطَر, the same نزل as أَنزِلُ, I get off. غَيم, clouds, names them all; one cloud is غَيمة.",
+  ru:"Посмотрите вверх. شَمس, солнце, вы знаете; القَمَر, луна, — лунная буква, отсюда и название: в аш-шамс «л» пропадает, в аль-камар остаётся. Дождь не падает, а спускается: يَنزِلُ المَطَر — тот же نزل, что в أَنزِلُ «выхожу». غَيم — облака вообще; одно облако — غَيمة.",
+  words:[
+   ["سَماء","samāʾ","sky","небо","سمو",""],
+   ["قَمَر","qamar","moon","луна","قمر",""],
+   ["نَجمة","najma","star","звезда","نجم",""],
+   ["مَطَر","maṭar","rain","дождь","مطر",""],
+   ["رِيح","rīḥ","wind","ветер","ريح",""],
+   ["غَيم","ghaym","clouds","облака, тучи","غيم",""],
+   ["ثَلج","thalj","snow, ice","снег, лёд","ثلج",""]],
+  phrases:[
+   ["السَّماءُ زَرقاء","as-samāʾu zarqāʾ","The sky is blue","Небо голубое"],
+   ["الشَّمسُ حارّة اليَوم","ash-shamsu ḥārra l-yawm","The sun is hot today","Сегодня солнце жаркое"],
+   ["يَنزِلُ المَطَر","yanzilu l-maṭar","It's raining","Идёт дождь"],
+   ["القَمَرُ جَميل اللَّيلة","al-qamaru jamīl al-layla","The moon is beautiful tonight","Луна сегодня красивая"]]},
+
+{ id:"n02", kind:"theme",
+  t:["Land, sea and trees","Земля, море и деревья"],
+  en:"شَجَر, وَرد and نَخل each name the whole kind: trees, roses, palms. As with dates and apples, add ة and you have one: شَجَرة a tree, وَردة a rose, نَخلة a palm. صَحراء is the she-form of a colour word: “the tawny one”.",
+  ru:"شَجَر, وَرد и نَخل называют весь вид сразу: деревья, розы, пальмы. Как с финиками и яблоками, добавьте ة — и получится одно: شَجَرة дерево, وَردة роза, نَخلة пальма. صَحراء — женская форма слова-цвета: «рыжеватая».",
+  words:[
+   ["أَرض","arḍ","earth, ground, land","земля","أرض",""],
+   ["بَحر","baḥr","sea","море","بحر",""],
+   ["نَهر","nahr","river","река","نهر",""],
+   ["جَبَل","jabal","mountain","гора","جبل",""],
+   ["صَحراء","ṣaḥrāʾ","desert","пустыня","صحر",""],
+   ["شَجَر","shajar","trees","деревья","شجر",""],
+   ["وَرد","ward","roses, flowers","розы, цветы","ورد",""],
+   ["نَخل","nakhl","palm trees","финиковые пальмы","نخل",""]],
+  phrases:[
+   ["في الحَديقةِ شَجَر كَثير","fī l-ḥadīqati shajar kathīr","There are lots of trees in the park","В парке много деревьев"],
+   ["البَحرُ قَريب مِن بَيتي","al-baḥru qarīb min baytī","The sea is close to my house","Море рядом с моим домом"],
+   ["أُحِبُّ الوَردَ الأَحمَر","uḥibbu l-warda l-aḥmar","I love red roses","Я люблю красные розы"],
+   ["هٰذِهِ نَخلة","hādhihi nakhla","This is a palm tree","Это пальма"],
+   ["الصَّحراءُ كَبيرة جِدّاً","aṣ-ṣaḥrāʾu kabīra jiddan","The desert is very big","Пустыня очень большая"]]},
+
+{ id:"d12", kind:"spoken",
+  t:["Saudi: out in the desert","Саудовский: на природе"],
+  en:"In winter Saudis go out to البَرّ, the open land, for a كَشتة: a fire, tea, dates, sometimes a tent and a night under the stars. In spring the wind brings غُبار, dust. Rain gets a Gulf subject: الدِّنيا تِمطِر, “the world is raining”.",
+  ru:"Зимой саудовцы выезжают в البَرّ — на открытую землю, на كَشتة: костёр, чай, финики, иногда палатка и ночь под звёздами. Весной ветер приносит غُبار, пыль. У дождя по-заливному своё подлежащее: الدِّنيا تِمطِر — «мир дождит».",
+  rec:"Saudi pronunciation, please.",
+  words:[
+   ["بَرّ","barr","the open land, the desert (for an outing)","открытая местность, пустыня (для выезда)","برر",""],
+   ["كَشتة","kashta","a desert outing, a picnic","выезд на природу, пикник","",""],
+   ["غُبار","ghubār","dust","пыль","غبر",""],
+   ["خَيمة","khayma","tent","палатка, шатёр","خيم",""]],
+  phrases:[
+   ["نِطلَع البَرّ؟","niṭlaʿ al-barr?","Shall we go out to the desert?","Поедем на природу?"],
+   ["الدِّنيا تِمطِر","ad-dinya timṭir","It's raining","Идёт дождь"],
+   ["الجَوّ حِلو اليوم","al-jaww ḥilu l-yōm","The weather's nice today","Сегодня хорошая погода"],
+   ["اليوم غُبار","al-yōm ghubār","It's dusty today","Сегодня пыльно"]]},
+
 { id:"j01", kind:"theme",
   t:["When: before, after, always","Когда: до, после, всегда"],
   en:"Words that put things in order. قَبلَ and بَعدَ work like في: before a noun. عِندَما (when) goes before a verb, مَتى asks “when?”. دائِماً, أَحياناً and عادةً end in -an, like صَباحاً.",
@@ -1571,6 +1707,9 @@ pics: {
  "مُستَشفى":"🏥","صَيدَلية":"💊","بَنك":"🏦","فُندُق":"🏨","مَطار":"🛫","حَديقة":"🌳","طائِرة":"✈️","تاكسي":"🚕","مِترو":"🚇","حَلّاق":"💈",
  "طَبّاخ":"🧑‍🍳","طَيّار":"🧑‍✈️","نَجّار":"🪚",
  "هاتِف":"☎️","حاسوب":"💻","قِطّة":"🐈","مِصباح":"💡","كَنَبة":"🛋️","بِطاقة":"💳","تَذكَرة":"🎫","حافِلة":"🚌","دَرّاجة":"🚲","جِسر":"🌉",
+ "قَميص":"👕","بِنطال":"👖","فُستان":"👗","حِذاء":"👞","مِعطَف":"🧥","حَقيبة":"👜","نَظّارة":"👓","لَون":"🎨",
+ "أَحمَر":"🟥","أَبيَض":"⬜","أَسوَد":"⬛","أَخضَر":"🟩","أَزرَق":"🟦","أَصفَر":"🟨","بُنّيّ":"🟫",
+ "قَمَر":"🌕","نَجمة":"⭐","مَطَر":"🌧️","رِيح":"💨","غَيم":"☁️","ثَلج":"☃️","بَحر":"🌊","جَبَل":"⛰️","صَحراء":"🏜️","نَهر":"🏞️","شَجَر":"🌲","وَرد":"🌹","خَيمة":"⛺",
  "سينِما":"🎬","مَتحَف":"🏛️","عَين":"👁️","يَد":"✋","سِنّ":"🦷","طَبيب":"🧑‍⚕️","عَصير":"🧃","شوربة":"🍲","جَوّال":"📱","شِتاء":"❄️"
 },
 
@@ -1772,7 +1911,32 @@ facts: [
  ["v04","parallel","Turkish delight is rahat lokum, Arabic راحة الحُلقوم, “ease of the throat”: راحة, rest, ease, is the root of أَرتاحُ, I rest.","Рахат-лукум — арабское راحة الحُلقوم, «отрада горла»: راحة, покой, — корень глагола أَرتاحُ «отдыхаю».","W:أَرتاحُ"],
  ["v04","mnemonic","أَنتَظِرُ (I wait) is form VIII of ن ظ ر, to look: waiting is looking out for someone. نَظّارة, the فَعّالة shape, is a pair of glasses.","أَنتَظِرُ (жду) — форма VIII от ن ظ ر «смотреть»: ждать — значит высматривать. نَظّارة, по шаблону فَعّالة, — очки.","W:أَنتَظِرُ"],
  ["v04","faith","The first word revealed of the Quran was اِقرَأ, “Read!” (or “Recite!”), from the same root as أَقرَأُ, I read, and قُرآن itself.","Первое ниспосланное слово Корана — اِقرَأ, «Читай!», от того же корня, что أَقرَأُ «я читаю» и само слово قُرآن.","W:أَقرَأُ R:قرأ"],
- ["v04","mnemonic","أُساعِدُ (I help) shares س ع د with سَعيد, happy: helping and happiness, one root.","أُساعِدُ (помогаю) — один корень س ع د с سَعيد «счастливый»: помощь и счастье из одного корня.","W:أُساعِدُ W:سَعيد"]
+ ["v04","mnemonic","أُساعِدُ (I help) shares س ع د with سَعيد, happy: helping and happiness, one root.","أُساعِدُ (помогаю) — один корень س ع د с سَعيد «счастливый»: помощь и счастье из одного корня.","W:أُساعِدُ W:سَعيد"],
+ ["h01","parallel","صالة came into Arabic from Italian sala. Spanish sala, French salle and Russian зал (through German Saal) are the same old word for a hall. Arabic often hears a European s or t next to a as the heavy ص or ط: صالة, صالون, بَنطَلون, طَماطِم.","صالة пришло в арабский из итальянского sala. Испанское sala, французское salle и русское «зал» (через немецкое Saal) — то же древнее слово для зала. Европейские s и t рядом с «а» арабский часто слышит как тяжёлые ص и ط: صالة, صالون, بَنطَلون, طَماطِم.","W:صالة"],
+ ["d10","saudi","إِنقِليزي, ingilīzi: Saudis say ق as g, so in casual writing they use ق for the g in foreign words too. The Standard spelling with ج is the one on signs and in schoolbooks.","إِنقِليزي, ингилизи: саудовцы произносят ق как «г», поэтому в неформальном письме передают этой буквой и «г» в иностранных словах. Литературное написание с ج — на вывесках и в учебниках.","W:إِنقِليزي W:إِنجليزيّ"],
+ ["o01","parallel","Trousers are named after Pantalone, an old man in long trousers from Venetian comic theatre: Italian pantaloni, French pantalon, Spanish pantalón, Russian панталоны, Arabic بِنطال, and Saudi بَنطَلون.","Брюки названы в честь Панталоне, старика в длинных штанах из венецианской комедии: итальянское pantaloni, французское pantalon, испанское pantalón, русское «панталоны», арабское بِنطال и саудовское بَنطَلون.","W:بِنطال"],
+ ["o01","parallel","قَميص, shirt, matches Spanish camisa, Italian camicia and French chemise: one old Mediterranean word that travelled between Latin and Arabic.","قَميص, рубашка, совпадает с испанским camisa, итальянским camicia и французским chemise: одно старое средиземноморское слово, путешествовавшее между латынью и арабским.","W:قَميص"],
+ ["o01","structure","مِعطَف, coat, is the tool shape مِفعَل of ع ط ف, to bend, to wrap: the thing you wrap yourself in. عَطف, bending towards someone, is kindness.","مِعطَف, пальто, — шаблон инструмента مِفعَل от ع ط ف «сгибать, обёртывать»: то, во что заворачиваются. عَطف, склониться к кому-то, — сочувствие.","W:مِعطَف Pt:tl"],
+ ["o03","history","Casablanca is a translation: its Arabic name is الدّار البَيضاء, “the white house”, a she-colour with ال.","Касабланка — это перевод: по-арабски она الدّار البَيضاء, «белый дом», женская форма цвета с ال.","W:أَبيَض G:colours"],
+ ["o03","parallel","Spanish azul, English azure and Russian лазурь all come through Arabic لازَوَرد, lapis lazuli, from Persian lājward. The everyday Arabic blue, أَزرَق, is a different word.","Испанское azul, английское azure и русское «лазурь» пришли через арабское لازَوَرد, лазурит, из персидского lājward. Обычное арабское «синий», أَزرَق, — другое слово.","W:أَزرَق"],
+ ["o03","saudi","The Najdi “how are you?”, وِش لونَك؟, is literally “what's your colour?”: لَون also means a kind, a state.","Неджийское «как дела?», وِش لونَك؟, буквально «какого ты цвета?»: لَون значит ещё и «вид, состояние».","W:لَون P:وِش_لونَك؟"],
+ ["o03","structure","بَيض, eggs, shares ب ي ض with أَبيَض, white: eggs are “the white things”. And خُضار, vegetables, is from أَخضَر, green.","بَيض, яйца, — один корень ب ي ض с أَبيَض «белый»: яйца — «белые штуки». А خُضار, овощи, — от أَخضَر «зелёный».","W:بَيض W:أَبيَض W:خُضار"],
+ ["o03","structure","بُنّيّ, brown, is “coffee-bean-ish”, from بُنّ; رَماديّ, grey, is “ash-like”, from رَماد. The ending ـيّ makes an adjective from a thing, as in عَرَبيّ and سُعوديّ, and in وَرديّ, pink, from وَرد, roses.","بُنّيّ, коричневый, — «кофейно-зёрный», от بُنّ; رَماديّ, серый, — «пепельный», от رَماد. Окончание ـيّ делает прилагательное от предмета, как в عَرَبيّ и سُعوديّ, и в وَرديّ «розовый» от وَرد «розы».","W:بُنّيّ W:رَماديّ G:colours"],
+ ["d11","structure","عِقال, the cord that holds the headscarf, shares ع ق ل with عَقل, the mind. The root means to tie, to hobble a camel: the mind is what holds you back.","عِقال, шнур, держащий платок, — один корень ع ق ل с عَقل «разум». Корень значит «связывать, стреножить верблюда»: разум — то, что вас удерживает.","W:عِقال"],
+ ["d11","culture","The thobe is white in the summer heat; in winter many men switch to darker, heavier thobes and the warmer red shmagh.","В летнюю жару тоб белый; зимой многие мужчины переходят на тёмные плотные тобы и более тёплый красный шмаг.","W:ثوب W:شْماغ"],
+ ["d11","saudi","Saudi speech drops the final hamza of the she-colours: حَمرا, بَيضا, سَودا, خَضرا. Written Standard keeps it: حَمراء.","В саудовской речи у женских цветов пропадает конечная хамза: حَمرا, بَيضا, سَودا, خَضرا. В литературном письме она остаётся: حَمراء.","P:عَبايَتي_سَودا G:colours"],
+ ["n01","structure","Sun letters and moon letters are named after these two words: in الشَّمس the l of الـ disappears, in القَمَر it stays.","Солнечные и лунные буквы названы по этим двум словам: в الشَّمس «л» артикля пропадает, в القَمَر остаётся.","W:قَمَر W:شَمس G:al"],
+ ["n01","faith","The Islamic calendar follows القَمَر: each month begins with the new crescent, هِلال. Its year is about 11 days shorter, so Ramadan comes earlier every year.","Исламский календарь идёт по луне, القَمَر: каждый месяц начинается с новорождённого месяца, هِلال. Его год примерно на 11 дней короче, поэтому Рамадан каждый год наступает раньше.","W:قَمَر"],
+ ["n01","history","Many star names are Arabic: Aldebaran is الدَّبَران, “the follower”; Altair is الطّائِر, “the flyer”; Betelgeuse comes from يَد الجَوزاء, “the hand of al-Jawza”. Russian uses the same names: Альдебаран, Альтаир.","Многие названия звёзд арабские: Альдебаран — الدَّبَران, «следующий»; Альтаир — الطّائِر, «летящий»; Бетельгейзе — от يَد الجَوزاء, «рука аль-Джаузы». Русский пользуется теми же именами.","W:نَجمة"],
+ ["n01","structure","ثَلج, snow, also gives ثَلّاجة, the fridge: the فَعّالة machine shape, “the snow-maker”.","ثَلج, снег, даёт и ثَلّاجة, холодильник: шаблон машины فَعّالة, «снегоделка».","W:ثَلج W:ثَلّاجة Pt:pr"],
+ ["n02","parallel","The Sahara is simply صَحراء, “desert”, so the Sahara Desert is the Desert Desert. صَحراء is the she-form of أَصحَر, sand-coloured: the shape of حَمراء.","Сахара — это просто صَحراء, «пустыня», так что «пустыня Сахара» — «пустыня Пустыня». صَحراء — женская форма от أَصحَر «песочного цвета», шаблон حَمراء.","W:صَحراء G:colours"],
+ ["n02","parallel","Spanish azahar, orange blossom, is الزَّهر, the flowers. And julep came through Arabic جُلّاب from Persian gulāb, rose water.","Испанское azahar, цвет апельсина, — это الزَّهر, «цветы». А «джулеп» пришёл через арабское جُلّاب из персидского gulāb, «розовая вода».","W:وَرد"],
+ ["n02","history","The Mediterranean is البَحر الأَبيَض المُتَوَسِّط, “the white middle sea”: the same وَسَط, middle, that Russian Средиземное and Latin Mediterraneum have, “middle of the land”.","Средиземное море — البَحر الأَبيَض المُتَوَسِّط, «белое срединное море»: та же середина, وَسَط, что в русском «Средиземное» и латинском Mediterraneum.","W:بَحر W:وَسَط W:أَبيَض"],
+ ["n02","parallel","Bahrain is البَحرَين, “the two seas”: ـَين is the ending for two.","Бахрейн — البَحرَين, «два моря»: ـَين — окончание для двух.","W:بَحر"],
+ ["n02","culture","The date palm is on Saudi Arabia's emblem, above two crossed swords. A palm can give over 100 kg of dates a year.","Финиковая пальма — на гербе Саудовской Аравии, над двумя скрещёнными мечами. Одна пальма может дать больше 100 кг фиников в год.","W:نَخل W:تَمر"],
+ ["d12","culture","A كَشتة is the Saudi winter outing: friends or family drive out to the البَرّ, make a fire, pour tea and Arabic coffee with dates, and sometimes stay the night in a tent under the stars.","كَشتة — саудовский зимний выезд: друзья или семья едут в البَرّ, разводят костёр, наливают чай и арабский кофе с финиками, а иногда ночуют в палатке под звёздами.","W:كَشتة W:بَرّ"],
+ ["d12","saudi","الدِّنيا تِمطِر, “the world is raining”: Gulf Arabic makes the whole world the subject of the weather. Standard Arabic says the sky rains, السَّماءُ تُمطِرُ.","الدِّنيا تِمطِر, «мир дождит»: в заливных диалектах погода — это то, что делает весь мир. В литературном дождит небо: السَّماءُ تُمطِرُ.","P:الدِّنيا_تِمطِر W:سَماء"],
+ ["d12","structure","بَرّ is the land as against the sea, بَحر: بَرّاً وَبَحراً is “by land and sea”. From the same root, بَرّيّ is wild, of the open land.","بَرّ — суша в противоположность морю, بَحر: بَرّاً وَبَحراً — «по суше и по морю». От того же корня بَرّيّ — дикий, полевой.","W:بَرّ W:بَحر"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -1796,7 +1960,9 @@ grammar: [
  ["plurals","Plurals that change inside","Множественное число изнутри","s03 s18","Many plurals change the inside of the word instead of adding an ending, like English man → men, but far more often: كِتاب → كُتُب, طِفل → أَطفال. Grammarians call them broken plurals. Learn each one with its singular.","Многие формы множественного числа меняют слово изнутри, а не добавляют окончание, как английское man → men, только гораздо чаще: كِتاب → كُتُب, طِفل → أَطفال. Грамматисты называют их «ломаным» множественным. Учите каждое вместе с единственным числом.","كُتُب|أَطفال","","G:roots Pt:fu Pt:afl"],
  ["verbforms","Verb forms","Формы глагола","f01 f02","One root can make up to ten verbs, each a shape with its own shade of meaning. Doubling the middle letter (form II) is making someone do it; تَـ in front of that (form V) turns it back on yourself, like Russian -ся; اِستَـ (form X) is seeking or using.","Один корень может дать до десяти глаголов — каждая форма со своим оттенком. Удвоение средней буквы (II форма) — заставить кого-то делать; تَـ перед ней (V форма) возвращает действие на себя, как русское -ся; اِستَـ (X форма) — искать или использовать.","عَلَّمَ|تَعَلَّمَ|اِستَعمَلَ|تَكاتَبَ","","Pt:f2 Pt:f5 Pt:f10 G:present"],
  ["saudi","Saudi and Standard Arabic","Саудовский и литературный арабский","d01 d02 d03 d04","Standard Arabic (الفُصحى) is shared by every Arab country in books, news and signs. At home and in the street people speak their dialect. Saudi speech says ق as g, uses أَبغى for “I want” and وين for “where”, and drops the case endings.","Литературный арабский (الفُصحى) общий для всех арабских стран — в книгах, новостях и вывесках. Дома и на улице говорят на диалекте. В саудовской речи ق звучит как г, «я хочу» — أَبغى, «где» — وين, а падежные окончания отпадают.","أَبغى|وين|زين|الحين","","G:present L:ق"],
- ["numbers","Numbers","Числа","s24","The digits Europe uses came from India through Arabic; in the Gulf they're written ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, left to right even inside right-to-left text. From 3 to 10 a number takes the opposite gender of what it counts: ثَلاثة كُتُب, three books.","Цифры, которыми пользуется Европа, пришли из Индии через арабский; в Заливе их пишут ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, слева направо даже внутри текста справа налево. От 3 до 10 число берёт род, противоположный тому, что считают: ثَلاثة كُتُب — три книги.","واحِد|اِثنان|ثَلاثة|عَشَرة","","G:gender"]
+ ["numbers","Numbers","Числа","s24","The digits Europe uses came from India through Arabic; in the Gulf they're written ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, left to right even inside right-to-left text. From 3 to 10 a number takes the opposite gender of what it counts: ثَلاثة كُتُب, three books.","Цифры, которыми пользуется Европа, пришли из Индии через арабский; в Заливе их пишут ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, слева направо даже внутри текста справа налево. От 3 до 10 число берёт род, противоположный тому, что считают: ثَلاثة كُتُب — три книги.","واحِد|اِثنان|ثَلاثة|عَشَرة","","G:gender"],
+ ["colours","Colours: أَحمَر, حَمراء","Цвета: أَحمَر, حَمراء","o03","The six basic colours share one shape, أَفعَل: أَحمَر red, أَبيَض white, أَسوَد black, أَخضَر green, أَزرَق blue, أَصفَر yellow. With a she-word they don't take ة: they change shape to فَعلاء. قَميص أَحمَر, a red shirt, but سَيّارة حَمراء, a red car; قَهوة سَوداء, black coffee. Other colours are made from a thing with ـيّ, the ending of عَرَبيّ: بُنّيّ brown (بُنّ, coffee beans), رَماديّ grey (رَماد, ash). These behave like other adjectives and take ة: سَيّارة بُنّيّة. Saudi speech drops the last hamza: حَمرا, بَيضا, سَودا. An أَفعَل colour can't take “more”: redder is أَكثَرُ حُمرةً, “more in redness”.","Шесть основных цветов — один шаблон, أَفعَل: أَحمَر красный, أَبيَض белый, أَسوَد чёрный, أَخضَر зелёный, أَزرَق синий, أَصفَر жёлтый. При слове женского рода они не берут ة, а меняют форму на فَعلاء. قَميص أَحمَر — красная рубашка, но سَيّارة حَمراء — красная машина; قَهوة سَوداء — чёрный кофе. Другие цвета делаются от предмета с ـيّ, окончанием عَرَبيّ: بُنّيّ коричневый (بُنّ — кофейные зёрна), رَماديّ серый (رَماد — пепел). Они ведут себя как обычные прилагательные и берут ة: سَيّارة بُنّيّة. В саудовской речи конечная хамза пропадает: حَمرا, بَيضا, سَودا. Цвет на أَفعَل не принимает «более»: «краснее» — أَكثَرُ حُمرةً, «больше по красноте».","أَحمَر|أَسوَد|بُنّيّ|سَيّارة حَمراء|قَهوة سَوداء|قَميص أَبيَض","#col","G:gender Pt:cl G:roots","build"],
+ ["coll","One and many: تَمر, تَمرة","Одно и много: تَمر, تَمرة","k02 n02","Some nouns name a whole kind: تَمر dates, تُفّاح apples, مَوز bananas, بَيض eggs, and later شَجَر trees and وَرد roses. Add ة and you get one of them: تَمرة a date, تُفّاحة an apple, بَيضة an egg, شَجَرة a tree. Russian does the same with виноград → виноградина, горох → горошина, and English almost does with fish. The kind is masculine and the one is feminine, like any word with ة: هٰذا تَمر, these are dates, but هٰذِهِ تَمرة, this is a date. Food, plants and animals in groups work this way: dates, eggs, palms, clouds, bees.","Некоторые существительные называют весь вид сразу: تَمر финики, تُفّاح яблоки, مَوز бананы, بَيض яйца, а позже شَجَر деревья и وَرد розы. Добавьте ة — и получится одно: تَمرة финик, تُفّاحة яблоко, بَيضة яйцо, شَجَرة дерево. Русский делает то же: виноград → виноградина, горох → горошина. Вид — мужского рода, а одна штука — женского, как всякое слово на ة: هٰذا تَمر — это финики, но هٰذِهِ تَمرة — это финик. Так устроены еда, растения и животные, которые бывают кучей: финики, яйца, пальмы, облака, пчёлы.","تَمر|تُفّاح|بَيض|شَجَر|هٰذِهِ نَخلة","","G:gender G:plurals","build"]
 ],
 /* Skill pages (wiki K:id), opened from Skills and benchmarks.
    [id, what it is EN, RU, why the line sits where it does EN, RU ("" = the usual 85% note), tip EN, RU ("" = none), related pages] */
@@ -1964,7 +2130,37 @@ texts: [
  ["أَمس ذَهَبتُ إِلى السّوق.","","Yesterday I went to the market.","Вчера я ходила на рынок."],
  ["ثُمَّ أَكَلتُ في المَطعَمِ مَعَ أُختي.","","Then I ate at the restaurant with my sister.","Потом я поела в ресторане с сестрой."],
  ["بَعدَ الغَداءِ ذَهَبنا إِلى الحَديقة.","","After lunch we went to the park.","После обеда мы пошли в парк."],
- ["وَأَنتَ؟ أَينَ ذَهَبتَ أَمس؟","","And you? Where did you go yesterday?","А ты? Куда ты ходил вчера?"]]}
+ ["وَأَنتَ؟ أَينَ ذَهَبتَ أَمس؟","","And you? Where did you go yesterday?","А ты? Куда ты ходил вчера?"]]},
+{ id:"t27", after:"o03", topic:"clothes", t:["Getting dressed","Одеваемся"],
+  guess:["لابِسة","لبس","dr","wearing (a woman)","одетая в (о женщине)"], lines:[
+ ["صَباحاً أَلبَسُ مَلابِسي.","","In the morning I get dressed.","Утром я одеваюсь."],
+ ["أَلبَسُ قَميصاً أَبيَضَ وَبِنطالاً أَزرَقَ.","","I put on a white shirt and blue trousers.","Я надеваю белую рубашку и синие брюки."],
+ ["أَينَ حِذائي الأَسوَد؟","","Where are my black shoes?","Где мои чёрные туфли?"],
+ ["حِذاؤُكَ تَحتَ السَّرير!","","Your shoes are under the bed!","Твои туфли под кроватью!"],
+ ["أُختي لابِسة فُستاناً أَحمَرَ.","","My sister is wearing a red dress.","Сестра в красном платье."],
+ ["الفُستانُ جَميل جِدّاً.","","The dress is very beautiful.","Платье очень красивое."]]},
+{ id:"t30", after:"m01", topic:"clothes", t:["At the clothes shop","В магазине одежды"],
+  guess:["مَخزَن","خزن","pl","storeroom (the place where things are stored)","склад (место, где хранят вещи)"], lines:[
+ ["أَنا في المَحَلِّ مَعَ أُختي.","","I'm at the shop with my sister.","Я в магазине с сестрой."],
+ ["هٰذا الفُستانُ الأَزرَقُ جَميل! بِكَم هٰذا؟","","This blue dress is beautiful! How much is it?","Это синее платье красивое! Сколько стоит?"],
+ ["مِئة رِيال. غالي قَليلاً.","","A hundred riyals. A bit expensive.","Сто риялов. Дороговато."],
+ ["وَهٰذا القَميصُ الأَبيَض؟ رَخيص!","","And this white shirt? It's cheap!","А эта белая рубашка? Дёшево!"],
+ ["المَلابِسُ الجَديدة في المَخزَن.","","The new clothes are in the storeroom.","Новая одежда на складе."],
+ ["أُريدُ القَميصَ الأَبيَض.","","I want the white shirt.","Я хочу белую рубашку."]]},
+{ id:"t28", after:"n02", topic:"nature", t:["A day by the sea","День у моря"],
+  guess:["مَركَباً","ركب","pl","a boat (a thing to ride on the water)","лодка (то, на чём плывут)"], lines:[
+ ["اليَومَ الجَوُّ جَميل.","","The weather is nice today.","Сегодня хорошая погода."],
+ ["السَّماءُ زَرقاء، وَالشَّمسُ حارّة.","","The sky is blue and the sun is hot.","Небо голубое, солнце жаркое."],
+ ["نَذهَبُ إِلى البَحرِ مَعَ العائِلة.","","We go to the sea with the family.","Мы едем на море всей семьёй."],
+ ["نَجلِسُ تَحتَ نَخلة.","","We sit under a palm tree.","Мы сидим под пальмой."],
+ ["ثُمَّ نَركَبُ مَركَباً صَغيراً.","","Then we take a small boat.","Потом катаемся на маленькой лодке."],
+ ["مَساءً القَمَرُ فَوقَ البَحر.","","In the evening the moon is above the sea.","Вечером над морем луна."]]},
+{ id:"t29", after:"d12", topic:"nature", spoken:1, t:["Saudi: a desert trip","Саудовский: поездка на природу"], lines:[
+ ["نِطلَع البَرّ بُكرة؟","","Shall we go out to the desert tomorrow?","Поедем завтра на природу?"],
+ ["إيه، الجَوّ حِلو.","","Yes, the weather's nice.","Да, погода хорошая."],
+ ["بَس بُكرة غُبار.","","But tomorrow it'll be dusty.","Но завтра будет пыльно."],
+ ["طَيِّب، يَومَ الجُمُعة؟","","OK, on Friday then?","Ладно, тогда в пятницу?"],
+ ["تَمام! كَشتة، وَالشّاي عَلَيّ.","","Great! A desert outing, and the tea's on me.","Отлично! Пикник, а чай с меня."]]}
 ],
 /* Nouns for the wiki word pages (3.14.0): gender, everyday plural, and the my / your / his… table.
    "word": [gender m | f | mf, plural (Arabic, "" if none in everyday use), plural EN, plural RU, optional extra]
@@ -2031,13 +2227,23 @@ nouns: {
  "سِنّ":["f","أَسنان","teeth","зубы"], "ظَهر":["m","ظُهور","backs","спины"], "طَبيب":["m","أَطِبّاء","doctors","врачи"], "دَواء":["m","أَدوِية","medicines","лекарства"],
  "عُطلة":["f","عُطَل","holidays, days off","выходные, отпуска"], "اِمرَأة":["f","نِساء","women","женщины"], "شَخص":["m","أَشخاص","persons","лица, люди"],
  "عَصير":["m","عَصائِر","juices","соки"], "شوربة":["f","","",""], "رِيال":["m","رِيالات","riyals","риялы"], "جَوّال":["m","جَوّالات","mobile phones","мобильные"],
- "مُستَوصَف":["m","مُستَوصَفات","clinics","поликлиники"], "حَبّة":["f","حُبوب","pills","таблетки"]
+ "مُستَوصَف":["m","مُستَوصَفات","clinics","поликлиники"], "حَبّة":["f","حُبوب","pills","таблетки"],
+ "قَميص":["m","قُمصان","shirts","рубашки"], "بِنطال":["m","بَناطيل","pairs of trousers","брюки (несколько)"], "فُستان":["m","فَساتين","dresses","платья"],
+ "حِذاء":["m","أَحذِية","pairs of shoes","пары обуви"], "مِعطَف":["m","مَعاطِف","coats","пальто (мн.)"], "حَقيبة":["f","حَقائِب","bags","сумки"],
+ "نَظّارة":["f","نَظّارات","pairs of glasses","очки (несколько)"], "لَون":["m","أَلوان","colours","цвета"],
+ "ثوب":["m","ثِياب","clothes, robes","одежды"], "غُترة":["f","غُتَر","ghutras","гутры"], "عَباية":["f","عَبايات","abayas","абаи"],
+ "سَماء":["f","سَماوات","skies, heavens","небеса"], "قَمَر":["m","أَقمار","moons","луны"], "نَجمة":["f","نُجوم","stars","звёзды"],
+ "مَطَر":["m","أَمطار","rains","дожди"], "رِيح":["f","رِياح","winds","ветры"], "غَيم":["m","غُيوم","clouds","облака"], "ثَلج":["m","ثُلوج","snows","снега"],
+ "أَرض":["f","أَراضٍ","lands","земли"], "بَحر":["m","بِحار","seas","моря"], "نَهر":["m","أَنهار","rivers","реки"], "جَبَل":["m","جِبال","mountains","горы"],
+ "صَحراء":["f","صَحارى","deserts","пустыни"], "شَجَر":["m","أَشجار","trees (counted)","деревья (по счёту)"], "وَرد":["m","وُرود","roses","розы"], "نَخل":["m","نَخيل","palm groves","пальмы, пальмовые рощи"],
+ "بَرّ":["m","","",""], "كَشتة":["f","كَشتات","desert outings","выезды на природу"], "غُبار":["m","","",""], "خَيمة":["f","خِيام","tents","палатки, шатры"]
 },
 /* collective nouns: the plain word is the whole kind (apples, eggs, dates); ـة makes one of them. [one of them, EN, RU] */
 coll: {
  "تُفّاح":["تُفّاحة","one apple","одно яблоко"], "بَيض":["بَيضة","one egg","одно яйцо"], "تَمر":["تَمرة","one date","один финик"],
  "مَوز":["مَوزة","one banana","один банан"], "بُرتُقال":["بُرتُقالة","one orange","один апельсин"], "بَصَل":["بَصَلة","one onion","одна луковица"],
- "عِنَب":["عِنَبة","one grape","одна виноградина"], "دَجاج":["دَجاجة","one chicken, a hen","одна курица"], "سَمَك":["سَمَكة","one fish","одна рыба"]
+ "عِنَب":["عِنَبة","one grape","одна виноградина"], "دَجاج":["دَجاجة","one chicken, a hen","одна курица"], "سَمَك":["سَمَكة","one fish","одна рыба"],
+ "شَجَر":["شَجَرة","one tree","одно дерево"], "وَرد":["وَردة","one rose, a flower","одна роза, цветок"], "نَخل":["نَخلة","one palm tree","одна пальма"], "غَيم":["غَيمة","one cloud","одно облако"]
 },
 /* person forms for present verbs the sentence builder doesn't use, so a tapped form (تَروح, تَشوفين) opens a full verb page.
    Same shape as combo verbs: [it, I-you-he-we forms, EN, EN for he, RU forms]. Wiki only. */
@@ -2114,7 +2320,10 @@ diaThemes: [
  ["table","At the table","За столом"],
  ["city","In town and in a taxi","В городе и в такси"],
  ["do","I do: verbs","Я делаю: глаголы"],
- ["small","Little words","Маленькие слова"]
+ ["small","Little words","Маленькие слова"],
+ ["talk","Talking and understanding","Говорить и понимать"],
+ ["wear","Clothes and colours","Одежда и цвета"],
+ ["nature","Weather and the outdoors","Погода и природа"]
 ],
 dia: [
  ["هَلا","مَرحَباً","hi","привет","","","greet"],
@@ -2177,7 +2386,17 @@ dia: [
  ["يِعَوِّرني","يُؤلِمُني","it hurts me","у меня болит","","","do"],
  ["دَكتور","طَبيب","doctor","врач","","","city"],
  ["مُستَوصَف","عِيادة","clinic","поликлиника","","","city"],
- ["حَبّة","قُرص","pill","таблетка","","","city"]
+ ["حَبّة","قُرص","pill","таблетка","","","city"],
+ ["إِنقِليزي","إِنجليزيّ","English","английский","Saudis say ق as g: ingilīzi.","Саудовцы произносят ق как «г»: ингилизи.","talk"],
+ ["تِتكَلَّم إِنقِليزي؟","هَل تَتَكَلَّمُ الإِنجليزيّة؟","Do you speak English? (to a man)","Ты говоришь по-английски? (мужчине)","No هَل: the voice makes it a question.","Без هَل: вопрос делает интонация.","talk"],
+ ["ما فِهِمت","لَم أَفهَم","I didn't get it","Я не поняла","Saudi ما + past; Standard لَم + present.","По-саудовски ما + прошедшее; литературно لَم + настоящее.","talk"],
+ ["شْوَيّ شْوَيّ","بِبُطء","slowly","медленно","","","talk"],
+ ["وِش يَعني؟","ما مَعنى هٰذا؟","What does it mean?","Что это значит?","","","talk"],
+ ["عَباية","عَباءة","abaya","абая","","","wear"],
+ ["عَبايَتي سَودا","عَباءَتي سَوداء","My abaya is black","Моя абая чёрная","Saudi drops the last hamza: سَودا for سَوداء.","В саудовском конечная хамза пропадает: سَودا вместо سَوداء.","wear"],
+ ["الدِّنيا تِمطِر","السَّماءُ تُمطِرُ","It's raining","Идёт дождь","Saudis make the whole world rain: الدِّنيا is “the world”.","У саудовцев дождит весь мир: الدِّنيا — «мир».","nature"],
+ ["الجَوّ حِلو اليوم","الجَوُّ جَميلٌ اليَومَ","The weather's nice today","Сегодня хорошая погода","حِلو is “sweet”: Saudi weather can be sweet.","حِلو — «сладкий»: у саудовцев и погода бывает сладкой.","nature"],
+ ["نِطلَع البَرّ؟","هَل نَخرُجُ إِلى البَرّ؟","Shall we go out to the desert?","Поедем на природу?","طَلَعَ is to go up, to go out.","طَلَعَ — подниматься, выходить.","nature"]
 ],
 
 /* Root × pattern tables (wiki only: never drilled, never counted). Per root:
@@ -2239,6 +2458,8 @@ forms: {
  "شوف":{w:[["v","شافَ","see","видеть"]],
    cj:{v:[["|شُف|تُ","|شُف|تَ","|شُف|تِ","|شافَ|","|شافَ|ت","|شُف|نا","|شُف|تُم","|شاف|وا"],["أَ|شوفُ|","تَ|شوفُ|","تَ|شوف|ينَ","يَ|شوفُ|","تَ|شوفُ|","نَ|شوفُ|","تَ|شوف|ونَ","يَ|شوف|ونَ"]]},
    n:["The everyday Saudi “see” (Standard Arabic says رَأى). Same hollow shape as راحَ: شافَ, شُفتُ.","Саудовское «видеть» на каждый день (в литературном — رَأى). Та же полая модель, что у راحَ: شافَ, شُفتُ."]},
+ "لبس":{v:"ia", w:[["v","لَبِسَ","wear, put on","надевать, носить"],["dr","لابِس","wearing, dressed in","одетый (во что-то)"],["fi","لِباس","clothing, dress","одежда, наряд"]],
+   n:["The vowels differ from كَتَبَ: لَبِسَ in the past, يَلبَسُ in the present. The thing you wear follows without a preposition: أَلبَسُ المِعطَف.","Гласные не как у كَتَبَ: لَبِسَ в прошедшем, يَلبَسُ в настоящем. То, что надевают, идёт без предлога: أَلبَسُ المِعطَف."]},
  "بيع":{w:[["v","باعَ","sell","продавать"],["dr","بائِع","seller","продавец"],["dn","مَبيع","sold","проданный"]],
    cj:{v:[["|بِع|تُ","|بِع|تَ","|بِع|تِ","|باعَ|","|باعَ|ت","|بِع|نا","|بِع|تُم","|باع|وا"],["أَ|بيعُ|","تَ|بيعُ|","تَ|بيع|ينَ","يَ|بيعُ|","تَ|بيعُ|","نَ|بيعُ|","تَ|بيع|ونَ","يَ|بيع|ونَ"]]},
    n:["Hollow with ي in the middle: باعَ, but بِعتُ with a short i; in the present the ي stays long: أَبيعُ.","Полый корень с ي в середине: باعَ, но بِعتُ с коротким и; в настоящем ي остаётся долгим: أَبيعُ."]}
@@ -2277,7 +2498,11 @@ topics: [
  ["food","vocab","Food and drink","Еда и напитки","s06 k01 k02 k03 d03 d06 r03",""],
  ["home","vocab","Home","Дом","r01 t-home h01 h03 h06 d05 r04",""],
  ["verbs","vocab","My day: verbs","Мой день: глаголы","v02 v03 v04",""],
- ["talk","vocab","Talking and understanding","Говорить и понимать","w01",""],
+ ["talk","vocab","Talking and understanding","Говорить и понимать","w01 d10",""],
+ ["clothes","vocab","Clothes","Одежда","o01 d11",""],
+ ["colours","rule","Colours","Цвета","g-colours o03","colours"],
+ ["nature","vocab","Nature","Природа","n01 n02 d12",""],
+ ["coll","rule","One and many: تَمر, تَمرة","Одно и много: تَمر, تَمرة","g-coll","coll"],
  ["body","vocab","The body and health","Тело и здоровье","b01 d09",""],
  ["family","vocab","Family and people","Семья и люди","s18",""],
  ["time","vocab","Time","Время","s15 r02 j01 j05",""],
@@ -2308,7 +2533,9 @@ can: {
  past:["Say what you, she and we did","Говорить, что вы, она и мы сделали"],
  patterns:["Guess a new word's meaning from its root and pattern","Угадывать значение нового слова по корню и шаблону"],
  verbforms:["See how one root makes related verbs: do it, make someone do it, do it to yourself","Видеть, как один корень даёт родственные глаголы: делать, заставлять делать, делать себе"],
- saudi:["Understand what Saudis say, beside what is written","Понимать, как говорят саудовцы, рядом с тем, как пишут"]
+ saudi:["Understand what Saudis say, beside what is written","Понимать, как говорят саудовцы, рядом с тем, как пишут"],
+ colours:["Say what colour something is, for he-words and she-words","Называть цвет предмета — для слов мужского и женского рода"],
+ coll:["Tell “dates, trees” from “one date, a tree”","Различать «финики, деревья» и «один финик, одно дерево»"]
 },
 /* a word or phrase first read in a letter lesson counts toward the topic it is about (its home), not toward Letters.
    Words a topic's table gathers (recap) are home there already; these are the rest. */
@@ -2321,7 +2548,7 @@ home: {
  "قَهوة":"food","حَليب":"food","لَحم":"food","خُبز":"food","رُزّ":"food","شاي":"food","بَيض":"food","طَعام":"food","مَطعَم":"food",
  "يَوم":"time","اليَوم":"time","وَقت":"time","صَباح":"time","مَساء":"time","ساعة":"time","غَداً":"time","ظُهر":"time",
  "أَهلاً":"greet","شُكراً":"greet","اِسم":"greet","عَرَبيّ":"greet",
- "قَلب":"feel","فَم":"feel","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
+ "مَلابِس":"clothes", "قَلب":"feel","فَم":"feel","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
  "أُمّي وَأَبي":"family","أُحِبُّ القَهوة":"r-hbb","اِسمي ناتاليا":"greet","السَّلامُ عَلَيكُم":"greet","وَعَلَيكُمُ السَّلام":"greet","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"greet"
 },
 
@@ -2408,7 +2635,7 @@ people: [
  ["جاري","جار","My neighbour","Мой сосед","m"],
  ["الطَّبّاخُ","طَبّاخ","The cook","Повар","m"]
 ],
-/* adjectives: [course word (masculine), EN, RU m, RU f, RU n, what it describes: b = buildings and places, t = things, d = drinks, h = people, opposite] */
+/* adjectives: [course word (masculine), EN, RU m, RU f, RU n, what it describes: b = buildings and places, t = things, d = drinks, h = people, opposite, the she-form when it isn't the word + ة (colours: أَحمَر → حَمراء)] */
 adjs: [
  ["كَبير","big","большой","большая","большое","bt","صَغير"],
  ["صَغير","small","маленький","маленькая","маленькое","bt","كَبير"],
@@ -2429,9 +2656,17 @@ adjs: [
  ["لَذيذ","delicious","вкусный","вкусная","вкусное","d",""],
  ["حُلو","sweet","сладкий","сладкая","сладкое","d",""],
  ["جاهِز","ready","готов","готова","готово","d",""],
- ["قَديم","old","старый","старая","старое","bt","جَديد"]
+ ["قَديم","old","старый","старая","старое","bt","جَديد"],
+ ["أَحمَر","red","красный","красная","красное","t","","حَمراء"],
+ ["أَبيَض","white","белый","белая","белое","t","أَسوَد","بَيضاء"],
+ ["أَسوَد","black","чёрный","чёрная","чёрное","t","أَبيَض","سَوداء"],
+ ["أَخضَر","green","зелёный","зелёная","зелёное","t","","خَضراء"],
+ ["أَزرَق","blue","синий","синяя","синее","t","","زَرقاء"],
+ ["أَصفَر","yellow","жёлтый","жёлтая","жёлтое","t","","صَفراء"],
+ ["بُنّيّ","brown","коричневый","коричневая","коричневое","t",""],
+ ["رَماديّ","grey","серый","серая","серое","t",""]
 ],
-/* things that take adjectives: [course word, EN, RU, Arabic gender, RU gender] */
+/* things that take adjectives: [course word, EN, RU, Arabic gender, RU gender, RU after “I wear” (accusative), "w" if you wear it] */
 things: [
  ["كِتاب","book","книга","m","f"],
  ["سَيّارة","car","машина","f","f"],
@@ -2441,11 +2676,17 @@ things: [
  ["شُبّاك","window","окно","m","n"],
  ["هاتِف","phone","телефон","m","m"],
  ["حاسوب","computer","компьютер","m","m"],
- ["صورة","picture","картинка","f","f"]
+ ["صورة","picture","картинка","f","f"],
+ ["قَميص","shirt","рубашка","m","f","рубашку","w"],
+ ["فُستان","dress","платье","m","n"],
+ ["مِعطَف","coat","пальто","m","n","пальто","w"],
+ ["حَقيبة","bag","сумка","f","f"],
+ ["كَنَبة","sofa","диван","f","m"],
+ ["باب","door","дверь","m","f"]
 ],
 /* verbs: [course word or phrase that teaches it, [I, you, he, we], EN, EN he-form, EN -ing, [RU я, ты, он, мы], what follows,
    RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу)].
-   What follows: d drinks, f food (with ال), D F the same without ال (want), in = في + place, to = إِلى + place, msg = رِسالة, lang = العَرَبيّة */
+   What follows: d drinks, f food (with ال), D F the same without ال (want), in = في + place, to = إِلى + place, msg = رِسالة, lang = العَرَبيّة, w = clothes (things marked "w") */
 verbs: [
  ["أَشرَبُ",["أَشرَبُ","تَشرَبُ","يَشرَبُ","نَشرَبُ"],"drink","drinks","drinking",["пью","пьёшь","пьёт","пьём"],"d"],
  ["آكُلُ",["آكُلُ","تَأكُلُ","يَأكُلُ","نَأكُلُ"],"eat","eats","eating",["ем","ешь","ест","едим"],"f in","","بَيت مَطعَم مَطبَخ"],
@@ -2458,6 +2699,7 @@ verbs: [
  ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً",["أَتَكَلَّمُ","تَتَكَلَّمُ","يَتَكَلَّمُ","نَتَكَلَّمُ"],"speak","speaks","speaking",["говорю","говоришь","говорит","говорим"],"lang"],
  ["أَسكُنُ",["أَسكُنُ","تَسكُنُ","يَسكُنُ","نَسكُنُ"],"live","lives","living",["живу","живёшь","живёт","живём"],"in","","بَيت شَقّة مَدينة فُندُق"],
  ["أَنامُ",["أَنامُ","تَنامُ","يَنامُ","نَنامُ"],"sleep","sleeps","sleeping",["сплю","спишь","спит","спим"],"in","","بَيت شَقّة غُرفة صالة فُندُق"],
+ ["أَلبَسُ",["أَلبَسُ","تَلبَسُ","يَلبَسُ","نَلبَسُ"],"wear","wears","wearing",["ношу","носишь","носит","носим"],"w"],
  ["أَجلِسُ",["أَجلِسُ","تَجلِسُ","يَجلِسُ","نَجلِسُ"],"sit","sits","sitting",["сижу","сидишь","сидит","сидим"],"in","","مَطبَخ صالة غُرفة حَديقة مَقهى مَطعَم مَكتَبة"],
  ["أَرجِعُ",["أَرجِعُ","تَرجِعُ","يَرجِعُ","نَرجِعُ"],"come back","comes back","coming back",["возвращаюсь","возвращаешься","возвращается","возвращаемся"],"to","","بَيت شَقّة مَكتَب مَدرَسة جامِعة مَدينة فُندُق"],
  ["أَمشي",["أَمشي","تَمشي","يَمشي","نَمشي"],"walk","walks","walking",["хожу пешком","ходишь пешком","ходит пешком","ходим пешком"],"to","","مَكتَب مَدرَسة جامِعة سوق مَسجِد مَحَطّة مَخبَز حَديقة مَقهى مَحَلّ بَقّالة صَيدَلية",["иду пешком","идёшь пешком","идёт пешком","идём пешком"]],
@@ -2566,7 +2808,11 @@ situ: [
  ["رَأسي يُؤلِمُني","At the pharmacy, the pharmacist asks what's wrong","В аптеке фармацевт спрашивает, что случилось",""],
  ["سَلامتَك!","A colleague tells you he's been ill all week","Коллега говорит, что болел всю неделю",""],
  ["كيس، مِن فَضلِكَ","At the till you have too much to carry","На кассе у вас слишком много покупок в руках",""],
- ["أَينَ مَفاتيحي؟","You're about to leave home and your keys aren't on the hook","Вы уходите из дома, а ключей нет на месте",""]
+ ["أَينَ مَفاتيحي؟","You're about to leave home and your keys aren't on the hook","Вы уходите из дома, а ключей нет на месте",""],
+ ["أَينَ حِذائي؟","You're dressed to go out, but there are no shoes by the door","Вы оделись, а у двери нет обуви",""],
+ ["ما فِهِمت","A Saudi friend tells a joke very fast and everyone laughs but you","Подруга-саудовка быстро рассказала шутку, все смеются, кроме вас","lost"],
+ ["الدِّنيا تِمطِر","A friend in Riyadh calls and asks why you're late: it's pouring outside","Подруга в Эр-Рияде звонит и спрашивает, почему вы опаздываете: на улице льёт",""],
+ ["أُحِبُّ هٰذا الفُستان","Your friend holds up a dress in a shop and asks what you think","Подруга в магазине показывает платье и спрашивает, как вам",""]
 ]
 }
 };
