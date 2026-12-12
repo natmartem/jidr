@@ -8,6 +8,7 @@ A small installable web app for learning Arabic through roots and patterns: lett
 - **Path**: every lesson in order, in sections; no locks
 - **Wiki** (the Wiki tab, or tap any Arabic word anywhere), laid out like Корень's since 3.25: three buttons at the top jump between its parts. **Topics**, the words you need in a place, each with its level word, how many of its words you've met and ▶ to drill it, then the **Readings**, each under the topic it practises (`topic` on each text in `course.js`). **Principles**, how Arabic is built, by family (Script, Sounds, Word building, Grammar, Saudi & Standard), each with one line on what it lets you do (`can` in `course.js`), then the roots met so far in path order and Fun facts. **How it's going** at the end: what you can do (the six ways of knowing, the weakest in bold, ▶ for each) and the families, parts weakest first, in level words; the number behind each sits on the topic's own page. A topic's page has its one-pager, what holds its score back, its common mistakes and its lessons. Pages for every letter, word, phrase, root, pattern and concept, all linked. Drills by kind of question (reading, hearing, spelling, building, replying) are folded below. Reading never changes progress
 - **More**: feedback for Claude and recordings first; settings, backup, adding lessons and about are folded
+- **Look** (3.26, after Корень's «Зимний вечер»): by default Home opens on maghrib in a Saudi neighbourhood of the 80s and 90s, the time Gulf millennials call زمن الطيبين: a villa behind its wall, an apartment block over the corner baqala, window AC boxes, roof tanks and dishes, a street lamp and the minaret's green light. A home window lights up for each share of the path you finish (warm bulbs, white tube lights, the blue of a TV); string lights hang on a balcony only during Ramadan (Umm al-Qura calendar). The caption above the cards is real, fully vowelled Arabic with its English and Russian below; tapping it explains زمن الطيبين, the root ط ي ب and the word بقالة. Warm dusk colours with a little grain; Jidr's teal accent and amber roots stay. More → Settings → Look also offers Al-Balad (an evening in old Jeddah whose rawashin light up, with a note on the word rawshan) and Classic, which follows the phone's light or dark mode.
 - **Listen** (Home): hands-free with headphones, in two styles. *Easy, with English* is for half-attending: known words and phrases go Arabic → a moment to recall → English → Arabic; new ones English → Arabic → Arabic; Saudi pairs Saudi → Standard → English → Saudi; texts line by line with the English, then whole, twice. *Repeat aloud* leaves a pause after each item to say it. It keeps playing with the screen locked, and never checks you or changes progress. Arabic plays only from recordings
 - **English voice**: the English meanings are pre-made mp3s in `audio/en/` (voice: Kokoro-82M, Apache-2.0), named by a hash of the text, with `audio/en/index.json` listing them, so they play with the screen locked too. After adding or changing lessons, run `python3 tools/make-en-audio.py <model> <voices>` (setup is at the top of the script; `node tools/en-list.mjs --check` shows what is missing). A meaning without a clip uses the phone's English voice
 - `tools/check.mjs` — checks that every script parses and the course keys hold together (runs on GitHub for every push)
@@ -25,7 +26,7 @@ Different parts of this project are under different licenses:
 | Code: `index.html`, `record.html`, `sw.js`, `manifest.webmanifest` | [GNU AGPL-3.0-or-later](LICENSE) |
 | Course content: `course.js` (lesson selection, order, explanations, translations) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt) |
 | English meaning audio in `audio/en/` (made with Kokoro-82M, Apache-2.0) | [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt), like the lessons it reads |
-| Fonts in `fonts/` (Noto Naskh Arabic, Onest, Unbounded) | SIL Open Font License 1.1, see `fonts/LICENSE-*.txt` |
+| Fonts in `fonts/` (Noto Naskh Arabic, Onest, Unbounded, Amiri) | SIL Open Font License 1.1, see `fonts/LICENSE-*.txt` |
 | Audio recordings (`jidr-audio.json`, `jidr-audio-2.json`, if present) | Not licensed. All rights remain with the person who recorded them. |
 
 In short:
@@ -38,7 +39,7 @@ In short:
 What Jidr uses that others made, and the ideas it is built on.
 
 **Bundled files**
-- Fonts (SIL Open Font License 1.1, licence files in `fonts/`): Noto Naskh Arabic, © 2022 The Noto Project Authors; Onest, © 2021 The Onest Project Authors; Unbounded, © 2022 The Unbounded Project Authors.
+- Fonts (SIL Open Font License 1.1, licence files in `fonts/`): Noto Naskh Arabic, © 2022 The Noto Project Authors; Onest, © 2021 The Onest Project Authors; Unbounded, © 2022 The Unbounded Project Authors; Amiri, © 2010–2022 The Amiri Project Authors (Khaled Hosny), used for the display Arabic in the Neighbourhood and Al-Balad looks.
 - English meaning audio in `audio/en/`: generated with the Kokoro-82M text-to-speech model by hexgrad (Apache-2.0), voice af_heart.
 - The GitHub mark in the footer: from GitHub's Octicons (MIT).
 - Emoji are drawn by the phone's own emoji font; none are bundled.
@@ -52,6 +53,7 @@ What Jidr uses that others made, and the ideas it is built on.
 - The 85% practice line: R.C. Wilson, A. Shenhav, M. Straccia and J.D. Cohen (2019), "The Eighty Five Percent Rule for optimal learning", *Nature Communications*.
 - Guessing a new word from its root, pattern and context: the approach of *Al-Kitaab fii Ta'allum al-'Arabiyya* (K. Brustad, M. Al-Batal, A. Al-Tonsi).
 - Listen mode: the engine of Koren, natmartem's Russian learning app.
+- The Neighbourhood and Al-Balad looks: modelled on Koren's «Зимний вечер» look (a scene on Home whose windows light up with the path).
 
 ## How it was made
 

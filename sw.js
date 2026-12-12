@@ -5,7 +5,7 @@
    - audio/en/index.json (the list of English meaning clips): network first too.
    - everything else (icons, fonts, manifest, the English clips in audio/en/): saved on first install or first use, served from the phone.
    If you ever change an icon, a font or the manifest, bump CACHE so phones fetch the new files. */
-const CACHE = "jidr-static-v4";
+const CACHE = "jidr-static-v5";
 const ASSETS = [
   "index.html",
   "course.js",
@@ -21,7 +21,9 @@ const ASSETS = [
   "fonts/onest-latin-ext-wght-normal.woff2",
   "fonts/onest-cyrillic-wght-normal.woff2",
   "fonts/unbounded-latin-wght-normal.woff2",
-  "fonts/unbounded-cyrillic-wght-normal.woff2"
+  "fonts/unbounded-cyrillic-wght-normal.woff2",
+  "fonts/amiri-arabic-400-normal.woff2",
+  "fonts/amiri-arabic-700-normal.woff2"
 ];
 
 self.addEventListener("install", e => {
