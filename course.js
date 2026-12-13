@@ -883,6 +883,7 @@ steps: [
    ["شْماغ","shmāgh","red-checked headscarf","клетчатый платок","",""],
    ["عِقال","ʿgāl","black cord that holds the headscarf","чёрный шнур, держащий платок","عقل",""],
    ["عَباية","ʿabāya","abaya (women's black cloak)","абая (женская чёрная накидка)","",""],
+   ["بَنطَلون","banṭalōn","trousers","брюки","",""],
    ["نِعال","niʿāl","sandals","сандалии","نعل",""]],
   phrases:[
    ["ثوبي أَبيَض","thōbi abyaḍ","My thobe is white","Мой тоб белый"],
@@ -1914,7 +1915,7 @@ facts: [
  ["v04","mnemonic","أُساعِدُ (I help) shares س ع د with سَعيد, happy: helping and happiness, one root.","أُساعِدُ (помогаю) — один корень س ع د с سَعيد «счастливый»: помощь и счастье из одного корня.","W:أُساعِدُ W:سَعيد"],
  ["h01","parallel","صالة came into Arabic from Italian sala. Spanish sala, French salle and Russian зал (through German Saal) are the same old word for a hall. Arabic often hears a European s or t next to a as the heavy ص or ط: صالة, صالون, بَنطَلون, طَماطِم.","صالة пришло в арабский из итальянского sala. Испанское sala, французское salle и русское «зал» (через немецкое Saal) — то же древнее слово для зала. Европейские s и t рядом с «а» арабский часто слышит как тяжёлые ص и ط: صالة, صالون, بَنطَلون, طَماطِم.","W:صالة"],
  ["d10","saudi","إِنقِليزي, ingilīzi: Saudis say ق as g, so in casual writing they use ق for the g in foreign words too. The Standard spelling with ج is the one on signs and in schoolbooks.","إِنقِليزي, ингилизи: саудовцы произносят ق как «г», поэтому в неформальном письме передают этой буквой и «г» в иностранных словах. Литературное написание с ج — на вывесках и в учебниках.","W:إِنقِليزي W:إِنجليزيّ"],
- ["o01","parallel","Trousers are named after Pantalone, an old man in long trousers from Venetian comic theatre: Italian pantaloni, French pantalon, Spanish pantalón, Russian панталоны, Arabic بِنطال, and Saudi بَنطَلون.","Брюки названы в честь Панталоне, старика в длинных штанах из венецианской комедии: итальянское pantaloni, французское pantalon, испанское pantalón, русское «панталоны», арабское بِنطال и саудовское بَنطَلون.","W:بِنطال"],
+ ["o01","parallel","Trousers are named after Pantalone, an old man in long trousers from Venetian comic theatre: Italian pantaloni, French pantalon, Spanish pantalón, Russian панталоны, Arabic بِنطال, and Saudi بَنطَلون.","Брюки названы в честь Панталоне, старика в длинных штанах из венецианской комедии: итальянское pantaloni, французское pantalon, испанское pantalón, русское «панталоны», арабское بِنطال и саудовское بَنطَلون.","W:بِنطال W:بَنطَلون"],
  ["o01","parallel","قَميص, shirt, matches Spanish camisa, Italian camicia and French chemise: one old Mediterranean word that travelled between Latin and Arabic.","قَميص, рубашка, совпадает с испанским camisa, итальянским camicia и французским chemise: одно старое средиземноморское слово, путешествовавшее между латынью и арабским.","W:قَميص"],
  ["o01","structure","مِعطَف, coat, is the tool shape مِفعَل of ع ط ف, to bend, to wrap: the thing you wrap yourself in. عَطف, bending towards someone, is kindness.","مِعطَف, пальто, — шаблон инструмента مِفعَل от ع ط ف «сгибать, обёртывать»: то, во что заворачиваются. عَطف, склониться к кому-то, — сочувствие.","W:مِعطَف Pt:tl"],
  ["o03","history","Casablanca is a translation: its Arabic name is الدّار البَيضاء, “the white house”, a she-colour with ال.","Касабланка — это перевод: по-арабски она الدّار البَيضاء, «белый дом», женская форма цвета с ال.","W:أَبيَض G:colours"],
@@ -1936,7 +1937,8 @@ facts: [
  ["n02","culture","The date palm is on Saudi Arabia's emblem, above two crossed swords. A palm can give over 100 kg of dates a year.","Финиковая пальма — на гербе Саудовской Аравии, над двумя скрещёнными мечами. Одна пальма может дать больше 100 кг фиников в год.","W:نَخل W:تَمر"],
  ["d12","culture","A كَشتة is the Saudi winter outing: friends or family drive out to the البَرّ, make a fire, pour tea and Arabic coffee with dates, and sometimes stay the night in a tent under the stars.","كَشتة — саудовский зимний выезд: друзья или семья едут в البَرّ, разводят костёр, наливают чай и арабский кофе с финиками, а иногда ночуют в палатке под звёздами.","W:كَشتة W:بَرّ"],
  ["d12","saudi","الدِّنيا تِمطِر, “the world is raining”: Gulf Arabic makes the whole world the subject of the weather. Standard Arabic says the sky rains, السَّماءُ تُمطِرُ.","الدِّنيا تِمطِر, «мир дождит»: в заливных диалектах погода — это то, что делает весь мир. В литературном дождит небо: السَّماءُ تُمطِرُ.","P:الدِّنيا_تِمطِر W:سَماء"],
- ["d12","structure","بَرّ is the land as against the sea, بَحر: بَرّاً وَبَحراً is “by land and sea”. From the same root, بَرّيّ is wild, of the open land.","بَرّ — суша в противоположность морю, بَحر: بَرّاً وَبَحراً — «по суше и по морю». От того же корня بَرّيّ — дикий, полевой.","W:بَرّ W:بَحر"]
+ ["d12","structure","بَرّ is the land as against the sea, بَحر: بَرّاً وَبَحراً is “by land and sea”. From the same root, بَرّيّ is wild, of the open land.","بَرّ — суша в противоположность морю, بَحر: بَرّاً وَبَحراً — «по суше и по морю». От того же корня بَرّيّ — дикий, полевой.","W:بَرّ W:بَحر"],
+ ["b01","parallel","قَدَم, foot, is also the foot you measure in: a pilot gives the height as so many thousand قَدَم, feet. Football is كُرة القَدَم, “the ball of the foot”, built like English foot-ball and Russian футбол. Everyday speech, Saudi included, mostly says رِجل, leg, for the whole leg and foot.","قَدَم — ступня, а ещё фут, мера длины: пилот объявляет высоту в тысячах قَدَم, футов. Футбол — كُرة القَدَم, «мяч ноги», как английское foot-ball и русское «футбол». В разговорной речи, и в саудовской тоже, чаще говорят رِجل — нога целиком.","W:قَدَم"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -2393,6 +2395,7 @@ dia: [
  ["شْوَيّ شْوَيّ","بِبُطء","slowly","медленно","","","talk"],
  ["وِش يَعني؟","ما مَعنى هٰذا؟","What does it mean?","Что это значит?","","","talk"],
  ["عَباية","عَباءة","abaya","абая","","","wear"],
+ ["بَنطَلون","بِنطال","trousers","брюки","Saudis use the Italian-looking word: pantaloni heard with a heavy ط, as in طَماطِم.","Саудовцы говорят почти по-итальянски: pantaloni с тяжёлой ط, как в طَماطِم.","wear"],
  ["عَبايَتي سَودا","عَباءَتي سَوداء","My abaya is black","Моя абая чёрная","Saudi drops the last hamza: سَودا for سَوداء.","В саудовском конечная хамза пропадает: سَودا вместо سَوداء.","wear"],
  ["الدِّنيا تِمطِر","السَّماءُ تُمطِرُ","It's raining","Идёт дождь","Saudis make the whole world rain: الدِّنيا is “the world”.","У саудовцев дождит весь мир: الدِّنيا — «мир».","nature"],
  ["الجَوّ حِلو اليوم","الجَوُّ جَميلٌ اليَومَ","The weather's nice today","Сегодня хорошая погода","حِلو is “sweet”: Saudi weather can be sweet.","حِلو — «сладкий»: у саудовцев и погода бывает сладкой.","nature"],
@@ -2548,7 +2551,7 @@ home: {
  "قَهوة":"food","حَليب":"food","لَحم":"food","خُبز":"food","رُزّ":"food","شاي":"food","بَيض":"food","طَعام":"food","مَطعَم":"food",
  "يَوم":"time","اليَوم":"time","وَقت":"time","صَباح":"time","مَساء":"time","ساعة":"time","غَداً":"time","ظُهر":"time",
  "أَهلاً":"greet","شُكراً":"greet","اِسم":"greet","عَرَبيّ":"greet",
- "مَلابِس":"clothes", "قَلب":"feel","فَم":"feel","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
+ "مَلابِس":"clothes", "قَدَم":"body", "قَلب":"feel","فَم":"feel","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
  "أُمّي وَأَبي":"family","أُحِبُّ القَهوة":"r-hbb","اِسمي ناتاليا":"greet","السَّلامُ عَلَيكُم":"greet","وَعَلَيكُمُ السَّلام":"greet","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"greet"
 },
 
