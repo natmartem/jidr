@@ -468,6 +468,7 @@ body.focus .quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  padding:10px max(16px,calc((100vw - 760px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom,0px))}
 .qact .row{justify-content:center;flex-wrap:nowrap}.qact .row .btn{flex:1;padding-block:13px;font-size:16px}
 .qact:not(:has(> :not([hidden]))){display:none}
+.qhead .qfin{padding:6px 14px;min-height:0;font-size:14px}.qhead .qgrow{flex:1}
 .qhead .x{border:0;background:none;font-size:24px;line-height:1;color:var(--mute);padding:4px 6px}
 .qhead .bar{flex:1}
 .qlabel{font-weight:600;color:var(--mute);text-align:center}
@@ -749,7 +750,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.27.0",STATE_VER=2;
+const APP_VERSION="3.28.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1668,16 +1669,34 @@ function openHayyFact(){
 const PATHI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
 const READI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2zM12 6.5v13"/></svg>';
 const DRILLI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/><path d="M9 12.2l2 2 4-4.2"/></svg>';
+/* 3.28: is anything learnt slipping enough that Practice should lead on Home? An item is fading when a way it has been asked
+   is down under 80% recall (its memory, not a count of days). Practice leads when at least 8 items, or a tenth of all learnt, are
+   fading, or a rule with 10+ answers is under 60% right. The card names the two topics with most fading. A lesson just done is
+   new, not behind, so it never triggers this by itself. */
+function lagInfo(){
+  const all=learnedItems().filter(it=>!earOnly(it));if(!all.length)return null;
+  const fad=new Set();fxPairs(all).forEach(p=>{if(p.r!=null&&p.r<.8)fad.add(p.it)});
+  const by=new Map();fad.forEach(it=>{if(it.topic)by.set(it.topic,(by.get(it.topic)||0)+1)});
+  const rules=TOPICS.filter(T=>T.type==="rule"&&T.id!=="sounds").filter(T=>{const sc=topicScore(T);return sc&&sc.kind==="rule"&&sc.n>=10&&sc.acc<.6});
+  if(fad.size<Math.max(8,Math.round(all.length*.1))&&!rules.length)return null;
+  const names=uniq(rules.concat([...by].sort((a,b)=>b[1]-a[1]).map(x=>x[0]))).slice(0,2);
+  return {n:fad.size,names};
+}
 function renderHome(){
   const ci=curIndex(),cur=STEPS[ci],started=S.done.length>0,rok=DRILLS.review.ok(),na=audioCount(),easy=AU().style==="easy";
   const card=(cls,attrs,ic,k,title,sub,ar)=>`<button type="button" class="ha${cls}" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${ar?`<span class="ha-ar ar" lang="ar" dir="rtl">${esc(ar)}</span>`:""}${sub?`<small>${sub}</small>`:""}</span></button>`;
-  const lsnOn=AP.sess&&!AP.done,nt=nextText();
+  const lsnOn=AP.sess&&!AP.done,nt=nextText(),lag=rok?lagInfo():null;
   const nd=S.done.length;
+  /* 3.28: the order is what is most useful now. Practice comes first when what you've learnt is slipping (lagInfo);
+     a reading of the last few lessons comes before the next lesson, since it uses those words while they're fresh;
+     an older unread reading waits below the lesson. Listening is always last. */
+  const L=`${cur?card("",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
+     :card("",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}`,
+   R=`${nt?card("",`data-opentext="${nt.id}"`,READI,`${bi("Next reading","Следующее чтение")} · ${bi("after lesson","после урока")} ${nt.step.si+1}`,bi(esc(nt.t[0]),esc(nt.t[1])),nt.spoken?bi("A short Saudi dialogue, only words you know.","Короткий саудовский диалог, только знакомые слова."):bi("A short text, only words you know.","Короткий текст, только знакомые слова."),(nt.items[0]||{}).ar||""):""}`,
+   P=`${card("",rok?'data-drill="review"':"disabled",DRILLI,lag&&lag.names.length?`${bi("Slipping","Забывается")}: ${lag.names.map(T=>bi(esc(T.t[0]),esc(T.t[1]))).join(" · ")}`:"",bi("Practice drill","Тренировка"),rok?bi("As many questions as you like, stop whenever: recent lessons, what is fading and your mix-ups.","Сколько угодно вопросов, остановитесь когда захотите: недавние уроки, то, что забывается, и ваши путаницы."):bi("Opens after your first lesson.","Откроется после первого урока."),"")}`;
+  const rdFirst=nt&&(!cur||nt.step.si>=ci-3),order=(lag?["drill"]:[]).concat(rdFirst?["read","lesson"]:["lesson","read"],lag?[]:["drill"]);
   return `${look()==="balad"?balad(nd)+baladCap(nd):look()==="hayy"?hayy(nd)+hayyCap(nd):""}<section class="home">
-   ${cur?card("",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
-     :card("",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}
-   ${nt?card("",`data-opentext="${nt.id}"`,READI,`${bi("Next reading","Следующее чтение")} · ${bi("after lesson","после урока")} ${nt.step.si+1}`,bi(esc(nt.t[0]),esc(nt.t[1])),nt.spoken?bi("A short Saudi dialogue, only words you know.","Короткий саудовский диалог, только знакомые слова."):bi("A short text, only words you know.","Короткий текст, только знакомые слова."),(nt.items[0]||{}).ar||""):""}
-   ${card("",rok?'data-drill="review"':"disabled",DRILLI,"",bi("Practice drill","Тренировка"),rok?bi("A dozen or so questions from what you've learnt: recent lessons, what is fading and your mix-ups.","Около дюжины вопросов из пройденного: недавние уроки, то, что забывается, и ваши путаницы."):bi("Opens after your first lesson.","Откроется после первого урока."),"")}
+   ${order.map(k=>k==="drill"?P:k==="read"?R:L).join("")}
    ${card("",lsnOn?'data-ap="open"':'data-listen="menu"',HEADI.replace(/width="20" height="20"/,'width="26" height="26"'),"",lsnOn?bi("Listening: back to the player","Слушание: вернуться к плееру"):bi("Listen","Слушать"),
      !na?bi("Hands-free with headphones. Needs recordings first.","Без рук, в наушниках. Сначала нужны записи."):easy?bi("Hands-free: Arabic with its English, for a walk or the bus.","Без рук: арабский с английским переводом — для прогулки или автобуса."):bi("Hands-free: hear each item and say it aloud in the pause.","Без рук: слушайте и повторяйте вслух в паузе."),"")}
   </section>`;
@@ -3725,7 +3744,8 @@ function renderQuiz(){
   if(Q.i>=Q.qs.length)return renderEnd();
   const q=cur(),pct=Math.round(Q.i/Q.qs.length*100);
   if(Q.tq!==Q.i){Q.tq=Q.i;Q.t0=Date.now()} /* when this question first showed: a slow right answer counts as Hard */
-  let h=`<section class="quiz"><div class="qhead"><button type="button" class="x" data-quit aria-label="Stop">×</button><div class="bar"><i style="width:${pct}%"></i></div><small>${Q.i+1}/${Q.qs.length}</small></div>${qTitle()}
+  let h=`<section class="quiz"><div class="qhead">${Q.endless?`<button type="button" class="btn qfin" data-quit>${bi("Finish","Закончить")}</button><span class="qgrow"></span><small>${bi("Question","Вопрос")} ${Q.i+1}</small>`
+    :`<button type="button" class="x" data-quit aria-label="Stop">×</button><div class="bar"><i style="width:${pct}%"></i></div><small>${Q.i+1}/${Q.qs.length}</small>`}</div>${qTitle()}
   <p class="qlabel">${bi(q.label[0],q.label[1])}</p><div class="qbox">${q.prompt}</div>`;
   if(q.kind==="type")h+=`<div class="built ar typed" id="typed" lang="ar" dir="rtl"></div><small class="hint ar" dir="rtl">${q.hint}</small>
    <div class="kb" dir="rtl">${KB.map(r=>`<div class="kbr">${r.map(c=>`<button type="button" class="kbk" data-kb="${c}"${c==="ً"?` aria-label="tanwin -an"`:""}>${c==="ً"?"ـً":c}</button>`).join("")}</div>`).join("")}
@@ -3933,7 +3953,23 @@ function answer(ok,shownAns){
   else nx.focus({preventScroll:true});
   renderStats();
 }
-function next(){if(!Q)return;Q.i++;Q.picked=[];Q.msel=null;Q.mmiss=null;Q.mdone=0;Q.answered=false;Q.typed="";render();window.scrollTo(0,0);if(Q.i<Q.qs.length)afterQuiz()}
+/* 3.28: the Practice drill runs until you stop. Two questions before the end a new batch is built from memory as it stands
+   after your answers, so it follows you; what came up in the last dozen questions is held back, and each mix-up pair comes once.
+   Every answer is saved as it is given; Finish shows the questions answered. */
+function topUp(){
+  if(!Q||!Q.endless||Q.qs.length-Q.i>2||!DRILLS[Q.drill])return;
+  const keys=q=>(q.items||[q.item]).filter(Boolean).map(x=>x.key),near=n=>new Set(Q.qs.slice(-n).flatMap(keys));
+  const vs=new Set(Q.qs.filter(q=>q.vs).map(q=>q.item.key)),b=DRILLS[Q.drill].build().filter(q=>!(q.vs&&vs.has(q.item.key)));
+  let r=near(12),f=b.filter(q=>!keys(q).some(k=>r.has(k)));
+  if(f.length<4){r=near(4);f=b.filter(q=>!keys(q).some(k=>r.has(k)))}
+  Q.qs.push(...(f.length?f:b));
+}
+/* Finish of an endless drill: the end screen counts the questions answered (a half-done matching is left out) */
+function endEndless(){
+  const n=Q.i+(Q.answered?1:0);if(!n){Q=null;return render()}
+  Q.qs=Q.qs.slice(0,n);Q.i=n;Q.answered=false;render();window.scrollTo(0,0);
+}
+function next(){if(!Q)return;Q.i++;topUp();Q.picked=[];Q.msel=null;Q.mmiss=null;Q.mdone=0;Q.answered=false;Q.typed="";render();window.scrollTo(0,0);if(Q.i<Q.qs.length)afterQuiz()}
 function matchTap(btn){
   const q=cur();if(Q.answered||btn.disabled)return;
   const side=btn.dataset.ml!==undefined?"l":"r",idx=+(btn.dataset.ml??btn.dataset.mr);
@@ -5233,7 +5269,7 @@ document.addEventListener("click",e=>{
     if(d.undo!==undefined)return undo();
     if(d.check!==undefined)return check();
     if(d.next!==undefined)return next();
-    if(d.quit!==undefined){if(Q.i>0&&Q.i<Q.qs.length&&!confirm("Stop this drill? Answers so far are saved."))return;Q=null;return render()}
+    if(d.quit!==undefined){if(Q.endless)return endEndless();if(Q.i>0&&Q.i<Q.qs.length&&!confirm("Stop this drill? Answers so far are saved."))return;Q=null;return render()}
     if(d.again!==undefined){const its=uniq(Q.wrong);setPool();const qs=its.map(it=>genFor(it,0)).filter(Boolean);Q=null;return startQuiz(shuffle(qs.concat(qs.map(x=>genFor(x.item,1)).filter(Boolean))).slice(0,10),{})}
     if(d.endq!==undefined){const st=d.step,wr=d.wkret;Q=null;if(st)return openStep(st);UI.step=null;render();if(wr)wikiOpen(wr);return}
   }
@@ -5246,8 +5282,8 @@ document.addEventListener("click",e=>{
   if(d.readdone){const st=STEPS.find(s=>s.id===d.readdone);if(st){markDone(st);UI.step=null;render();toast(bi("Lesson marked done","Урок отмечен"))}return}
   if(d.skip){const st=STEPS.find(s=>s.id===d.skip);if(st&&confirm("Mark this lesson as done without the drill?")){markDone(st);UI.step=null;render();toast(bi("Lesson marked done","Урок отмечен"))}return}
   if(d.drill){const D=DRILLS[d.drill],id=d.drill;if(!D||!D.ok())return;
-    if(sheetOpen){const ret=$("#sheet .wkpage")?WK[WK.length-1]:null;closeSheet();return setTimeout(()=>startQuiz(D.build(),{drill:id,wkret:ret}),60)}
-    return startQuiz(D.build(),{drill:id})}
+    if(sheetOpen){const ret=$("#sheet .wkpage")?WK[WK.length-1]:null;closeSheet();return setTimeout(()=>startQuiz(D.build(),{drill:id,wkret:ret,endless:id==="review"}),60)}
+    return startQuiz(D.build(),{drill:id,endless:id==="review"})}
   if(d.focus){const k=d.focus;closeSheet();if(Q)Q=null;return setTimeout(()=>startQuiz(buildFocus(k),{focus:k,wkret:k}),60)}
   if(d.view){S.letView=d.view;UI.openL=null;save();return render()}
   if(d.let){UI.openL=UI.openL===d.let?null:d.let;render();if(UI.openL&&hasA("L:"+d.let))play("L:"+d.let);return}
@@ -5264,7 +5300,7 @@ document.addEventListener("keydown",e=>{
   if(e.key===" "){e.preventDefault();return typedSet((Q.typed||"")+" ")}
   if(e.key&&e.key.length===1&&/[\u0621-\u064A]/.test(e.key)){e.preventDefault();typedSet((Q.typed||"")+e.key)}
 });
-window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(sheetOpen){if(WK.length>1&&$("#sheet .wkpage")){WK.pop();history.pushState({sheet:1},"");return wkRender()}return closeSheet(true)}if(Q){Q=null;return render()}if(UI.listen){UI.listen=UI.listen==="play"?"menu":null;return render()}if(UI.step){UI.step=null;return render()}});
+window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(sheetOpen){if(WK.length>1&&$("#sheet .wkpage")){WK.pop();history.pushState({sheet:1},"");return wkRender()}return closeSheet(true)}if(Q){if(Q.endless&&Q.i<Q.qs.length){history.pushState({q:1},"");return endEndless()}Q=null;return render()}if(UI.listen){UI.listen=UI.listen==="play"?"menu":null;return render()}if(UI.step){UI.step=null;return render()}});
 
 /* ================= boot ================= */
 (function boot(){
