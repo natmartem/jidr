@@ -880,7 +880,7 @@ steps: [
   words:[
    ["ثوب","thōb","thobe (men's long robe)","тоб (мужская длинная рубаха)","ثوب",""],
    ["غُترة","ghutra","white men's headscarf","белый мужской платок","",""],
-   ["شْماغ","shmāgh","red-checked men's headscarf","красно-клетчатый мужской платок","",""],
+   ["شْماغ","shmāgh","red-checked headscarf","клетчатый платок","",""],
    ["عِقال","ʿgāl","black cord that holds the headscarf","чёрный шнур, держащий платок","عقل",""],
    ["عَباية","ʿabāya","abaya (women's black cloak)","абая (женская чёрная накидка)","",""],
    ["نِعال","niʿāl","sandals","сандалии","نعل",""]],
