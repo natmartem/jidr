@@ -750,7 +750,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.28.0",STATE_VER=2;
+const APP_VERSION="3.28.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1498,6 +1498,9 @@ function buildTextQuiz(t){
   return out;
 }
 const nextText=()=>TEXTS.find(t=>isDone(t.step)&&!S.readT.includes(t.id));
+/* 3.28.1: Home's reading: one from the last three lessons first, while its words are fresh; otherwise the oldest unread,
+   so an older reading is never left behind (it rises once the fresh ones are read) */
+const homeText=ci=>{const un=TEXTS.filter(t=>isDone(t.step)&&!S.readT.includes(t.id));return un.filter(t=>ci==null||!STEPS[ci]||t.step.si>=ci-3).pop()||un[0]};
 
 /* ================= fun facts ================= */
 const FACTS=(C.facts||[]).map((f,i)=>({id:i,step:f[0],k:f[1],en:f[2],ru:f[3],on:f[4]?f[4].split(" ").filter(Boolean):[]}));
@@ -1685,16 +1688,15 @@ function lagInfo(){
 function renderHome(){
   const ci=curIndex(),cur=STEPS[ci],started=S.done.length>0,rok=DRILLS.review.ok(),na=audioCount(),easy=AU().style==="easy";
   const card=(cls,attrs,ic,k,title,sub,ar)=>`<button type="button" class="ha${cls}" ${attrs}><span class="ha-i">${ic}</span><span class="ha-t">${k?`<span class="ha-k">${k}</span>`:""}<b>${title}</b>${ar?`<span class="ha-ar ar" lang="ar" dir="rtl">${esc(ar)}</span>`:""}${sub?`<small>${sub}</small>`:""}</span></button>`;
-  const lsnOn=AP.sess&&!AP.done,nt=nextText(),lag=rok?lagInfo():null;
+  const lsnOn=AP.sess&&!AP.done,nt=homeText(ci),lag=rok?lagInfo():null;
   const nd=S.done.length;
   /* 3.28: the order is what is most useful now. Practice comes first when what you've learnt is slipping (lagInfo);
-     a reading of the last few lessons comes before the next lesson, since it uses those words while they're fresh;
-     an older unread reading waits below the lesson. Listening is always last. */
+     an unread reading always comes before the next lesson (homeText picks which); Listening is always last. */
   const L=`${cur?card("",`data-step="${cur.id}"`,PATHI,`${started?bi("Continue","Продолжить"):bi("Start","Начать")} · ${bi("lesson","урок")} ${cur.si+1}`,bi(esc(cur.t[0]),esc(cur.t[1])),`${ltag(cur)} ${[kindLabel(cur),counts(cur)].filter(Boolean).join(" · ")}`,stepPreview(cur))
      :card("",'data-tab="path"',PATHI,"",bi("All lessons done","Все уроки пройдены"),bi("Add lessons in More, or revisit any lesson on the Path.","Добавьте уроки в «Ещё» или вернитесь к любому уроку на пути."),"")}`,
    R=`${nt?card("",`data-opentext="${nt.id}"`,READI,`${bi("Next reading","Следующее чтение")} · ${bi("after lesson","после урока")} ${nt.step.si+1}`,bi(esc(nt.t[0]),esc(nt.t[1])),nt.spoken?bi("A short Saudi dialogue, only words you know.","Короткий саудовский диалог, только знакомые слова."):bi("A short text, only words you know.","Короткий текст, только знакомые слова."),(nt.items[0]||{}).ar||""):""}`,
    P=`${card("",rok?'data-drill="review"':"disabled",DRILLI,lag&&lag.names.length?`${bi("Slipping","Забывается")}: ${lag.names.map(T=>bi(esc(T.t[0]),esc(T.t[1]))).join(" · ")}`:"",bi("Practice drill","Тренировка"),rok?bi("As many questions as you like, stop whenever: recent lessons, what is fading and your mix-ups.","Сколько угодно вопросов, остановитесь когда захотите: недавние уроки, то, что забывается, и ваши путаницы."):bi("Opens after your first lesson.","Откроется после первого урока."),"")}`;
-  const rdFirst=nt&&(!cur||nt.step.si>=ci-3),order=(lag?["drill"]:[]).concat(rdFirst?["read","lesson"]:["lesson","read"],lag?[]:["drill"]);
+  const order=(lag?["drill"]:[]).concat(["read","lesson"],lag?[]:["drill"]);
   return `${look()==="balad"?balad(nd)+baladCap(nd):look()==="hayy"?hayy(nd)+hayyCap(nd):""}<section class="home">
    ${order.map(k=>k==="drill"?P:k==="read"?R:L).join("")}
    ${card("",lsnOn?'data-ap="open"':'data-listen="menu"',HEADI.replace(/width="20" height="20"/,'width="26" height="26"'),"",lsnOn?bi("Listening: back to the player","Слушание: вернуться к плееру"):bi("Listen","Слушать"),
