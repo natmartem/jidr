@@ -769,7 +769,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.30.0",STATE_VER=2;
+const APP_VERSION="3.31.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1906,7 +1906,7 @@ const DRILLI='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke
 function lagInfo(){
   const all=learnedItems().filter(it=>!earOnly(it));if(!all.length)return null;
   const fad=new Set();fxPairs(all).forEach(p=>{if(p.r!=null&&p.r<.8)fad.add(p.it)});
-  const by=new Map();fad.forEach(it=>{if(it.topic)by.set(it.topic,(by.get(it.topic)||0)+1)});
+  const by=new Map();fad.forEach(it=>{const T=it.also||it.topic;if(T)by.set(T,(by.get(T)||0)+1)});
   const rules=TOPICS.filter(T=>T.type==="rule"&&T.id!=="sounds").filter(T=>{const sc=topicScore(T);return sc&&sc.kind==="rule"&&sc.n>=10&&sc.acc<.6});
   if(fad.size<Math.max(8,Math.round(all.length*.1))&&!rules.length)return null;
   const names=uniq(rules.concat([...by].sort((a,b)=>b[1]-a[1]).map(x=>x[0]))).slice(0,2);
@@ -3052,7 +3052,7 @@ const factHtml=f=>factCard(f)+wkChips(factLinks(f).filter(k=>!WK.length||k!==WK[
 /* the top-right chip of a word, phrase or verb-form page (3.29–3.30): how far it is, and a link to its topic, named, no lesson number.
    The topic page lists the topic's lessons by name. An item with no topic links its lesson, by name. */
 let WK_HERE=null; /* the topic whose page is being drawn: its own rows show their status only, no link back to it */
-const stepTag=it=>{if(!it||!it.step)return "";const L=learned(it),now=!L&&(it.step.si<=curIndex()||isDone(it.step)),T=it.topic||it.step.T;
+const stepTag=it=>{if(!it||!it.step)return "";const L=learned(it),now=!L&&(it.step.si<=curIndex()||isDone(it.step)),T=it.also||it.topic||it.step.T;
   if(T&&T.id===WK_HERE)return `<span class="pchip stag static${L||now?"":" later"}">${L?"✓":now?bi("now","сейчас"):bi("later","позже")}</span>`;
   const nm=T?bi(esc(T.t[0]),esc(T.t[1])):bi(esc(it.step.t[0]),esc(it.step.t[1]));
   return wkB(T?"Tp:"+T.id:"S:"+it.step.id,`${L?"✓ ":now?bi("now · ","сейчас · "):bi("later · ","позже · ")}${nm} ›`,"pchip stag"+(L||now?"":" later"))};
@@ -3411,7 +3411,7 @@ const wkSec=(id,t,n)=>`<h2 class="wksec" data-anchor="${id}">${t}${n!=null?` <sm
 const isVocabTopic=T=>famOfTopic(T)==="vocab"&&!ROOT_TOPIC[T.id];
 function wkTopics(){
   return `<div class="trows">${TOPICS.filter(isVocabTopic).map(T=>{
-    const ws=WORDS.filter(w=>w.topic===T&&!earOnly(w)),its=ws.length?ws:PHRASES.filter(p=>p.topic===T),n=its.filter(learned).length,sc=topicScore(T),m=its.length;
+    const ws=WORDS.filter(w=>inT(w,T)&&!earOnly(w)),its=ws.length?ws:PHRASES.filter(p=>p.topic===T),n=its.filter(learned).length,sc=topicScore(T),m=its.length;
     const sub=n?`<small class="muted">${sc?lvPill(sc.lv)+" ":""}${ws.length?bi(`${n} of ${m} words met`,`${n} из ${m} слов встречено`):bi(`${n} of ${m} phrases met`,`${n} из ${m} фраз встречено`)}</small>`
       :`<small class="muted">${ws.length?bi(`${m} words`,`слов: ${m}`):bi(`${m} phrases`,`фраз: ${m}`)}</small>`;
     return wkRow(`data-wk="Tp:${esc(T.id)}"`,bi(esc(T.t[0]),esc(T.t[1])),sub,sc?"Tp:"+T.id:"",!n)}).join("")}</div>`;
@@ -3419,7 +3419,7 @@ function wkTopics(){
 /* a reading's topic: the one course.js gives it (topic:), else the vocabulary topic most of its words come from */
 function textTopic(t){
   if(t.tp&&topicById(t.tp))return topicById(t.tp);
-  const c=new Map(),add=w=>{const T=w&&w.topic;if(T&&T.type==="vocab"&&!ROOT_TOPIC[T.id])c.set(T,(c.get(T)||0)+1)};
+  const c=new Map(),add=w=>{const T=w&&(w.also||w.topic);if(T&&T.type==="vocab"&&!ROOT_TOPIC[T.id])c.set(T,(c.get(T)||0)+1)};
   (t.items||[]).forEach(it=>it.type==="W"?add(it):(it.parts||[]).forEach(a=>add(ITEMS["W:"+a])));
   const best=[...c.entries()].sort((a,b)=>b[1]-a[1])[0];return best?best[0]:t.step&&t.step.T||null;
 }
@@ -3887,7 +3887,7 @@ function buildReview(){
   /* this week's lessons, each in its weakest way */
   shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p&&okFc(p.fc))add(it,p.fc);else if(!p)add(it,null)});
   /* fading memories, lowest recall first; the three weakest topics get a nudge */
-  pairs.filter(p=>p.r!=null&&p.r<.95).map(p=>[p.r-(weak.has(p.it.topic)?.04:0)+Math.random()*.01,p]).sort((a,b)=>a[0]-b[0])
+  pairs.filter(p=>p.r!=null&&p.r<.95).map(p=>[p.r-(weak.has(p.it.topic)||weak.has(p.it.also)?.04:0)+Math.random()*.01,p]).sort((a,b)=>a[0]-b[0])
     .forEach(([,p])=>{if(plan.length<9&&okFc(p.fc))add(p.it,p.fc)});
   /* ways never asked yet, easier rungs first, the most recent lessons first */
   const RUNG={m:0,f:1,h:2,b:2,s:3,t:4,o:5};let fresh=0;
@@ -3895,7 +3895,7 @@ function buildReview(){
     .forEach(p=>{if(fresh<4&&plan.length<11&&okFc(p.fc)&&add(p.it,p.fc))fresh++});
   /* a topic at or near full marks, in turn, so a 100 is checked now and then */
   const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0];
-  shuffle(all.filter(it=>top?it.topic===top:itemLevel(it)>=2)).slice(0,6).forEach(it=>{if(plan.length<12){const p=weakest(it);add(it,p?p.fc:null)}});
+  shuffle(all.filter(it=>top?inT(it,top):itemLevel(it)>=2)).slice(0,6).forEach(it=>{if(plan.length<12){const p=weakest(it);add(it,p?p.fc:null)}});
   const its=plan.map(x=>x[0]),out=[];
   /* matching pairs: four words, the recent ones first */
   const mw=uniq(its.concat(shuffle(all)).filter(x=>x.type==="W")).slice(0,4);
@@ -4395,6 +4395,8 @@ function pathSections(){
 let TOPICS=[],TOPIC_G={};
 const TTYPE={vocab:["Vocabulary","Лексика"],rule:["Principle","Правило"],script:["Script and sound","Письмо и звуки"]};
 const topicById=id=>TOPICS.find(t=>t.id===id)||null;
+/* an item belongs to its home topic and, for some pattern and colour words, to a vocabulary topic too (3.31) */
+const inT=(it,T)=>!!it&&!!T&&(it.topic===T||it.also===T);
 const ttag=T=>`<span class="ltag tt-${T.type}">${bi(TTYPE[T.type][0],TTYPE[T.type][1])}</span>`;
 /* the six root-family topics show their root page as the one-pager; the root page opens the topic */
 const ROOT_TOPIC={"r-ktb":"كتب","r-hbb":"حبب","r-drs":"درس","r-shrb":"شرب","r-elm":"علم","r-aml":"عمل","r-fth":"فتح","r-tbkh":"طبخ"};
@@ -4413,6 +4415,8 @@ function buildTopics(){
   STEPS.forEach(st=>recapOf(st).forEach(g=>g.its.forEach(it=>{if(!rc[it.key])rc[it.key]=st.T})));
   const all=[...LET,...WORDS,...PHRASES,...TEXTS.flatMap(t=>t.items)];
   all.forEach(it=>{it.topic=(it.type!=="L"&&H[it.ar]&&topicById(H[it.ar]))||rc[it.key]||(it.step&&it.step.T)||null});
+  /* 3.31: a pattern or colour word is also in the vocabulary topic its meaning belongs to (course.js also) */
+  const A=C.also||{};WORDS.forEach(w=>{const T=A[w.ar]&&topicById(A[w.ar]);w.also=T&&T!==w.topic?T:null});
   /* a phrase or text line read in a letter lesson counts toward the topic of its first word that has one */
   all.forEach(it=>{if(it.type==="L"||it.type==="W"||!it.topic||it.topic.type!=="script")return;
     const w=(it.parts||[]).map(a=>ITEMS["W:"+a]).find(x=>x&&x.topic&&x.topic.type!=="script");if(w)it.topic=w.topic});
@@ -4426,7 +4430,7 @@ function buildTopics(){
    answers on the rule, scaled by how many there are (20 needed); the level also asks the rule's own words to be Known for Solid.
    Stability only drops on a miss, so nothing sinks overnight. */
 function topicItems(T){
-  const own=[...LET,...WORDS,...PHRASES].filter(it=>it.topic===T&&learned(it)&&!earOnly(it));
+  const own=[...LET,...WORDS,...PHRASES].filter(it=>inT(it,T)&&learned(it)&&!earOnly(it));
   if(T.type!=="rule")return own;
   const gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
   return uniq(own.concat(gs.flatMap(g=>principleItems(g)).filter(it=>learned(it)&&!earOnly(it))));
@@ -4467,7 +4471,7 @@ function tally(T,ok){
    cause is clear counts only there: a letter or sound slip toward that letter's topic, a wrong form toward the rule's. */
 function recordTopics(q,it,ok,dg){
   if(!it||!TOPICS.length)return;
-  let ts=uniq([it.topic].concat(principlesOf(q,it).map(g=>TOPIC_G[g]))).filter(Boolean);
+  let ts=uniq([it.topic,it.also].concat(principlesOf(q,it).map(g=>TOPIC_G[g]))).filter(Boolean);
   if(!ok&&dg){
     if(dg.pair||["shapes","sounds","vowels"].includes(dg.sk)){const t=topicById(dg.pair==="length"||dg.sk==="vowels"?"vowels":dg.pair||dg.sk==="sounds"?"sounds":"letters");if(t)ts=[t]}
     else if(dg.g&&dg.g.length){const gt=uniq(dg.g.map(g=>TOPIC_G[g]).filter(Boolean));if(gt.length)ts=gt}
@@ -4584,7 +4588,7 @@ function buildTopicDrill(T,countOnly){
 }
 /* the mix-ups of a topic: wrong picks on its items, or on the rules it explains */
 function topicMix(T){
-  const by={};S.mx.filter(m=>{const it=[...m.a].length===1&&byC[m.a]?ITEMS["L:"+m.a]:itemOf(m.a);return (it&&it.topic===T)||(m.g||[]).some(g=>T.g.includes(g))}).forEach(m=>{const k=m.a+"|"+m.b;(by[k]=by[k]||{a:m.a,b:m.b,n:0}).n++});
+  const by={};S.mx.filter(m=>{const it=[...m.a].length===1&&byC[m.a]?ITEMS["L:"+m.a]:itemOf(m.a);return inT(it,T)||(m.g||[]).some(g=>T.g.includes(g))}).forEach(m=>{const k=m.a+"|"+m.b;(by[k]=by[k]||{a:m.a,b:m.b,n:0}).n++});
   const ps=Object.values(by).sort((x,y)=>y.n-x.n).slice(0,6);if(!ps.length)return "";
   const side=v=>{const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"):`<span class="ar">${esc(v)}</span>`};
   return wkH(bi("Most common mistakes","Частые ошибки"))+`<p class="lead">${bi("The right one first, then what you picked instead.","Сначала верное, потом то, что вы выбрали вместо него.")}</p><div class="tmix">${ps.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}${x.n>1?` <small class="muted">×${x.n}</small>`:""}</div>`).join("")}</div>`;
@@ -4592,7 +4596,7 @@ function topicMix(T){
 /* the one-pager of a vocabulary topic: its words and phrases grouped (a lesson's own table where it has one), Saudi beside
    Standard, anything not learnt yet in grey */
 function topicTable(T){
-  const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=it=>it.topic===T,used=new Set(),groups=[];
+  const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=it=>inT(it,T),used=new Set(),groups=[];
   const earlier=[...WORDS,...PHRASES].filter(it=>mine(it)&&!T.steps.includes(it.step)&&!(it.step&&it.step.recap));
   T.steps.forEach(st=>{
     if(st.recap){recapOf(st).forEach(g=>{const its=g.its.filter(it=>mine(it)&&!used.has(it.key));its.forEach(it=>used.add(it.key));if(its.length)groups.push({t:g.t,its})});return}

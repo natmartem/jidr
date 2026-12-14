@@ -81,7 +81,8 @@ if (C) {
       t[4].split(" ").forEach(id => { if (!sids.includes(id)) err(`topic ${t[0]}`, `lists the unknown lesson ${id}`); if (seen[id]) err(`lesson ${id}`, `is in two topics, ${seen[id]} and ${t[0]}`); seen[id] = t[0]; }); });
     if (tps.length) sids.forEach(id => { if (!seen[id]) err(`lesson ${id}`, "is in no topic"); });
     const have = new Set((C.steps || []).flatMap(s => (s.words || []).concat(s.phrases || []).map(x => x[0])));
-    Object.entries(C.home || {}).forEach(([a, t]) => { if (!ids.has(t)) err(`home of ${a}`, `is the unknown topic ${t}`); if (!have.has(a)) err(`home ${a}`, "is not a course word or phrase"); }); }
+    Object.entries(C.home || {}).forEach(([a, t]) => { if (!ids.has(t)) err(`home of ${a}`, `is the unknown topic ${t}`); if (!have.has(a)) err(`home ${a}`, "is not a course word or phrase"); });
+    Object.entries(C.also || {}).forEach(([a, t]) => { const T = tps.find(x => x[0] === t); if (!T) err(`also of ${a}`, `is the unknown topic ${t}`); else if (T[1] !== "vocab") err(`also of ${a}`, `${t} is not a vocabulary topic`); if (!have.has(a)) err(`also ${a}`, "is not a course word"); }); }
   /* a step's recap table (all the time words in one place) lists course words (or, in a | group, course phrases), and covers the step's own words */
   (C.steps || []).forEach(s => { if (!s.recap) return; const r = new Set();
     s.recap.forEach((g, j) => { if (!Array.isArray(g) || !g[0] || !g[1] || !g[2]) err(`step ${s.id} recap ${j + 1}`, "needs [EN, RU, words]"); else { const ph = g[2].includes("|"); g[2].split(ph ? "|" : " ").filter(Boolean).forEach(a => { r.add(a); if (ph ? !arabic.has(a) : !words.has(a)) err(`step ${s.id} recap`, `“${a}” is not a course ${ph ? "phrase" : "word"}`); }); } });
