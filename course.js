@@ -2540,6 +2540,18 @@ can: {
  colours:["Say what colour something is, for he-words and she-words","Называть цвет предмета — для слов мужского и женского рода"],
  coll:["Tell “dates, trees” from “one date, a tree”","Различать «финики, деревья» и «один финик, одно дерево»"]
 },
+/* a word whose home is a rule topic (a pattern, the colours) but whose meaning belongs to a vocabulary topic is in both (3.31):
+   its page's corner chip opens the vocabulary topic (the pattern has its own chip), the topic lists it, and it counts toward both.
+   Not for root-family topics (the word's root chip already opens that page) or for grammar words and verb-form examples. */
+also: {
+ "طالِب":"family","طالِبة":"family","لاعِب":"family","راكِب":"around","سائِق":"around","بائِع":"shopping",
+ "مَلعَب":"around","مَخبَز":"food","مَسجِد":"around",
+ "مِصعَد":"home","مِلعَقة":"food","مِكنَسة":"home","مِقَصّ":"home","مِروَحة":"home","مِغسَلة":"home","مِصباح":"home",
+ "خَبّاز":"food","حَلّاق":"around","نَجّار":"home","طَيّار":"around","بَقّالة":"shopping","غَسّالة":"home",
+ "أَكبَر":"describe","أَصغَر":"describe","أَكثَر":"describe","أَجمَل":"describe","أَحسَن":"describe",
+ "لَون":"describe","أَحمَر":"describe","أَبيَض":"describe","أَسوَد":"describe","أَخضَر":"describe","أَزرَق":"describe","أَصفَر":"describe","بُنّيّ":"describe","رَماديّ":"describe",
+ "شَمس":"nature","رِسالة":"talk","تَكَلَّمَ":"talk","فَهَّمَ":"talk"
+},
 /* a word or phrase first read in a letter lesson counts toward the topic it is about (its home), not toward Letters.
    Words a topic's table gathers (recap) are home there already; these are the rest. */
 home: {
