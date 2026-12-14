@@ -90,6 +90,29 @@ if (C) {
   /* Saudi pair themes: each theme id named on a pair must be listed in diaThemes */
   { const th = new Set((C.diaThemes || []).map(t => t[0])); (C.dia || []).forEach((d, i) => { if (d[6] && !th.has(d[6])) err(`Saudi pair ${i + 1} (${d[0]})`, `theme “${d[6]}” is not in diaThemes`); }); }
   (C.syn || []).forEach((p, i) => { [p[0], p[1]].forEach(k => { if (!words.has(k)) err(`same-meaning note ${i + 1} (${k})`, "is not a course word"); }); if (!p[2] || !p[3]) err(`same-meaning note ${i + 1}`, "needs English and Russian"); });
+  /* 3.36 the combination principle: everything learnt is reused in as many sensible combinations as possible. Every course word is
+     either in a combination table (combo.*) or listed in combo.coverage: "never" with the reason, or "next", the backlog.
+     The backlog may only shrink: a new lesson wires its words into the tables, or lists them as never with a reason. */
+  { const X = C.combo || {}, used = new Set(), add = a => a && String(a).split("+").forEach(x => used.add(x));
+    (X.verbs || []).forEach(r => add(r[0])); (X.places || []).forEach(r => add(r[0])); (X.food || []).forEach(r => add(r[0])); (X.things || []).forEach(r => add(r[0]));
+    (X.adjs || []).forEach(r => add(r[0])); (X.people || []).forEach(r => add(r[1])); (X.objPeople || []).forEach(r => add(r[1])); (X.body || []).forEach(r => add(r[0]));
+    (X.langs || []).forEach(r => add(r[0])); (X.when || []).forEach(r => add(r[1])); (X.open || []).forEach(add);
+    if (X.sa) { add(X.sa.want && X.sa.want.w); add(X.sa.go && X.sa.go.w); (X.sa.when || []).forEach(t => add(t[0])); }
+    /* little words the engine itself puts into sentences */
+    ["في","إِلى","لا","هَل","أَينَ","ماذا","هٰذا","هٰذِهِ","مَعَ","أَمس","رِسالة","هُم","نَحنُ","هُوَ","هِيَ","أَنا","أَنتَ","أَنتِ"].forEach(add);
+    Object.keys(X.past || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.past ${k}`, "is not a combo verb"); });
+    Object.keys(X.they || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.they ${k}`, "is not a combo verb"); });
+    (X.verbs || []).forEach(r => { if (!(X.they || {})[r[0]]) err(`combo verb ${r[0]}`, "has no they-form in combo.they"); });
+    const listed = {}; let next = 0;
+    (X.coverage || []).forEach((g, i) => { if (!["never", "next"].includes(g[0]) || !g[1] || !Array.isArray(g[2])) { err(`combo.coverage ${i + 1}`, "needs [never|next, reason or kind of sentence, words]"); return; }
+      g[2].forEach(w => { if (!words.has(w)) err(`combo.coverage “${w}”`, "is not a course word");
+        if (listed[w]) err(`combo.coverage “${w}”`, "is listed twice"); listed[w] = g[0];
+        if (used.has(w)) err(`combo.coverage “${w}”`, `is combined now: take it out of the ${g[0] === "next" ? "backlog" : "never list"}`);
+        if (g[0] === "next") next++; }); });
+    words.forEach(w => { if (!used.has(w) && !listed[w]) err(`word “${w}”`, "is in no combination and not in combo.coverage: wire it into combo, or list it as never with a reason"); });
+    const BACKLOG_MAX = 262; /* 3.36; lower this as the backlog is wired in, never raise it */
+    if (next > BACKLOG_MAX) err("combo.coverage", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire the new words in instead of adding them to the backlog`);
+    else console.log(`· combinations: ${used.size} words combined, ${next} in the backlog, ${Object.values(listed).filter(x => x === "never").length} never`); }
 }
 
 if (errors.length) {
