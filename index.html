@@ -488,7 +488,7 @@ body.focus .quiz{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .q-phrase{font-size:38px;line-height:1.6}
 .q-mean{font:600 22px/1.35 var(--f-body)}
 .sayr{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}.sayr[hidden]{display:none}.sayb{justify-content:center;gap:10px}
-.fxl{margin:14px 0 6px}.fxnote{font-size:13px;margin:8px 0 0}.fxl .qlabel{margin:0 0 6px}.fxr{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;line-height:1.35;border-top:1px solid var(--line);padding-top:8px}
+.fxl{margin:14px 0 6px}.fxl .qlabel{margin:0 0 6px}.fxr{display:grid;grid-template-columns:1fr auto;gap:6px 14px;font-size:14px;line-height:1.35;border-top:1px solid var(--line);padding-top:8px}
 .fxr b{font-weight:600;text-align:right}.fxr .nl{color:var(--mute);font-weight:400}
 .tlv{margin:0;font-size:15px}.tlv b{font-weight:700}
 .famh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.famh .famn{font-size:14px;color:var(--mute);font-weight:500}
@@ -631,7 +631,8 @@ button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);fon
 .lforms{display:inline-flex;gap:10px;font-size:24px;line-height:1.5}
 .ht .pp{white-space:nowrap;line-height:1.4}
 .ht.sa td:first-child,.ht.qw td:nth-child(2){background:var(--tint)}.ht.qw{table-layout:fixed}.ht.qw th:nth-child(1),.ht.qw th:nth-child(2){width:31%}.ht.qw .sacell .ar{font-size:21px;line-height:1.6}
-.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:40%}.ht.rc th:nth-child(3){width:22%}.ht.rc.rcw th:nth-child(1){width:33%}.ht.rc.rcw th:nth-child(3){width:25%}.ht.rc2 th:nth-child(1){width:45%}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
+.sacell{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.vx.an .vb{color:inherit}.ht.rc .sacell .ar{font-size:21px;line-height:1.6}.ht.rc{table-layout:fixed}.ht.rc th:nth-child(1){width:40%}.ht.rc th:nth-child(3){width:22%}.ht.rc.rcw th:nth-child(1){width:33%}.ht.rc.rcw th:nth-child(3){width:25%}
+.xt tr.sal td{border-bottom:0;padding-bottom:0}.xt td.saend .sacell{justify-content:flex-end}.xt tr.sam td{padding-top:0;color:var(--mute)}.ht.rc2 th:nth-child(1){width:45%}.ht.sa .sacell .ar{font-size:21px;line-height:1.6}.sacell .spk{flex:none}
 .ht.sa{table-layout:fixed}.ht.sa th:nth-child(1),.ht.sa th:nth-child(2){width:31%}.ht.sa td>span.ar{font-size:19px;line-height:1.6}
 .pchip.stag{font-size:12px;padding:3px 9px;min-height:0}
 .hubl{display:flex;flex-direction:column}
@@ -769,7 +770,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.37.0",STATE_VER=2;
+const APP_VERSION="3.38.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1165,8 +1166,8 @@ function fsNext(m,g,day){
   else ns=s*(1+Math.exp(FW[8])*(11-d)*Math.pow(s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
   return [+Math.max(.1,Math.min(3650,ns)).toFixed(2),+nd.toFixed(2),day,(reps||0)+1,(lap||0)+(g===1?1:0)];
 }
-const FX_M=new Set(["What does it mean?","What does it mean here?","Which picture?","Match the pairs","What is inside this word?","Which letter is this?","Which sound?"]);
-const FX_F=new Set(["Find the word","Find it in the sentence","Which word fits?","Which one is spelt wrong?","Find the letter","Which spelling is right?","Heavy or light: which spelling?","Which letter is pink?","Find its middle form","Find its start form","Find its end form","Read it without marks"]);
+const FX_M=new Set(["What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which letter is this?","Which sound?"]);
+const FX_F=new Set(["Find the word","Which word fits?","Which one is spelt wrong?","Find the letter","Which spelling is right?","Heavy or light: which spelling?","Which letter is pink?","Find its middle form","Find its start form","Find its end form","Read it without marks"]);
 const FX_S=new Set(["Build the word","Which letter is missing?"]);
 const FX_T=new Set(["Type the word","Listen and type","Type the missing word"]);
 const FX_B=new Set(["Put the words in order","Fill the gap","Build the sentence","Listen and build"]);
@@ -1180,10 +1181,10 @@ const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],o:["f","m"],b:["m"]};
 /* a facet is asked once the one below it is held (prerequisites first: no spelling drill while finding it still fails) */
 const FX_PRE={f:"m",s:"f",t:"s",h:"m",o:"f",b:"m"};
 const FX_UP={m:["m","f","s","t","o","b"],f:["f","s","t","o"],s:["s","t"],h:["h"],b:["b"],t:["t"],o:["o"]};
-/* spelling is two rungs of one skill (3.30.0): putting the word together from letters it offers, then typing it with nothing to copy.
-   They keep separate memories because a word is often assembled well long before it can be typed from memory. */
-const FX_ST=()=>bi("Spelling has two steps: putting the word together from letters it offers, then typing it with nothing to copy. The first usually holds well before the second.","Написание идёт в два шага: собрать слово из предложенных букв, потом напечатать его без подсказки. Первое обычно закрепляется раньше второго.");
-const FXN={m:["meaning","значение"],f:["finding it","узнавание"],h:["by ear","на слух"],s:["spelling, letters given","написание из готовых букв"],t:["spelling from memory","написание по памяти"],o:["saying it","вслух"],b:["in a sentence","в предложении"]};
+/* spelling is one skill with two rungs (3.30.0): putting the word together from letters it offers, then typing it with nothing to copy.
+   They keep separate memories in the back end (a word is often assembled long before it can be typed from memory, and the drills
+   climb from one to the other), but the learner sees one skill, spelling (3.38): its level is the better of the two, as in topic scores. */
+const FXN={m:["meaning","значение"],f:["finding it","узнавание"],h:["by ear","на слух"],s:["spelling","написание"],t:["spelling","написание"],o:["saying it","вслух"],b:["in a sentence","в предложении"]};
 const isFxItem=it=>!!(it&&it.key&&/^[LWP]:/.test(it.key)&&ITEMS[it.key]);
 function fxAvail(it){
   if(!isFxItem(it)||earOnly(it))return [];const a=hasA(it.key);
@@ -1219,9 +1220,9 @@ function fxLine(it){
   /* 3.27: not learnt yet says why there is nothing here and where it comes from, instead of showing nothing */
   /* the lesson by name, as a link (3.30.0: no lesson numbers in the wiki) */
   if(!learned(it)){const st=it.step;if(!st||earOnly(it))return "";const n=wkB("S:"+st.id,`“${bi(esc(st.t[0]),esc(st.t[1]))}”`,"wklink");
-    return `<p class="lead fxnl" style="text-align:center">${isDone(st)?bi(`Added to ${n} after you finished it: open the lesson and do its drill to start remembering it.`,`Добавлено в урок ${n} после того, как вы его прошли: откройте урок и пройдите его упражнение, чтобы начать запоминать.`):bi(`Not learnt yet: it comes in ${n}. Once that lesson is done, how well you know it shows here.`,`Ещё не выучено: оно в уроке ${n}. Когда урок будет пройден, здесь появится, насколько вы это знаете.`)}</p>`}const o=S.fx[it.key]||{},av=fxAvail(it).concat(o.o?["o"]:[]);if(!av.length)return "";
-  return `<div class="fxl"><p class="qlabel">${bi("How well you know it","Насколько вы это знаете")}</p><div class="fxr">${av.map(f=>{const m=o[f],lv=m?lvOfS(m[0]):-1;
-    return `<span class="${lv<0?"nl":""}">${bi(FXN[f][0],FXN[f][1])}</span><b class="${lv<0?"nl":""}">${lv<0?bi("not asked yet","ещё не было"):bi(LVN[lv][0],LVN[lv][1])}</b>`}).join("")}</div>${av.includes("s")&&av.includes("t")?`<p class="lead fxnote">${FX_ST()}</p>`:""}</div>`;
+    return `<p class="lead fxnl" style="text-align:center">${isDone(st)?bi(`Added to ${n} after you finished it: open the lesson and do its drill to start remembering it.`,`Добавлено в урок ${n} после того, как вы его прошли: откройте урок и пройдите его упражнение, чтобы начать запоминать.`):bi(`Not learnt yet: it comes in ${n}. Once that lesson is done, how well you know it shows here.`,`Ещё не выучено: оно в уроке ${n}. Когда урок будет пройден, здесь появится, насколько вы это знаете.`)}</p>`}const o=S.fx[it.key]||{},av=fxAvail(it).filter(f=>f!=="t").concat(o.o?["o"]:[]);if(!av.length)return "";
+  return `<div class="fxl"><p class="qlabel">${bi("How well you know it","Насколько вы это знаете")}</p><div class="fxr">${av.map(f=>{const asked=f==="s"?!!(o.s||o.t):!!o[f],lv=!asked?-1:f==="s"?lvOfS(fxS(it,"s")):lvOfS(o[f][0]);
+    return `<span class="${lv<0?"nl":""}">${bi(FXN[f][0],FXN[f][1])}</span><b class="${lv<0?"nl":""}">${lv<0?bi("not asked yet","ещё не было"):bi(LVN[lv][0],LVN[lv][1])}</b>`}).join("")}</div></div>`;
 }
 function itemLevel(it){
   const need=needFx(it),mn=Math.min(...need.map(f=>fxS(it,f)));
@@ -1262,9 +1263,10 @@ function fxPairs(items){
 }
 /* ================= patterns as skills (3.23.2) =================
    A pattern is applied to roots, not remembered as items, so it is scored from the questions that test it: Which pattern?,
-   Root + pattern = ?, Root + pattern: build it, and a wrong pick of the same root in another shape. Last 10 answers per pattern
-   (S.pt[code]); 100 = 9 of 10 right over 10 answers. The level word reads from the number, as everywhere. Guesses at words
-   not met yet are not counted. The Patterns topic is the average of the patterns met. */
+   Root + pattern = ?, Root + pattern: build it, a wrong pick of the same root in another shape, and (3.38) guessing a word not met
+   yet from its root and shape. Last 10 answers per pattern (S.pt[code]); 100 = 9 of 10 right over 10 answers. The level word
+   reads from the number, as everywhere. Meeting a word of the shape in other questions does not count: it doesn't test the shape.
+   The Patterns topic is the average of the patterns met. */
 const PAT_LBL=new Set(["Which pattern?","Root + pattern = ?","Root + pattern: build it"]);
 function patPush(code,ok){if(!code||!C.pats[code])return;S.pt=S.pt||{};S.pt[code]=((S.pt[code]||"")+(ok?"1":"0")).slice(-10)}
 const patWords=code=>WORDS.filter(w=>w.pat===code&&learned(w)&&!earOnly(w)&&!/\s/.test(w.ar));
@@ -1299,10 +1301,10 @@ function buildPatDrill(codes){
 function patBox(code){
   const sc=patScore(code);
   if(!sc)return `<div class="tbox"><p class="lead">${bi("Not started: its score begins once you've learnt a word in this shape.","Ещё не начат: счёт начнётся, когда вы выучите слово этой формы.")}</p></div>`;
-  const lead=sc.n<10?bi(`${sc.n} of 10 answers on this shape so far. The drill adds more.`,`Пока ${sc.n} из 10 ответов на эту форму. Тренировка добавит.`)
+  const lead=sc.n<10?bi(`${sc.n} of 10 answers on this shape so far. Only questions that ask about the shape count (which pattern, root + pattern, guessing a new word); meeting its words elsewhere doesn't. Review now asks one each session, and the drill adds more.`,`Пока ${sc.n} из 10 ответов на эту форму. Считаются только вопросы о самой форме (какой шаблон, корень + шаблон, угадать новое слово); встречи с её словами в других заданиях не считаются. Повторение теперь задаёт один такой вопрос за сессию, тренировка добавит.`)
     :sc.p>=100?bi("Solid. It comes back now and then to check.","Прочно. Шаблон иногда возвращается для проверки."):bi("Some of the last answers were wrong. A short drill usually fixes it.","Часть последних ответов неверна. Обычно помогает короткая тренировка.");
   return `<div class="tbox">${tbTop(sc,LVDP[sc.lv])}
-   <div class="tways"><span>${bi("Answers on this shape","Ответы на эту форму")}</span><small>${sc.ones}/${sc.n} ${bi("right","верно")}</small><span class="tbar sm"><i style="width:${Math.round(sc.acc*100)}%"></i></span></div>
+   <div class="tways"><span>${bi("Words you know in this shape","Знакомых слов этой формы")}</span><small>${patWords(code).length}</small><span>${bi("Answers on the shape itself","Ответы на саму форму")}</span><small>${sc.ones}/${sc.n} ${bi("right","верно")}</small><span class="tbar sm"><i style="width:${Math.round(sc.acc*100)}%"></i></span></div>
    <p class="lead">${lead}</p>${focusBtn("Pt:"+code,bi("Drill this pattern","Тренировать шаблон"))}</div>`;
 }
 const LVDP=[["Few answers on this shape yet, or many of them wrong.","Пока мало ответов на эту форму или много неверных."],
@@ -2110,8 +2112,9 @@ function gW_spot(w){
   const fakes=shuffle(famMates(l,LET)).map(m=>cl.map((c,i)=>i===at?m.c+c.slice(1):c).join("")).filter(f=>!real.has(nrm(f))).slice(0,3);
   if(fakes.length<2)return null;
   const mark=cl.map((c,i)=>i===at?`<span class="hit">${c}</span>`:esc(c)).join("");
-  return {kind:"choice",item:w,label:["Which spelling is right?","Какое написание верное?"],prompt:meanHtml(w)+spk(w.key),
-    opts:shuffle([w.ar,...fakes]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:w.ar,after:`<div class="ar">${mark}</div>`};
+  /* 3.38: all the options are one word, so its meaning is not shown before the answer: the task is the spelling alone */
+  return {kind:"choice",item:w,label:["Which spelling is right?","Какое написание верное?"],prompt:`<small>${bi("Only one of these is a real word.","Только одно из них — настоящее слово.")}</small>`,
+    opts:shuffle([w.ar,...fakes]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:w.ar,after:`<div class="ar">${mark}</div><small>${bi(esc(w.en),esc(w.ru))}</small>`};
 }
 /* how alike two spellings look: shared letters, same root, similar length, same first letter */
 function lookScore(a,b){
@@ -2553,7 +2556,7 @@ function gD_toMsa(d){
   if(!msaKnown(d))return null;
   const {mix,ds}=diaOpts(d,false);if(ds.length<2)return null;
   return {kind:"choice",item:d.it,label:["Same meaning in Standard Arabic?","То же самое на литературном?"],prompt:SA_TAG+bigAr(esc(d.sa),"q-word")+spk(d.it.key),
-    opts:shuffle([d.msa,...ds]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:d.msa,after:diaAfter(d)+diaWords(d,mix)};
+    opts:shuffle([d.msa,...ds]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:d.msa,play:d.mk,after:diaAfter(d)+diaWords(d,mix)};
 }
 function gD_toSa(d){
   /* never offer another Saudi form of the same Standard word: it would also be right */
@@ -2580,7 +2583,7 @@ function gD_std(d){
   if(!msaKnown(d))return null;
   const o=shuffle(diaPool(d).filter(x=>x.msa!==d.msa&&x.sa!==d.msa&&x.msa!==d.sa)).slice(0,3);if(o.length<2)return null;
   return {kind:"choice",item:d.it,label:["Three are Saudi. Which one is Standard?","Три саудовских. Какое литературное?"],prompt:`<div class="q-mean">${bi("Only one of these is used in news and books","Только одно из них — для новостей и книг")}</div>`,
-    opts:shuffle([d.msa,...o.map(x=>x.sa)]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:d.msa,after:diaAfter(d)};
+    opts:shuffle([d.msa,...o.map(x=>x.sa)]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:d.msa,play:d.mk,after:diaAfter(d)};
 }
 const DIA_GENS=[gD_toMsa,gD_toSa,gD_which,gD_std];
 const genDia=it=>{const d=DIA_BY[it.key];return d?shuffle(DIA_GENS).map(g=>g(d)).find(Boolean)||null:null};
@@ -2603,12 +2606,12 @@ function gW_odd(w){
 /* ================= more ways to ask about the same known word (3.32) =================
    With few words learnt, Review kept asking them the same two or three ways, and "What does it mean?" was close to half of
    a session. A different kind of question about the same word is a different mental act (Nation: knowing a word has many
-   aspects), so it is real practice and not just a new look. These four use only what is learnt, mostly the phrases and
-   reading lines already met, so they work from the first lessons:
-   - What does it mean here?  (meaning, in a sentence)   - Find it in the sentence  (finding it in running text)
+   aspects), so it is real practice and not just a new look. These use only what is learnt, so they work from the first lessons:
    - Which word fits?  (the sentence and its translation, the word missing; wrong options differ in meaning, never look-alikes)
-   - Which one is spelt wrong?  (three known words and one with a look-alike letter swapped, often in the middle)
-   and one about meaning across words: Which one doesn't belong? (three from one topic, one from another; tests no single memory). */
+   - Which one is spelt wrong?  (four known words, any one of them with a look-alike letter swapped, often in the middle)
+   and one about meaning across words: Which one doesn't belong? (three of one plain kind, one of another; tests no single memory).
+   3.38: "What does it mean here?" and "Find it in the sentence" are gone: the word was marked in the sentence (or its meaning
+   shown), so the sentence added nothing a one-word question doesn't ask. */
 /* a token as written, without punctuation: vowels count, so آكُلُ (I eat) is never taken for أَكَلَ (he ate) */
 const tokW=x=>String(x).replace(/[؟،.!?,]/g,"");
 function sentsWith(w){
@@ -2619,21 +2622,6 @@ function sentsWith(w){
   return uniq(pool.P.concat(lines)).concat(made).filter(p=>p&&p.parts&&p.parts.length>=3&&p.en&&p.parts.filter(x=>tokW(x)===a).length===1);
 }
 const sentHtml=(p,i,cls)=>p.parts.map((x,j)=>j===i?`<span class="${cls||"hit"}">${esc(x)}</span>`:esc(x)).join(" ");
-function gW_here(w){
-  const p=shuffle(sentsWith(w))[0];if(!p)return null;const i=p.parts.findIndex(x=>tokW(x)===w.ar);
-  const ds=[];for(const x of shuffle(dpool(w).filter(x=>x!==w&&!sameSense(x,w)))){if(ds.length>=3)break;if(!ds.some(y=>sameSense(x,y)||y.en===x.en))ds.push(x)}
-  if(ds.length<2)return null;
-  return {kind:"choice",item:w,label:["What does it mean here?","Что это значит здесь?"],prompt:bigAr(sentHtml(p,i),"q-phrase"),
-    opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true,after:`<small>${bi(esc(p.en),esc(p.ru))}</small>`};
-}
-function gW_insent(w){
-  const p=shuffle(sentsWith(w))[0];if(!p)return null;const seen=new Set(),opts=[];
-  p.parts.forEach(x=>{const k=tokW(x);if(!k||seen.has(k))return;seen.add(k);opts.push({k,html:`<span class="ar sm">${esc(k)}</span>`})});
-  const ans=opts.find(o=>o.k===w.ar);if(!ans||opts.length<3)return null;
-  /* in sentence order, right to left, as it is read */
-  return {kind:"choice",item:w,label:["Find it in the sentence","Найдите его в предложении"],prompt:bigAr(esc(p.ar),"q-phrase")+meanHtml(w),
-    opts:(()=>{if(opts.length<=6)return opts;const k=opts.indexOf(ans),s=Math.max(0,Math.min(k-2,opts.length-6));return opts.slice(s,s+6)})(),ans:ans.k,rtl:true,after:`<small>${bi(esc(p.en),esc(p.ru))}</small>`};
-}
 function gW_fits(w){
   const p=shuffle(sentsWith(w))[0];if(!p)return null;const i=p.parts.findIndex(x=>tokW(x)===w.ar),used=new Set(p.parts.map(bareW));
   /* the translation is shown, so only one option can fit; wrong ones mean something else and do not look alike, so meaning decides */
@@ -2657,27 +2645,49 @@ function misspell(w){
   return null;
 }
 function gW_wrong(w){
-  const f=misspell(w);if(!f)return null;const n=skel(w.ar).length;
+  /* 3.38: any one of the four known words is the misspelt one, not always the word asked about, so the topic gives nothing away;
+     the options carry no translation (the spelling is the task), and the meanings show once answered */
+  const n=skel(w.ar).length;
   const os=shuffle(pool.W.filter(x=>learned(x)&&x!==w&&!earOnly(x)&&!/\s/.test(x.ar)&&nrm(x.ar)!==nrm(w.ar)))
     .sort((a,b)=>Math.abs(skel(a.ar).length-n)-Math.abs(skel(b.ar).length-n)).slice(0,3);
   if(os.length<3)return null;
-  const cl=clusters(w.ar),mark=cl.map((c,i)=>i===f.at?`<span class="hit">${c}</span>`:esc(c)).join("");
-  /* each option carries its meaning, so the task is the spelling alone */
-  return {kind:"choice",item:w,label:["Which one is spelt wrong?","Какое написано с ошибкой?"],prompt:`<small>${bi("One letter is swapped for a look-alike.","Одна буква заменена на похожую.")}</small>`,
-    opts:shuffle([{k:"✗"+f.ar,html:`<span class="ar sm">${esc(f.ar)}</span><small>${bi(esc(sense1(w.en)),esc(sense1(w.ru)))}</small>`},
-      ...os.map(x=>({k:x.key,html:`<span class="ar sm">${esc(x.ar)}</span><small>${bi(esc(sense1(x.en)),esc(sense1(x.ru)))}</small>`}))]),
-    ans:"✗"+f.ar,after:`<div class="ar">${mark}</div><small>${bi(`<span class="ar">${f.wrong}</span> was written for <span class="ar">${f.right}</span>.`,`Вместо <span class="ar">${f.right}</span> написано <span class="ar">${f.wrong}</span>.`)}</small>`};
+  const xs=[w,...os];let v=null,f=null;
+  for(const x of shuffle(xs)){const m=misspell(x);if(m){v=x;f=m;break}}
+  if(!f)return null;
+  const cl=clusters(v.ar),mark=cl.map((c,i)=>i===f.at?`<span class="hit">${c}</span>`:esc(c)).join("");
+  const px={};xs.forEach(x=>px[x===v?"✗"+f.ar:x.key]=`${spk(x.key)}<small>${bi(esc(sense1(x.en)),esc(sense1(x.ru)))}</small>`);
+  return {kind:"choice",item:v,label:["Which one is spelt wrong?","Какое написано с ошибкой?"],prompt:`<small>${bi("One letter is swapped for a look-alike.","Одна буква заменена на похожую.")}</small>`,
+    opts:shuffle(xs.map(x=>x===v?{k:"✗"+f.ar,html:`<span class="ar sm">${esc(f.ar)}</span>`}:{k:x.key,html:`<span class="ar sm">${esc(x.ar)}</span>`})),
+    ans:"✗"+f.ar,px,after:`<div class="ar">${mark}</div><small>${bi(`<span class="ar">${f.wrong}</span> was written for <span class="ar">${f.right}</span>.`,`Вместо <span class="ar">${f.right}</span> написано <span class="ar">${f.wrong}</span>.`)}</small>`};
 }
-/* three words of one vocabulary topic and one from another: the odd one is the question's item; no single memory is graded */
+/* Which one doesn't belong (3.38): three words of one plain kind and one of another. The kinds are the ones anyone sees without
+   knowing how the course is organised (food and drink, furniture and things at home, places, people, the body, clothes, nature,
+   colours, actions, time words), never a lesson's grab-bag topic ("Everyday words") that needs the course's back end to guess.
+   Nouns only for the noun kinds, so a verb like "I live" never sits among the furniture. No single memory is graded. */
+const ODD_K=[["food","food and drink","еда и напитки"],["things","things","вещи"],["places","places","места"],["people","people","люди"],
+  ["body","parts of the body","части тела"],["clothes","clothes","одежда"],["nature","nature and weather","природа и погода"],["colours","colours","цвета"],
+  ["verbs","actions (I do…)","действия (я делаю…)"],["time","time words","слова о времени"]];
+let ODDK=null;
+function oddKinds(){
+  if(ODDK)return ODDK;const X=C.combo||{},m={},put=(a,k)=>{const it=ITEMS["W:"+a];if(it&&!m[it.key])m[it.key]=k};
+  (X.food||[]).forEach(r=>put(r[0],"food"));(X.body||[]).forEach(r=>put(r[0],"body"));(X.places||[]).forEach(r=>put(r[0],"places"));
+  (X.things||[]).forEach(r=>put(r[0],"things"));(X.people||[]).forEach(r=>put(r[1]||r[0],"people"));(X.jobs||[]).forEach(r=>put(r[0],"people"));
+  (X.objPeople||[]).forEach(r=>put(r[1],"people"));(X.verbs||[]).forEach(r=>put(r[0],"verbs"));(X.when||[]).forEach(r=>put(r[0],"time"));
+  const tp={clothes:"clothes",nature:"nature",colours:"colours",body:"body",family:"people",time:"time"};
+  WORDS.forEach(w=>{if(m[w.key]||/\s/.test(w.ar))return;const T=[w.topic,w.also].find(T=>T&&tp[T.id]);if(T&&!(T.id==="body"&&/medicine|clinic|pill/.test(w.en)))m[w.key]=tp[T.id]});
+  /* pronouns and the possessive forms are not "people" words; Saudi words keep their own drills */
+  Object.keys(m).forEach(k=>{const it=ITEMS[k];if(!it||isSa(it)||/^(أَنا|أَنتَ|أَنتِ|هُوَ|هِيَ|نَحنُ|هُم|لَون)$/.test(it.ar))delete m[k]});
+  return ODDK=m;
+}
 function gW_oddT(w){
-  const T=w.also||w.topic;if(!T||T.type!=="vocab"||/\s/.test(w.ar))return null;
-  const ok=x=>learned(x)&&!earOnly(x)&&!/\s/.test(x.ar);
-  const mates=shuffle(pool.W.filter(x=>ok(x)&&x!==w&&inT(x,T)&&!sameSense(x,w))).slice(0,2);if(mates.length<2)return null;
-  const odd=shuffle(pool.W.filter(x=>ok(x)&&!inT(x,T)&&x.topic&&x.topic.type==="vocab"&&!mates.concat(w).some(y=>sameSense(x,y))))[0];if(!odd)return null;
-  const OT=odd.also||odd.topic,xs=[w,...mates,odd];
-  return {kind:"choice",item:odd,label:["Which one doesn't belong?","Какое здесь лишнее?"],prompt:`<small>${bi("Three of them go together.","Три из них — одна тема.")}</small>`,
+  const K=oddKinds(),kw=K[w.key];if(!kw||/\s/.test(w.ar))return null;
+  const ok=x=>learned(x)&&!earOnly(x)&&!/\s/.test(x.ar)&&K[x.key];
+  const mates=shuffle(pool.W.filter(x=>ok(x)&&x!==w&&K[x.key]===kw&&!sameSense(x,w))).slice(0,2);if(mates.length<2)return null;
+  const odd=shuffle(pool.W.filter(x=>ok(x)&&K[x.key]!==kw&&!mates.concat(w).some(y=>sameSense(x,y))))[0];if(!odd)return null;
+  const nm=k=>ODD_K.find(x=>x[0]===k),A=nm(kw),B=nm(K[odd.key]),xs=[w,...mates,odd];
+  return {kind:"choice",item:odd,label:["Which one doesn't belong?","Какое здесь лишнее?"],prompt:`<small>${bi("Three of them are the same kind of word.","Три из них — слова одного рода.")}</small>`,
     opts:shuffle(xs).map(x=>({k:x.key,html:`<span class="ar">${esc(vz(x))}</span>`})),ans:odd.key,px:optNotes(xs),
-    after:`<small>${bi(`Three are ${esc(T.t[0]).toLowerCase()}; <span class="ar">${esc(odd.ar)}</span> is ${esc(OT.t[0]).toLowerCase()}.`,`Три — ${esc(T.t[1]).toLowerCase()}; <span class="ar">${esc(odd.ar)}</span> — ${esc(OT.t[1]).toLowerCase()}.`)}</small>`};
+    after:`<small>${bi(`Three are ${A[1]}. <span class="ar">${esc(odd.ar)}</span> is from another group: ${B[1]}.`,`Три — ${A[2]}. <span class="ar">${esc(odd.ar)}</span> из другой группы: ${B[2]}.`)}</small>`};
 }
 
 /* ================= mix and match: new sentences from what is already known =================
@@ -2920,7 +2930,8 @@ function cbRender(s){
   if(s.t==="PL"){
     const {x,pr,y,z}=s,ar=[withU(defAr(x.ar)),pr[0]];if(y)ar.push(defAr(y.ar));if(z)ar.push("وَ"+defAr(z.ar));
     const en=`The ${x.en} is ${pr[1]}${y?" the "+y.en:""}${z?" and the "+z.en:""}.`;
-    const fm=n=>pr[3]==="i"?n.ri:n.rp,sw=w=>/^с$/.test(pr[2].split(" ").pop())&&/^[сзшжщ][^аеёиоуыэюя]/i.test(w)?pr[2].replace(/с$/,"со"):pr[2];
+    /* в / на: Russian says на кухне, so في before the kitchen is на (3.38) */
+    const fm=n=>pr[3]==="i"?n.ri:n.rp,sw=w=>pr[0]==="في"&&y&&y.ar==="مَطبَخ"?"на":/^с$/.test(pr[2].split(" ").pop())&&/^[сзшжщ][^аеёиоуыэюя]/i.test(w)?pr[2].replace(/с$/,"со"):pr[2];
     const ru=`${cap(x.ru)} ${y?sw(fm(y))+" "+fm(y):pr[2]}${z?" и "+fm(z):""}.`;
     return {ar:ar.join(" "),parts:ar,en,ru,slot:1};
   }
@@ -3166,7 +3177,10 @@ function gG_guess(st,pat,skip){
   const ks=new Set(knownLetters().map(l=>l.c).concat(pool.L.map(l=>l.c)));
   const has=(w)=>learned(w)||(st&&w.step===st);
   /* with a pattern (3.23.2, its drill): only words of that shape, and any shape the course has */
-  const cand=shuffle(WV.filter(w=>w.root&&(pat?w.pat===pat:GUESS_PATS.has(w.pat))&&!has(w)&&!(skip&&skip.has(w.key))&&readable(w,ks)&&!/\s/.test(w.ar)));
+  /* in a lesson, words that share a root or a shape with the lesson's own words come first */
+  const near=st?new Set((st.W||[]).flatMap(x=>[x.root&&"r"+x.root,x.pat&&"p"+x.pat]).filter(Boolean)):null;
+  const cand=shuffle(WV.filter(w=>w.root&&(pat?w.pat===pat:GUESS_PATS.has(w.pat))&&!has(w)&&!(skip&&skip.has(w.key))&&readable(w,ks)&&!/\s/.test(w.ar)))
+    .sort((a,b)=>near?(near.has("r"+b.root)+near.has("p"+b.pat))-(near.has("r"+a.root)+near.has("p"+a.pat)):0);
   for(const w of cand){
     const byRoot=WV.filter(x=>has(x)&&x.root===w.root&&x.pat!==w.pat&&!/\s/.test(x.ar)),byPat=WV.filter(x=>has(x)&&x.pat===w.pat&&x.root!==w.root);
     if(!byRoot.length||!byPat.length)continue;
@@ -3175,7 +3189,7 @@ function gG_guess(st,pat,skip){
     const trapR=WV.filter(x=>x.root===w.root&&x!==w&&!sameSense(x,w)),trapP=WV.filter(x=>x.pat===w.pat&&x.root!==w.root&&!sameSense(x,w));
     const ds=[];for(const x of shuffle(trapR).concat(shuffle(trapP),shuffle(WV.filter(x=>x.root&&x.root!==w.root)))){if(ds.length>=3)break;if(!sameSense(x,w)&&!ds.some(y=>sameSense(x,y)))ds.push(x)}
     if(ds.length<3)continue;
-    return {kind:"choice",item:w,nograde:true,label:["A word you haven't met: guess it","Слово, которого вы ещё не знаете: угадайте"],
+    return {kind:"choice",item:w,nograde:true,gp:w.pat,label:["A word you haven't met: guess it","Слово, которого вы ещё не знаете: угадайте"],
       prompt:bigAr(hl(w.ar,w.root),"q-word")+`<small>${bi(`Root as in <span class="ar">${esc(r1.ar)}</span>, shape as in <span class="ar">${esc(p1.ar)}</span>`,`Корень как в <span class="ar">${esc(r1.ar)}</span>, форма как в <span class="ar">${esc(p1.ar)}</span>`)}</small>`,
       opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true,
       after:`<div class="clparts"><span><b class="ar">${spaced(w.root)}</b><small>${ROOTM[w.root]?bi(esc(ROOTM[w.root][0]),esc(ROOTM[w.root][1])):""}</small></span><i>+</i><span><b class="ar">${patT(w.pat)}</b><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small></span></div><small>${bi(`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.en)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.en)}`,`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.ru)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.ru)}`)}</small><small>${bi(`You'll meet it in “${esc(w.step.t[0])}”.`,`Оно встретится в уроке «${esc(w.step.t[1])}».`)}</small>`};
@@ -3183,8 +3197,27 @@ function gG_guess(st,pat,skip){
   return null;
 }
 /* ---------- ear: meaning from sound alone ---------- */
+/* 3.38: by ear the traps are words that SOUND alike (سَرير and صَغير, كَبير: same melody فَعيل, letters that are twins to the ear),
+   not ones that look alike on paper, which an ear question can't test */
+const EAR_EQ={"ص":"س","ض":"د","ط":"ت","ظ":"ذ","ق":"ك","ح":"ه","ع":"ء","أ":"ء","إ":"ء","آ":"ء","ؤ":"ء","ئ":"ء","ث":"س","ذ":"ز","ة":"ه","ى":"ا"};
+const earSk=a=>[...skel(a)].map(c=>EAR_EQ[c]||c);
+function soundScore(a,b){
+  const x=earSk(a.ar),y=earSk(b.ar);let s=0;
+  for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]===y[i])s+=1.5;
+  for(let i=1;i<=Math.min(x.length,y.length);i++)if(x[x.length-i]===y[y.length-i])s+=1;else break;
+  if(a.pat&&a.pat===b.pat)s+=2.5;if(x.length===y.length)s+=1;
+  const v=t=>String(t).replace(/[^\u064E-\u0650\u0627\u0648\u064A]/g,"");if(v(a.ar)===v(b.ar))s+=1;
+  return s;
+}
+function gH_meanW(w){
+  const pool0=dpool(w).filter(x=>x!==w&&!earOnly(x)&&!/\s/.test(x.ar)&&!sameSense(x,w)&&nrm(x.ar)!==nrm(w.ar));
+  const near=pool0.map(x=>[soundScore(w,x)+Math.random()*.8,x]).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
+  const ds=[];for(const x of near.slice(0,2).concat(shuffle(pool0))){if(ds.length>=3)break;if(!ds.includes(x)&&!ds.some(y=>sameSense(x,y)||y.en===x.en))ds.push(x)}
+  if(ds.length<2)return null;
+  return {kind:"choice",item:w,label:LBL.mean,prompt:"",opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true};
+}
 function gH_mean(it){
-  if(!hasA(it.key))return null;const b=it.type==="W"?gW_mean(it):it.type==="P"||it.type==="T"?gP_mean(it):null;if(!b)return null;
+  if(!hasA(it.key))return null;const b=it.type==="W"?gH_meanW(it)||gW_mean(it):it.type==="P"||it.type==="T"?gP_mean(it):null;if(!b)return null;
   /* 3.29 (note 4): once answered, every option shows its Arabic and its recording, to compare what you heard (ما / ماء) */
   const px={};b.opts.forEach(o=>{const x=ITEMS[o.k];if(x&&x.ar)px[o.k]=`<span class="row pxa">${hasA(x.key)?spk(x.key):""}<span class="ar">${esc(x.ar)}</span></span>`});
   return Object.assign(b,{label:["Listen: what does it mean?","Послушайте: что это значит?"],prompt:spk(it.key,true),audio:it.key,px});
@@ -3253,9 +3286,10 @@ function gC_reply(s,cx){
   for(const x of other){const y=cbRender(x);if(seen.has(y.ar))continue;seen.add(y.ar);ws.push(y);if(ws.length>=3)break}
   if(ws.length<2)return null;
   return {kind:"choice",item:focusOf(s,cx),uses:s.uses.concat(right.uses),label:["Which answer fits?","Какой ответ подходит?"],
-    prompt:bigAr(esc(q.ar),"q-phrase")+`<small>${bi(esc(q.en),esc(q.ru))}</small>`,
+    /* 3.38: the question is not translated before the answer: understanding it is the task */
+    prompt:`<small>${bi("Someone asks:","Вас спрашивают:")}</small>`+bigAr(esc(q.ar),"q-phrase"),
     opts:shuffle([["ok",r]].concat(ws.map((y,i)=>["v"+i,y]))).map(([k,y])=>({k,html:`<span class="ar sm">${esc(y.ar)}</span>`})),ans:"ok",one:true,gen:true,
-    after:`<div class="ar">${esc(r.ar)}</div><small>${bi(esc(r.en),esc(r.ru))}</small>`};
+    after:`<div class="ar">${esc(q.ar)}</div><small>${bi(esc(q.en),esc(q.ru))}</small><div class="ar">${esc(r.ar)}</div><small>${bi(esc(r.en),esc(r.ru))}</small>`};
 }
 /* 3.35: the last 150 made sentences answered, kept across days, so the same made sentence doesn't come back soon */
 const recentS=ar=>Array.isArray(S.rs)&&S.rs.includes(ar);
@@ -3429,7 +3463,24 @@ function wkMaps(){
   if(WMAP)return;WMAP={};VMAP={};
   WORDS.forEach(w=>{const k=bareW(w.ar);if(!WMAP[k])WMAP[k]=w});
   cb().V.concat(CONJ()).forEach(v=>v.f.forEach((f,p)=>{const k=bareW(f);if(!VMAP[k])VMAP[k]={v,p}}));
+  /* 3.38: every form a drill can show opens its verb: they (يَشرَبونَ), and the past (شَرِبتُ … شَرِبوا) */
+  cb().V.forEach(v=>{const vf=vForms(v);vf.pres.concat(vf.past).forEach(x=>{const k=bareW(x.f);if(!VMAP[k])VMAP[k]={v,p:x.p,past:x.past}})});
 }
+/* all the forms of a combined verb, as the drills use them: present I, you / she, he, we, they; past I, you, he, she, we, they.
+   Each with its meaning. Persons are numbered as in the sentence engine: 0 I, 1 you, 2 he, 3 we, 4 she, 5 they (in the present
+   she shares the you-form, so it sits in row 1) */
+function vForms(v){
+  const pa=cb().PAST[v.it],th=v.th,ruP=pa?pa[2]:null;
+  const pres=v.f.map((f,p)=>({f,p,past:false,en:p===1?`you ${v.en} · she ${v.en3}`:["I","","he","we"][p]+" "+(p===2?v.en3:v.en),ru:p===1?`ты ${v.ru[1]} · она ${v.ru[2]}`:["я","","он","мы"][p]+" "+v.ru[p]}));
+  if(th&&th[0])pres.push({f:th[0],p:5,past:false,en:"they "+v.en,ru:"они "+(th[2]||"")});
+  const past=[];
+  if(pa){const W=["I","you","he","we","she"],R=[["я",ruP[1]],["ты",ruP[0]],["он",ruP[0]],["мы",ruP[2]],["она",ruP[1]]];
+    [0,1,2,4,3].forEach(p=>{if(pa[0][p])past.push({f:pa[0][p],p,past:true,en:W[p]+" "+pa[1],ru:R[p][0]+" "+R[p][1]})});
+    if(th&&th[1])past.push({f:th[1],p:5,past:true,en:"they "+pa[1],ru:"они "+ruP[2]})}
+  return {pres,past};
+}
+const vGloss=vp=>{if(vp.fem)return ["you (to a woman) "+vp.v.en,"ты (женщине) "+vp.v.ru[1]];const vf=vp.v.c?vForms(vp.v):{pres:vp.v.f.map((f,p)=>({f,p,past:false,en:["I","you","he","we"][p]+" "+(p===2?vp.v.en3:vp.v.en),ru:["я","ты","он","мы"][p]+" "+vp.v.ru[p]})),past:[]};
+  const x=(vp.past?vf.past:vf.pres).find(x=>x.p===vp.p);return x?[x.en,x.ru]:["",""]};
 const CONJ=()=>(C.conj||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ru:r[4]}));
 const glossOf=tok=>{const b=bareW(tok);return GLOSSM[b]||(b.length>2&&b[0]==="و"&&GLOSSM[b.slice(1)]?Object.assign({wa:true},GLOSSM[b.slice(1)]):null)};
 const WK_PRE=[["و","وَ","and","и"],["ف","فَ","so","и вот"],["ب","بِـ","with, in","с, в"],["ل","لِـ","for, to","для, к"],["ك","كَـ","like","как"]];
@@ -3480,7 +3531,23 @@ function wkAnat(w){
 const WK_CL={"ي":"ي","ك":"كَ","ه":"هُ","ها":"ها","نا":"نا","هم":"هُم"};
 /* Russian gender from the ending, with the everyday exceptions (мать, дочь… are feminine; папа, дедушка… masculine) */
 const ruGender=t=>/(^|\s)(папа|дедушка|мужчина|дядя|юноша|судья)$/.test(t)?"m":/(мать|дочь|ночь|дверь|соль|жизнь|любовь|вещь|площадь|тетрадь|осень|радость|помощь)$/.test(t)?"f":/[ая]$/.test(t)?"f":/[оеё]$/.test(t)?"n":"m";
+/* a preposition with an ending (3.38): the ending is who, not whose. Index: ـي, ـكَ, ـكِ, ـكُم, ـهُ, ـها, ـنا, ـهُم */
+const PREP_PRON={
+  "عند":{f:["عِندي","عِندَكَ","عِندَكِ","عِندَكُم","عِندَهُ","عِندَها","عِندَنا","عِندَهُم"],ar:"عِندَ",gl:["at, by (has)","у (есть)"],en:["I have","you have (to a man)","you have (to a woman)","you have (to several)","he has","she has","we have","they have"],
+    ru:["у меня есть","у тебя есть","у тебя есть","у вас есть","у него есть","у неё есть","у нас есть","у них есть"],rc:["меня","тебя","тебя","вас","него","неё","нас","них"]},
+  "مع":{f:["مَعي","مَعَكَ","مَعَكِ","مَعَكُم","مَعَهُ","مَعَها","مَعَنا","مَعَهُم"],ar:"مَعَ",gl:["with","с"],en:["with me","with you (a man)","with you (a woman)","with you (several)","with him","with her","with us","with them"],
+    ru:["со мной","с тобой","с тобой","с вами","с ним","с ней","с нами","с ними"],rc:["мной","тобой","тобой","вами","ним","ней","нами","ними"]},
+  "على":{f:["عَلَيَّ","عَلَيكَ","عَلَيكِ","عَلَيكُم","عَلَيهِ","عَلَيها","عَلَينا","عَلَيهِم"],ar:"عَلى",gl:["on, upon","на"],en:["on me","on you (a man)","on you (a woman)","upon you (several)","on him","on her","on us","on them"],
+    ru:["на мне","на тебе","на тебе","на вас","на нём","на ней","на нас","на них"],rc:["мне","тебе","тебе","вас","нём","ней","нас","них"]}};
+const PP_EN=["me","you (a man)","you (a woman)","you (several)","him","her","us","them"],PP_AR=["ـي","ـكَ","ـكِ","ـكُم","ـهُ","ـها","ـنا","ـهُم"];
+function prepPron(base,tok,suf){
+  if(!base||!tok||suf.length!==1||!WK_SUF.includes(suf[0]))return null;
+  const b=bareW(base.ar).replace(/^عندي$/,"عند").replace(/^علي$/,"على"),P=PREP_PRON[b];if(!P)return null;
+  const k=suf[0][0],i=k==="ي"?0:k==="ك"?(/كِ/.test(tok)?2:1):k==="كم"?3:k==="ه"?4:k==="ها"?5:k==="نا"?6:k==="هم"?7:-1;if(i<0)return null;
+  return {mean:[P.en[i],P.ru[i]],bar:P.ar,bgl:P.gl,chip:[PP_AR[i],PP_EN[i],P.rc[i]]};
+}
 function tokGloss(w,parts,tok){
+  {const pz=(parts||[]).filter(p=>p[0]!=="=");const pq=pz.length===1&&WK_SUF.includes(pz[0])?prepPron(w,tok,pz):null;if(pq)return pq.mean}
   const en=sense1(w.en),ru=sense1(w.ru);if(!parts||!parts.length)return [en,ru];
   const sf=parts.find(p=>WK_SUF.includes(p)),pre=parts.filter(p=>WK_PRE.includes(p)),al=parts.some(p=>p[0]==="ال");
   const first=t=>String(t).split(",")[0].trim();
@@ -3531,9 +3598,12 @@ function wkWordPage(w,peel){
   if(pp){
     /* a longer form: the form in layers, what it means as a whole, then the pieces it is made of */
     if(!mean)mean=tokGloss(base,pp,tok);
+    /* 3.38: after a preposition the ending is “me, us, them”, not “my, our”: عِندَنا is we have (у нас есть), مَعي with me */
+    const pq=prepPron(base,tok,suf);if(pq)mean=pq.mean;
+    const bAr=pq?pq.bar:base.ar,bGl=pq?pq.bgl:[sense1(base.en),sense1(base.ru)];
     h+=`<div class="wkbig ar" lang="ar">${hlParts(tok,base.root,pre.reduce((n,p)=>n+bareLen(p[0]),0),suf.reduce((n,p)=>n+bareLen(p[0]),0))}</div>
      <p class="wkmean">${bi(esc(mean[0]),esc(mean[1]))}</p>
-     <div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span><i>+</i>`).join("")}${own&&base.key?wkB(base.key,`<b class="ar">${hlx(base.ar,base.root)}</b><small>${bi(esc(sense1(base.en)),esc(sense1(base.ru)))} ›</small>`,"clb"):`<span><b class="ar">${hlx(base.ar,base.root)}</b><small>${bi(esc(sense1(base.en)),esc(sense1(base.ru)))}</small></span>`}${suf.map(p=>{const fk=p[0]==="ك"&&tok?(/كِ/.test(tok)?["ـكِ","your (to a woman)","твой (женщине)"]:["ـكَ","your (to a man)","твой (мужчине)"]):[p[1],p[2],p[3]];return `<i>+</i><span><b class="ar pm">${esc(fk[0])}</b><small>${bi(esc(fk[1]),esc(fk[2]))}</small></span>`}).join("")}</div>
+     <div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span><i>+</i>`).join("")}${own&&base.key?wkB(base.key,`<b class="ar">${hlx(bAr,base.root)}</b><small>${bi(esc(bGl[0]),esc(bGl[1]))} ›</small>`,"clb"):`<span><b class="ar">${hlx(bAr,base.root)}</b><small>${bi(esc(bGl[0]),esc(bGl[1]))}</small></span>`}${suf.map(p=>{const fk=pq?pq.chip:p[0]==="ك"&&tok?(/كِ/.test(tok)?["ـكِ","your (to a woman)","твой (женщине)"]:["ـكَ","your (to a man)","твой (мужчине)"]):[p[1],p[2],p[3]];return `<i>+</i><span><b class="ar pm">${esc(fk[0])}</b><small>${bi(esc(fk[1]),esc(fk[2]))}</small></span>`}).join("")}</div>
      <div class="row" style="justify-content:center">${spk(own?w.key:base.key)}${splitBtn(tok)}</div>${genderLine(base)}${base.key?fxLine(base):""}`;
   }else{
     const an=/\u064B/.test(w.ar)&&!/\s/.test(w.ar);
@@ -3548,8 +3618,11 @@ function wkWordPage(w,peel){
   if(!w.root&&!own)h+=`<div class="row wkchips" dir="rtl">${chipLetters(w.ar).map(c=>wkB("L:"+c,`<span class="ar">${c}</span>`,"pchip ltc")).join("")}</div>`;
   /* forms of the base word: [layered html, plain, EN, RU]; the form on this page is outlined */
   const fw=base,fm=[],end=t=>`<span class="pm">${esc(t)}</span>`,nn=NOUN(fw.ar),proper=nn&&/^[A-Z]/.test(fw.en);
-  const possRows=CL_N[fw.ar]||suf.some(p=>WK_SUF.includes(p))||(nn&&nn[4]!=="-"&&!proper);
-  if(CL_N[fw.ar])CL_SUF.forEach(s=>{const [a,b,c]=attachParts(fw.ar,CL_PRE[0],s);fm.push([esc(a)+hlx(b,fw.root)+end(c),a+b+c,clPhrase(fw.ar,CL_PRE[0],s,false),clPhrase(fw.ar,CL_PRE[0],s,true)])});
+  /* 3.38: a preposition takes endings that say who (عِندَنا we have, مَعَكَ with you), each written in full */
+  const PK=PREP_PRON[bareW(fw.ar).replace(/^عندي$/,"عند").replace(/^علي$/,"على")];
+  const possRows=!PK&&(CL_N[fw.ar]||suf.some(p=>WK_SUF.includes(p))||(nn&&nn[4]!=="-"&&!proper));
+  if(PK)PK.f.forEach((f,i)=>{const bl=bareLen(PP_AR[i]),cs=clusters(f);fm.push([esc(cs.slice(0,cs.length-bl).join(""))+end(cs.slice(cs.length-bl).join("")),f,PK.en[i],PK.ru[i]])});
+  else if(CL_N[fw.ar])CL_SUF.forEach(s=>{const [a,b,c]=attachParts(fw.ar,CL_PRE[0],s);fm.push([esc(a)+hlx(b,fw.root)+end(c),a+b+c,clPhrase(fw.ar,CL_PRE[0],s,false),clPhrase(fw.ar,CL_PRE[0],s,true)])});
   else if(possRows)CL_SUF.forEach(s=>{
     /* أَب and أَخ take a long u before the ending: أَبوكَ، أَخوهُ (but أَبي، أَخي) */
     const [a,b,c]=nn&&nn[4]&&nn[4]!=="-"&&s[0]!=="ي"?["",nn[4],s[0]]:attachParts(fw.ar,CL_PRE[0],s),f=a+b+c,g=tokGloss(fw,[WK_SUF.find(x=>x[0]===bareW(s[0]))],f);fm.push([esc(a)+hlx(b,fw.root)+end(c),f,g[0]+s[3],g[1]+s[4]])});
@@ -3561,7 +3634,7 @@ function wkWordPage(w,peel){
   const vb=cb().V.find(x=>x.it===fw.ar)||CONJ().find(x=>x.it===fw.ar);if(vb)vb.f.forEach((f,p)=>{const cs=clusters(f);fm.push([end(cs[0])+hlx(cs.slice(1).join(""),fw.root),f,p===1?`you ${vb.en} · she ${vb.en3}`:["I","you","he","we"][p]+" "+(p===2?vb.en3:vb.en),p===1?`ты ${vb.ru[1]} · она ${vb.ru[2]}`:["я","ты","он","мы"][p]+" "+vb.ru[p]])});
   if(fm.length){
     const exact=tok&&fm.some(f=>f[1]===tok),me=f=>tok&&(exact?f[1]===tok:bareW(f[1])===bareW(tok));
-    h+=`<div class="wkhrow">${wkH(bi("Forms","Формы"))}${possRows||vb?wkB(possRows?"G:clitics":"G:present",bi("How endings work","Как работают окончания")+" ›","wklink"):ad&&isCol(ad)?wkB("G:colours",bi("How colours change","Как меняются цвета")+" ›","wklink"):""}</div>
+    h+=`<div class="wkhrow">${wkH(bi("Forms","Формы"))}${possRows||vb||PK?wkB(possRows||PK?"G:clitics":"G:present",bi("How endings work","Как работают окончания")+" ›","wklink"):ad&&isCol(ad)?wkB("G:colours",bi("How colours change","Как меняются цвета")+" ›","wklink"):""}</div>
      <div class="wkforms">${fm.map(f=>`<div${me(f)?' class="me"':""}><span class="ar" lang="ar">${f[0]}</span><small>${bi(esc(f[2]),esc(f[3]))}</small></div>`).join("")}</div>`;
     /* what the “the” form shows: before a sun letter the ل is written but not said, and the letter doubles */
     if(defd&&SUN.has(fw.ar[0]))h+=`<p class="fnote">${bi(`In <span class="ar">${esc(defd)}</span> the ل is written but not said: the <span class="ar">${esc(fw.ar[0])}</span> doubles instead (a sun letter).`,`В <span class="ar">${esc(defd)}</span> ل пишется, но не читается: вместо неё удваивается <span class="ar">${esc(fw.ar[0])}</span> (солнечная буква).`)} ${wkB("G:al",bi("The word for “the”","Артикль")+" ›","wklink")}</p>`;
@@ -3589,21 +3662,28 @@ function wkWordPage(w,peel){
   return h;
 }
 function wkVerbPage(vp,tok){
-  const v=vp.v,p=vp.p,it=itemOf(v.it),root=it&&it.root,fem=!!vp.fem;
-  /* تَـ is both “you” and “she”: the table says so, as Arabic does */
-  const who=[["I","я"],["you","ты"],["he","он"],["we","мы"]],gl=q=>q===1?[`you ${v.en} · she ${v.en3}`,`ты ${v.ru[1]} · она ${v.ru[2]}`]:[who[q][0]+" "+(q===2?v.en3:v.en),who[q][1]+" "+v.ru[q]];
-  /* the person part pink, the root amber: the eye learns where “who” sits */
-  const col=f=>{const cs=clusters(f);return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1).join(""),root)};
-  const big=fem&&tok?(()=>{const cs=clusters(tok);return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,-2).join(""),root)+`<span class="pm">${esc(cs.slice(-2).join(""))}</span>`})():col(v.f[p]);
-  const mean=fem?["you (to a woman) "+v.en,"ты (женщине) "+v.ru[1]]:gl(p);
+  /* 3.38: one page holds every form of the verb a drill can show: the present (with they) and the past, the tapped one outlined */
+  const v=vp.v,p=vp.p,it=itemOf(v.it),root=it&&it.root,fem=!!vp.fem,vf=v.c?vForms(v):{pres:v.f.map((f,q)=>({f,p:q,past:false})),past:[]};
+  vf.pres.forEach(x=>{if(x.en===undefined){const g=vGloss({v,p:x.p});x.en=g[0];x.ru=g[1]}});
+  /* the person part pink, the root amber: in the present “who” is in front (and ـونَ for they), in the past it is the ending */
+  const colP=f=>{const cs=clusters(f),end=/ونَ?$/.test(bareW(f))&&cs.length>3?2:0;return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,cs.length-end).join(""),root)+(end?`<span class="pm">${esc(cs.slice(-end).join(""))}</span>`:"")};
+  const colPa=f=>{if(!root)return esc(f);const cs=clusters(f),rs=[...nrm(root)];let k=0,i=0;for(;i<cs.length&&k<rs.length;i++){if(nrm(cs[i])[0]===rs[k])k++}
+    return hlx(cs.slice(0,i).join(""),root)+(i<cs.length?`<span class="pm">${esc(cs.slice(i).join(""))}</span>`:"")};
+  const cur=(vp.past?vf.past:vf.pres).find(x=>x.p===p)||vf.pres[0];
+  const big=fem&&tok?(()=>{const cs=clusters(tok);return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,-2).join(""),root)+`<span class="pm">${esc(cs.slice(-2).join(""))}</span>`})():vp.past?colPa(cur.f):colP(cur.f);
+  const mean=vGloss(vp);
+  const other=tok&&/[\u064B-\u0652]/.test(tok)&&!fem&&tok.replace(/[؟،.!?,:]/g,"")!==cur.f&&bareW(tok)===bareW(cur.f);
   let h=`<div class="wkhead"><span class="kind">${famIcon("build")} ${bi("Verb form","Форма глагола")}</span>${it?stepTag(it):""}</div><div class="wkbig ar" lang="ar">${big}</div>
    <p class="wkmean">${bi(esc(mean[0]),esc(mean[1]))}</p>
-   <p class="lead" style="text-align:center">${fem?bi("To a woman, “you” is تَـ in front and ـينَ at the end.","К женщине «ты» — это تَـ впереди и ـينَ в конце."):bi(`The first letter says who: ${["أَ I","تَ you, or she","يَ he","نَ we"][p]}.`,`Первая буква говорит, кто: ${["أَ я","تَ ты или она","يَ он","نَ мы"][p]}.`)}</p>`;
-  h+=`<div class="wkforms">${v.f.map((f,q)=>{const g=gl(q);return `<div${q===p&&!fem?' class="me"':""}><span class="ar" lang="ar">${col(f)}</span><small>${bi(esc(g[0]),esc(g[1]))}</small></div>`}).join("")}${fem?`<div class="me"><span class="ar" lang="ar">${big}</span><small>${bi(esc(mean[0]),esc(mean[1]))}</small></div>`:""}</div>`;
-  /* the base word and its root, each with its meaning, then the concept */
+   ${other?`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(tok)}</span>: the same form with other vowels, as it is said in Saudi speech.`,`Вы нажали <span class="ar">${esc(tok)}</span>: та же форма с другими огласовками, как говорят в Саудовской Аравии.`)}</p>`:""}
+   <p class="lead" style="text-align:center">${fem?bi("To a woman, “you” is تَـ in front and ـينَ at the end.","К женщине «ты» — это تَـ впереди и ـينَ в конце."):vp.past?bi("In the past the ending says who: ـتُ I, ـتَ you, ـَ he, ـَت she, ـنا we, ـوا they.","В прошедшем лицо — в окончании: ـتُ я, ـتَ ты, ـَ он, ـَت она, ـنا мы, ـوا они."):p===5?bi("They: يَـ in front and ـونَ at the end.","Они: يَـ впереди и ـونَ в конце."):bi(`The first letter says who: ${["أَ I","تَ you, or she","يَ he","نَ we"][p]}.`,`Первая буква говорит, кто: ${["أَ я","تَ ты или она","يَ он","نَ мы"][p]}.`)}</p>`;
+  const row=(x,col)=>`<div${!fem&&x.p===p&&!!x.past===!!vp.past?' class="me"':""}><span class="ar" lang="ar">${wkB("t:"+x.f,col(x.f),"wkbare")}</span><small>${bi(esc(x.en),esc(x.ru))}</small></div>`;
+  h+=wkH(bi("Present","Настоящее"))+`<div class="wkforms">${vf.pres.map(x=>row(x,colP)).join("")}${fem?`<div class="me"><span class="ar" lang="ar">${big}</span><small>${bi(esc(mean[0]),esc(mean[1]))}</small></div>`:""}</div>`;
+  if(vf.past.length)h+=wkH(bi("Past","Прошедшее"))+`<div class="wkforms">${vf.past.map(x=>row(x,colPa)).join("")}</div>`;
+  /* the base word and its root, each with its meaning, then the concepts */
   if(it)h+=`<div class="row wkchips wkanat">${wkB(it.key,`<span class="ar">${hlx(it.ar,root)}</span><small>${bi(esc(sense1(it.en)),esc(sense1(it.ru)))}</small> ›`)}${root&&ROOTM[root]?wkB("R:"+root,`<span class="ar rt">${spaced(root)}</span><small>${bi(esc(sense1(ROOTM[root][0])),esc(sense1(ROOTM[root][1])))}</small> ›`,"pchip rootc"):""}</div>`;
-  h+=wkChips(["G:present"]);
-  h+=wkSent(s=>s.t==="V"&&s.v===v&&s.p===p);
+  h+=wkChips(["G:present"].concat(vf.past.length?["G:past"]:[]).filter(k=>WG().some(g=>"G:"+g.id===k)));
+  h+=wkSent(s=>s.t==="V"&&s.v===v&&!!s.past===!!vp.past&&(s.p===p||(!vp.past&&p===1&&s.p===4)));
   return h;
 }
 function wkPhrasePage(it){
@@ -3611,7 +3691,7 @@ function wkPhrasePage(it){
    <div class="wkbig ar sm" lang="ar">${wkText(it.ar)}</div><div class="row" style="justify-content:center">${spk(it.key)}<button type="button" class="trv" data-split>${bi("Translation","Перевод")}</button><span class="tlx" hidden>${bi(esc(it.en),esc(it.ru))}</span></div>${it.type==="P"?fxLine(it):""}`;
   const rows=it.parts.map(a=>{const a0=a.replace(/[؟،.!?,]/g,""),ex=ITEMS["W:"+a0],pe=ex?{w:ex,parts:[]}:peelTok(a),pp=!pe?ppOf(a):null,g=pe&&pe.w?(ex?[sense1(pe.w.en),sense1(pe.w.ru)]:tokGloss(pe.w,pe.parts,a)):null;
     if(pp)return `<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(pp[2]),esc(pp[3]))}</small></div>`;
-    return pe&&pe.w?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(g[0]),esc(g[1]))}</small></div>`:pe&&pe.v?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(["I","you","he","we"][pe.v.p]+" "+(pe.v.p===2?pe.v.v.en3:pe.v.v.en)),esc(["я","ты","он","мы"][pe.v.p]+" "+pe.v.v.ru[pe.v.p]))}</small></div>`:(gl=>gl?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(gl.en.split(/[:;]/)[0]),esc(gl.ru.split(/[:;]/)[0]))}</small></div>`:`<div class="wkw"><span class="ar">${esc(a)}</span><small class="muted">${bi("not in the word list","нет в списке слов")}</small></div>`)(glossOf(a))});
+    return pe&&pe.w?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(g[0]),esc(g[1]))}</small></div>`:pe&&pe.v?(g=>`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(g[0]),esc(g[1]))}</small></div>`)(vGloss(pe.v)):(gl=>gl?`<div class="wkw">${wkB("t:"+a,`<span class="ar">${esc(a)}</span>`,"pchip")}<small>${bi(esc(gl.en.split(/[:;]/)[0]),esc(gl.ru.split(/[:;]/)[0]))}</small></div>`:`<div class="wkw"><span class="ar">${esc(a)}</span><small class="muted">${bi("not in the word list","нет в списке слов")}</small></div>`)(glossOf(a))});
   h+=wkH(bi("Word by word","По словам"))+`<div class="wkws">${rows.join("")}</div>`;
   const d=DIA_BY[it.key]||DIA.find(x=>x.mi===it);
   if(d)h+=wkH(bi("Saudi and Standard","Саудовский и литературный"))+dpairHtml(d,it)+wkChips(["G:saudi"]);
@@ -3937,7 +4017,7 @@ function wkGlossPage(tok,g){
   const parts=pre.length?`<div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[0])}</b><small>${bi(p[1],p[2])}</small></span><i>+</i>`).join("")}<span><b class="ar">${esc(rest)}</b><small>${bi(esc(sense1(g.en.replace(/^the /,""))),esc(sense1(g.ru)))}</small></span></div>`:"";
   return `<div class="wkhead"><span class="kind">${bi("Word in a set phrase","Слово из устойчивой фразы")}</span>${firstTag(ps)}</div><div class="wkbig ar" lang="ar">${esc(tok)}</div>
    <p class="wkmean">${g.wa?bi("and + ","и + "):""}${bi(esc(g.en),esc(g.ru))}</p>${parts}<div class="row" style="justify-content:center">${splitBtn(tok)}</div>
-   <p class="lead" style="text-align:center">${bi("Met only inside a set phrase, so it is learned with the whole phrase rather than drilled on its own.","Встречается только внутри устойчивой фразы, поэтому учится вместе с ней, а не отдельно.")}</p>`+
+   <p class="lead" style="text-align:center">${(d=>d?bi(`The Standard Arabic side of a Saudi word, read in books and the news. In Saudi speech: `,`Литературная пара саудовского слова: так пишут в книгах и новостях. В саудовской речи: `)+wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span> ›`,"wk ar"):bi("Met only inside a set phrase, so it is learned with the whole phrase rather than drilled on its own.","Встречается только внутри устойчивой фразы, поэтому учится вместе с ней, а не отдельно."))(DIA.find(d=>d.msa.split(/\s+/).some(t=>bareW(t)===k)&&!d.sa.split(/\s+/).some(t=>bareW(t)===k)))}</p>`+
    (ps.length?wkH(bi("Appears in","Встречается в"),ps.length)+`<div class="wl">${ps.slice(0,6).map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`:"");
 }
 /* ---------- root × pattern tables (X:root or X:root:form) ----------
@@ -4109,7 +4189,7 @@ function wkify(root){
 }
 
 const TIERS={L:[[gL_name,gL_pick,gS_vowel,gL_form],[gL_pick,gL_sound,gL_inword,gS_vowel,gL_form],[gL_inword,gL_sound,gL_form,gS_vowel]],
-  W:[[gW_mean,gW_pick,gW_pic,gW_here],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean,gW_vow,gW_here,gW_insent,gW_fits,gW_wrong],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean,gW_vow,gW_insent,gW_fits,gW_wrong,gW_oddT]],
+  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean,gW_vow,gW_fits,gW_wrong],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean,gW_vow,gW_fits,gW_wrong,gW_oddT]],
   P:[[gP_mean,gP_order],[gP_order,gP_gap,gH_mean],[gP_order,gP_gap,gH_mean,gH_order]]};
 function genFor(it,tier){
   /* pair words from Ear steps come back as pairs (their meaning is shown next to the twin), never as plain vocabulary */
@@ -4187,9 +4267,9 @@ function buildStepQuiz(st){
    for(let i=0;i<MW.length;i+=4){const q=gW_match(MW.slice(i,i+4).length>=3?MW.slice(i,i+4):MW.slice(-4));if(q)mt.push(q)}}
   /* 3.32: meaning is asked as a picture, on its own or inside a phrase of this lesson, taking turns; finding it as the word among
      look-alikes, the right spelling, the word inside a sentence, the word that fits, or the one misspelt word, taking turns */
-  W.forEach(w=>{const q=leastUsed([gW_pic(w),gW_mean(w),gW_here(w)])||gW_mean(w);mn.push(q||null)});
+  W.forEach(w=>{const q=leastUsed([gW_pic(w),gW_mean(w)])||gW_mean(w);mn.push(q||null)});
   const rp=st.kind==="root"||st.kind==="pattern";
-  W.forEach((w,i)=>{const gs=rp&&i%2?[gW_make,gW_pat,gW_root]:st.kind==="spoken"?[gW_pick,gW_insent,gW_fits]:[gW_pick,gW_spot,gW_insent,gW_fits,gW_wrong];const q=leastUsed(gs.map(g=>g(w)))||gW_pick(w);pr.push(q||null)});
+  W.forEach((w,i)=>{const gs=rp&&i%2?[gW_make,gW_pat,gW_root]:st.kind==="spoken"?[gW_pick,gW_fits]:[gW_pick,gW_spot,gW_fits,gW_wrong];const q=leastUsed(gs.map(g=>g(w)))||gW_pick(w);pr.push(q||null)});
   {const sp=shuffle(W);const a=sp.map(gW_miss).find(Boolean),b=sp.filter(w=>!a||w!==a.item).map(w=>gW_spell(w,true)).find(Boolean);
    const c=sp.filter(w=>(!a||w!==a.item)&&(!b||w!==b.item)).map(w=>gW_spell(w,true)||gW_miss(w)).find(Boolean);[a,b,c].forEach(q=>{if(q)tail.push(q)})}
   if(st.id==="c01")shuffle(pool.W.filter(w=>CL_NOUNS.has(w.ar))).slice(0,5).forEach(n=>{const q=gW_clitic(n);if(q)tail.push(q)});
@@ -4207,7 +4287,9 @@ function buildStepQuiz(st){
   const use=st.kind==="spoken"?[]:useQs(st,st.kind==="letters"?2:3);
   use.push(...talkQs(st));
   if(st.id==="s24")shuffle(st.W).forEach(w=>{const q=gN_sum(w);if(q&&use.length<4)use.push(q)});
-  if(st.kind==="root"||st.kind==="pattern"){const q=gG_guess(st);if(q)use.push(q)}
+  /* 3.38: put together what you've just met: a real word you haven't met, from a root and a shape you know, the lesson's own first.
+     Two in root and pattern lessons, one in the others (not graded as a word; it counts toward its pattern) */
+  if(st.kind!=="spoken"&&st.kind!=="letters"){const skip=new Set();for(let i=0;i<(st.kind==="root"||st.kind==="pattern"?2:1);i++){const q=gG_guess(st,null,skip);if(q){skip.add(q.item.key);use.push(q)}}}
   tail.push(...use);
   const cap=(st.kind==="spoken"?30:28)+use.length;
   /* trimmed as before (finding first, then meaning), from the last words */
@@ -4279,9 +4361,15 @@ function buildReview(){
   let rel=0;
   plan.forEach(([it,fc])=>{if(mw.includes(it)&&fc==="m")return;let q=null;
     if(rel<3&&fc!=="m"&&Math.random()<.4){q=relFor(it);if(q)rel++}
-    /* 3.35: a phrase answered twice or more comes back as a twin more often than as itself (by ear stays itself: twins have no recording) */
-    if(!q&&it.type==="P"&&fc!=="h"&&((S.fx[it.key]||{}).m||[])[3]>=2&&Math.random()<.65)q=twinQ(it);
+    /* 3.35: a phrase already answered comes back as a twin far more often than as itself (by ear stays itself: twins have no recording).
+       3.38: from the first answer on, and 85% of the time, so the same lesson line doesn't keep coming back */
+    if(!q&&it.type==="P"&&fc!=="h"&&((S.fx[it.key]||{}).m||[])[3]>=1&&Math.random()<.85)q=twinQ(it);
     q=q||(fc&&fxGen(it,fc))||genFor(it,tierOf(it));if(q)out.push(q)});
+  /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
+     to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
+  {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
+   for(const [c] of ps.slice(0,4)){const q=leastUsed(shuffle(patWords(c)).slice(0,3).flatMap(w=>[gW_pat(w),gW_make(w),gW_rp(w)]));if(q){q.keepS=1;out.push(q);break}}
+   const gq=ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0])).find(Boolean)||gG_guess();if(gq){gq.keepS=1;out.push(gq)}}
   /* a sentence from combinations of known words, preferring the ones in this session; two sentences never share a content word,
      and none repeats one from the last questions of an endless session */
   const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));
@@ -4363,8 +4451,8 @@ const DRILLS={
   vocab:{t:["Words","Слова"],ok:()=>WORDS.filter(w=>learned(w)&&!earOnly(w)).length>=4,build:()=>{setPool();
     const ws=WORDS.filter(w=>learned(w)&&!earOnly(w)).map(w=>[fxWeak(w)*12+Math.random()*3,w]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
     const out=[];[gW_match(ws.slice(0,4)),gW_match(ws.slice(4,8))].forEach(q=>{if(q)out.push(q)});
-    ws.slice(0,4).forEach(w=>{const q=leastUsed([gW_mean(w),gW_pic(w),gW_here(w)]);if(q)out.push(q)});
-    ws.slice(2,7).forEach(w=>{const q=leastUsed([gW_pick(w),gW_spot(w),gW_insent(w),gW_fits(w),gW_wrong(w)]);if(q)out.push(q)});
+    ws.slice(0,4).forEach(w=>{const q=leastUsed([gW_mean(w),gW_pic(w)]);if(q)out.push(q)});
+    ws.slice(2,7).forEach(w=>{const q=leastUsed([gW_pick(w),gW_spot(w),gW_fits(w),gW_wrong(w)]);if(q)out.push(q)});
     {const q=shuffle(ws).map(gW_oddT).find(Boolean);if(q)out.splice(6,0,q)}
     ws.slice(5,10).forEach(w=>{const q=gW_miss(w)||gW_spell(w,true)||gT_type(w);if(q)out.push(q)});
     return out}},
@@ -4452,10 +4540,10 @@ function itemReveal(it,arHtml){
    (sn?`<small class="regl">≈ <span class="ar">${esc(sn[2].ar)}</span>: ${bi(esc(sn[0]),esc(sn[1]))}</small>`:"")+rpLinks(it);
 }
 /* links from a word to its root card and pattern card */
-/* a present verb has no pattern code of its own: its link is the person prefix and the present-tense page */
+/* a present verb: its link is the person prefix and the present-tense page (the I-form of a plain verb also has its pattern, أَفعَلُ) */
 const PRES={"ا":["I","я"],"ت":["you, she","ты, она"],"ي":["he","он"],"ن":["we","мы"]};
 function presOf(it){
-  if(!it||it.type!=="W"||it.pat)return null;
+  if(!it||it.type!=="W"||(it.pat&&it.pat!=="ay"))return null; /* 3.38: أَفعَلُ (ay) is the I-form's own pattern; the present page still applies */
   const v=cb().V.find(x=>x.it===it.ar||x.f.includes(it.ar));if(!v)return null;
   const p=PRES[[...nrm(it.ar)][0]],c=clusters(it.ar)[0];if(!p)return null;
   return [c+(c[0]==="آ"?"":"ـ"),p[0],p[1]];
@@ -4472,7 +4560,7 @@ const SKILLS=[
  ["shapes",["Letter shapes","Формы букв"],.85,["Find the letter","Which one is spelt wrong?","Which letter is pink?","Which letter is this?","Find its middle form","Find its start form","Find its end form"]],
  ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
  ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?","Read it without marks"]],
- ["words",["Word meaning","Значение слов"],.85,["Find the word","What does it mean here?","Find it in the sentence","Which word fits?","Which one doesn't belong?","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?","One or many?"]],
+ ["words",["Word meaning","Значение слов"],.85,["Find the word","Which word fits?","Which one doesn't belong?","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?","One or many?"]],
  ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + pattern: build it","Root + pattern = ?","Which pattern?","Which word has a different root?","Which colour form fits?"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
  ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
@@ -4610,6 +4698,8 @@ function answer(ok,shownAns){
   const dg=!ok&&!q.nograde?diagnose(q,GOT):null;GOT=null;if(dg)recordDiag(q,dg);
   /* a guess at a word not met yet is not graded and not counted against the score */
   if(!q.nograde&&PAT_LBL.has(q.label[0])&&q.item.pat)patPush(q.item.pat,ok);
+  /* 3.38: guessing a new word from root and shape is the truest test of a pattern: it counts there (the word itself is not graded) */
+  if(q.nograde&&q.gp)patPush(q.gp,ok);
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
   if(!q.nograde){grade(q.item.key,ok);fxRec(q.item,facetOf(q),fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));recordSkills(q,ok);recordTopics(q,q.item,ok,dg)}
@@ -4621,7 +4711,8 @@ function answer(ok,shownAns){
   fb.className="fb "+(ok?"right":"wrong");
   fb.innerHTML=(ok?`<b>${pick([bi("Yes!","Да!"),bi("Right!","Верно!"),bi("Nice!","Отлично!"),bi("Exactly.","Точно.")])}</b>`:`<b>${q.nograde?bi("It means","Это значит"):bi("The answer","Ответ")}</b>${shownAns||""}${diagHtml(dg)}`)+(q.after||"")+(/class="dpair/.test(q.after||"")?"":itemReveal(q.showItem||q.item,q.revealAr))+(q.tail||"");
   wkify(fb);decorateSay(fb);
-  const it=q.item;if(it.type!=="L"&&hasA(it.key)&&!q.audio&&!q.gen&&!q.nograde&&q.kind!=="say")setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(it.key,$("#fb .spk"))},ok?0:350);
+  /* the recording of the right answer: usually the item; when the answer is another form of it (the Standard side of a Saudi pair), that one (3.38) */
+  const it=q.item,pk=q.play!==undefined?q.play:it.key;if(it.type!=="L"&&pk&&hasA(pk)&&!q.audio&&!q.gen&&!q.nograde&&q.kind!=="say")setTimeout(()=>{if(Q&&Q.answered&&cur()===q)play(pk,$("#fb .spk"))},ok?0:350);
   $$(".qact .pre").forEach(b=>b.hidden=true);const nx=$("[data-next]");nx.hidden=false;
   /* auto-advance after a right answer, except where each option has notes to compare (px), and never after you tap ▶ (Q.hold, 3.23.4) */
   if(ok&&S.auto&&q.kind==="choice"&&!q.px){const i=Q.i;Q.hold=false;setTimeout(()=>{if(Q&&Q.i===i&&Q.answered&&!Q.hold&&!fbBusy()&&!sheetOpen)next()},hasA(it.key)&&it.type!=="L"?1900:1100)}
@@ -4991,7 +5082,7 @@ function scoreBody(sc,full){
 }
 /* the topic's drill: its learnt items, most faded first, half of them in the way that holds the topic back; matching for words; sentences that use it */
 /* 3.23: questions per facet (fxGen keeps only one whose facet really matches, so a recorded “Find the letter” counts as ear) */
-const FXG={m:{L:[gL_name,gL_form],W:[gW_mean,gW_pic,gW_here],P:[gP_mean]},f:{L:[gL_inword,gL_pick],W:[gW_pick,gW_spot,gW_vow,gW_insent,gW_fits,gW_wrong],P:[]},
+const FXG={m:{L:[gL_name,gL_form],W:[gW_mean,gW_pic],P:[gP_mean]},f:{L:[gL_inword,gL_pick],W:[gW_pick,gW_spot,gW_vow,gW_fits,gW_wrong],P:[]},
   h:{L:[gL_sound,gL_pick],W:[gW_listen,gH_mean],P:[gH_mean,gH_order]},s:{W:[gW_miss,w=>gW_spell(w)]},t:{W:[gT_type,w=>gW_spell(w,true)]},
   o:{W:[gW_say],P:[gW_say]},b:{P:[gP_order,gP_gap]}};
 function buildTopicDrill(T,countOnly){
@@ -5024,24 +5115,39 @@ function topicMix(T){
 /* the one-pager of a vocabulary topic: its words and phrases grouped (a lesson's own table where it has one), Saudi beside
    Standard, anything not learnt yet in grey */
 function topicTable(T){
+  /* 3.38: Saudi words sit in the Saudi column of their own lesson's rows, next to the Standard word; a Saudi word whose Standard
+     twin is not taught as a word of this topic gets a row of its own, the Standard form (greyed) on the left. No separate list. */
   const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=it=>inT(it,T),used=new Set(),groups=[];
+  const twinShown=it=>DIA_SA.has(it.key)&&[...WORDS,...PHRASES].some(x=>x!==it&&mine(x)&&saOf(x)&&saOf(x).it===it);
+  const take=its=>its.filter(it=>mine(it)&&!used.has(it.key)&&!twinShown(it));
   const earlier=[...WORDS,...PHRASES].filter(it=>mine(it)&&!T.steps.includes(it.step)&&!(it.step&&it.step.recap));
   T.steps.forEach(st=>{
-    if(st.recap){recapOf(st).forEach(g=>{const its=g.its.filter(it=>mine(it)&&!used.has(it.key));its.forEach(it=>used.add(it.key));if(its.length)groups.push({t:g.t,its})});return}
+    if(st.recap){recapOf(st).forEach(g=>{const its=take(g.its);its.forEach(it=>used.add(it.key));if(its.length)groups.push({t:g.t,its})});return}
     if(st.kind==="story")return;
-    const its=[...st.W,...st.P].filter(it=>mine(it)&&!used.has(it.key)&&!DIA_SA.has(it.key));its.forEach(it=>used.add(it.key));
+    const its=take([...st.W,...st.P]);its.forEach(it=>used.add(it.key));
     if(its.length)groups.push({t:st.t,its,st})});
-  const left=earlier.filter(it=>!used.has(it.key)&&!DIA_SA.has(it.key));if(left.length){left.forEach(it=>used.add(it.key));groups.unshift({t:["Met in earlier lessons","Из прошлых уроков"],its:left})}
-  /* Saudi words with no Standard twin in this topic get their own group */
-  const saOnly=[...WORDS,...PHRASES].filter(it=>mine(it)&&DIA_SA.has(it.key)&&!used.has(it.key)&&!groups.some(g=>g.its.some(x=>saOf(x)&&saOf(x).it===it)));
-  if(saOnly.length)groups.push({t:["Saudi","Саудовский"],its:saOnly,sa:1});
+  const left=take(earlier);if(left.length){left.forEach(it=>used.add(it.key));groups.unshift({t:["Met in earlier lessons","Из прошлых уроков"],its:left})}
   if(!groups.length)return "";
-  const hasSa=groups.some(g=>g.sa||g.its.some(saOf));
+  const hasSa=groups.some(g=>g.its.some(it=>saOf(it)||DIA_SA.has(it.key)||isSa(it)));
   const cell=(it,html)=>`<div class="sacell">${wkB(it.key,html,"wk")}${spk(it.key)}</div>`;
+  const ar=(it,html)=>cell(it,html||(it.type==="W"?anW(it.ar,it.root||""):`<span class="ar">${esc(it.ar)}</span>`));
+  const mean=w=>bi(esc(w.en),esc(w.ru)),dash=`<span class="muted">—</span>`;
+  /* a row: Standard | meaning | Saudi. A Saudi side of three words or more doesn't fit the narrow column: it takes the meaning's
+     place, right-aligned under the Saudi heading, and the meaning goes on a line below (3.38) */
+  const row=(l,sa,w,nl,lnl)=>{const long=sa&&(sa.n>=2||sa.len>=6||w.type!=="W");
+    if(long)return `<tr class="sal${nl?" nl":""}"><td class="${lnl?"nl":""}">${l}</td><td colspan="2" class="saend">${sa.html}</td></tr><tr class="sam${nl?" nl":""}"><td colspan="3">${mean(w)}</td></tr>`;
+    return `<tr class="${nl?"nl":""}"><td class="${lnl?"nl":""}">${l}</td><td${hasSa&&!sa&&w.type!=="W"?' colspan="2"':""}>${mean(w)}</td>${hasSa&&(sa||w.type==="W")?`<td class="${sa&&sa.nl?"nl":""}">${sa?sa.html:""}</td>`:""}</tr>`};
+  const saOfIt=(it,txt)=>({html:ar(it,`<span class="ar">${esc(txt)}</span>`),n:txt.split(/\s+/).length,len:bareLen(txt),nl:!learned(it)});
   return htab([bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),groups.flatMap(g=>[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{
-    const d=g.sa?null:saOf(w),nl=!learned(w),dn=d&&!learned(d.it);
-    if(g.sa)return `<tr class="${nl?"nl":""}"><td>${cell(w,`<span class="ar">${hlx(w.ar,w.root)}</span>`)}</td><td colspan="2">🇸🇦 ${bi(esc(w.en),esc(w.ru))}</td></tr>`;
-    return `<tr class="${nl?"nl":""}"><td>${cell(w,w.type==="W"?anW(w.ar,w.root||""):`<span class="ar">${esc(w.ar)}</span>`)}</td><td${hasSa&&!d&&w.type!=="W"?' colspan="2"':""}>${bi(esc(w.en),esc(w.ru))}</td>${hasSa&&(d||w.type==="W")?`<td class="${dn?"nl":""}">${d?cell(d.it,`<span class="ar">${esc(d.sa.length<=14?d.sa.replace(/ /g,"\u00a0"):d.sa)}</span>`):""}</td>`:""}</tr>`}))),!hasSa?"rc rc2":groups.some(g=>g.its.some(w=>w.type!=="W"))?"rc":"rc rcw");
+    const nl=!learned(w);
+    /* a Saudi word whose Standard twin is not a word of this topic: the Standard form, greyed when not taught */
+    if(DIA_SA.has(w.key)){const d=DIA_BY[w.key],mi=d.mi;
+      const l=mi?ar(mi,`<span class="ar">${esc(d.msa)}</span>`):`<div class="sacell">${wkB("t:"+d.msa.split(/\s+/)[0],`<span class="ar">${esc(d.msa)}</span>`,"wk")}${hasA(d.mk)?spk(d.mk):""}</div>`;
+      return row(l,saOfIt(w,d.sa),w,nl,!(mi&&learned(mi)))}
+    /* a Saudi expression with no Standard twin in the course */
+    if(hasSa&&isSa(w))return row(dash,saOfIt(w,w.ar),w,nl,true);
+    const d=saOf(w);
+    return row(ar(w),d?saOfIt(d.it,d.sa):null,w,nl,false)}))),!hasSa?"rc rc2":groups.some(g=>g.its.some(w=>w.type!=="W"))?"rc":"rc rcw");
 }
 function wkTopicPage(T){
   const dn=T.steps.filter(isDone).length,gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
