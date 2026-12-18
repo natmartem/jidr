@@ -1,0 +1,69 @@
+// Jidr · drill audit: does every kind of question test Arabic, and not test-taking? Run: node tools/drill-audit.mjs
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// It opens the app in a real browser at three points on the path (14 lessons, 45 lessons, all of them, everything learnt),
+// builds every drill many times (Practice, every lesson, every topic, every drill in the list) and reads the guard's counts
+// (GUARD in index.html). For each kind of question it reports:
+//   rejected  how often the generator made a question that gave itself away (a hard cue: the answer on screen already,
+//             the majority of the options, the odd skeleton, looks like / unlike the prompt) and had to try again
+//   shown     how many questions of the kind were left
+//   soft      for length, number of words, a question mark, script, final vowel: how often the RIGHT option alone stands
+//             out on it, against how often a WRONG one does. A kind fails when the right one stands out in 20% of its
+//             questions or more and at least twice as often as a wrong one: the learner could learn to spot it.
+// Fails (exit 1) on: a soft cue that fails, a kind whose questions are rejected 90% of the time or more, a script error.
+// The rule behind it, and what to do when it fails, is in CLAUDE.md ("Drills test Arabic, not test-taking").
+// Needs Chrome (CHROME=/path, default /usr/bin/google-chrome) and puppeteer-core (npm i --no-save puppeteer-core).
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const { default: puppeteer } = await import(process.env.PUPPETEER_PATH || "puppeteer-core");
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png",
+  ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".txt": "text/plain" };
+const server = http.createServer(async (req, res) => {
+  const p = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^([/\\])+/, "");
+  if (p.includes("..")) { res.writeHead(403); return res.end(); }
+  try { const body = await readFile(join(ROOT, p || "index.html")); res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); res.end(body); }
+  catch { res.writeHead(404); res.end(); }
+});
+await new Promise(r => server.listen(0, r));
+const url = `http://localhost:${server.address().port}/index.html`;
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const problems = [];
+
+for (const stage of [14, 45, 999]) {
+  const page = await browser.newPage();
+  const errs = []; page.on("pageerror", e => errs.push(e.message));
+  await page.goto(url, { waitUntil: "networkidle0" });
+  await page.evaluate(n => { S.done = STEPS.slice(0, n).map(s => s.id);
+    STEPS.slice(0, n).forEach(st => [...st.letters, ...st.W, ...st.P].forEach(it => { grade(it.key, true); grade(it.key, true) })); S.lang = "both"; save(); }, stage);
+  await page.reload({ waitUntil: "networkidle0" });
+  const r = await page.evaluate(() => {
+    GUARD.stats = {}; const shown = {}, errors = [];
+    const add = q => { if (q && q.label) shown[q.label[0]] = (shown[q.label[0]] || 0) + 1; };
+    const run = (f, w) => { try { (f() || []).forEach(add); } catch (e) { errors.push(w + ": " + e.message); } };
+    for (let i = 0; i < 25; i++) run(() => buildReview(), "Practice");
+    STEPS.filter(isDone).forEach(st => { for (let i = 0; i < 2; i++) run(() => buildStepQuiz(st), "lesson " + st.id); });
+    Object.keys(DRILLS).forEach(k => { for (let i = 0; i < 4; i++) run(() => DRILLS[k].ok() ? DRILLS[k].build() : [], "drill " + k); });
+    (TOPICS || []).forEach(T => run(() => buildTopicDrill(T), "topic " + T.id));
+    return { stats: GUARD.stats, shown, errors };
+  });
+  const name = stage === 999 ? "all lessons" : `${stage} lessons`;
+  console.log(`\n== ${name}`);
+  r.errors.forEach(e => problems.push(`${name}: script error in ${e}`));
+  errs.forEach(e => problems.push(`${name}: page error ${e}`));
+  Object.entries(r.stats).sort((a, b) => b[1].bad / b[1].n - a[1].bad / a[1].n).forEach(([label, s]) => {
+    const rej = s.bad / s.n, soft = [];
+    Object.entries(s.soft).forEach(([d, [right, wrong, n]]) => {
+      if (n < 15) return; const a = right / n, b = wrong / n;
+      if (a >= .2 && a >= 2 * b) { soft.push(`${d} ${Math.round(100 * a)}% vs ${Math.round(100 * b)}%`); problems.push(`${name}: “${label}”: the right option alone stands out on ${d} in ${Math.round(100 * a)}% of questions (a wrong one in ${Math.round(100 * b)}%)`); }
+    });
+    if (rej >= .9 && s.n >= 10) problems.push(`${name}: “${label}”: ${Math.round(100 * rej)}% of its questions gave themselves away (${JSON.stringify(s.cues)}): fix how it picks its options`);
+    console.log(`${String(Math.round(100 * rej)).padStart(3)}% rejected · ${String(r.shown[label] || 0).padStart(4)} shown · ${label}${Object.keys(s.cues).length ? "  " + JSON.stringify(s.cues) : ""}${soft.length ? "  ⚠ " + soft.join(", ") : ""}`);
+  });
+  await page.close();
+}
+await browser.close(); server.close();
+if (problems.length) { console.error(`\n✗ ${problems.length} problem${problems.length > 1 ? "s" : ""}:\n` + problems.map(p => "  - " + p).join("\n")); process.exit(1); }
+console.log("\n✓ no kind of question gives its answer away");
