@@ -1703,6 +1703,40 @@ syl: {
 },
 
 /* Pictures for concrete words: used for drills without English */
+/* Guess bank (3.40): real, frequent words that are NOT on the path, for "A word you haven't met: guess it". Each one is a known
+   root in a known shape, so once both are learnt the learner can work it out. [arabic, English, Russian, root, pattern code].
+   They are never graded, never in the wiki or the drills as known words, and never take a path word's Arabic (check.mjs). Append freely. */
+guess: [
+ ["مَفهوم","understood; a concept","понятный; понятие","فهم","dn"], ["مَأكول","eaten; food (مَأكولات: dishes)","съеденный; еда (مَأكولات — блюда)","أكل","dn"],
+ ["مَخبوز","baked; baked goods","испечённый; выпечка","خبز","dn"], ["مَطلوب","wanted, needed","нужный, требуемый","طلب","dn"],
+ ["مَغسول","washed","вымытый","غسل","dn"], ["مَعلوم","known; sure! (Saudi)","известный; конечно! (в Саудии)","علم","dn"],
+ ["مَشغول","busy; taken","занятой; занято","شغل","dn"], ["مَكسور","broken","сломанный","كسر","dn"],
+ ["مَسكون","lived in; haunted","обитаемый; с привидениями","سكن","dn"], ["مَقروء","read; easy to read","прочитанный; читаемый","قرأ","dn"],
+ ["مَدروس","carefully thought out","продуманный, изученный","درس","dn"],
+ ["صادِق","truthful, honest","правдивый, честный","صدق","dr"], ["شاكِر","thankful","благодарный","شكر","dr"],
+ ["ذاهِب","going, on the way","идущий, уходящий","ذهب","dr"], ["ساكِن","resident; still, quiet","житель; неподвижный, тихий","سكن","dr"],
+ ["جالِس","sitting","сидящий","جلس","dr"], ["واقِف","standing","стоящий","وقف","dr"], ["قارِئ","reader","читатель","قرأ","dr"],
+ ["راجِع","coming back","возвращающийся","رجع","dr"], ["لابِس","wearing","одетый (во что-то)","لبس","dr"],
+ ["نازِل","going down; getting off","спускающийся; выходящий","نزل","dr"], ["فاهِم","understanding (got it!)","понимающий (понял!)","فهم","dr"],
+ ["مَسكَن","housing, a home","жильё","سكن","pl"], ["مَنظَر","view, scenery","вид, пейзаж","نظر","pl"],
+ ["مَخزَن","storeroom, warehouse","склад, кладовая","خزن","pl"],
+ ["مَجمَع","complex (a shopping centre: مَجمَع تِجاريّ)","комплекс (торговый центр: مَجمَع تِجاريّ)","جمع","pl"],
+ ["مُصَوِّر","photographer","фотограф","صور","mu"], ["مُكَبِّر","loudspeaker; magnifier","громкоговоритель; лупа","كبر","mu"],
+ ["مُبَرِّد","cooler","охладитель, кулер","برد","mu"],
+ ["تَدريس","teaching (a subject)","преподавание","درس","tf"], ["تَكييف","air conditioning","кондиционирование","كيف","tf"],
+ ["تَبريد","cooling","охлаждение","برد","tf"], ["تَصوير","taking photos, filming","фото- и видеосъёмка","صور","tf"],
+ ["تَجديد","renewal; renovation","обновление; ремонт","جدد","tf"], ["تَصغير","making smaller; a diminutive","уменьшение; уменьшительная форма","صغر","tf"],
+ ["تَكبير","enlarging, zooming in","увеличение","كبر","tf"], ["تَسخين","heating up","разогрев","سخن","tf"], ["تَشغيل","switching on, running","включение, запуск","شغل","tf"],
+ ["فَهيم","quick-witted, sharp","сообразительный","فهم","fy"],
+ ["أَقرَب","nearer, the nearest","ближе, ближайший","قرب","af"], ["أَبعَد","farther, the farthest","дальше, самый дальний","بعد","af"],
+ ["أَقدَم","older, the oldest (things)","старее, самый старый","قدم","af"], ["أَرخَص","cheaper, the cheapest","дешевле, самый дешёвый","رخص","af"],
+ ["أَبرَد","colder","холоднее","برد","af"], ["أَسعَد","happier","счастливее","سعد","af"], ["أَسخَن","hotter","горячее","سخن","af"],
+ ["مِنظار","binoculars, spyglass","бинокль, подзорная труба","نظر","tl"],
+ ["فَتّاحة","opener (bottles, cans)","открывалка","فتح","pr"], ["سَوّاق","driver (everyday word)","водитель (разговорное)","سوق","pr"],
+ ["بَيّاع","seller (everyday word)","продавец (разговорное)","بيع","pr"], ["سَمّاك","fishmonger","торговец рыбой","سمك","pr"],
+ ["طَيّارة","plane (everyday word)","самолёт (разговорное)","طير","pr"], ["كَسّارة","nutcracker; crusher","щипцы для орехов; дробилка","كسر","pr"]
+],
+
 pics: {
  "بَيت":"🏠","باب":"🚪","بِنت":"👧","قَهوة":"☕","قَلب":"❤️","فَم":"👄","حَليب":"🥛","لَحم":"🥩","ماء":"💧","تُفّاح":"🍎",
  "لَيمون":"🍋","جُبنة":"🧀","رَجُل":"👨","وَلَد":"👦","خُبز":"🍞","رُزّ":"🍚","كِتاب":"📖","كُتُب":"📚","شاي":"🍵","شَمس":"☀️",
