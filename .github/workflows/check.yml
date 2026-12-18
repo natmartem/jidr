@@ -19,6 +19,9 @@ jobs:
       - run: npm i --no-save --no-package-lock puppeteer-core@23
       - run: node tools/ui-check.mjs
         env: { CHROME: /usr/bin/google-chrome }
+      # every kind of question tests Arabic, not test-taking: no answer on screen, no majority, no odd one out by form (tools/drill-audit.mjs)
+      - run: node tools/drill-audit.mjs
+        env: { CHROME: /usr/bin/google-chrome }
       # the recorder's list of word forms and sentences (rec-extra.json) must match the course
       - run: node tools/rec-list.mjs --check
         env: { CHROME: /usr/bin/google-chrome }

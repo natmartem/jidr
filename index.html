@@ -768,9 +768,84 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 <script src="course.js"></script>
 <script>
 "use strict";
+/* ================= the no-giveaway guard (3.40.2) =================
+   A question must test Arabic, not test-taking. Every multiple-choice question any generator makes passes cueCheck() before
+   it is shown; a generator whose question gives itself away is asked again (up to 8 times) and, if it keeps failing, makes
+   no question at all. Each cue below is a way to find the right option WITHOUT the Arabic the question is about:
+   - contained  the right option is written in the prompt already (the translation, the shape, the word itself)
+   - centre     every wrong option changes one thing, so the right one is what the others agree on (majority)
+   - odd-skeleton  the right option is the odd one among three forms of one word (ماذا among مَساء / مَساءً / مَساءُ)
+   - looks      with one Arabic word as the prompt, the right option alone looks like it, or alone looks nothing like it
+   - dialect tags ((Najdi) …) are taken off every option, so they can't name the answer
+   Soft cues (cueSoft: length, number of words, a question mark, script, a final vowel) are fine on one question and a giveaway
+   only when a kind makes the right option stand out more often than its wrong ones: counted per kind, failed by the audit.
+   Kinds whose skill IS one of these (vowel marks, which root, Standard case endings) are exempt from that one (GUARD_EXEMPT).
+   tools/drill-audit.mjs measures every kind against these cues; CLAUDE.md makes it a rule for every change. */
+const GUARD={on:true,stats:{}};
+const GUARD_EXEMPT={looks:new Set(["Which word has a different root?","Root + meaning: which word?","Read it without marks","Which vowels are right?","Which spelling is right?","Heavy or light: which spelling?","Which letter is missing?","One or many?","Which colour form fits?"]),
+  skel:new Set(["Which word has a different root?"]),
+  /* where a final vowel IS the thing tested: the vowels themselves, the I-form أَفعَلُ, and Standard (case endings) vs Saudi (none) */
+  final:new Set(["Which vowels are right?","Read it without marks","Which colour form fits?","One or many?","Heavy or light: which spelling?","Root + meaning: which word?",
+    "Three are Saudi. Which one is Standard?","Same meaning in Standard Arabic?","How do Saudis say it?","Which is the Saudi way to say it?","Which Saudi word means this?"])};
+const gNz=t=>String(t).replace(/[\u064B-\u0652\u0670ـ]/g,"").replace(/[؟،.!?,:;]/g,"").replace(/\s+/g," ").trim().toLowerCase();
+const gIsAr=o=>/[\u0621-\u064A]/.test(o);
+/* the surface of an option, one value per dimension: a dimension is a giveaway when the right option alone stands out on it */
+const gDims={length:o=>{const n=[...gNz(o)].length;return n},words:o=>gNz(o).split(" ").length,question:o=>/[؟?]/.test(o),script:o=>gIsAr(o)+"|"+/[a-z]/i.test(o),
+  final:o=>{const w=(o.match(/[\u0621-\u064A][\u0621-\u0652\u0670]*/g)||[]).pop()||"";const m=w.match(/[\u064B-\u0651]$/);return m?m[0]:""}};
+function gOdd(os,i,dim){
+  const v=os.map(gDims[dim]),others=v.filter((_,j)=>j!==i);
+  if(dim==="length"){if(v.some(x=>x<3))return false;return v[i]>=1.5*Math.max(...others)||v[i]<=0.6*Math.min(...others)}
+  return others.every(x=>x!==v[i])&&others.every(x=>x===others[0]);
+}
+/* hard cues: never Arabic knowledge, checked on every question */
+function cueCheck(q){
+  if(!q||q.kind!=="choice"||!Array.isArray(q.opts)||q.opts.length<3)return [];
+  const L=q.label&&q.label[0]||"",os=q.opts.map(o=>plain(o.html)),ai=q.opts.findIndex(o=>o.k===q.ans);if(ai<0)return [];
+  const out=[],P=plain(q.prompt||""),n=os.length,others=os.map((_,i)=>i).filter(i=>i!==ai);
+  /* contained: the answer is already on screen */
+  {const np=gNz(P),inP=os.map(o=>{const z=gNz(o);return z.length>=2&&np.includes(z)});if(inP[ai]&&others.every(i=>!inP[i]))out.push("contained")}
+  /* centre: the right option is what the wrong ones agree on */
+  {const tk=os.map(o=>gNz(o).split(" ").filter(Boolean));if(tk.reduce((m,t)=>m+t.length,0)/n>=2){
+    const sh=(a,b)=>{const c={};b.forEach(t=>c[t]=(c[t]||0)+1);let k=0;a.forEach(t=>{if(c[t]>0){c[t]--;k++}});return k};
+    const sc=tk.map((a,i)=>tk.reduce((m,b,j)=>i===j?m:m+sh(a,b),0));if(others.every(i=>sc[ai]>sc[i]))out.push("centre")}}
+  /* the odd one out of a cluster: three forms of one word and one other word */
+  if(!GUARD_EXEMPT.skel.has(L)&&os.every(gIsAr)&&n>=4){const v=os.map(o=>gNz(o).replace(/^(ال|وَ|و)/,""));const ot=others.map(i=>v[i]);
+    if(ot.every(x=>x===ot[0])&&v[ai]!==ot[0])out.push("odd-skeleton");
+    else{const base=x=>x.replace(/[اةًٌٍ]$/,"");const ob=others.map(i=>base(v[i]));if(ob.every(x=>x===ob[0])&&base(v[ai])!==ob[0])out.push("odd-skeleton")}}
+  /* looks: with one Arabic word or short phrase as the prompt, the right option alone looks like it, or alone looks nothing like it */
+  if(!GUARD_EXEMPT.looks.has(L)){const pw=(P.match(/[\u0621-\u064A][\u0621-\u0652\u0670]*/g)||[]),pa=[...gNz(pw.join(""))];
+    if(pw.length&&pw.length<=3&&pa.length>=2&&os.every(gIsAr)){
+      const sim=os.map(o=>{const c={};pa.forEach(x=>c[x]=(c[x]||0)+1);const s=[...gNz(o).replace(/ /g,"")];let k=0;s.forEach(x=>{if(c[x]>0){c[x]--;k++}});return s.length?k/s.length:0});
+      const ot=others.map(i=>sim[i]);if(sim[ai]-Math.max(...ot)>=.34)out.push("looks:alike");else if(Math.min(...ot)-sim[ai]>=.34)out.push("looks:unlike")}}
+  return out;
+}
+/* soft cues (length, words, question mark, script, final vowel): fine on one question, a giveaway only when a KIND makes the right
+   option stand out more often than its wrong ones. Counted per kind here; tools/drill-audit.mjs fails a kind that does it. */
+function cueSoft(q){
+  if(!q||q.kind!=="choice"||!Array.isArray(q.opts)||q.opts.length<3)return null;
+  const L=q.label&&q.label[0]||"",os=q.opts.map(o=>plain(o.html)),ai=q.opts.findIndex(o=>o.k===q.ans);if(ai<0)return null;
+  const r={};Object.keys(gDims).forEach(d=>{if(d==="final"&&GUARD_EXEMPT.final.has(L))return;
+    const odd=os.map((_,i)=>gOdd(os,i,d));r[d]=[odd[ai]?1:0,odd.filter((x,i)=>x&&i!==ai).length/(os.length-1)]});
+  return r;
+}
+/* dialect tags name the answer ((Najdi) on the one Saudi meaning): options never carry them; the answer card still says so */
+const gUntag=q=>{if(q&&Array.isArray(q.opts))q.opts.forEach(o=>{if(typeof o.html==="string")o.html=o.html.replace(/\s*\((Najdi|Hijazi|Saudi)\)/g,"")});return q};
+/* soft cues the right option has on this one question */
+const softN=q=>{const r=cueSoft(q);return r?Object.values(r).filter(x=>x[0]).length:0};
+function guardGen(g,name){
+  const w=function(...a){let best=null,bs=99;
+    for(let t=0;t<8;t++){const q=g.apply(this,a);if(!q||!GUARD.on)return q;gUntag(q);const c=cueCheck(q),l=q.label&&q.label[0]||name,st=GUARD.stats[l]||(GUARD.stats[l]={n:0,bad:0,cues:{},soft:{}});
+      st.n++;if(c.length){st.bad++;c.forEach(x=>st.cues[x]=(st.cues[x]||0)+1);continue}
+      /* no hard cue: keep the try where the right option stands out least on the soft cues; never drop a question for them */
+      const k=softN(q);if(k<bs){best=q;bs=k}if(!k)break;if(t>=3)break}
+    if(best){const st=GUARD.stats[best.label&&best.label[0]||name],sf=cueSoft(best);if(st&&sf)Object.entries(sf).forEach(([d,[x,y]])=>{const z=st.soft[d]||(st.soft[d]=[0,0,0]);z[0]+=x;z[1]+=y;z[2]++})}
+    return best};
+  w.raw=g;return w;
+}
+Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.40.1",STATE_VER=2;
+const APP_VERSION="3.40.2",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -957,7 +1032,7 @@ function sylCard(st){
 }
 
 /* ================= content model ================= */
-let GBANK=[],STEPS=[],WORDS=[],PHRASES=[],ITEMS={},ROOTM={},PAIRS={},TEXTS=[],DIA=[],DIA_BY={},GLOSSM={},PACKN={},PACKG=[];
+let WKIND=null,GBANK=[],STEPS=[],WORDS=[],PHRASES=[],ITEMS={},ROOTM={},PAIRS={},TEXTS=[],DIA=[],DIA_BY={},GLOSSM={},PACKN={},PACKG=[];
 function buildData(){
   slotTexts();
   ROOTM=Object.assign({},C.roots);ROOT_OF=null;
@@ -995,7 +1070,7 @@ function buildData(){
   /* words met only inside a set phrase (course and added packs): a wiki page each, never drilled on their own */
   GLOSSM={};const gl=Object.assign({},C.gloss||{});PACKS.forEach(p=>Object.assign(gl,p.gloss||{}));
   Object.keys(gl).forEach(k=>{GLOSSM[bareW(k)]={ar:k,en:gl[k][0],ru:gl[k][1]}});
-  WMAP=null;VMAP=null;GEX=null;
+  WMAP=null;VMAP=null;GEX=null;WKIND=null;
   PACKN={};PACKS.forEach(p=>Object.assign(PACKN,p.nouns||{}));
   PACKG=PACKS.flatMap(p=>(p.concepts||[]).map(c=>{const st=uniq(c[5].split("|").map(a=>(ITEMS["W:"+a]||ITEMS["P:"+a]||{}).step).filter(Boolean).map(x=>x.id));return [c[0],c[1],c[2],st.join(" "),c[3],c[4],c[5],"","",c[6]]}));
   const seenM=new Set();
@@ -2073,7 +2148,9 @@ function gL_inword(l){
   const own=cand.filter(x=>x[0].step===l.step),[w,cl,idx]=pick(own.length&&Math.random()<.75?own:cand);
   const mid=idx.filter(i=>i>0&&i<cl.length-1);const at=mid.length&&Math.random()<.7?pick(mid):pick(idx);
   const html=cl.map((c,i)=>i===at?`<span class="hit">${c}</span>`:esc(c)).join("");
-  const ds=lookAlikes(l,3);if(!ds.length)return null;
+  /* 3.40.2: two wrong options are other letters of the same word, so the right one isn't simply the one the word contains */
+  const inW=shuffle(uniq(cl.map(c=>BASE[c[0]]||c[0]).filter(c=>c!==l.c&&byC[c]))).slice(0,2).map(c=>byC[c]);
+  const ds=inW.concat(lookAlikes(l,3).filter(x=>!inW.includes(x))).slice(0,3);if(ds.length<2)return null;
   return {kind:"choice",item:l,label:LBL.hit,prompt:bigAr(html,"q-word"),opts:shuffle([l,...ds]).map(x=>({k:x.c,html:`<span class="ar">${x.c}</span>`})),ans:l.c,showItem:w};
 }
 /* match the pairs: four words and their meanings, tapped in pairs. Each word is graded on its own. */
@@ -2275,15 +2352,18 @@ function gP_order(p){
   return {kind:"tiles",mode:"order",item:p,label:LBL.order,prompt:meanHtml(p)+spk(p.key),tiles:shuffle(tiles),target:parts.join(" "),join:" ",need:parts.length,words:true};
 }
 function gP_gap(p){
+  /* 3.40.2: as in Which word fits?: the gap is a word of a known kind, the wrong options are known words of other kinds, and the
+     translation shows after the answer, so the Arabic around the gap decides */
   if(p.parts.length<2)return null;
-  const gi=Math.floor(Math.random()*p.parts.length),gw=p.parts[gi];
-  const used=new Set(p.parts.map(bareW)),cands=uniq(pool.W.map(w=>w.ar).concat(pool.P.flatMap(x=>x.parts)).map(a=>a.replace(/[؟،.!?,]/g,""))).filter(a=>a&&!used.has(bareW(a)));
-  const ds=cands.map(a=>[lookScore(gw,a)+Math.random()*1.5,a]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);if(ds.length<2)return null;
-  const html=p.parts.map((w,i)=>i===gi?`<span class="hit">＿＿</span>`:esc(w)).join(" ");
-  /* punctuation stays in the sentence, so the right option can't be spotted by its question mark */
-  const gc=gw.replace(/[؟،.!?,]/g,""),pn=gw.slice(gc.length);
-  const html2=p.parts.map((w,i)=>i===gi?`<span class="hit">＿＿</span>${esc(pn)}`:esc(w)).join(" ");
-  return {kind:"choice",item:p,label:LBL.gap,prompt:bigAr(html2,"q-phrase")+`<small>${bi(esc(p.en),esc(p.ru))}</small>`,opts:shuffle([gc,...ds]).map(a=>({k:a,html:`<span class="ar sm">${esc(a)}</span>`})),ans:gc};
+  const used=new Set(p.parts.map(bareW)),slots=shuffle(p.parts.map((t,i)=>[i,ITEMS["W:"+t.replace(/[؟،.!?,]/g,"")]]).filter(([,w])=>w&&wordKind(w)));
+  for(const [gi,w] of slots){
+    const ds=gapDs(w,p.parts,gi,used,3).map(x=>x.ar);if(ds.length<2)continue;
+    const gw=p.parts[gi],gc=gw.replace(/[؟،.!?,]/g,""),pn=gw.slice(gc.length);
+    const html2=p.parts.map((x,i)=>i===gi?`<span class="hit">＿＿</span>${esc(pn)}`:esc(x)).join(" ");
+    return {kind:"choice",item:p,label:LBL.gap,prompt:bigAr(html2,"q-phrase"),opts:shuffle([gc,...ds]).map(a=>({k:a,html:`<span class="ar sm">${esc(a)}</span>`})),ans:gc,
+      after:`<div class="ar">${esc(p.ar)}</div><small>${bi(esc(p.en),esc(p.ru))}</small>`};
+  }
+  return null;
 }
 /* syllables: which vowel is written, and which syllable has this vowel */
 /* syllables come from real words (sylItems). ا و ي standing as a bare long vowel or glide are left out of
@@ -2293,6 +2373,11 @@ const sylAfter=x=>x.w?`<div class="ar">${x.html}</div><small>${bi(esc(x.w.en),es
 /* The vowel on this letter's syllable is changed: other short vowel, long instead of short, short instead of long.
    The meaning (and the recording) decides, so the learner reads the marks instead of naming them in Latin. */
 const VM={a:"\u064E",i:"\u0650",u:"\u064F"},VL={a:"ا",i:"ي",u:"و"};
+function caseSlot(ar){
+  const it=ITEMS["W:"+ar],of=it&&ownForm(it);if(!of)return -1;
+  const suf=(of.parts||[]).filter(p=>WK_SUF.includes(p));if(!suf.length)return -1;
+  const k=suf.reduce((n,p)=>n+bareLen(p[0]),0),cl=clusters(ar).filter(c=>!/\s/.test(c));return cl.length-1-k;
+}
 function vowelVariants(ar,i){
   const cl=clusters(ar);let b=i,lg=-1;
   const bare=c=>c&&"اوي".includes(c)&&c.length===1;
@@ -2312,7 +2397,9 @@ function vowelVariants(ar,i){
   /* no vowel at all: never on the first letter (Arabic words don't start that way) */
   if(b>0&&b<cl.length-1&&!sh&&!nxSh){const a=cl.slice();a[b]=base;if(lg>=0)a.splice(lg,1);out.push(a.join(""))}
   /* the end of a word: case and mood endings are grammar, not reading, so only swaps that make another real word (بَيتُكَ / بَيتُكِ) */
-  const atEnd=Math.max(b,lg)===cl.length-1;
+  /* the last letter of a word, and the last letter of the noun in a form with an ending (بَيتُنا: the تُ), carry the case vowel, which
+     changes with the sentence (في بَيتِنا is right too): a changed vowel there is only a wrong option if it makes another real word */
+  const atEnd=Math.max(b,lg)===cl.length-1||b===caseSlot(ar);
   return uniq(out).filter(a=>a!==ar&&(!atEnd||ITEMS["W:"+a]));
 }
 function gS_vowel(l){
@@ -2559,10 +2646,15 @@ function diaMixes(from,to){
   return uniq(out);
 }
 const shapeOf=t=>String(t).split(/\s+/).length+"|"+(String(t).match(/[؟،?!]/g)||[]).join("");
+/* 3.40.2: the wrong options are as long as the right one, the same shape, and look as much like the prompt as it does: a Saudi word
+   and its Standard twin are often cousins (كَيفَ الحال / كيفَك), so wrong options that share nothing with the prompt gave the twin away */
 function diaOpts(d,toSa){
-  const right=toSa?d.sa:d.msa,twin=toSa?d.msa:d.sa,mix=shuffle(diaMixes(right,twin)).slice(0,2);
-  const others=uniq(diaPool(d).filter(x=>x.msa!==d.msa&&x.sa!==d.sa&&(toSa||msaKnown(x))).map(x=>toSa?x.sa:x.msa)).filter(x=>x!==right&&!mix.includes(x))
-    .sort((a,b)=>(shapeOf(b)===shapeOf(right))-(shapeOf(a)===shapeOf(right))||lenNear(a,right)-lenNear(b,right)+Math.random()*3-1.5);
+  const right=toSa?d.sa:d.msa,twin=toSa?d.msa:d.sa,mix=shuffle(diaMixes(right,twin)).filter(x=>x!==twin).slice(0,1);
+  const sim=a=>lookScore(twin,a),rs=sim(right),rl=skel(right).length;
+  /* toward Standard, any Standard word or phrase you know is a fair wrong option (not only the Standard sides of Saudi pairs) */
+  const std=toSa?[]:(d.ph?PHRASES:WORDS).filter(x=>learned(x)&&!isSa(x)&&!earOnly(x)&&!DIA_BY[x.key]&&!sameSense(x,d)&&/\s/.test(x.ar)===/\s/.test(right)).map(x=>x.ar);
+  const others=uniq(diaPool(d).filter(x=>x.msa!==d.msa&&x.sa!==d.sa&&(toSa||msaKnown(x))).map(x=>toSa?x.sa:x.msa).concat(std)).filter(x=>x!==right&&x!==twin&&!mix.includes(x))
+    .map(a=>[(shapeOf(a)===shapeOf(right)?3:0)-Math.abs(skel(a).length-rl)/Math.max(2,rl)*4-Math.abs(sim(a)-rs)*1.5+Math.random()*1.2,a]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
   return {mix,ds:mix.concat(others).slice(0,3)};
 }
 /* under the answer: which word is which, word by word */
@@ -2640,17 +2732,58 @@ function sentsWith(w){
   return uniq(pool.P.concat(lines)).concat(made).filter(p=>p&&p.parts&&p.parts.length>=3&&p.en&&p.parts.filter(x=>tokW(x)===a).length===1);
 }
 const sentHtml=(p,i,cls)=>p.parts.map((x,j)=>j===i?`<span class="${cls||"hit"}">${esc(x)}</span>`:esc(x)).join(" ");
+/* 3.40.2: what kind of thing a word is, from the combination tables and the plain topics (food, places, things, people, body,
+   clothes, nature, colours, actions, time words, adjectives). Used so a gap's wrong options are of ANOTHER kind than the gap needs:
+   then only one option makes sense in the sentence, and the sentence (not a translation) is what decides. */
+function wordKind(w){
+  if(!WKIND){const X=C.combo||{},m={},put=(a,k)=>{const it=ITEMS["W:"+a];if(it&&!m[it.key])m[it.key]=k};
+    (X.food||[]).forEach(r=>put(r[0],"food"));(X.body||[]).forEach(r=>put(r[0],"body"));(X.places||[]).forEach(r=>put(r[0],"place"));
+    (X.things||[]).forEach(r=>put(r[0],"thing"));(X.people||[]).forEach(r=>put(r[1]||r[0],"person"));(X.jobs||[]).forEach(r=>put(r[0],"person"));
+    (X.objPeople||[]).forEach(r=>put(r[1],"person"));(X.verbs||[]).forEach(r=>put(r[0],"action"));(X.when||[]).forEach(r=>put(r[0],"time"));
+    (X.adjs||[]).forEach(r=>put(r[0],"quality"));
+    const tp={clothes:"clothes",nature:"nature",colours:"quality",body:"body",family:"person",time:"time"};
+    WORDS.forEach(x=>{if(m[x.key]||/\s/.test(x.ar))return;const T=[x.topic,x.also].find(T=>T&&tp[T.id]);if(T)m[x.key]=tp[T.id]});
+    Object.keys(m).forEach(k=>{const it=ITEMS[k];if(!it||isSa(it))delete m[k]});WKIND=m}
+  return w?WKIND[w.key]||null:null;
+}
+/* wrong options for a gap at position i of a sentence: known words that CAN'T stand there, so only one option makes a sentence and
+   the Arabic around the gap decides. Only where grammar rules the wrong ones out:
+   - a noun right after a preposition (في ＿＿): the wrong options are verbs (في يَكتُبُ is not Arabic)
+   - a noun or adjective right after a noun (بَيت ＿＿, كِتاب ＿＿): verbs
+   - the object right after a verb with a clear kind of object (eat, drink, open, write…; not want, like, see, buy: GAP_OPEN):
+     nouns this verb never takes in the course's own tables (vComps), of another kind
+   Nowhere else: after أَنا, لا, a question word or at the start, verbs, nouns and time words all make sentences (أَنا آكُلُ,
+   أَينَ آكُلُ؟, لا مُشكِلة). Never a time word either way: they fit almost anywhere. Look-alikes among the wrong options first. */
+const GAP_PREP=new Set(["في","إِلى","عَلى","مَعَ","مِن","عَن","تَحتَ","فَوقَ","أَمامَ","بِجانِب","بَينَ","خَلفَ","قَبلَ","بَعدَ"]);
+const GAP_NOUN=new Set(["food","place","thing","body","clothes","nature"]);
+/* verbs that take almost any object (want, like, see, buy, need, have, know): no object gap after them, too much fits */
+const GAP_OPEN=new Set(["رود","حبب","شوف","رأي","شري","حوج","بغي","عرف","عند","أخذ","نظر","ركب","أُريد","أُحِبّ","أَشتَري","أَنتَظِرُ","أُساعِدُ","أَفهَم"]);
+const verbOfTok=t=>{wkMaps();const m=VMAP[bareW(t)];return m?m.v:null};
+function gapDs(w,parts,i,used,n){
+  const k=wordKind(w);if(!k||k==="time"||k==="action"||i<=0)return [];
+  const prev=tokW(parts[i-1]),pv=verbOfTok(prev),pi=ITEMS["W:"+prev],pk=pi?wordKind(pi):null;
+  let want=null;
+  if(GAP_PREP.has(prev)&&GAP_NOUN.has(k))want=x=>wordKind(x)==="action";
+  else if(!pv&&(GAP_NOUN.has(pk)||pk==="person")&&(GAP_NOUN.has(k)||k==="quality"))want=x=>wordKind(x)==="action";
+  else if(pv&&GAP_NOUN.has(k)&&pv.c&&!GAP_OPEN.has((itemOf(pv.it)||{}).root)&&!GAP_OPEN.has(pv.it)){const ok=new Set(vComps(pv).map(c=>c.x&&c.x.ar).filter(Boolean));if(!ok.has(w.ar)&&!ok.has(deAl(w.ar)))return [];
+    /* a kind that can't be that verb's object at all: food where a thing goes (نَفتَحُ الخُبز), a thing where food goes (آكُلُ المِفتاح);
+       not a place for a thing (one can open a house, a shop) */
+    const far={food:["thing","clothes"],thing:["food"],place:["food"],clothes:["food"],body:["food","thing"],nature:["food","thing"]}[k]||[];
+    want=x=>far.includes(wordKind(x))&&!ok.has(x.ar)&&!ok.has(deAl(x.ar))}
+  if(!want)return [];
+  return pool.W.filter(x=>learned(x)&&x!==w&&!earOnly(x)&&!/\s/.test(x.ar)&&wordKind(x)&&want(x)&&!sameSense(x,w)&&!used.has(bareW(x.ar)))
+    .map(x=>[lookScore(w.ar,x.ar)+Math.random()*2,x]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]);
+}
 function gW_fits(w){
-  const p=shuffle(sentsWith(w))[0];if(!p)return null;const i=p.parts.findIndex(x=>tokW(x)===w.ar),used=new Set(p.parts.map(bareW));
-  /* the translation is shown, so only one option can fit; wrong ones mean something else and do not look alike, so meaning decides */
-  const look=new Set(similarWords(w,3)),n=skel(w.ar).length;
-  const ds=shuffle(pool.W.filter(x=>learned(x)&&x!==w&&!earOnly(x)&&!/\s/.test(x.ar)&&!look.has(x)&&!sameSense(x,w)&&!used.has(bareW(x.ar))))
-    .sort((a,b)=>Math.abs(skel(a.ar).length-n)-Math.abs(skel(b.ar).length-n)).slice(0,3);
-  if(ds.length<2)return null;
+  /* 3.40.2: the translation shows after the answer. With it on screen, the sentence added nothing: "find the word for office" */
+  if(!wordKind(w))return null;
+  let p=null,i=-1,ds=[];for(const c of shuffle(sentsWith(w))){const j=c.parts.findIndex(x=>tokW(x)===w.ar),d=gapDs(w,c.parts,j,new Set(c.parts.map(bareW)),3);if(d.length>=2){p=c;i=j;ds=d;break}}
+  if(!p)return null;
   const pn=p.parts[i].slice(p.parts[i].replace(/[؟،.!?,]/g,"").length);
   const html=p.parts.map((x,j)=>j===i?`<span class="hit">＿＿</span>${esc(pn)}`:esc(x)).join(" ");
-  return {kind:"choice",item:w,label:["Which word fits?","Какое слово подходит?"],prompt:bigAr(html,"q-phrase")+`<small>${bi(esc(p.en),esc(p.ru))}</small>`,
-    opts:shuffle([w,...ds]).map(x=>({k:x.key,html:`<span class="ar sm">${esc(x.ar)}</span>`})),ans:w.key,px:optNotes([w,...ds])};
+  return {kind:"choice",item:w,label:["Which word fits?","Какое слово подходит?"],prompt:bigAr(html,"q-phrase"),
+    opts:shuffle([w,...ds]).map(x=>({k:x.key,html:`<span class="ar sm">${esc(x.ar)}</span>`})),ans:w.key,px:optNotes([w,...ds]),
+    after:`<div class="ar">${esc(p.ar)}</div><small>${bi(esc(p.en),esc(p.ru))}</small>`};
 }
 /* a misspelling of a known word: one letter swapped for a look-alike (same body, other dots), in the middle when it can be */
 function misspell(w){
@@ -3209,7 +3342,9 @@ function gG_guess(st,pat,skip){
     if(ds.length<3)continue;
     return {kind:"choice",item:w,nograde:true,gp:w.pat,label:["A word you haven't met: guess it","Слово, которого вы ещё не знаете: угадайте"],
       prompt:bigAr(hl(w.ar,w.root),"q-word")+`<small>${bi(`Root as in <span class="ar">${esc(r1.ar)}</span>, shape as in <span class="ar">${esc(p1.ar)}</span>`,`Корень как в <span class="ar">${esc(r1.ar)}</span>, форма как в <span class="ar">${esc(p1.ar)}</span>`)}</small>`,
-      opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true,
+      /* 3.40.2: every option is its first, plain sense: a fuller meaning (with notes in brackets) made the right one the longest */
+      opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(sense1(x.en)),esc(sense1(x.ru)))})),ans:w.key,one:true,
+      tail:`<small>${bi(esc(w.en),esc(w.ru))}</small>`,
       after:`<div class="clparts"><span><b class="ar">${spaced(w.root)}</b><small>${ROOTM[w.root]?bi(esc(ROOTM[w.root][0]),esc(ROOTM[w.root][1])):""}</small></span><i>+</i><span><b class="ar">${patT(w.pat)}</b><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small></span></div><small>${bi(`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.en)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.en)}`,`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.ru)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.ru)}`)}</small><small>${w.bank?bi("Not on the path: a real word you can now read on your own.","Его нет в уроках: настоящее слово, которое вы теперь прочтёте сами."):bi(`You'll meet it in “${esc(w.step.t[0])}”.`,`Оно встретится в уроке «${esc(w.step.t[1])}».`)}</small>`};
   }
   return null;
