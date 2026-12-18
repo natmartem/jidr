@@ -770,7 +770,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.40.0",STATE_VER=2;
+const APP_VERSION="3.40.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1265,12 +1265,12 @@ function fxPairs(items){
   return out;
 }
 /* ================= patterns as skills (3.23.2) =================
-   A pattern is applied to roots, not remembered as items, so it is scored from the questions that test it: Which pattern?,
+   A pattern is applied to roots, not remembered as items, so it is scored from the questions that test it: What does this shape mean?,
    Root + meaning: which word?, a wrong pick of the same root in another shape, and (3.38) guessing a word not met
    yet from its root and shape. Last 10 answers per pattern (S.pt[code]); 100 = 9 of 10 right over 10 answers. The level word
    reads from the number, as everywhere. Meeting a word of the shape in other questions does not count: it doesn't test the shape.
    The Patterns topic is the average of the patterns met. */
-const PAT_LBL=new Set(["Which pattern?","Root + meaning: which word?"]);
+const PAT_LBL=new Set(["What does this shape mean?","Root + meaning: which word?"]);
 function patPush(code,ok){if(!code||!C.pats[code])return;S.pt=S.pt||{};S.pt[code]=((S.pt[code]||"")+(ok?"1":"0")).slice(-10)}
 const patWords=code=>WORDS.filter(w=>w.pat===code&&learned(w)&&!earOnly(w)&&!/\s/.test(w.ar));
 function patScore(code){
@@ -2030,7 +2030,7 @@ const LBL={
   descr:["Which letter fits this sound?","Какая буква так звучит?"], hit:["Which letter is pink?","Какая буква выделена?"],
   mean:["What does it mean?","Что это значит?"], findW:["Find the word","Найдите слово"], listenW:["What did you hear?","Что прозвучало?"],
   spell:["Build the word","Соберите слово"], root:["Tap the root letters in order","Нажмите корневые буквы по порядку"],
-  make:["Root + meaning: which word?","Корень + смысл: какое слово?"], pat:["Which pattern?","Какой шаблон?"],
+  make:["Root + meaning: which word?","Корень + смысл: какое слово?"], pat:["What does this shape mean?","Что значит эта форма?"],
   order:["Put the words in order","Расставьте слова по порядку"], gap:["Fill the gap","Заполните пропуск"]
 };
 const pool={}; /* filled per quiz: letters, words, phrases the learner may see */
@@ -2232,13 +2232,19 @@ function gW_make(w){
 }
 /* shapes whose meaning names one kind of word clearly (fi/fa "a thing" or plurals would not tell the options apart) */
 const PAT_MEANS=new Set(["dr","dn","pl","mu","tf","fy","af","tl","pr","cl","v","ay","yf"]);
+/* 3.40.1: the options are what a shape MEANS, never the shape written out with its vowels: with تَـ ـ ـ يـ ـ on screen, تَعليم
+   was matched by eye, a puzzle, not Arabic. Now the word has to be read as a shape and the shape known for what it does. The shape
+   itself is shown after the answer. Words whose shape means only "a thing (noun)" are not asked: that tells nothing apart. */
+const patMean=k=>[C.pats[k].en.replace(/\s*\(.*\)$/,""),C.pats[k].ru.replace(/\s*\(.*\)$/,"")];
 function gW_pat(w){
-  if(!w.pat)return null;
-  /* patterns the learner has met come first, and among them the ones whose shape is closest to the right one */
-  const met=new Set(pool.W.map(x=>x.pat).filter(Boolean)),T0=C.pats[w.pat].t;
-  const ks=Object.keys(C.pats).filter(k=>k!==w.pat&&C.pats[k].t!==T0&&C.pats[k].en!==C.pats[w.pat].en);
-  const others=ks.map(k=>[(met.has(k)?3:0)+lookScore(T0,C.pats[k].t)+Math.random()*1.5,k]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);
-  return {kind:"choice",item:w,label:LBL.pat,prompt:bigAr(esc(w.ar),"q-word"),opts:shuffle([w.pat,...others]).map(k=>({k,html:`<span class="ar sm">${patT(k)}</span><small>${bi(esc(C.pats[k].en),esc(C.pats[k].ru))}</small>`})),ans:w.pat};
+  if(!w.pat||w.pat==="fi"||w.pat==="fa")return null;
+  const met=new Set(pool.W.map(x=>x.pat).filter(Boolean)),M0=patMean(w.pat)[0],used=new Set([M0]),others=[];
+  /* shapes you have met first, then any; never two options that mean the same thing */
+  Object.keys(C.pats).filter(k=>k!==w.pat&&k!=="fi"&&k!=="fa").map(k=>[(met.has(k)?3:0)+Math.random()*2,k]).sort((a,b)=>b[0]-a[0])
+    .forEach(([,k])=>{const m=patMean(k)[0];if(others.length<3&&!used.has(m)){used.add(m);others.push(k)}});
+  if(others.length<3)return null;
+  return {kind:"choice",item:w,label:LBL.pat,prompt:bigAr(esc(w.ar),"q-word"),opts:shuffle([w.pat,...others]).map(k=>{const m=patMean(k);return {k,html:bi(esc(m[0]),esc(m[1]))}}),ans:w.pat,
+    after:`<div class="ar">${patT(w.pat)}</div><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small>`};
 }
 function gP_mean(p){
   /* options that a reader who catches one word or the number of words would fall for:
@@ -4582,7 +4588,7 @@ const SKILLS=[
  ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
  ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?","Read it without marks"]],
  ["words",["Word meaning","Значение слов"],.85,["Find the word","Which word fits?","Which one doesn't belong?","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?","One or many?"]],
- ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + meaning: which word?","Which pattern?","Which word has a different root?","Which colour form fits?"]],
+ ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + meaning: which word?","What does this shape mean?","Which word has a different root?","Which colour form fits?"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
  ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
  ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence","Listen and build"]],
@@ -4605,7 +4611,7 @@ const GCORE={colours:["o03"],vowels:["v01"],clitics:["c01"],present:["s22"],past
 const GTOK={"عَلى":["prepositions"],"تَحتَ":["prepositions"],"بِجانِب":["prepositions"],"أَمامَ":["prepositions"],"وَراءَ":["prepositions"],"فَوقَ":["prepositions"],"داخِل":["prepositions"],"بَينَ":["prepositions"],"#nominal":["nominal"],"#past":["past"],"#saudi":["saudi"],"#fem":["gender"],"مَعَ":["prepositions"],"هٰذا":["this"],"هٰذِهِ":["this","gender"],"ماذا":["qwords"],"#she":["present","pronouns"],"#col":["colours"],"#you":["present"],"#we":["present"],"#q":["questions"],"لا":["questions"],"هَل":["questions"],"أَينَ":["questions"],"#adj":["nominal","gender"],"#poss":["clitics"]};
 const GLBL={"Which colour form fits?":"colours","One or many?":"coll","What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels","Read it without marks":"vowels",
   "Find its middle form":"join","Find its start form":"join","Find its end form":"join","Which letter is pink?":"join",
-  "Tap the root letters in order":"roots","Root + meaning: which word?":"roots","Which pattern?":"roots","Which word has a different root?":"roots"};
+  "Tap the root letters in order":"roots","Root + meaning: which word?":"roots","What does this shape mean?":"roots","Which word has a different root?":"roots"};
 let GEX=null;
 /* principles an item belongs to by itself: the step that teaches it, the page's examples, its pattern, a question mark, a number, Saudi */
 function gOfItem(it){
