@@ -116,6 +116,17 @@ if (C) {
     const BACKLOG_MAX = 212; /* 3.36; lower this as the backlog is wired in, never raise it */
     if (next > BACKLOG_MAX) err("combo.coverage", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire the new words in instead of adding them to the backlog`);
     else console.log(`· combinations: ${used.size} words combined, ${next} in the backlog, ${Object.values(listed).filter(x => x === "never").length} never`); }
+  /* 3.40 guess bank: real words NOT on the path, each a known root in a known shape, every root letter in the word */
+  { const strip = a => String(a).replace(/[\u064B-\u0652\u0670ـ]/g, ""), onPath = new Set([...words].map(strip)), seenG = new Set();
+    (C.guess || []).forEach(g => { const w = `guess “${g[0]}”`;
+      if (!Array.isArray(g) || g.length !== 5 || g.some(x => typeof x !== "string" || !x)) { err(w, "needs [arabic, EN, RU, root, pattern code]"); return; }
+      if (!(C.pats || {})[g[4]]) err(w, `has the unknown pattern ${g[4]}`);
+      if (!(C.steps || []).some(s => (s.words || []).some(x => x[4] === g[3]))) err(w, `its root ${g[3]} is on no path word, so it can never be guessed`);
+      const hz = a => a.replace(/[أإآؤئء]/g, "ء"), sk = hz(strip(g[0])), rt = [...hz(g[3])]; let i = 0; for (const c of sk) if (c === rt[i]) i++;
+      if (i < [...g[3]].length && !/[ويء]/.test(g[3])) err(w, `does not hold its root ${g[3]} in order`);
+      if (onPath.has(strip(g[0]))) err(w, "is a path word: take it out of the bank");
+      if (seenG.has(strip(g[0]))) err(w, "is in the bank twice"); seenG.add(strip(g[0])); });
+    console.log(`· guess bank: ${(C.guess || []).length} words`); }
 }
 
 if (errors.length) {

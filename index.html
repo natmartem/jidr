@@ -770,7 +770,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 "use strict";
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.39.0",STATE_VER=2;
+const APP_VERSION="3.40.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -807,7 +807,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},pt:{},look:"hayy"};
+const DEF={ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},pt:{},gq:{},look:"hayy"};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -957,7 +957,7 @@ function sylCard(st){
 }
 
 /* ================= content model ================= */
-let STEPS=[],WORDS=[],PHRASES=[],ITEMS={},ROOTM={},PAIRS={},TEXTS=[],DIA=[],DIA_BY={},GLOSSM={},PACKN={},PACKG=[];
+let GBANK=[],STEPS=[],WORDS=[],PHRASES=[],ITEMS={},ROOTM={},PAIRS={},TEXTS=[],DIA=[],DIA_BY={},GLOSSM={},PACKN={},PACKG=[];
 function buildData(){
   slotTexts();
   ROOTM=Object.assign({},C.roots);ROOT_OF=null;
@@ -979,6 +979,9 @@ function buildData(){
     st.W.forEach(w=>{WORDS.push(w);ITEMS[w.key]=w});
     st.P.forEach(p=>{PHRASES.push(p);ITEMS[p.key]=p});
   });
+  /* 3.40: the guess bank: real words not on the path, asked only as "a word you haven't met" (never in ITEMS, never graded) */
+  {const onPath=new Set(WORDS.map(w=>nrm(w.ar)));GBANK=(C.guess||[]).filter(g=>C.pats[g[4]]&&!onPath.has(nrm(g[0])))
+    .map(g=>({type:"G",key:"G:"+g[0],ar:g[0],tr:"",en:g[1],ru:g[2],root:g[3],pat:g[4],step:null,bank:1,need:reqLetters(g[0])}))}
   TEXTS=(C.texts||[]).concat(PACKS.flatMap(p=>(p.texts||[]).map((t,i)=>({id:p.id+":t"+i,t:t.t,after:p.id+":"+t.after,lines:t.lines})))).map(t=>{const st=STEPS.find(x=>x.id===t.after)||STEPS[0];const T={id:t.id,t:t.t,step:st,spoken:!!t.spoken,tp:t.topic||"",guess:t.guess||null};
     T.items=t.lines.map(l=>({type:"T",key:"T:"+l[0],ar:l[0],tr:l[1]||"",en:l[2],ru:l[3],step:st,text:T,need:reqLetters(l[0]),parts:l[0].split(/\s+/).filter(Boolean)}));
     T.items.forEach(it=>{ITEMS[it.key]=it});return T});
@@ -1263,11 +1266,11 @@ function fxPairs(items){
 }
 /* ================= patterns as skills (3.23.2) =================
    A pattern is applied to roots, not remembered as items, so it is scored from the questions that test it: Which pattern?,
-   Root + pattern = ?, Root + pattern: build it, a wrong pick of the same root in another shape, and (3.38) guessing a word not met
+   Root + meaning: which word?, a wrong pick of the same root in another shape, and (3.38) guessing a word not met
    yet from its root and shape. Last 10 answers per pattern (S.pt[code]); 100 = 9 of 10 right over 10 answers. The level word
    reads from the number, as everywhere. Meeting a word of the shape in other questions does not count: it doesn't test the shape.
    The Patterns topic is the average of the patterns met. */
-const PAT_LBL=new Set(["Which pattern?","Root + pattern = ?","Root + pattern: build it"]);
+const PAT_LBL=new Set(["Which pattern?","Root + meaning: which word?"]);
 function patPush(code,ok){if(!code||!C.pats[code])return;S.pt=S.pt||{};S.pt[code]=((S.pt[code]||"")+(ok?"1":"0")).slice(-10)}
 const patWords=code=>WORDS.filter(w=>w.pat===code&&learned(w)&&!earOnly(w)&&!/\s/.test(w.ar));
 function patScore(code){
@@ -1277,13 +1280,6 @@ function patScore(code){
   return {p,lv:Math.min(3,Math.floor(p/100*3+1e-9)),n,ones,acc};
 }
 const patsMet=()=>Object.keys(C.pats).filter(k=>patWords(k).length);
-/* root + pattern → build the word from tiles, in any drill (the lesson ladder does this only in root and pattern lessons) */
-function gW_rp(w){
-  if(!w||!w.root||!w.pat||!rootInWord(w))return null;const s=skel(w.ar);if(s.length<3||s.length>7)return null;
-  const own=[...s],extra=[];shuffle(own).forEach(c=>{if(extra.length<1&&byC[BASE[c]||c]){const d=lookAlikes(byC[BASE[c]||c],2,LET).map(x=>x.c).find(x=>!own.includes(x));if(d)extra.push(d)}});
-  return {kind:"tiles",mode:"spell",item:w,label:["Root + pattern: build it","Корень + шаблон: соберите"],prompt:`<div class="q-root ar"><span class="r">${spaced(w.root)}</span><span class="plus">+</span>${patT(w.pat)}</div>`,
-    tiles:shuffle(own.concat(extra)),target:s,join:"",need:own.length};
-}
 /* a pattern's drill: its words asked by shape (which pattern, root + pattern = ?, build it), then real words of this shape you
    haven't met, to guess from root and shape. Several patterns (the Patterns topic) take turns, weakest first. */
 function buildPatDrill(codes){
@@ -1291,7 +1287,7 @@ function buildPatDrill(codes){
   const per=Math.max(4,Math.ceil(12/codes.length));
   codes.forEach(code=>{
     const ws=shuffle(patWords(code)),qs=[];
-    for(let r=0;r<3&&qs.length<per;r++)ws.forEach(w=>{if(qs.length>=per)return;const gs=[[gW_pat,gW_make],[gW_rp,gW_make,gW_pat],[gW_make,gW_rp,gW_pat]][r];
+    for(let r=0;r<3&&qs.length<per;r++)ws.forEach(w=>{if(qs.length>=per)return;const gs=[[gW_pat,gW_make],[gW_make,gW_pat],[gW_pat,gW_make]][r];
       const q=shuffle(gs).map(g=>g(w)).find(q=>q&&!seen.has(w.key+q.label[0]));if(q){seen.add(w.key+q.label[0]);qs.push(q)}});
     out.push(...qs);
     const skip=new Set();for(let i=0;i<2;i++){const q=gG_guess(null,code,skip);if(q){skip.add(q.item.key);out.push(q)}}
@@ -2034,7 +2030,7 @@ const LBL={
   descr:["Which letter fits this sound?","Какая буква так звучит?"], hit:["Which letter is pink?","Какая буква выделена?"],
   mean:["What does it mean?","Что это значит?"], findW:["Find the word","Найдите слово"], listenW:["What did you hear?","Что прозвучало?"],
   spell:["Build the word","Соберите слово"], root:["Tap the root letters in order","Нажмите корневые буквы по порядку"],
-  make:["Root + pattern = ?","Корень + шаблон = ?"], pat:["Which pattern?","Какой шаблон?"],
+  make:["Root + meaning: which word?","Корень + смысл: какое слово?"], pat:["Which pattern?","Какой шаблон?"],
   order:["Put the words in order","Расставьте слова по порядку"], gap:["Fill the gap","Заполните пропуск"]
 };
 const pool={}; /* filled per quiz: letters, words, phrases the learner may see */
@@ -2188,10 +2184,9 @@ function gW_spell(w,easy){
   if(s.length<=3)return {kind:"type",item:w,label:["Type the word","Напечатайте слово"],prompt:meanHtml(w)+spk(w.key),audio:null,target:s,hint:s.replace(/\S/g,"•")};
   const own=[...s],extra=[],nx=easy||s.length<=3?1:2;
   shuffle(own).forEach(c=>{if(extra.length<nx&&byC[BASE[c]||c]){const d=lookAlikes(byC[BASE[c]||c],2,LET).map(x=>x.c).find(x=>!own.includes(x)&&!extra.includes(x));if(d)extra.push(d)}});
-  /* in root and pattern steps the task is plug-and-play: root + pattern → word; the meaning is shown after */
-  const rp=w.root&&w.pat&&(w.step.kind==="root"||w.step.kind==="pattern")&&rootInWord(w);
-  return {kind:"tiles",mode:"spell",item:w,label:rp?["Root + pattern: build it","Корень + шаблон: соберите"]:LBL.spell,
-    prompt:rp?`<div class="q-root ar"><span class="r">${spaced(w.root)}</span><span class="plus">+</span>${patT(w.pat)}</div>`:meanHtml(w)+spk(w.key),tiles:shuffle(own.concat(extra)),target:s,join:"",need:own.length};
+  /* 3.40: no more "root + pattern: build it": with the root and the vowelled shape on screen, the tiles were a puzzle, not Arabic */
+  return {kind:"tiles",mode:"spell",item:w,label:LBL.spell,
+    prompt:meanHtml(w)+spk(w.key),tiles:shuffle(own.concat(extra)),target:s,join:"",need:own.length};
 }
 /* missing letter: one letter of a known word is blanked, mostly in the middle.
    Distractors are letters that sound alike or look alike, so the learner has to know the spelling, not just the shape. */
@@ -2223,12 +2218,20 @@ function gW_root(w){
   if(!rootInWord(w))return null;
   return {kind:"tiles",mode:"root",item:w,label:LBL.root,prompt:bigAr(esc(w.ar),"q-word")+`<small>${bi(esc(w.en),esc(w.ru))}</small>`,tiles:[...skel(w.ar)],target:nrm(w.root),join:"",need:[...w.root].length,keep:true};
 }
+/* 3.40: the root and what the shape MEANS (the place for it, the one who does it…), not the shape written out with its vowels:
+   picking the word then takes knowing what each shape does, which is Arabic, instead of matching marks, which is a puzzle.
+   Wrong options are the same root's words in shapes that mean something else */
 function gW_make(w){
-  if(!w.root||!w.pat)return null;
-  const fam=pool.W.filter(x=>x.root===w.root&&x!==w&&nrm(x.ar)!==nrm(w.ar));if(fam.length<2)return null;
-  const prompt=`<div class="q-root ar"><span class="r">${spaced(w.root)}</span><span class="plus">+</span>${patT(w.pat)}</div>`;
-  return {kind:"choice",item:w,label:LBL.make,prompt,opts:shuffle([w,...shuffle(fam).slice(0,3)]).map(x=>({k:x.key,html:`<span class="ar">${esc(x.ar)}</span>`})),ans:w.key};
+  if(!w.root||!w.pat||!PAT_MEANS.has(w.pat))return null;
+  const P=C.pats[w.pat],fam=pool.W.filter(x=>x.root===w.root&&x!==w&&nrm(x.ar)!==nrm(w.ar)&&x.pat!==w.pat&&PAT_MEANS.has(x.pat)&&C.pats[x.pat].en!==P.en&&!sameSense(x,w));
+  const one=[];shuffle(fam).forEach(x=>{if(one.length<3&&!one.some(y=>y.pat===x.pat))one.push(x)}); /* one wrong option per shape */
+  if(one.length<2)return null;const xs=[w,...one];
+  const prompt=`<div class="q-root ar"><span class="r">${spaced(w.root)}</span><span class="plus">+</span></div><p class="bl"><b>${bi(esc(P.en.replace(/\s*\(.*\)$/,"")),esc(P.ru.replace(/\s*\(.*\)$/,"")))}</b></p>`;
+  return {kind:"choice",item:w,label:LBL.make,prompt,opts:shuffle(xs).map(x=>({k:x.key,html:`<span class="ar">${esc(x.ar)}</span>`})),ans:w.key,px:optNotes(xs),
+    after:`<div class="ar">${patT(w.pat)}</div>`};
 }
+/* shapes whose meaning names one kind of word clearly (fi/fa "a thing" or plurals would not tell the options apart) */
+const PAT_MEANS=new Set(["dr","dn","pl","mu","tf","fy","af","tl","pr","cl","v","ay","yf"]);
 function gW_pat(w){
   if(!w.pat)return null;
   /* patterns the learner has met come first, and among them the ones whose shape is closest to the right one */
@@ -2410,14 +2413,22 @@ function gW_twin(w){
 }
 /* pictures: meaning without English */
 const picOf=w=>C.pics&&C.pics[w.ar];
+/* 3.40: pictures that could stand for each other never meet as options (bakery 🥖 / bread 🍞, rain 🌧️ / cloud ☁️, airport 🛫 /
+   plane ✈️ …), and a word of the same root is never the wrong picture (مَخبَز / خُبز) */
+const PIC_NEAR=[["🥖","🍞"],["🌧️","☁️"],["❄️","☃️"],["☀️","🏖️"],["🌙","🌕"],["🚆","🚇"],["🛫","✈️"],["🚗","🚕"],["📱","☎️"],
+  ["🤒","😩"],["🌲","🌳","🌴"],["🏞️","⛰️"],["🍽️","🧑‍🍳","🍲"],["📖","📚"],["🏥","🧑‍⚕️"],["🏠","🏢"]];
+const picNear=(a,b)=>a===b||PIC_NEAR.some(g=>g.includes(a)&&g.includes(b));
+function picClash(w,e){if(picNear(picOf(w),e))return true;
+  return !!w.root&&WORDS.some(x=>x.root===w.root&&x!==w&&picOf(x)===e)}
 function gW_pic(w){
   const p=picOf(w);if(!p)return null;
   if(Math.random()<.5){
     const look=similarWords(w,8).map(picOf).filter(e=>e&&e!==p);
-    const ds=uniq(look.concat(shuffle(Object.values(C.pics)))).filter(e=>e!==p).slice(0,3);
+    const ds=[];uniq(look.concat(shuffle(Object.values(C.pics)))).forEach(e=>{if(ds.length<3&&!picClash(w,e)&&!ds.some(d=>picNear(d,e)))ds.push(e)});
     return {kind:"choice",item:w,label:["Which picture?","Какая картинка?"],prompt:bigAr(esc(vz(w)),"q-word"),opts:shuffle([p,...ds]).map(e=>({k:e,html:`<span class="pic">${e}</span>`})),ans:p};
   }
-  const ds=dpool(w).filter(x=>x!==w&&picOf(x)&&picOf(x)!==p&&nrm(x.ar)!==nrm(w.ar)).map(x=>[lookScore(w.ar,x.ar)+Math.random()*2,x]).sort((a,b)=>b[0]-a[0]).slice(0,3).map(a=>a[1]);if(ds.length<2)return null;
+  const ds=[];dpool(w).filter(x=>x!==w&&picOf(x)&&!picClash(w,picOf(x))&&nrm(x.ar)!==nrm(w.ar)&&!(w.root&&x.root===w.root)).map(x=>[lookScore(w.ar,x.ar)+Math.random()*2,x]).sort((a,b)=>b[0]-a[0])
+    .forEach(a=>{if(ds.length<3&&!ds.some(d=>picNear(picOf(d),picOf(a[1]))))ds.push(a[1])});if(ds.length<2)return null;
   return {kind:"choice",item:w,label:LBL.findW,prompt:`<div class="q-pic">${p}</div>`,opts:shuffle([w,...ds]).map(x=>({k:x.key,html:`<span class="ar">${esc(x.ar)}</span>`})),ans:w.key};
 }
 /* little words that stick: read the parts of a word in Arabic order.
@@ -2609,7 +2620,8 @@ function gW_odd(w){
    aspects), so it is real practice and not just a new look. These use only what is learnt, so they work from the first lessons:
    - Which word fits?  (the sentence and its translation, the word missing; wrong options differ in meaning, never look-alikes)
    - Which one is spelt wrong?  (four known words, any one of them with a look-alike letter swapped, often in the middle)
-   and one about meaning across words: Which one doesn't belong? (three of one plain kind, one of another; tests no single memory).
+   3.40: "Which one doesn't belong?" is gone too: whatever the groups, another reading was always defensible (the only feminine
+   word, the only time word…), so it tested guessing the intended category, not Arabic.
    3.38: "What does it mean here?" and "Find it in the sentence" are gone: the word was marked in the sentence (or its meaning
    shown), so the sentence added nothing a one-word question doesn't ask. */
 /* a token as written, without punctuation: vowels count, so آكُلُ (I eat) is never taken for أَكَلَ (he ate) */
@@ -2660,36 +2672,6 @@ function gW_wrong(w){
     opts:shuffle(xs.map(x=>x===v?{k:"✗"+f.ar,html:`<span class="ar sm">${esc(f.ar)}</span>`}:{k:x.key,html:`<span class="ar sm">${esc(x.ar)}</span>`})),
     ans:"✗"+f.ar,px,after:`<div class="ar">${mark}</div><small>${bi(`<span class="ar">${f.wrong}</span> was written for <span class="ar">${f.right}</span>.`,`Вместо <span class="ar">${f.right}</span> написано <span class="ar">${f.wrong}</span>.`)}</small>`};
 }
-/* Which one doesn't belong (3.38): three words of one plain kind and one of another. The kinds are the ones anyone sees without
-   knowing how the course is organised (food and drink, furniture and things at home, places, people, the body, clothes, nature,
-   colours, actions, time words), never a lesson's grab-bag topic ("Everyday words") that needs the course's back end to guess.
-   Nouns only for the noun kinds, so a verb like "I live" never sits among the furniture. No single memory is graded. */
-const ODD_K=[["food","food and drink","еда и напитки"],["things","things","вещи"],["places","places","места"],["people","people","люди"],
-  ["body","parts of the body","части тела"],["clothes","clothes","одежда"],["nature","nature and weather","природа и погода"],["colours","colours","цвета"],
-  ["verbs","actions (I do…)","действия (я делаю…)"],["time","time words","слова о времени"]];
-let ODDK=null;
-function oddKinds(){
-  if(ODDK)return ODDK;const X=C.combo||{},m={},put=(a,k)=>{const it=ITEMS["W:"+a];if(it&&!m[it.key])m[it.key]=k};
-  (X.food||[]).forEach(r=>put(r[0],"food"));(X.body||[]).forEach(r=>put(r[0],"body"));(X.places||[]).forEach(r=>put(r[0],"places"));
-  (X.things||[]).forEach(r=>put(r[0],"things"));(X.people||[]).forEach(r=>put(r[1]||r[0],"people"));(X.jobs||[]).forEach(r=>put(r[0],"people"));
-  (X.objPeople||[]).forEach(r=>put(r[1],"people"));(X.verbs||[]).forEach(r=>put(r[0],"verbs"));(X.when||[]).forEach(r=>put(r[0],"time"));
-  const tp={clothes:"clothes",nature:"nature",colours:"colours",body:"body",family:"people",time:"time"};
-  WORDS.forEach(w=>{if(m[w.key]||/\s/.test(w.ar))return;const T=[w.topic,w.also].find(T=>T&&tp[T.id]);if(T&&!(T.id==="body"&&/medicine|clinic|pill/.test(w.en)))m[w.key]=tp[T.id]});
-  /* pronouns and the possessive forms are not "people" words; Saudi words keep their own drills */
-  Object.keys(m).forEach(k=>{const it=ITEMS[k];if(!it||isSa(it)||/^(أَنا|أَنتَ|أَنتِ|هُوَ|هِيَ|نَحنُ|هُم|لَون)$/.test(it.ar))delete m[k]});
-  return ODDK=m;
-}
-function gW_oddT(w){
-  const K=oddKinds(),kw=K[w.key];if(!kw||/\s/.test(w.ar))return null;
-  const ok=x=>learned(x)&&!earOnly(x)&&!/\s/.test(x.ar)&&K[x.key];
-  const mates=shuffle(pool.W.filter(x=>ok(x)&&x!==w&&K[x.key]===kw&&!sameSense(x,w))).slice(0,2);if(mates.length<2)return null;
-  const odd=shuffle(pool.W.filter(x=>ok(x)&&K[x.key]!==kw&&!mates.concat(w).some(y=>sameSense(x,y))))[0];if(!odd)return null;
-  const nm=k=>ODD_K.find(x=>x[0]===k),A=nm(kw),B=nm(K[odd.key]),xs=[w,...mates,odd];
-  return {kind:"choice",item:odd,label:["Which one doesn't belong?","Какое здесь лишнее?"],prompt:`<small>${bi("Three of them are the same kind of word.","Три из них — слова одного рода.")}</small>`,
-    opts:shuffle(xs).map(x=>({k:x.key,html:`<span class="ar">${esc(vz(x))}</span>`})),ans:odd.key,px:optNotes(xs),
-    after:`<small>${bi(`Three are ${A[1]}. <span class="ar">${esc(odd.ar)}</span> is from another group: ${B[1]}.`,`Три — ${A[2]}. <span class="ar">${esc(odd.ar)}</span> из другой группы: ${B[2]}.`)}</small>`};
-}
-
 /* ================= mix and match: new sentences from what is already known =================
    The combo tables in course.js are crossed with each other: verbs × people × things and places, people and things × adjectives,
    where-questions, yes/no questions, “not”, time words. A sentence appears only when every word in it is learned (or taught in
@@ -3068,6 +3050,33 @@ function wrongOnes(s,mode){
     if(mode==="mean"&&(seenEn.has(e)||seenRu.has(u)))continue;
     seenAr.add(a);seenEn.add(e);seenRu.add(u);whys[x.why]=(whys[x.why]||0)+1;out.push([x,y]);
   }
+  return (mode==="pick"||mode==="mean")&&out.length===3?unStar(s,r,out,mode):out;
+}
+/* 3.40: when every wrong option changes ONE thing in the right sentence, the right one is the one the others agree on
+   (عِندَهُم … صَغير, عِندَنا … صَغير, عِندَها … صَغيرة → the shared عِندَها and صَغير give عِندَها كُرسيّ صَغير away without reading it).
+   So when the right option is the centre of the four, one wrong option is replaced by a wrong option that changes TWO things
+   (another person AND the ة), which makes every slot a real choice. */
+const optToks=(y,mode)=>mode==="mean"?String(y.en).toLowerCase().replace(/[.,!?]/g,"").split(/\s+/).filter(Boolean):noP(y.ar).split(/\s+/).filter(Boolean);
+function centreGives(ys,mode){
+  const ts=ys.map(y=>optToks(y,mode)),sh=(a,b)=>{const c={};b.forEach(t=>c[t]=(c[t]||0)+1);let n=0;a.forEach(t=>{if(c[t]>0){c[t]--;n++}});return n};
+  const sc=ts.map((a,i)=>ts.reduce((m,b,j)=>i===j?m:m+sh(a,b),0));
+  return sc[0]>Math.max(...sc.slice(1));
+}
+function unStar(s,r,out,mode){
+  if(!centreGives([r,...out.map(o=>o[1])],mode))return out;
+  const seen=o=>new Set([noP(r.ar),...o.map(x=>noP(x[1].ar))]);
+  for(const k of shuffle([0,1,2])){
+    const base=out[k][0];let zs=[];try{zs=variants(base)}catch(e){zs=[]}
+    for(const z of shuffle(zs)){
+      if(z.why===base.why||(mode==="mean"&&z.bad))continue;
+      const y=cbRender(z),keep=out.filter((_,i)=>i!==(k+1)%3),sa=seen(keep);
+      if(sa.has(noP(y.ar))||(!z.bad&&(y.en.toLowerCase()===r.en.toLowerCase()||y.ru.toLowerCase()===r.ru.toLowerCase())))continue;
+      if(keep.some(o=>o[1].en.toLowerCase()===y.en.toLowerCase())&&!z.bad)continue;
+      if(!usesOf(z).every(a=>a[0]==="#"||knows(a)))continue;
+      const two=Object.assign({},z,{why:null,two:1}),nw=keep.concat([[two,y]]);
+      if(!centreGives([r,...nw.map(o=>o[1])],mode))return nw;
+    }
+  }
   return out;
 }
 const FUNC=new Set(["في","إِلى","لا","هَل","أَينَ","ماذا","هٰذا","هٰذِهِ","مَعَ","أَمس",...PRON]);
@@ -3091,7 +3100,7 @@ const cbAfter=(r,s,shown)=>`<div class="ar">${esc(r.ar)}</div><small>${bi(esc(r.
 const cbAudio=r=>{const it=itemOf(r.ar);return it&&hasA(it.key)?it.key:null};
 const SL={mean:["What does this sentence say?","Что говорит это предложение?"],pick:["Which sentence says this?","Какое предложение это говорит?"],
   build:["Build the sentence","Соберите предложение"],type:["Type the missing word","Напечатайте пропущенное слово"]};
-const whysOf=w=>Object.fromEntries(w.map(([x],i)=>["v"+i,x.why]));
+const whysOf=w=>Object.fromEntries(w.map(([x],i)=>["v"+i,x.why]).filter(a=>a[1]));
 function gC_mean(s,cx){
   const r=cbRender(s),w=wrongOnes(s,"mean");if(w.length<2)return null;const a=cbAudio(r);
   return {kind:"choice",item:focusOf(s,cx),uses:s.uses,whys:whysOf(w),label:SL.mean,prompt:(s.t==="SA"?SA_TAG:"")+bigAr(esc(r.ar),"q-phrase")+(a?spk(a):""),
@@ -3171,7 +3180,9 @@ function gN_digit(it){
 }
 const numFor=it=>numV(it.ar)<1?null:(pick([gN_sum,gN_digit])(it)||gN_sum(it)||gN_digit(it));
 /* ---------- a word you haven't met yet: guess it from its root and its pattern (not graded) ---------- */
-const GUESS_PATS=new Set(["dr","dn","pl","mu","tf","af","fy"]);
+const GUESS_PATS=new Set(["dr","dn","pl","mu","tf","af","fy","tl","pr"]);
+/* a guess right in the last 3 days waits: with the bank there are enough others, and a guess you just made teaches nothing new */
+const recentG=w=>{const g=(S.gq||{})[w.key];return !!g&&today()-g<3};
 function gG_guess(st,pat,skip){
   const WV=WORDS.filter(w=>!earOnly(w)); /* ear-only pair words are never guesses or traps (3.23.3) */
   const ks=new Set(knownLetters().map(l=>l.c).concat(pool.L.map(l=>l.c)));
@@ -3179,7 +3190,8 @@ function gG_guess(st,pat,skip){
   /* with a pattern (3.23.2, its drill): only words of that shape, and any shape the course has */
   /* in a lesson, words that share a root or a shape with the lesson's own words come first */
   const near=st?new Set((st.W||[]).flatMap(x=>[x.root&&"r"+x.root,x.pat&&"p"+x.pat]).filter(Boolean)):null;
-  const cand=shuffle(WV.filter(w=>w.root&&(pat?w.pat===pat:GUESS_PATS.has(w.pat))&&!has(w)&&!(skip&&skip.has(w.key))&&readable(w,ks)&&!/\s/.test(w.ar)))
+  /* 3.40: the path's words not met yet, and the guess bank (real words that are not on the path, C.guess) */
+  const cand=shuffle(WV.concat(GBANK).filter(w=>w.root&&(pat?w.pat===pat:GUESS_PATS.has(w.pat))&&!has(w)&&!(skip&&skip.has(w.key))&&readable(w,ks)&&!/\s/.test(w.ar)&&!recentG(w)))
     .sort((a,b)=>near?(near.has("r"+b.root)+near.has("p"+b.pat))-(near.has("r"+a.root)+near.has("p"+a.pat)):0);
   for(const w of cand){
     const byRoot=WV.filter(x=>has(x)&&x.root===w.root&&x.pat!==w.pat&&!/\s/.test(x.ar)),byPat=WV.filter(x=>has(x)&&x.pat===w.pat&&x.root!==w.root);
@@ -3192,7 +3204,7 @@ function gG_guess(st,pat,skip){
     return {kind:"choice",item:w,nograde:true,gp:w.pat,label:["A word you haven't met: guess it","Слово, которого вы ещё не знаете: угадайте"],
       prompt:bigAr(hl(w.ar,w.root),"q-word")+`<small>${bi(`Root as in <span class="ar">${esc(r1.ar)}</span>, shape as in <span class="ar">${esc(p1.ar)}</span>`,`Корень как в <span class="ar">${esc(r1.ar)}</span>, форма как в <span class="ar">${esc(p1.ar)}</span>`)}</small>`,
       opts:shuffle([w,...ds]).map(x=>({k:x.key,html:bi(esc(x.en),esc(x.ru))})),ans:w.key,one:true,
-      after:`<div class="clparts"><span><b class="ar">${spaced(w.root)}</b><small>${ROOTM[w.root]?bi(esc(ROOTM[w.root][0]),esc(ROOTM[w.root][1])):""}</small></span><i>+</i><span><b class="ar">${patT(w.pat)}</b><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small></span></div><small>${bi(`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.en)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.en)}`,`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.ru)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.ru)}`)}</small><small>${bi(`You'll meet it in “${esc(w.step.t[0])}”.`,`Оно встретится в уроке «${esc(w.step.t[1])}».`)}</small>`};
+      after:`<div class="clparts"><span><b class="ar">${spaced(w.root)}</b><small>${ROOTM[w.root]?bi(esc(ROOTM[w.root][0]),esc(ROOTM[w.root][1])):""}</small></span><i>+</i><span><b class="ar">${patT(w.pat)}</b><small>${bi(esc(C.pats[w.pat].en),esc(C.pats[w.pat].ru))}</small></span></div><small>${bi(`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.en)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.en)}`,`<span class="ar">${esc(r1.ar)}</span> = ${esc(r1.ru)} · <span class="ar">${esc(p1.ar)}</span> = ${esc(p1.ru)}`)}</small><small>${w.bank?bi("Not on the path: a real word you can now read on your own.","Его нет в уроках: настоящее слово, которое вы теперь прочтёте сами."):bi(`You'll meet it in “${esc(w.step.t[0])}”.`,`Оно встретится в уроке «${esc(w.step.t[1])}».`)}</small>`};
   }
   return null;
 }
@@ -3269,7 +3281,7 @@ function phraseTwin(p){
 function twinQ(p){
   const x=phraseTwin(p);if(!x)return null;
   const q=leastUsed([gC_mean,gC_pick,gC_build,gC_type,gC_reply].map(g=>{try{return g(x)}catch(e){return null}}));if(!q)return null;
-  q.sib=p;q.tpl=tplOf(x);q.sent=cbRender(x).ar;q.after=(q.after||"")+`<small class="muted">${bi("Built like a phrase you know:","Устроено как знакомая фраза:")} <span class="ar">${esc(p.ar)}</span></small>`;
+  q.sib=p;q.tpl=tplOf(x);q.sent=cbRender(x).ar; /* 3.40: no "built like a phrase you know" line: it distracted more than it helped */
   return q;
 }
 /* ---------- 3.35: a made question and the answer that fits it ----------
@@ -3593,7 +3605,9 @@ function wkWordPage(w,peel){
   let base=w,tok=pp?peel.tok:null,mean=null;
   if(own){base=own.base;tok=w.ar;mean=[w.en,w.ru];pp=own.parts}
   const pre=pp?pp.filter(p=>!isEnd(p)):[],suf=pp?pp.filter(isEnd):[];
-  let h=`<div class="wkhead"><span class="kind">${bi("Word","Слово")}</span>${stepTag(w)}</div>${regBand(w)}`;
+  /* 3.40: a verb's page is the same for every form tapped (I see, you see, they went): see vParts */
+  const vbW=!pp?cb().V.find(x=>x.it===w.ar)||CONJ().find(x=>x.it===w.ar):null,VP=vbW?vParts(vbW,peel&&peel.vp,peel&&peel.tok):null,vTok=VP&&peel&&peel.vp?peel.tok:null;
+  let h=`<div class="wkhead"><span class="kind">${VP?bi("Verb","Глагол"):bi("Word","Слово")}</span>${stepTag(w)}</div>${regBand(w)}`;
   const tw=!pp||own?twinWord(w):null;
   if(pp){
     /* a longer form: the form in layers, what it means as a whole, then the pieces it is made of */
@@ -3605,6 +3619,9 @@ function wkWordPage(w,peel){
      <p class="wkmean">${bi(esc(mean[0]),esc(mean[1]))}</p>
      <div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[1])}</b><small>${bi(esc(p[2]),esc(p[3]))}</small></span><i>+</i>`).join("")}${own&&base.key?wkB(base.key,`<b class="ar">${hlx(bAr,base.root)}</b><small>${bi(esc(bGl[0]),esc(bGl[1]))} ›</small>`,"clb"):`<span><b class="ar">${hlx(bAr,base.root)}</b><small>${bi(esc(bGl[0]),esc(bGl[1]))}</small></span>`}${suf.map(p=>{const fk=pq?pq.chip:p[0]==="ك"&&tok?(/كِ/.test(tok)?["ـكِ","your (to a woman)","твой (женщине)"]:["ـكَ","your (to a man)","твой (мужчине)"]):[p[1],p[2],p[3]];return `<i>+</i><span><b class="ar pm">${esc(fk[0])}</b><small>${bi(esc(fk[1]),esc(fk[2]))}</small></span>`}).join("")}</div>
      <div class="row" style="justify-content:center">${spk(own?w.key:base.key)}${splitBtn(tok)}</div>${genderLine(base)}${base.key?fxLine(base):""}`;
+  }else if(vTok){
+    const tk=vTok.replace(/[؟،.!?,:]/g,""),ak=hasA("W:"+tk)?"W:"+tk:null;
+    h+=`<div class="wkbig ar" lang="ar">${VP.big}</div><p class="wkmean">${bi(esc(VP.mean[0]),esc(VP.mean[1]))}</p><div class="row" style="justify-content:center">${ak?spk(ak):""}${splitBtn(tk)}</div>${VP.lead}${fxLine(w)}`;
   }else{
     const an=/\u064B/.test(w.ar)&&!/\s/.test(w.ar);
     h+=`<div class="wkbig ar" lang="ar">${an?anW(w.ar,w.root):hl(w.ar,w.root)}</div>
@@ -3614,7 +3631,7 @@ function wkWordPage(w,peel){
   if(tw&&tw.w)h+=`<div class="row wkchips" style="justify-content:center">${wkB(tw.w.key,`${tw.fem?bi("Feminine","Женский род"):bi("Masculine","Мужской род")}: <span class="ar">${esc(tw.w.ar)}</span> <small>${bi(esc(sense1(tw.w.en)),esc(sense1(tw.w.ru)))}</small> ›`)}</div>`;
   /* root and pattern carry the letters; letter links only for a word without a root (the lesson a letter was taught in sits on its letter page).
      The letters run in reading order, right to left, each one as written (أ is alif + hamza) */
-  h+=wkAnat(base.root?base:w);
+  h+=wkAnat(vTok&&(peel.vp.p!==0||peel.vp.past||peel.vp.fem)?Object.assign({},w,{pat:""}):base.root?base:w); /* the I-shape أَفعَلُ is not the shape of تَشرَبُ */
   if(!w.root&&!own)h+=`<div class="row wkchips" dir="rtl">${chipLetters(w.ar).map(c=>wkB("L:"+c,`<span class="ar">${c}</span>`,"pchip ltc")).join("")}</div>`;
   /* forms of the base word: [layered html, plain, EN, RU]; the form on this page is outlined */
   const fw=base,fm=[],end=t=>`<span class="pm">${esc(t)}</span>`,nn=NOUN(fw.ar),proper=nn&&/^[A-Z]/.test(fw.en);
@@ -3631,7 +3648,8 @@ function wkWordPage(w,peel){
   if(defd)fm.unshift([esc(defd.slice(0,2))+hlx(defd.slice(2),fw.root),defd,"the "+sense1(fw.en),sense1(fw.ru)]);
   const ad=cb().A.find(x=>x.ar===fw.ar);if(ad)fm.push(ad.fem?[hlx(ad.fem,fw.root),ad.fem,ad.en+" (with a feminine word: she-form فَعلاء)",(ad.ru.f||ad.ru.m)+" (при слове женского рода)"]:[hlx(fw.ar,fw.root)+end("ة"),fw.ar+"ة",ad.en+" (feminine)",ad.ru.f||ad.ru.m]);
   /* a present verb: its person table, also for Saudi verbs the sentence builder doesn't use (أَجي, أَشوف, أَبغى) */
-  const vb=cb().V.find(x=>x.it===fw.ar)||CONJ().find(x=>x.it===fw.ar);if(vb)vb.f.forEach((f,p)=>{const cs=clusters(f);fm.push([end(cs[0])+hlx(cs.slice(1).join(""),fw.root),f,p===1?`you ${vb.en} · she ${vb.en3}`:["I","you","he","we"][p]+" "+(p===2?vb.en3:vb.en),p===1?`ты ${vb.ru[1]} · она ${vb.ru[2]}`:["я","ты","он","мы"][p]+" "+vb.ru[p]])});
+  /* a verb (Standard or Saudi): its whole table, present with they and the past, from vParts */
+  const vb=VP?vbW:null;if(VP)h+=VP.table;
   if(fm.length){
     const exact=tok&&fm.some(f=>f[1]===tok),me=f=>tok&&(exact?f[1]===tok:bareW(f[1])===bareW(tok));
     h+=`<div class="wkhrow">${wkH(bi("Forms","Формы"))}${possRows||vb||PK?wkB(possRows||PK?"G:clitics":"G:present",bi("How endings work","Как работают окончания")+" ›","wklink"):ad&&isCol(ad)?wkB("G:colours",bi("How colours change","Как меняются цвета")+" ›","wklink"):""}</div>
@@ -3653,37 +3671,40 @@ function wkWordPage(w,peel){
   if(w.root){const shown=new Set(fm.map(f=>bareW(f[1])));const fam=WORDS.filter(x=>x.root===w.root&&x!==w&&x!==base&&!shown.has(bareW(x.ar))&&!((o=>o&&o.base===base)(ownForm(x))));if(fam.length)h+=wkH(bi("Same root","Тот же корень"),fam.length)+`<div class="row wkchips">${fam.map(x=>wkB(x.key,`<span class="ar">${hlx(x.ar,x.root)}</span> <small>${bi(esc(sense1(x.en)),esc(sense1(x.ru)))}</small>${saFlag(x)}`,"pchip"+(learned(x)?"":" later"))).join("")}</div>`}
   const k=bareW(w.ar),inP=PHRASES.concat(TEXTS.flatMap(t=>t.items)).filter(p=>p.parts.some(a=>{const z=bareW(a);if(z===k)return true;const pe=z.length>k.length?wkPeel(a):null;return pe&&pe.w===w}));
   if(inP.length)h+=wkH(bi("In phrases and readings","Во фразах и текстах"),inP.length)+`<div class="wl">${inP.slice(0,6).map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`;
-  h+=wkSent(s=>s.uses.includes(w.ar));
-  const gs=[];if(pp&&!possRows)gs.push("G:clitics");if(pre.some(p=>p[0]==="ال"))gs.push("G:al");if(ad)gs.push("G:gender");if(vb&&!fm.length)gs.push("G:present");if(w.pat&&/^f\d/.test(w.pat))gs.push("G:verbforms");if(w.pat==="fu"||w.pat==="afl")gs.push("G:plurals");if(numV(w.ar)>0)gs.push("G:numbers");
+  h+=wkSent(vTok?VP.sent:s=>s.uses.includes(w.ar));
+  const gs=[];if(pp&&!possRows)gs.push("G:clitics");if(pre.some(p=>p[0]==="ال"))gs.push("G:al");if(ad)gs.push("G:gender");if(w.pat&&/^f\d/.test(w.pat))gs.push("G:verbforms");if(w.pat==="fu"||w.pat==="afl")gs.push("G:plurals");if(numV(w.ar)>0)gs.push("G:numbers");
   /* every concept that uses this word as an example (في → prepositions): the word leads to the topic, the topic has its own drill */
   WG().forEach(g=>{if(g.id!=="saudi"&&g.ex.includes(w.ar))gs.push("G:"+g.id)});
   if(gs.length)h+=wkH(bi("How it works","Как это устроено"))+wkChips(uniq(gs));
   const fs=factsFor([w.key].concat(w.root?["R:"+w.root]:[]));if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
 }
-function wkVerbPage(vp,tok){
-  /* 3.38: one page holds every form of the verb a drill can show: the present (with they) and the past, the tapped one outlined */
-  const v=vp.v,p=vp.p,it=itemOf(v.it),root=it&&it.root,fem=!!vp.fem,vf=v.c?vForms(v):{pres:v.f.map((f,q)=>({f,p:q,past:false})),past:[]};
+/* 3.40: every form of a verb opens ONE page, its word's page (أَشوف and تَشوف, أَشرَبُ and يَشرَبونَ look the same): the tapped form
+   on top with what it means and how it says who, then the verb's whole table (present with they, and the past), the tapped form
+   outlined, then everything the word page has. vParts holds the pieces; wkVerbPage is left only for a verb with no word item. */
+function vParts(v,vp,tok){
+  const p=vp?vp.p:0,it=itemOf(v.it),root=it&&it.root,fem=!!(vp&&vp.fem),vf=v.c?vForms(v):{pres:v.f.map((f,q)=>({f,p:q,past:false})),past:[]};
   vf.pres.forEach(x=>{if(x.en===undefined){const g=vGloss({v,p:x.p});x.en=g[0];x.ru=g[1]}});
   /* the person part pink, the root amber: in the present “who” is in front (and ـونَ for they), in the past it is the ending */
   const colP=f=>{const cs=clusters(f),end=/ونَ?$/.test(bareW(f))&&cs.length>3?2:0;return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,cs.length-end).join(""),root)+(end?`<span class="pm">${esc(cs.slice(-end).join(""))}</span>`:"")};
   const colPa=f=>{if(!root)return esc(f);const cs=clusters(f),rs=[...nrm(root)];let k=0,i=0;for(;i<cs.length&&k<rs.length;i++){if(nrm(cs[i])[0]===rs[k])k++}
     return hlx(cs.slice(0,i).join(""),root)+(i<cs.length?`<span class="pm">${esc(cs.slice(i).join(""))}</span>`:"")};
-  const cur=(vp.past?vf.past:vf.pres).find(x=>x.p===p)||vf.pres[0];
-  const big=fem&&tok?(()=>{const cs=clusters(tok);return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,-2).join(""),root)+`<span class="pm">${esc(cs.slice(-2).join(""))}</span>`})():vp.past?colPa(cur.f):colP(cur.f);
-  const mean=vGloss(vp);
+  const past=!!(vp&&vp.past),cur=(past?vf.past:vf.pres).find(x=>x.p===p)||vf.pres[0];
+  const big=fem&&tok?(()=>{const cs=clusters(tok);return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,-2).join(""),root)+`<span class="pm">${esc(cs.slice(-2).join(""))}</span>`})():past?colPa(cur.f):colP(cur.f);
+  const mean=vp?vGloss(vp):[cur.en,cur.ru];
   const other=tok&&/[\u064B-\u0652]/.test(tok)&&!fem&&tok.replace(/[؟،.!?,:]/g,"")!==cur.f&&bareW(tok)===bareW(cur.f);
-  let h=`<div class="wkhead"><span class="kind">${famIcon("build")} ${bi("Verb form","Форма глагола")}</span>${it?stepTag(it):""}</div><div class="wkbig ar" lang="ar">${big}</div>
-   <p class="wkmean">${bi(esc(mean[0]),esc(mean[1]))}</p>
-   ${other?`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(tok)}</span>: the same form with other vowels, as it is said in Saudi speech.`,`Вы нажали <span class="ar">${esc(tok)}</span>: та же форма с другими огласовками, как говорят в Саудовской Аравии.`)}</p>`:""}
-   <p class="lead" style="text-align:center">${fem?bi("To a woman, “you” is تَـ in front and ـينَ at the end.","К женщине «ты» — это تَـ впереди и ـينَ в конце."):vp.past?bi("In the past the ending says who: ـتُ I, ـتَ you, ـَ he, ـَت she, ـنا we, ـوا they.","В прошедшем лицо — в окончании: ـتُ я, ـتَ ты, ـَ он, ـَت она, ـنا мы, ـوا они."):p===5?bi("They: يَـ in front and ـونَ at the end.","Они: يَـ впереди и ـونَ в конце."):bi(`The first letter says who: ${["أَ I","تَ you, or she","يَ he","نَ we"][p]}.`,`Первая буква говорит, кто: ${["أَ я","تَ ты или она","يَ он","نَ мы"][p]}.`)}</p>`;
-  const row=(x,col)=>`<div${!fem&&x.p===p&&!!x.past===!!vp.past?' class="me"':""}><span class="ar" lang="ar">${wkB("t:"+x.f,col(x.f),"wkbare")}</span><small>${bi(esc(x.en),esc(x.ru))}</small></div>`;
-  h+=wkH(bi("Present","Настоящее"))+`<div class="wkforms">${vf.pres.map(x=>row(x,colP)).join("")}${fem?`<div class="me"><span class="ar" lang="ar">${big}</span><small>${bi(esc(mean[0]),esc(mean[1]))}</small></div>`:""}</div>`;
-  if(vf.past.length)h+=wkH(bi("Past","Прошедшее"))+`<div class="wkforms">${vf.past.map(x=>row(x,colPa)).join("")}</div>`;
-  /* the base word and its root, each with its meaning, then the concepts */
-  if(it)h+=`<div class="row wkchips wkanat">${wkB(it.key,`<span class="ar">${hlx(it.ar,root)}</span><small>${bi(esc(sense1(it.en)),esc(sense1(it.ru)))}</small> ›`)}${root&&ROOTM[root]?wkB("R:"+root,`<span class="ar rt">${spaced(root)}</span><small>${bi(esc(sense1(ROOTM[root][0])),esc(sense1(ROOTM[root][1])))}</small> ›`,"pchip rootc"):""}</div>`;
-  h+=wkChips(["G:present"].concat(vf.past.length?["G:past"]:[]).filter(k=>WG().some(g=>"G:"+g.id===k)));
-  h+=wkSent(s=>s.t==="V"&&s.v===v&&!!s.past===!!vp.past&&(s.p===p||(!vp.past&&p===1&&s.p===4)));
+  const lead=(other?`<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(tok)}</span>: the same form with other vowels, as it is said in Saudi speech.`,`Вы нажали <span class="ar">${esc(tok)}</span>: та же форма с другими огласовками, как говорят в Саудовской Аравии.`)}</p>`:"")+
+   `<p class="lead" style="text-align:center">${fem?bi("To a woman, “you” is تَـ in front and ـينَ at the end.","К женщине «ты» — это تَـ впереди и ـينَ в конце."):past?bi("In the past the ending says who: ـتُ I, ـتَ you, ـَ he, ـَت she, ـنا we, ـوا they.","В прошедшем лицо — в окончании: ـتُ я, ـتَ ты, ـَ он, ـَت она, ـنا мы, ـوا они."):p===5?bi("They: يَـ in front and ـونَ at the end.","Они: يَـ впереди и ـونَ в конце."):bi(`The first letter says who: ${["أَ I","تَ you, or she","يَ he","نَ we"][p]}.`,`Первая буква говорит, кто: ${["أَ я","تَ ты или она","يَ он","نَ мы"][p]}.`)}</p>`;
+  const row=(x,col)=>`<div${!fem&&x.p===p&&!!x.past===past?' class="me"':""}><span class="ar" lang="ar">${wkB("t:"+x.f,col(x.f),"wkbare")}</span><small>${bi(esc(x.en),esc(x.ru))}</small></div>`;
+  const table=`<div class="wkhrow">${wkH(bi("Present","Настоящее"))}${wkB("G:present",bi("How endings work","Как работают окончания")+" ›","wklink")}</div><div class="wkforms">${vf.pres.map(x=>row(x,colP)).join("")}${fem?`<div class="me"><span class="ar" lang="ar">${big}</span><small>${bi(esc(mean[0]),esc(mean[1]))}</small></div>`:""}</div>`+
+    (vf.past.length?`<div class="wkhrow">${wkH(bi("Past","Прошедшее"))}${WG().some(g=>g.id==="past")?wkB("G:past",bi("How the past works","Как устроено прошедшее")+" ›","wklink"):""}</div><div class="wkforms">${vf.past.map(x=>row(x,colPa)).join("")}</div>`:"");
+  return {it,root,big,mean,lead,table,past:vf.past.length>0,sent:s=>s.t==="V"&&s.v===v&&!!s.past===past&&(s.p===p||(!past&&p===1&&s.p===4))};
+}
+function wkVerbPage(vp,tok){
+  const it=itemOf(vp.v.it);if(it&&it.type==="W")return wkWordPage(it,{vp,tok});
+  const P=vParts(vp.v,vp,tok);
+  let h=`<div class="wkhead"><span class="kind">${famIcon("build")} ${bi("Verb form","Форма глагола")}</span></div><div class="wkbig ar" lang="ar">${P.big}</div><p class="wkmean">${bi(esc(P.mean[0]),esc(P.mean[1]))}</p>${P.lead}`+P.table;
+  h+=wkSent(P.sent);
   return h;
 }
 function wkPhrasePage(it){
@@ -4189,7 +4210,7 @@ function wkify(root){
 }
 
 const TIERS={L:[[gL_name,gL_pick,gS_vowel,gL_form],[gL_pick,gL_sound,gL_inword,gS_vowel,gL_form],[gL_inword,gL_sound,gL_form,gS_vowel]],
-  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean,gW_vow,gW_fits,gW_wrong],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean,gW_vow,gW_fits,gW_wrong,gW_oddT]],
+  W:[[gW_mean,gW_pick,gW_pic],[gW_pick,gW_listen,gW_pat,gW_root,gW_spot,gW_pair,gW_clitic,gW_twin,gW_pic,gW_miss,gW_spell,gH_mean,gW_vow,gW_fits,gW_wrong],[gW_spell,gW_miss,gW_root,gW_make,gW_listen,gW_spot,gW_pair,gW_odd,gW_clitic,gT_type,gH_mean,gW_vow,gW_fits,gW_wrong]],
   P:[[gP_mean,gP_order],[gP_order,gP_gap,gH_mean],[gP_order,gP_gap,gH_mean,gH_order]]};
 function genFor(it,tier){
   /* pair words from Ear steps come back as pairs (their meaning is shown next to the twin), never as plain vocabulary */
@@ -4288,8 +4309,8 @@ function buildStepQuiz(st){
   use.push(...talkQs(st));
   if(st.id==="s24")shuffle(st.W).forEach(w=>{const q=gN_sum(w);if(q&&use.length<4)use.push(q)});
   /* 3.38: put together what you've just met: a real word you haven't met, from a root and a shape you know, the lesson's own first.
-     Two in root and pattern lessons, one in the others (not graded as a word; it counts toward its pattern) */
-  if(st.kind!=="spoken"&&st.kind!=="letters"){const skip=new Set();for(let i=0;i<(st.kind==="root"||st.kind==="pattern"?2:1);i++){const q=gG_guess(st,null,skip);if(q){skip.add(q.item.key);use.push(q)}}}
+     3.40: three in root and pattern lessons, two in the others (not graded as a word; it counts toward its pattern) */
+  if(st.kind!=="spoken"&&st.kind!=="letters"){const skip=new Set();for(let i=0;i<(st.kind==="root"||st.kind==="pattern"?3:2);i++){const q=gG_guess(st,null,skip);if(q){skip.add(q.item.key);use.push(q)}}}
   tail.push(...use);
   const cap=(st.kind==="spoken"?30:28)+use.length;
   /* trimmed as before (finding first, then meaning), from the last words */
@@ -4318,7 +4339,7 @@ function mixPairs(){
 function relFor(it){
   if(!it||it.type==="L"||earOnly(it)||(fxRet(it,"m")??0)<.8)return null;
   const w=it.type==="W",gs=[()=>DIA_BY[it.key]?genDia(it):null,()=>cbFor(it,2),()=>talkFor(it,false)];
-  if(w)gs.push(()=>numFor(it),()=>gW_root(it),()=>gW_pat(it),()=>gW_make(it),()=>gW_clitic(it),()=>gX_colour(it),()=>gX_coll(it),()=>gW_oddT(it),()=>gW_odd(it));
+  if(w)gs.push(()=>numFor(it),()=>gW_root(it),()=>gW_pat(it),()=>gW_make(it),()=>gW_clitic(it),()=>gX_colour(it),()=>gX_coll(it),()=>gW_odd(it));
   return leastUsed(gs.map(g=>{try{return g()}catch(e){return null}}));
 }
 /* no kind of question twice in a row, when the batch allows it. It looks only two places ahead, so an order that matters
@@ -4368,8 +4389,9 @@ function buildReview(){
   /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
      to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
   {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
-   for(const [c] of ps.slice(0,4)){const q=leastUsed(shuffle(patWords(c)).slice(0,3).flatMap(w=>[gW_pat(w),gW_make(w),gW_rp(w)]));if(q){q.keepS=1;out.push(q);break}}
-   const gq=ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0])).find(Boolean)||gG_guess();if(gq){gq.keepS=1;out.push(gq)}}
+   for(const [c] of ps.slice(0,4)){const q=leastUsed(shuffle(patWords(c)).slice(0,3).flatMap(w=>[gW_pat(w),gW_make(w)]));if(q){q.keepS=1;out.push(q);break}}
+   /* 3.40: two guesses a batch (she asked for more of them): the weakest shape first, then any; never the same word twice */
+   const gs=new Set();for(let i=0;i<2;i++){const gq=ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0],gs)).find(Boolean)||gG_guess(null,null,gs);if(gq){gs.add(gq.item.key);gq.keepS=1;out.push(gq)}}}
   /* a sentence from combinations of known words, preferring the ones in this session; two sentences never share a content word,
      and none repeats one from the last questions of an endless session */
   const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));
@@ -4453,7 +4475,6 @@ const DRILLS={
     const out=[];[gW_match(ws.slice(0,4)),gW_match(ws.slice(4,8))].forEach(q=>{if(q)out.push(q)});
     ws.slice(0,4).forEach(w=>{const q=leastUsed([gW_mean(w),gW_pic(w)]);if(q)out.push(q)});
     ws.slice(2,7).forEach(w=>{const q=leastUsed([gW_pick(w),gW_spot(w),gW_fits(w),gW_wrong(w)]);if(q)out.push(q)});
-    {const q=shuffle(ws).map(gW_oddT).find(Boolean);if(q)out.splice(6,0,q)}
     ws.slice(5,10).forEach(w=>{const q=gW_miss(w)||gW_spell(w,true)||gT_type(w);if(q)out.push(q)});
     return out}},
   phrases:{t:["Phrases","Фразы"],ok:()=>PHRASES.filter(learned).length>=2,build:()=>{setPool();return shuffle(pool.P).concat(shuffle(pool.P)).slice(0,8).map(p=>pick([gP_order,gP_gap,gP_mean])(p)||gP_order(p)||gP_mean(p)).filter(Boolean)}},
@@ -4561,7 +4582,7 @@ const SKILLS=[
  ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
  ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?","Read it without marks"]],
  ["words",["Word meaning","Значение слов"],.85,["Find the word","Which word fits?","Which one doesn't belong?","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?","One or many?"]],
- ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + pattern: build it","Root + pattern = ?","Which pattern?","Which word has a different root?","Which colour form fits?"]],
+ ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + meaning: which word?","Which pattern?","Which word has a different root?","Which colour form fits?"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
  ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
  ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence","Listen and build"]],
@@ -4584,7 +4605,7 @@ const GCORE={colours:["o03"],vowels:["v01"],clitics:["c01"],present:["s22"],past
 const GTOK={"عَلى":["prepositions"],"تَحتَ":["prepositions"],"بِجانِب":["prepositions"],"أَمامَ":["prepositions"],"وَراءَ":["prepositions"],"فَوقَ":["prepositions"],"داخِل":["prepositions"],"بَينَ":["prepositions"],"#nominal":["nominal"],"#past":["past"],"#saudi":["saudi"],"#fem":["gender"],"مَعَ":["prepositions"],"هٰذا":["this"],"هٰذِهِ":["this","gender"],"ماذا":["qwords"],"#she":["present","pronouns"],"#col":["colours"],"#you":["present"],"#we":["present"],"#q":["questions"],"لا":["questions"],"هَل":["questions"],"أَينَ":["questions"],"#adj":["nominal","gender"],"#poss":["clitics"]};
 const GLBL={"Which colour form fits?":"colours","One or many?":"coll","What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels","Read it without marks":"vowels",
   "Find its middle form":"join","Find its start form":"join","Find its end form":"join","Which letter is pink?":"join",
-  "Tap the root letters in order":"roots","Root + pattern: build it":"roots","Root + pattern = ?":"roots","Which pattern?":"roots","Which word has a different root?":"roots"};
+  "Tap the root letters in order":"roots","Root + meaning: which word?":"roots","Which pattern?":"roots","Which word has a different root?":"roots"};
 let GEX=null;
 /* principles an item belongs to by itself: the step that teaches it, the page's examples, its pattern, a question mark, a number, Saudi */
 function gOfItem(it){
@@ -4664,7 +4685,7 @@ function diagnose(q,got){
   if(got==null||got==="")return null;let d=null,a="",b="";
   const it=q.item;
   if(q.whys&&q.whys[got]){const w=WHY_DIAG[q.whys[got]];if(w)d={sk:w.sk,g:w.g,note:bi(w.en,w.ru)}}
-  else if(q.kind==="choice"&&q.label===LBL.pat&&C.pats[got]){d={sk:"roots",g:["roots"],note:bi(`<span class="ar">${patT(got)}</span> is ${esc(C.pats[got].en)}; <span class="ar">${patT(q.ans)}</span> is ${esc(C.pats[q.ans].en)}.`,`<span class="ar">${patT(got)}</span> — ${esc(C.pats[got].ru)}; <span class="ar">${patT(q.ans)}</span> — ${esc(C.pats[q.ans].ru)}.`)};a=patT(q.ans);b=patT(got)}
+  else if(q.kind==="choice"&&q.label===LBL.pat&&C.pats[got]){d={sk:"roots",g:["roots"],note:bi(`<span class="ar">${patT(got)}</span> is ${esc(C.pats[got].en)}; <span class="ar">${patT(q.ans)}</span> is ${esc(C.pats[q.ans].en)}.`,`<span class="ar">${patT(got)}</span> — ${esc(C.pats[got].ru)}; <span class="ar">${patT(q.ans)}</span> — ${esc(C.pats[q.ans].ru)}.`)};a=plain(patT(q.ans));b=plain(patT(got));d.said=1}
   else if(q.kind==="choice"&&ITEMS[got]&&ITEMS[q.ans]){const R=ITEMS[q.ans],P=ITEMS[got];d=itemDiag(R,P);a=R.c||R.ar;b=P.c||P.ar}
   else if(q.kind==="choice"&&[...String(got)].length===1){d=letRel(String(q.ans),String(got));a=String(q.ans);b=String(got)}
   else if(q.kind==="choice"){const ia=itemOf(q.ans),ib=itemOf(got);d=ia&&ib?itemDiag(ia,ib):strDiag(q.ans,got);a=String(q.ans);b=String(got)}
@@ -4683,7 +4704,9 @@ function recordDiag(q,d){
   if(d.a&&d.b)S.mx.push({a:d.a,b:d.b,k:d.sk||"",g:d.g||[],d:today()});
   if(S.mx.length>60)S.mx=S.mx.slice(-60);
 }
-const diagHtml=d=>d&&d.note?`<p class="dg">🔎 ${d.b&&[...plain(d.b)].length<40?`${bi("You chose","Вы выбрали")} <span class="ar">${esc(d.b)}</span>. `:""}${d.note}</p>`:"";
+/* 3.40: a stored side may hold markup (pattern slips before 3.40): always shown as its text */
+const mxTxt=v=>/</.test(String(v||""))?plain(v):String(v||"");
+const diagHtml=d=>d&&d.note?`<p class="dg">🔎 ${d.b&&!d.said&&[...mxTxt(d.b)].length<40?`${bi("You chose","Вы выбрали")} <span class="ar">${esc(mxTxt(d.b))}</span>. `:""}${d.note}</p>`:"";
 /* the two answer logs a score reads besides rules and patterns (3.24): hearing contrasts (Sounds) and spotting roots */
 const SPOT_LBL=new Set(["Tap the root letters in order","Which word has a different root?"]);
 function recordSkills(q,ok){
@@ -4699,7 +4722,7 @@ function answer(ok,shownAns){
   /* a guess at a word not met yet is not graded and not counted against the score */
   if(!q.nograde&&PAT_LBL.has(q.label[0])&&q.item.pat)patPush(q.item.pat,ok);
   /* 3.38: guessing a new word from root and shape is the truest test of a pattern: it counts there (the word itself is not graded) */
-  if(q.nograde&&q.gp)patPush(q.gp,ok);
+  if(q.nograde&&q.gp){patPush(q.gp,ok);if(ok){S.gq=S.gq||{};S.gq[q.item.key]=today()}}
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
   if(!q.nograde){grade(q.item.key,ok);fxRec(q.item,facetOf(q),fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));recordSkills(q,ok);recordTopics(q,q.item,ok,dg)}
@@ -5109,7 +5132,7 @@ function buildTopicDrill(T,countOnly){
 function topicMix(T){
   const by={};S.mx.filter(m=>{const it=[...m.a].length===1&&byC[m.a]?ITEMS["L:"+m.a]:itemOf(m.a);return inT(it,T)||(m.g||[]).some(g=>T.g.includes(g))}).forEach(m=>{const k=m.a+"|"+m.b;(by[k]=by[k]||{a:m.a,b:m.b,n:0}).n++});
   const ps=Object.values(by).sort((x,y)=>y.n-x.n).slice(0,6);if(!ps.length)return "";
-  const side=v=>{const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"):`<span class="ar">${esc(v)}</span>`};
+  const side=v=>{v=mxTxt(v);const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"):`<span class="ar">${esc(v)}</span>`};
   return wkH(bi("Most common mistakes","Частые ошибки"))+`<p class="lead">${bi("The right one first, then what you picked instead.","Сначала верное, потом то, что вы выбрали вместо него.")}</p><div class="tmix">${ps.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}${x.n>1?` <small class="muted">×${x.n}</small>`:""}</div>`).join("")}</div>`;
 }
 /* the one-pager of a vocabulary topic: its words and phrases grouped (a lesson's own table where it has one), Saudi beside
@@ -5185,7 +5208,7 @@ function mixups(key){
   S.mx.filter(m=>t==="K"?m.k===id:t==="G"?(m.g||[]).includes(id):t==="F"?((m.g||[]).some(g=>famOfG(g)===id)||SKFAM[m.k]===id):false).forEach(m=>{const k=[m.a,m.b].join("|");(by[k]=by[k]||{a:m.a,b:m.b,n:0,d:0}).n++;by[k].d=Math.max(by[k].d,m.d)});
   const ps=Object.values(by).sort((x,y)=>y.n-x.n||y.d-x.d).slice(0,8);
   if(!ps.length)return "";
-  const side=v=>{const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"+(it.type==="L"?" lt":"")):`<span class="ar">${esc(v)}</span>`};
+  const side=v=>{v=mxTxt(v);const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"+(it.type==="L"?" lt":"")):`<span class="ar">${esc(v)}</span>`};
   return wkH(bi("Your mix-ups","Что вы путаете"))+`<p class="lead">${bi("Read from the wrong options you picked. The first is the right one.","Собрано по неверным вариантам, которые вы выбирали. Первое — правильное.")}</p><div class="mxl">${ps.map(p=>`<div class="mx row wkchips">${side(p.a)}<i>↔</i>${side(p.b)}${p.n>1?`<small>×${p.n}</small>`:""}</div>`).join("")}</div>`;
 }
 /* the items that most need another look: missed before, or not yet solid */
