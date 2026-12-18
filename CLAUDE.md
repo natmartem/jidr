@@ -16,7 +16,8 @@ When a change adds or touches a lesson, a word, or a grammar point:
    truly shouldn't be combined goes into `combo.coverage` as `never`, with the reason. `node tools/check.mjs` fails otherwise.
 2. A new grammar point (a person, a tense, a preposition, an agreement) becomes a kind of sentence in the engine (`specs()`,
    `cbRender()`, `variants()` in index.html), extended across everything already known: all persons, both tenses, every table
-   it applies to. Its wrong options change exactly that one thing.
+   it applies to. Its wrong options change exactly that one thing (and unStar then makes one of them change two, so the right
+   option is never simply what the wrong ones agree on: see the principles below).
 3. Existing tables follow the new grammar: a new person or tense gets forms for every verb (`combo.they`, `combo.past`).
 4. Measure the result in a real browser, not only that it parses: how many sentences and kinds `specs()` makes with every
    lesson done, and over several simulated practice days, how often the same sentence and the same kind of question come back.
