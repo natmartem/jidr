@@ -8,6 +8,7 @@
 //   overflow the page scrolls sideways
 //   text     "undefined", "NaN" or "[object" on screen
 //   twice    the same section heading twice on one wiki page
+//   lessonlink  a wiki card that links to a lesson (cards never link down to lessons)
 //   error    a script error or a failed console call
 // and, as notes only: small     a button smaller than 24 px on its short side.
 // Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
@@ -107,6 +108,9 @@ const SCAN = () => {
   /* 3.41.0: one heading per kind of section: the same section twice on one page (two "Did you know") is said twice */
   { const hs = [...(sheet || document).querySelectorAll("h3.wkh")].map(h => (h.firstChild ? h.innerText.split("·")[0] : "").replace(/\s+/g, " ").trim()).filter(Boolean), dup = hs.find((h, i) => hs.indexOf(h) !== i);
     if (dup) out.push({ k: "twice", sig: dup, ex: `the section “${dup}” appears twice` }); }
+  /* 3.42: a wiki card never links down to a lesson (lessons link up to their card) */
+  { const wp = (sheet || document).querySelector(".wkpage"), ls = wp ? [...wp.querySelectorAll('[data-wk^="S:"],[data-wk^="Th:"]')] : [];
+    if (ls.length) out.push({ k: "lessonlink", sig: ls[0].dataset.wk, ex: `a card links to the lesson ${ls[0].dataset.wk}` }); }
   if (sheet) sheet.scrollTop = 0; else scrollTo(0, 0);
   return out;
 };
@@ -176,7 +180,8 @@ async function session(width, lang, stepsDone) {
   await go(`(()=>{Q=null;render()})()`);
   /* wiki pages */
   const keys = await go(`(()=>{
-    const k=["I","F"];
+    const k=["I","F","A","Rt:all"];
+    (C.wiki2&&C.wiki2.topics||[]).forEach(t=>k.push("Tc:"+t[0]));(C.wiki2&&C.wiki2.princ||[]).forEach(p=>k.push("Pr:"+p[0]));
     Object.keys(ITEMS).forEach(x=>{if(/^(W|P|T|L):/.test(x))k.push(x)});
     Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r)).forEach(r=>k.push("R:"+r));
     Object.keys(C.pats).forEach(p=>k.push("Pt:"+p));
