@@ -867,8 +867,9 @@ function clusters(ar){const out=[];for(const ch of ar){if(HAR.test(ch)&&out.leng
 const LET=C.letters.map(a=>({c:a[0],n:a[1],tr:a[2],en:a[3],ru:a[4],dots:C.dots[a[5]],conn:!!a[6],fam:a[7],say:a[8],key:"L:"+a[0]}));
 const byC={};LET.forEach(l=>byC[l.c]=l);
 const LI=C.letterInfo||{};LET.forEach(l=>{const x=LI[l.c]||[];l.name=x[0]||l.c;l.cue=x[1]||[l.tr,l.tr];l.mn=x[2]||null});
-/* 3.41.0: a letter can be in two sound groups (خ: ه ح خ and خ غ); sg is the first, sgs all of them (the loader used to keep only the last) */
-C.sounds.forEach((g,i)=>{for(const c of g.L)if(byC[c]){const l=byC[c];if(l.sg==null)l.sg=i;(l.sgs=l.sgs||[]).push(i)}});
+/* 3.41.0: a letter can be in two sound groups (خ: ه ح خ and خ غ). sgs holds all of them for the letter card; sg stays the last one,
+   as drills have always used it (خ is drilled with غ, the only partner غ has) */
+C.sounds.forEach((g,i)=>{for(const c of g.L)if(byC[c]){const l=byC[c];l.sg=i;(l.sgs=l.sgs||[]).push(i)}});
 function reqLetters(ar){const o=new Set();for(const ch of ar){if(HAR.test(ch)||PUNCT.test(ch))continue;for(const c of (SEAT[ch]||ch))if(byC[c])o.add(c)}return [...o]}
 function forms(l){
   if(l.c==="ء")return [["alone","отдельно",l.c]];
@@ -2310,8 +2311,10 @@ function gW_make(w){
     after:`<div class="ar">${patT(w.pat)}</div>`};
 }
 /* shapes whose meaning names one kind of word clearly (fi/fa "a thing" or plurals would not tell the options apart) */
-/* 3.41.0: shapes whose meaning is only "a thing": never asked, never an option */
+/* 3.41.0: shapes whose meaning is only "a thing": never asked, never an option. PAT_KIN: two shapes whose meanings overlap
+   (a form IV participle and مُفَعِّل, مَفعول; the form X place and مَفعَل) are never options together, so one answer is right */
 const PAT_PLAIN=new Set(["fi","fa","fl","fil","ful","fal","fua","fula","fyl","tfl"]);
+const PAT_KIN={mf4:["mu"],mu:["mf4"],mf4p:["dn"],dn:["mf4p"],mst:["pl"],pl:["mst"]};
 const PAT_MEANS=new Set(["dr","dn","pl","mu","tf","fy","af","tl","pr","cl","v","ay","yf"]);
 /* 3.40.1: the options are what a shape MEANS, never the shape written out with its vowels: with تَـ ـ ـ يـ ـ on screen, تَعليم
    was matched by eye, a puzzle, not Arabic. Now the word has to be read as a shape and the shape known for what it does. The shape
@@ -2321,7 +2324,7 @@ function gW_pat(w){
   if(!w.pat||PAT_PLAIN.has(w.pat))return null;
   const met=new Set(pool.W.map(x=>x.pat).filter(Boolean)),M0=patMean(w.pat)[0],used=new Set([M0]),others=[];
   /* shapes you have met first, then any; never two options that mean the same thing */
-  Object.keys(C.pats).filter(k=>k!==w.pat&&!PAT_PLAIN.has(k)).map(k=>[(met.has(k)?3:0)+Math.random()*2,k]).sort((a,b)=>b[0]-a[0])
+  Object.keys(C.pats).filter(k=>k!==w.pat&&!PAT_PLAIN.has(k)&&!(PAT_KIN[w.pat]||[]).includes(k)).map(k=>[(met.has(k)?3:0)+Math.random()*2,k]).sort((a,b)=>b[0]-a[0])
     .forEach(([,k])=>{const m=patMean(k)[0];if(others.length<3&&!used.has(m)){used.add(m);others.push(k)}});
   if(others.length<3)return null;
   return {kind:"choice",item:w,label:LBL.pat,prompt:bigAr(esc(w.ar),"q-word"),opts:shuffle([w.pat,...others]).map(k=>{const m=patMean(k);return {k,html:bi(esc(m[0]),esc(m[1]))}}),ans:w.pat,
@@ -3971,7 +3974,7 @@ function gBody(g,st,named){ /* named: several concepts on one page, so each Exam
 }
 const gSent=g=>g.tok?wkSent(s=>s.uses.includes(g.tok),6):g.id==="al"?wkSent(s=>s.t==="L"||(s.t==="V"&&["d","f","in","to"].includes(s.c.type)),4):"";
 const gSee=g=>g.see.filter(k=>!(g.id==="roots"&&/^Pt:/.test(k))).concat(g.id==="roots"||g.id==="present"?["X:كتب"]:g.id==="verbforms"?["X:علم"]:[]);
-const gFacts=g=>uniq(factsFor(["G:"+g.id]).concat(FACTS.filter(f=>!f.on.length&&g.steps.includes(f.step)&&f.k==="structure")));
+const gFacts=g=>uniq(factsFor(["G:"+g.id]).concat(FACTS.filter(f=>factOpen(f)&&!f.on.length&&g.steps.includes(f.step)&&f.k==="structure")));
 function wkGrammarPage(g){
   let h=`<div class="wkhead"><span class="kind">${famIcon(famOfG(g.id))} ${famName(famOfG(g.id))} · ${bi("concept","понятие")}</span></div><h2 class="wkt">${bi(esc(g.t[0]),esc(g.t[1]))}</h2>
    <p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`+gBody(g);
@@ -4045,7 +4048,7 @@ function wkIndexBody(){
    <div class="seg wkjump"><button type="button" data-jump="topics">${bi("Topics","Темы")}</button><button type="button" data-jump="principles">${bi("Principles","Правила")}</button><button type="button" data-jump="rank">${bi("How it's going","Как идут дела")}</button></div>
    ${wkSec("topics",bi("Topics","Темы"))}<p class="lead">${bi("The words you need in a place: tap one for its words and phrases, ▶ to drill what you've learnt in it.","Слова, нужные в конкретном месте: нажмите на тему, чтобы увидеть её слова и фразы, ▶ — тренировать пройденное.")}</p>${wkTopics()}${wkReadings()}
    ${wkSec("principles",bi("Principles","Правила"))}<p class="lead">${bi("How Arabic is built: what each one lets you do.","Как устроен арабский: что каждое правило позволяет делать.")}</p>${wkPrinciples()}${wkRoots()}
-   ${wkH(bi("Fun facts","Интересные факты"),FACTS.length)}${wkB("F",`${bi("Culture, history, faith, parallels","Культура, история, вера, параллели")} ›`)}
+   ${wkH(bi("Fun facts","Интересные факты"),`${FACTS.filter(factOpen).length}/${FACTS.length}`)}${wkB("F",`${bi("Culture, history, faith, parallels","Культура, история, вера, параллели")} ›`)}
    ${wkSec("rank",bi("How it's going","Как идут дела"))}${abRows()}${FAM.map(f=>famBlock(f)).join("")}
    <p class="lead">${bi("Each level means what you've learnt so far is held, not how much of the course is done: the lessons sit beside it. Reading these pages never changes them, only drills do.","Уровень значит, что пройденное держится, а не какая доля курса пройдена: уроки указаны рядом. Чтение этих страниц их не меняет, только тренировки.")}</p></div>`;
 }
@@ -5332,7 +5335,7 @@ function wkTopicPage(T){
   /* 3.41.0: gated by lessons done; on a root topic, the root page above has already shown its facts */
   const shown=ROOT_TOPIC[T.id]?new Set(factsFor(["R:"+ROOT_TOPIC[T.id]].concat(WORDS.filter(w=>w.root===ROOT_TOPIC[T.id]).map(w=>w.key)))):new Set();
   const fs=uniq(T.steps.flatMap(factsOf).concat(gs.flatMap(gFacts))).filter(f=>factOpen(f)&&!shown.has(f)),dyk=wkH(bi("Did you know","А вы знали"));
-  if(fs.length)h=h.includes(dyk)?h.replace(dyk,dyk+fs.map(factHtml).join("")):h+dyk+fs.map(factHtml).join(""); /* one "Did you know" per page */
+  if(fs.length)h=h.includes(dyk)?h.replace(dyk,()=>dyk+fs.map(factHtml).join("")):h+dyk+fs.map(factHtml).join(""); /* one "Did you know" per page */
   return h;
 }
 
