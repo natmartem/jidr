@@ -3966,15 +3966,18 @@ function qwordTable(){
 }
 /* a concept's tables, examples and the sentences that show it. Since 3.19 they sit on the concept's lesson;
    a concept without a lesson (joining letters) keeps them on its wiki page. */
-function gBody(g,st,named){ /* named: several concepts on one page, so each Examples heading says whose */
+/* 3.42: the Arabic already shown on a card (in its tables): an example that a table shows is not listed again */
+const arOn=html=>new Set((String(html).replace(/<[^>]*>/g," ").match(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*/g)||[]).map(bareW));
+function gBody(g,st,named,opt){ /* named: several concepts on one page, so each Examples heading says whose; opt.skip: Arabic shown elsewhere on the card; opt.noPoss: the card has no possessive table */
+  opt=opt||{};
   let h="";
   /* the endings as one coloured table, on a noun everyone meets early */
   if(g.id==="vowels")h+=wkH(bi("The marks","Значки"))+vowelMarks();
   if(g.id==="roots")h+=wkH(bi("Patterns","Шаблоны"))+patTable();
   if(g.id==="qwords")h+=wkH(bi("Standard and Saudi","Литературный и саудовский"))+qwordTable();
-  if(g.id==="clitics"){const n="كِتاب",nw=WORDS.find(x=>x.ar===n);h+=wkH(bi("My, your, his… book","Мой, твой, его… книга"))+possTable(n,nw&&nw.root||"كتب",null)}
+  if(g.id==="clitics"&&!opt.noPoss){const n="كِتاب",nw=WORDS.find(x=>x.ar===n);h+=wkH(bi("My, your, his… book","Мой, твой, его… книга"))+possTable(n,nw&&nw.root||"كتب",null)}
   /* on a lesson that has its own word list (c01), its own words are not listed twice */
-  const ex=g.ex.filter(a=>!(g.id==="qwords"&&!/\s/.test(a))).map(itemOf).filter(it=>it&&!(st&&it.step===st));
+  const ex=g.ex.filter(a=>!(g.id==="qwords"&&!/\s/.test(a))).map(itemOf).filter(it=>it&&!(st&&it.step===st)&&!(opt.skip&&opt.skip.has(bareW(it.ar))));
   if(ex.length)h+=wkH(named?bi(`Examples: ${esc(g.t[0])}`,`Примеры: ${esc(g.t[1])}`):bi("Examples","Примеры"))+`<div class="wl">${ex.map(it=>it.type==="W"?`<div class="wr">${wkB(it.key,hl(it.ar,it.root),"w-ar ar wkword")}<div class="w-i"><div>${bi(esc(it.en),esc(it.ru))}</div><div class="row">${spk(it.key)}${stepTag(it)}</div></div></div>`:wkLine(it.ar,it.en,it.ru,it.key)).join("")}</div>`;
   if(!st)h+=gSent(g);
   return h;
@@ -4347,7 +4350,7 @@ function tcMix(pred){
   const side=v=>{v=mxTxt(v);const it=byC[v]?ITEMS["L:"+v]:itemOf(v);return it?wkB(it.key,`<span class="ar">${esc(v)}</span>`,"pchip"):`<span class="ar">${esc(v)}</span>`};
   return wkH(bi("Your mix-ups","Ваши ошибки"))+`<p class="lead">${bi("The right one first, then what you picked instead.","Сначала верное, потом то, что вы выбрали вместо него.")}</p><div class="tmix">${ps.map(x=>`<div>${side(x.a)} <span class="muted">${bi("not","не")}</span> ${side(x.b)} <small class="muted">×${x.n}</small></div>`).join("")}</div>`;
 }
-const cardHead=(kind,t,sub)=>`<div class="wkhead"><span class="kind">${kind}</span>${sub||""}</div><h2 class="wkt">${bi(esc(t[0]),esc(t[1]))}</h2>`;
+const cardHead=(kind,t,sub)=>`<div class="wkhead"><span class="kind" style="white-space:normal">${kind}</span>${sub||""}</div><h2 class="wkt">${bi(esc(t[0]),esc(t[1]))}</h2>`;
 const IDX_P={word:["Rules that change a word","Правила: как меняется слово"],make:["Rules that make new words","Правила: как образуются слова"],family:["Closed families","Закрытые группы"]};
 const KIND_T=["Topic","Тема"],KIND_P={word:["Rule · changes a word","Правило · меняет слово"],make:["Rule · makes words","Правило · создаёт слова"],family:["Closed family","Закрытая группа"]};
 
@@ -4396,13 +4399,14 @@ function wkPrPage(id){
   if(PR_TXT[id])h+=`<p class="bl">${bi(wkMix(PR_TXT[id][0]),wkMix(PR_TXT[id][1]))}</p>`;
   if(id==="verbs"){
     /* one card, a tab per tense; the full table of every person comes from a root with its table written out */
-    const g0=gs[0],g1=gs[1],R0="كتب";
-    h+=tabs("vt",[[bi("Present","Настоящее"),(g0?`<p class="bl">${bi(esc(g0.en),esc(g0.ru))}</p>`+gBody(g0,null,true):"")],[bi("Past","Прошедшее"),(g1?`<p class="bl">${bi(esc(g1.en),esc(g1.ru))}</p>`+gBody(g1,null,true):"")]]);
-    if(FORMS()[R0])h+=wkH(bi("Every person, both tenses","Все лица, оба времени"))+`<p class="lead">${bi(`One verb written out: <span class="ar">كَتَبَ</span>, to write. Every verb with a table is on its root card.`,`Один глагол полностью: <span class="ar">كَتَبَ</span>, писать. У каждого глагола с таблицей она есть на карточке корня.`)}</p>`+rootForms(R0);
+    const g0=gs[0],g1=gs[1],R0="كتب",tbl=FORMS()[R0]?rootForms(R0):"",skip=arOn(tbl);
+    h+=tabs("vt",[[bi("Present","Настоящее"),(g0?`<p class="bl">${bi(esc(g0.en),esc(g0.ru))}</p>`+gBody(g0,null,true,{skip}):"")],[bi("Past","Прошедшее"),(g1?`<p class="bl">${bi(esc(g1.en),esc(g1.ru))}</p>`+gBody(g1,null,true,{skip}):"")]]);
+    if(tbl)h+=wkH(bi("Every person, both tenses","Все лица, оба времени"))+`<p class="lead">${bi(`One verb written out: <span class="ar">كَتَبَ</span>, to write. Every verb with a table is on its root card.`,`Один глагол полностью: <span class="ar">كَتَبَ</span>, писать. У каждого глагола с таблицей она есть на карточке корня.`)}</p>`+tbl;
     const vr=Object.keys(FORMS()).filter(r=>r!==R0&&ROOTM[r]);
     if(vr.length)h+=wkH(bi("Verbs with a full table","Глаголы с полной таблицей"),vr.length+1)+`<div class="row wkchips">${[R0].concat(vr).map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}</div>`;
   }else{
-    h+=gs.map(g=>(gs.length>1||PR_TXT[id]?wkH(bi(esc(g.t[0]),esc(g.t[1]))):"")+(PR_TXT[id]?"":`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`)+gBody(g,null,gs.length>1)).join("");
+    const pt=id==="ends"?possTable("كِتاب",(WORDS.find(x=>x.ar==="كِتاب")||{}).root||"كتب",null):"",skip=arOn(pt);
+    h+=gs.map(g=>(gs.length>1||PR_TXT[id]?wkH(bi(esc(g.t[0]),esc(g.t[1]))):"")+(PR_TXT[id]?"":`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`)+gBody(g,null,gs.length>1,{skip,noPoss:id==="front"})).join("");
   }
   if(id==="ends"){const n="كِتاب",nw=WORDS.find(x=>x.ar===n);h+=wkH(bi("My, your, his… book","Мой, твой, его… книга"))+possTable(n,nw&&nw.root||"كتب",null)}
   if(id==="roots"){h+=wkH(bi("Roots","Корни"))+`<div class="row wkchips">${wkB("Rt:all",`${bi(`All ${allRoots().length} roots`,`Все корни (${allRoots().length})`)} ›`)}</div>`}
