@@ -140,6 +140,8 @@ if (C) {
     (C.steps || []).forEach(s => (s.words || []).forEach(w => { if (seenW.has(w[0])) return; seenW.add(w[0]);
       const p = (W.wordParent || {})[w[0]]; if (!p) err(`word ${w[0]}`, "has no parent in wiki2.wordParent"); else if (!parents.has(p)) err(`word ${w[0]}`, `has the unknown parent ${p}`);
       if (w[5] && !(C.pats || {})[w[5]]) err(`word ${w[0]}`, `has the unknown pattern ${w[5]}`); }));
+    Object.keys(W.notes || {}).forEach(c => { if (!real(c)) err("wiki2.notes", `names the unknown card ${c}`);
+      (W.notes[c] || []).forEach((n, i) => { if (!Array.isArray(n) || !n[0] || !n[1]) err(`wiki2.notes ${c} #${i + 1}`, "needs English and Russian"); }); });
     console.log(`· wiki tree: ${Object.keys(W.lessonHome || {}).length} lessons with a home card, ${seenW.size} words with a parent`); }
 }
 
