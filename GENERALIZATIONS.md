@@ -16,6 +16,10 @@ A principle that later grows (a new case of the same thing) gets the new note ad
 - Checks: tools/ui-check.mjs "twice" (a section heading twice on one page); tools/check.mjs "wiki tree" (every lesson has one
   or two real home cards, every word a parent, every pattern tag a known shape).
 - Measured: 13,232 screens scanned, 0 problems (the new check first found 20 Letters pages with Examples twice).
+- 3.42.0: lessons link up, cards never link down (wiki overhaul decision, Dec 18). Applied at the shared helpers: stepTag is a status
+  only, fxLine names the lesson without a link, letter cards link up to the Alphabet and the rules they touch. Check: tools/ui-check.mjs
+  "lessonlink" (a wiki card with a link to a lesson fails); it first found the 30 letter cards. Also: a topic table row with no
+  Saudi word lets its meaning take the empty Saudi cell (a long Russian meaning was squeezed to 79 px).
 
 ## G12 · Every fix is generalized and made a check (3.40.2, Dec 18)
 - From: her messages after 3.40.1: "You are supposed to generalize and apply all fixes systemically", "We building the system
