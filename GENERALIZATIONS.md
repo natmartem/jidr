@@ -4,6 +4,19 @@ Every time one of her notes is turned into a rule, it is logged here: the princi
 her words in short), where it was applied, and the check that now enforces it. Newest first. CLAUDE.md says when to add an entry.
 A principle that later grows (a new case of the same thing) gets the new note added to its entry, not a new entry.
 
+## G13 · One home per fact, one rule for each kind of thing, nothing said twice on a page (3.41.0, Dec 19)
+- From: the wiki overhaul decisions (Dec 18–19: "we are afraid of duplicating information and separating things that should be
+  merged"; "fact shows only after its lesson"; Saudi badge only on Saudi) and my own audit of 3.40.2 (not her notes): root topic
+  pages showed "Did you know" twice, facts on wiki pages ignored lessons done while Home's did not, خ lost its first sound group
+  to a loader that kept only the last, she and they were marked "new" in the verb table.
+- Rule: one decision has one function that every surface calls (factOpen for facts, sgs for sound groups); a page never shows
+  the same section heading twice; Standard carries no badge.
+- Applied: factOpen in factsFor, topic pages and the facts page; one "Did you know" on root topics; Examples headings named when
+  one page holds several concepts; every sound group on the letter card; alikeX for letters with no shape family; PTAUGHT.
+- Checks: tools/ui-check.mjs "twice" (a section heading twice on one page); tools/check.mjs "wiki tree" (every lesson has one
+  or two real home cards, every word a parent, every pattern tag a known shape).
+- Measured: 13,232 screens scanned, 0 problems (the new check first found 20 Letters pages with Examples twice).
+
 ## G12 · Every fix is generalized and made a check (3.40.2, Dec 18)
 - From: her messages after 3.40.1: "You are supposed to generalize and apply all fixes systemically", "We building the system
   not just fixing single bugs", and the "Which pattern?" screenshot (still matchable by eye after its sibling was fixed in 3.40.0).

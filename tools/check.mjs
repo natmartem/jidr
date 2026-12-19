@@ -127,6 +127,20 @@ if (C) {
       if (onPath.has(strip(g[0]))) err(w, "is a path word: take it out of the bank");
       if (seenG.has(strip(g[0]))) err(w, "is in the bank twice"); seenG.add(strip(g[0])); });
     console.log(`· guess bank: ${(C.guess || []).length} words`); }
+  /* 3.41.0 wiki overhaul: the card tree. Every lesson links up to one card, or two, and each id names a real card;
+     every word has one parent (a topic or a closed family); every word's pattern tag is a known shape. */
+  { const W = C.wiki2 || {}, T = new Set((W.topics || []).map(t => "T:" + t[0])), P = new Set((W.princ || []).map(t => "Pr:" + t[0]));
+    const real = c => c === "A" || T.has(c) || P.has(c) || (c.startsWith("P:") && (C.pats || {})[c.slice(2)]) || (c.startsWith("R:") && (C.roots || {})[c.slice(2)])
+      || (c.startsWith("L:") && (C.letters || []).some(l => l[0] === c.slice(2))) || (c.startsWith("Rd:") && ((C.steps || []).some(s => s.id === c.slice(3)) || (C.texts || []).some(t => t.id === c.slice(3))));
+    (C.steps || []).filter(s => !/^t\d/.test(s.id)).forEach(s => { const h = (W.lessonHome || {})[s.id];
+      if (!Array.isArray(h) || h.length < 1 || h.length > 2) err(`lesson ${s.id}`, "needs one home card, or two, in wiki2.lessonHome");
+      else h.forEach(c => { if (!real(c)) err(`lesson ${s.id}`, `links to the unknown card ${c}`); }); });
+    Object.keys(W.lessonHome || {}).forEach(id => { if (!(C.steps || []).some(s => s.id === id)) err("wiki2.lessonHome", `names the unknown lesson ${id}`); });
+    const parents = new Set([...(W.topics || []).map(t => t[0]), "pronouns", "this", "preps"]), seenW = new Set();
+    (C.steps || []).forEach(s => (s.words || []).forEach(w => { if (seenW.has(w[0])) return; seenW.add(w[0]);
+      const p = (W.wordParent || {})[w[0]]; if (!p) err(`word ${w[0]}`, "has no parent in wiki2.wordParent"); else if (!parents.has(p)) err(`word ${w[0]}`, `has the unknown parent ${p}`);
+      if (w[5] && !(C.pats || {})[w[5]]) err(`word ${w[0]}`, `has the unknown pattern ${w[5]}`); }));
+    console.log(`· wiki tree: ${Object.keys(W.lessonHome || {}).length} lessons with a home card, ${seenW.size} words with a parent`); }
 }
 
 if (errors.length) {

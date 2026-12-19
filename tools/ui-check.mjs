@@ -7,6 +7,7 @@
 //   squeeze  a short label wrapped one word per line (the reading list in 3.12.3)
 //   overflow the page scrolls sideways
 //   text     "undefined", "NaN" or "[object" on screen
+//   twice    the same section heading twice on one wiki page
 //   error    a script error or a failed console call
 // and, as notes only: small     a button smaller than 24 px on its short side.
 // Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
@@ -103,6 +104,9 @@ const SCAN = () => {
   const txt = (sheet || document.body).innerText;
   const m = txt.match(/.{0,30}(\bundefined\b|\bNaN\b|\[object [A-Z]\w+\]).{0,30}/);
   if (m) out.push({ k: "text", sig: m[1], ex: m[0].replace(/\s+/g, " ") });
+  /* 3.41.0: one heading per kind of section: the same section twice on one page (two "Did you know") is said twice */
+  { const hs = [...(sheet || document).querySelectorAll("h3.wkh")].map(h => (h.firstChild ? h.innerText.split("·")[0] : "").replace(/\s+/g, " ").trim()).filter(Boolean), dup = hs.find((h, i) => hs.indexOf(h) !== i);
+    if (dup) out.push({ k: "twice", sig: dup, ex: `the section “${dup}” appears twice` }); }
   if (sheet) sheet.scrollTop = 0; else scrollTo(0, 0);
   return out;
 };
