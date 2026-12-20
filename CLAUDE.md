@@ -67,6 +67,15 @@ tools/drill-audit.mjs:
   never noise.
 When a check fails, fix how the generator picks its options; never loosen the check to pass.
 
+## The wiki (read docs/WIKI.md first)
+
+The wiki is a tree of cards (Alphabet, Roots and patterns, 18 Topics, 14 Rules), specified in `docs/WIKI.md`: why it is built
+this way, every card type, where content goes, the data in `wiki2` (course.js), and what to do when you add a lesson, word,
+phrase, reading, fact or pattern. Its rules in short: one home per fact; links run down the tree or to a word; lessons link up
+to their card (`wiki2.lessonHome`), cards never link to lessons; every word has a parent (`wiki2.wordParent`); Saudi is a badge
+and a column, never a card. A change to a card type is made to every card of that type, checked against docs/WIKI.md, written
+into it, and raised with her first if it breaks a rule. `node tools/check.mjs` and `tools/ui-check.mjs` enforce the tree.
+
 ## The same thing looks the same
 
 Pages and cards of the same kind have one structure: every form of a verb opens the verb's one page (vParts), Saudi words sit
