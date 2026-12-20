@@ -181,7 +181,7 @@ async function session(width, lang, stepsDone) {
   /* wiki pages */
   const keys = await go(`(()=>{
     const k=["I","F","A","Rt:all"];
-    (C.wiki2&&C.wiki2.topics||[]).forEach(t=>k.push("Tc:"+t[0]));(C.wiki2&&C.wiki2.princ||[]).forEach(p=>k.push("Pr:"+p[0]));
+    (C.wiki2&&C.wiki2.topics||[]).forEach(t=>k.push("Tc:"+t[0]));(C.wiki2&&C.wiki2.princ||[]).forEach(p=>k.push("Pr:"+p[0]));(C.texts||[]).forEach(t=>k.push("Rd:"+t.id));(C.steps||[]).filter(s=>s.kind==="story").forEach(s=>k.push("Rd:"+s.id));
     Object.keys(ITEMS).forEach(x=>{if(/^(W|P|T|L):/.test(x))k.push(x)});
     Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r)).forEach(r=>k.push("R:"+r));
     Object.keys(C.pats).forEach(p=>k.push("Pt:"+p));

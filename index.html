@@ -237,6 +237,7 @@ tr.nl td,td.nl{opacity:.45}.ptopic{margin-top:6px}
 .ctabs>input:checked+label{background:var(--accent);color:#fff;border-color:var(--accent)}.ctabs>input:checked+label *{color:#fff!important}.ctabs>input:focus-visible+label{outline:2px solid var(--accent)}
 .ctab{display:none;width:100%}.ctabs>input:nth-of-type(1):checked~.ct0,.ctabs>input:nth-of-type(2):checked~.ct1,.ctabs>input:nth-of-type(3):checked~.ct2{display:block}
 .homec{margin-top:6px}
+.rdl{padding:8px 0;border-bottom:1px solid var(--line)}.rdl .rdar{font-size:22px;line-height:1.7}.rdl details summary{cursor:pointer;font-size:13px}
 .reg.sa{background:var(--root-tint);color:var(--ink);border-inline-start:4px solid var(--root)}
 .reg.sa b{color:var(--root)}
 .reg .wk.ar{font-size:20px}
@@ -847,7 +848,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.42.0",STATE_VER=2;
+const APP_VERSION="3.43.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -3506,7 +3507,8 @@ function dpairHtml(d,me){
 /* the band under a word page's title: which Arabic this is */
 function regBand(it){
   const d=DIA_BY[it.key];
-  if(isSa(it))return `<div class="reg sa">🇸🇦 <b>${bi("Saudi spoken","Саудовская речь")}</b> · ${bi("heard in Riyadh and Jeddah, not written in books","так говорят в Эр-Рияде и Джидде, в книгах так не пишут")}${d?` · ${bi("Standard","литературное")}: ${wkB(d.mi?d.mi.key:"t:"+d.msa,`<span class="ar">${esc(d.msa)}</span> ›`,"wk ar")}`:""}</div>`;
+  /* 3.43: the badge says Saudi; the Standard twin is in "Saudi and Standard" below, once */
+  if(isSa(it))return `<div class="reg sa">🇸🇦 <b>${bi("Saudi spoken","Саудовская речь")}</b> · ${bi("heard in Riyadh and Jeddah, not written in books","так говорят в Эр-Рияде и Джидде, в книгах так не пишут")}</div>`;
   /* 3.41.0: no band on Standard words: Saudi gets the badge, Standard none. The pair itself is in "Saudi and Standard" below */
   return "";
 }
@@ -3595,6 +3597,7 @@ function wkLabel(k){
   if(k==="Rt")return bi("Roots","Корни");
   if(k==="A")return bi("Alphabet","Алфавит");
   if(k==="Rt:all")return bi("Every root","Все корни");
+  if(t==="Rd"){const R=rdOf(v);return R?bi(esc(R.t[0]),esc(R.t[1])):esc(v)}
   if(t==="Tc"){const T=W2T[v];return T?bi(esc(T.t[0]),esc(T.t[1])):esc(v)}
   if(t==="Pr"){const P=W2P[v];return P?bi(esc(P.t[0]),esc(P.t[1])):esc(v)}
   if(k==="Sp")return bi("Spotting roots","Узнавать корни");
@@ -3820,9 +3823,9 @@ function wkWordPage(w,peel){
     h+=`<div class="wkhrow">${wkH(bi("Plural","Множественное число"))}${wkB("G:plurals",bi("How plurals work","Как устроено мн. число")+" ›","wklink")}</div>
      <div class="row wkchips plrow">${pw?wkB(pw.key,`<span class="ar">${hlx(pw.ar,pw.root)}</span> <small>${bi(esc(nn[2]),esc(nn[3]))}</small> ›`,"pchip"+(learned(pw)?"":" later")):`<span class="pchip static"><span class="ar">${hlx(nn[1],fw.root)}</span> <small>${bi(esc(nn[2]),esc(nn[3]))}</small> <small class="muted">· ${bi("not in the course yet","пока не в курсе")}</small></span>`}</div>`}
   const d=DIA.find(x=>x.it===w||x.mi===w);
-  if(d)h+=wkH(bi("Saudi and Standard","Саудовский и литературный"))+dpairHtml(d,w)+wkChips(["G:saudi"]);
+  if(d)h+=wkH(bi("Saudi and Standard","Саудовский и литературный"))+dpairHtml(d,w);
   /* other words that mean the same, and what tells them apart */
-  const sy=synOf(w);
+  const sy=synOf(w).filter(x=>!(d&&(x.w===d.it||x.w===d.mi||x.w.ar===d.sa||x.w.ar===d.msa))); /* 3.43: the Saudi twin is shown once, above */
   if(sy.length)h+=wkH(bi("Same meaning","То же значение"))+`<div class="row wkchips">${sy.map(x=>wkB(x.w.key,`<span class="ar">${esc(x.w.ar)}</span> <small>${bi(esc(sense1(x.w.en)),esc(sense1(x.w.ru)))}</small>${saFlag(x.w)}`,"pchip"+(learned(x.w)?"":" later"))).join("")}</div>${sy.filter(x=>x.en).map(x=>`<p class="fnote">${bi(esc(x.en),esc(x.ru))}</p>`).join("")}`;
   /* 3.42: no "Same root" list: the root card above (wkAnat) holds the whole family */
   const k=bareW(w.ar),inP=PHRASES.concat(TEXTS.flatMap(t=>t.items)).filter(p=>p.parts.some(a=>{const z=bareW(a);if(z===k)return true;const pe=z.length>k.length?wkPeel(a):null;return pe&&pe.w===w}));
@@ -3872,7 +3875,7 @@ function wkPhrasePage(it){
   /* 3.41.0: a one-word phrase (تَشَرَّفنا) has no words to take apart: the row only repeated it */
   if(it.parts.filter(a=>a.replace(/[؟،.!?,]/g,"")).length>1)h+=wkH(bi("Word by word","По словам"))+`<div class="wkws">${rows.join("")}</div>`;
   const d=DIA_BY[it.key]||DIA.find(x=>x.mi===it);
-  if(d)h+=wkH(bi("Saudi and Standard","Саудовский и литературный"))+dpairHtml(d,it)+wkChips(["G:saudi"]);
+  if(d)h+=wkH(bi("Saudi and Standard","Саудовский и литературный"))+dpairHtml(d,it);
   const rp=cb().R.filter(r=>r[0]===it.ar||r[1].includes(it.ar));
   if(rp.length)h+=wkH(bi("In conversation","В разговоре"))+rp.map(r=>`<div class="dpair"><span class="ar">${wkText(r[0])}</span><i>→</i><span class="ar">${wkText(r[1][0])}</span></div>`).join("");
   const sx=cb().S.find(x=>x[0]===it.ar);if(sx&&sx[1])h+=`<p class="lead">${bi("Say it when: ","Когда говорить: ")}${bi(esc(sx[1]),esc(sx[2]))}</p>`;
@@ -4315,7 +4318,9 @@ const layW=(ar,root)=>`<span class="ar vx" lang="ar"><span class="vb" aria-hidde
    parent to child; cards never list lessons, a lesson links up to its home card (wiki2.lessonHome in course.js). Scores, drills
    and Listen still read the old topics (TOPICS); a card shows the old topic's level where one exists. */
 /* Arabic words inside an English or Russian sentence become tappable; endings and prefixes written with ـ stay plain */
-const wkMix=t=>esc(t).replace(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*/g,m=>/ـ/.test(m)?`<span class="ar">${m}</span>`:`<button type="button" class="wk ar" data-wk="t:${m}">${m}</button>`);
+/* each Arabic word is isolated (bdi), so طالِب → طالِبة keeps its order inside an English or Russian sentence */
+/* an Arabic run (words or spaced root letters, ج ل س) stays together right to left */
+const wkMix=t=>esc(t).replace(/[\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*(?: [\u0600-\u06FF][\u0600-\u06FF\u064B-\u0652\u0670]*)*/g,run=>`<bdi class="ar">${run.split(" ").map(m=>/ـ/.test(m)||[...skel(m)].length<2?m:`<button type="button" class="wk ar" data-wk="t:${m}">${m}</button>`).join(" ")}</bdi>`);
 const W2=C.wiki2||{topics:[],princ:[],lessonHome:{},wordParent:{}};
 const W2T={},W2P={};(W2.topics||[]).forEach(t=>W2T[t[0]]={id:t[0],t:[t[1],t[2]]});(W2.princ||[]).forEach(p=>W2P[p[0]]={id:p[0],kind:p[2]?p[1]:"word",t:[p[2],p[3]]});
 /* an old topic, concept or theme page → its new card */
@@ -4329,7 +4334,8 @@ const OLD2CARD={letters:"A",vowels:"A",sounds:"A",join:"A",hamza:"L:ء",al:"Pr:a
 const G2CARD=Object.assign({},OLD2CARD,{numbers:"Pr:numerals"});
 /* a card id as written in course.js (T:food, P:dr, Rd:r01) → the key the wiki opens */
 const STORY_T={r01:"home",r02:"time",r03:"food",r04:"home",r05:"around"};
-const cardKey=c=>c==="A"?"A":c.startsWith("T:")?"Tc:"+c.slice(2):c.startsWith("P:")?"Pt:"+c.slice(2):c.startsWith("Rd:")?"Tc:"+(STORY_T[c.slice(3)]||"home"):c;
+const cardKey=c=>c==="A"?"A":c.startsWith("T:")?"Tc:"+c.slice(2):c.startsWith("P:")?"Pt:"+c.slice(2):c;
+const cardId=k=>k.startsWith("Tc:")?"T:"+k.slice(3):k.startsWith("Pt:")?"P:"+k.slice(3):k;
 const homeKeys=st=>((W2.lessonHome||{})[st.id]||[]).map(cardKey);
 /* where a word hangs: its topic, or a closed family (pronouns, this, preps) */
 const parentKey=it=>{const p=it&&(W2.wordParent||{})[it.ar];return !p?null:W2T[p]?"Tc:"+p:W2P[p]?"Pr:"+p:null};
@@ -4364,8 +4370,9 @@ function wkTcPage(id){
   h+=tcMix(it=>(W2.wordParent||{})[it.ar]===id||(it.type==="P"&&phraseTopic(it)===id));
   const tab=topicTable({id:"tc-"+id,steps:homes,g:[],type:"vocab",t:T.t,mine:it=>it.type==="W"?(W2.wordParent||{})[it.ar]===id:it.type==="P"&&phraseTopic(it)===id});
   if(tab)h+=wkH(bi("Words and phrases","Слова и фразы"),its.length)+tab;
-  const tx=TEXTS.filter(t=>textTc(t)===id);
-  if(tx.length)h+=wkH(`${FTEXT.ic} ${bi("Readings","Тексты")}`,tx.length)+`<div class="trows">${tx.map(t=>{const rd=S.readT.includes(t.id);return wkRow(`data-opentext="${t.id}"`,bi(esc(t.t[0]),esc(t.t[1])),t.spoken?`<small class="muted">🇸🇦</small>`:"","",!isDone(t.step),`<span class="tr-e">${rd?`<span class="okm">✓</span> `:""}›</span>`)}).join("")}</div>`;
+  const tx=TEXTS.filter(t=>textTc(t)===id),sts=Object.keys(STORY_T).filter(r=>STORY_T[r]===id).map(rdOf).filter(Boolean);
+  if(sts.length)h+=wkH(bi("Stories","Рассказы"),sts.length)+`<div class="trows">${sts.map(R=>wkRow(`data-wk="Rd:${R.id}"`,bi(esc(R.t[0]),esc(R.t[1])),"","","",`<span class="tr-e">›</span>`)).join("")}</div>`;
+  if(tx.length)h+=wkH(`${FTEXT.ic} ${bi("Readings","Тексты")}`,tx.length)+`<div class="trows">${tx.map(t=>{const rd=S.readT.includes(t.id);return wkRow(`data-wk="Rd:${t.id}"`,bi(esc(t.t[0]),esc(t.t[1])),t.spoken?`<small class="muted">🇸🇦</small>`:"","",!isDone(t.step),`<span class="tr-e">${rd?`<span class="okm">✓</span> `:""}›</span>`)}).join("")}</div>`;
   const fs=FACTS.filter(f=>factOpen(f)&&!f.on.length&&homes.some(st=>st.id===f.step));
   if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
@@ -4465,6 +4472,34 @@ function wkIndex2(){
    ${wkSec("rank",bi("How it's going","Как идут дела"))}${abRows()}${FAM.map(f=>famBlock(f)).join("")}
    <p class="lead">${bi("Each level means what you've learnt so far is held, not how much of the course is done. Reading these pages never changes them, only drills do.","Уровень значит, что пройденное держится, а не какая доля курса пройдена. Чтение этих страниц их не меняет, только тренировки.")}</p></div>`;
 }
+/* ---------- reading cards: every easy reading (t01…) and story (r01…) ---------- */
+const rdOf=id=>{const T=TEXTS.find(t=>t.id===id);if(T)return {id,t:T.t,topic:textTc(T),lines:T.items,text:T,spoken:T.spoken};
+  const st=STEPS.find(x=>x.id===id&&x.kind==="story");return st?{id,t:[st.t[0].replace(/^Story: /,""),st.t[1].replace(/^Рассказ: /,"")],topic:STORY_T[id]||null,lines:PHRASES.filter(p=>p.step===st),story:true}:null};
+function wkRdPage(id){
+  const R=rdOf(id);if(!R)return wkIndexPage();
+  let h=cardHead(R.story?bi("Story","Рассказ"):bi("Reading","Текст"),R.t,R.topic?wkB("Tc:"+R.topic,`↑ ${wkLabel("Tc:"+R.topic)}`,"pchip"):"");
+  if(R.text)h+=`<div class="row">${`<button type="button" class="btn" data-opentext="${esc(id)}">${bi("Read it, with questions ›","Читать, с вопросами ›")}</button>`}</div>`;
+  h+=wkH(bi("Line by line","По строчкам"),R.lines.length)+`<div class="rdls">${R.lines.map(it=>`<div class="rdl"><div class="row"><span class="ar rdar">${wkText(it.ar)}</span>${spk(it.key)}</div>${it.tr?`<small class="muted">${esc(it.tr)}</small>`:""}<details><summary class="muted">${bi("Translation","Перевод")}</summary>${bi(esc(it.en),esc(it.ru))}</details></div>`).join("")}</div>`;
+  return h;
+}
+/* ---------- what the lessons explained, on the card it belongs to (wiki2.notes); a sentence the card already says is not repeated ---------- */
+const plainT=html=>String(html).replace(/<[^>]*>/g," ").replace(/\s+/g," ");
+function cardNotes(key,html){
+  /* each entry is one paragraph, [en, ru], written for the card; one the card already says is skipped */
+  const ns=((W2.notes||{})[cardId(key)]||[]),have=plainT(html);
+  const paras=ns.filter(n=>!have.includes(n[0].slice(0,40))&&!have.includes(n[1].slice(0,40))).map(n=>({ns:[n]}));if(!paras.length)return "";
+  return wkH(bi("How it works","Как это устроено"))+paras.map(p=>`<p class="bl">${bi(wkMix(p.ns.map(n=>n[0]).join(" ")),wkMix(p.ns.map(n=>n[1]).join(" ")))}</p>`).join("");
+}
+/* phrases a lesson taught, on its home card when that card is not a topic (topics list their phrases already) */
+function cardPhrases(key,html){
+  if(key.startsWith("Tc:")||key.startsWith("Rd:"))return "";
+  const sts=STEPS.filter(st=>homeKeys(st).includes(key)&&st.kind!=="story"),have=arOn(html);
+  const ps=PHRASES.filter(p=>sts.includes(p.step)&&!have.has(bareW(p.ar)));if(!ps.length)return "";
+  /* a phrase is a line: the Arabic gets the full width, the meaning under it */
+  return wkH(bi("Phrases","Фразы"),ps.length)+`<div class="rdls">${ps.map(p=>`<div class="rdl${learned(p)?"":" later"}"><div class="row">${wkB(p.key,`<span class="ar rdar">${esc(p.ar)}</span>`,"wkword")}${spk(p.key)}${saFlag(p)}</div><small>${bi(esc(p.en),esc(p.ru))}</small></div>`).join("")}</div>`;
+}
+/* the content a card takes over from its lessons goes after its intro, before its first section */
+const withLessons=(key,html)=>{const add=cardNotes(key,html)+cardPhrases(key,html);if(!add)return html;const i=html.indexOf('<h3 class="wkh');return i<0?html+add:html.slice(0,i)+add+html.slice(i)};
 /* the lesson's way up into the wiki: its home card, or two */
 const homeChips=st=>{const ks=homeKeys(st);return ks.length?`<div class="row wkchips homec">${ks.map(k=>wkB(k,`📖 ${wkLabel(k)} ›`)).join("")}</div>`:""};
 
@@ -4472,18 +4507,19 @@ function wkPage(key){
   const i=key.indexOf(":"),t=i<0?key:key.slice(0,i),v=i<0?"":wkKey(key.slice(i+1));
   if(t==="I")return wkIndexPage();
   if(t==="F")return wkFactsPage();
-  if(t==="A")return wkAlphaPage();
-  if(t==="Tc")return wkTcPage(v);
-  if(t==="Pr")return wkPrPage(v);
+  if(t==="A")return withLessons("A",wkAlphaPage());
+  if(t==="Tc")return withLessons(key,wkTcPage(v));
+  if(t==="Pr")return withLessons(key,wkPrPage(v));
+  if(t==="Rd")return withLessons(key,wkRdPage(v));
   if(t==="Rt")return wkAllRoots();
   if(t==="W"){const w=ITEMS["W:"+v];return w?wkWordPage(w):wkUnknown(v)}
   if(t==="P"||t==="T"){const it=ITEMS[t+":"+v];if(it)return wkPhrasePage(it)}
-  if(t==="R"&&ROOTM[v.split(":")[0]])return wkRootPage(v);
+  if(t==="R"&&ROOTM[v.split(":")[0]])return v.includes(":")?wkRootPage(v):withLessons("R:"+v,wkRootPage(v));
   if(t==="Tp"){const T=topicById(v);if(T){WK_HERE=T.id;try{return wkTopicPage(T)}finally{WK_HERE=null}}}
   if(t==="Th"){const st=STEPS.find(x=>x.id===v);if(st)return wkThemePage(st)}
-  if(t==="Pt"&&C.pats[v])return wkPatPage(v);
+  if(t==="Pt"&&C.pats[v])return withLessons("Pt:"+v,wkPatPage(v));
   if(t==="L"&&v==="ى")return wkMaqsuraPage();
-  if(t==="L"&&byC[v])return wkLetterPage(byC[v]);
+  if(t==="L"&&byC[v])return withLessons("L:"+v,wkLetterPage(byC[v]));
   if(t==="G"){const g=WG().find(x=>x.id===v);if(g)return wkGrammarPage(g)}
   if(t==="t"){const tok=v.replace(/[؟،.!?,:]/g,"");if(!tok)return wkIndexPage();
     /* a single letter (from the letter-by-letter view, or a lone letter) goes straight to its letter page */
