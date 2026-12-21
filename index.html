@@ -856,7 +856,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.45.1",STATE_VER=2;
+const APP_VERSION="3.46.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2930,6 +2930,7 @@ const nounEn=ar=>sense1((itemOf(ar)||{en:ar}).en).replace(/^(a|an|the) /i,"").to
 const artA=w=>/^[aeiou]/i.test(w)?"an":"a";
 const adjFor=c=>c.type==="in"?(c.x.ag?"b":null):["t","o","w"].includes(c.type)?"t":null;
 function usesOf(s){
+  if(s.t==="K")return uniq(usesOf(s.a).concat(usesOf(s.b),[s.cj]));
   const u=[];
   if(s.t==="V"){u.push(s.v.it,s.c.type==="h"?s.c.x.need:s.c.x.ar);if(s.past)u.push("#past");if(s.yd)u.push("أَمس");if(s.m)u.push("مَعَ",s.m.need);if(s.c.type==="in")u.push("في");if(s.c.type==="to")u.push("إِلى");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===4)u.push("#she");if(s.p===5)u.push("#they");if(s.adj){u.push(s.adj.ar,"#adj");if(isCol(s.adj))u.push("#col")}if(s.pron)u.push(PRON[s.p])}
   if(s.t==="Q"){u.push(s.v.it,s.qw);if(s.past)u.push("#past");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===5)u.push("#they")}
@@ -3034,10 +3035,30 @@ function specs(){
     .forEach(n=>P.filter(p=>knows(p.ar)&&sunOk(p.ar)).forEach(pl=>{const b={t:"L",n,pl};add(b);if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{q:true}))}));
   if(G.adj())N.filter(n=>n.ag).forEach(n=>A.filter(a=>knows(a.ar)&&fitsN(a,n)).forEach(a=>{const b={t:"A",n,a};add(b);if(G.q())add(Object.assign({},b,{q:true}))}));
   if(G.where())N.filter(n=>!n.pron||n.ar==="هُوَ"||n.ar==="هِيَ").forEach(n=>add({t:"W",n}));
+  /* 3.46: two sentences joined, once the joining word is learnt. وَ: another person, another thing of the same kind (أَنا أَشرَبُ
+     القَهوة وَهِيَ تَشرَبُ الشّاي); لٰكِن: yes, then not, about another thing (أَشرَبُ القَهوة لٰكِن لا أَشرَبُ الشّاي); ثُمَّ: one
+     person, two things done in turn (آكُلُ الخُبز ثُمَّ أَشرَبُ الحَليب). Same tense in both halves. One of each per plain sentence. */
+  {const base=out.filter(x=>x.t==="V"&&!x.q&&!x.w&&!x.m&&!x.yd&&!x.adj&&!x.neg&&KJ_C.includes(x.c.type)),by={};
+   base.forEach(x=>{const k=x.v.it+"|"+x.c.type+"|"+!!x.past;(by[k]=by[k]||[]).push(x)});
+   const one=xs=>xs.length?xs[Math.floor(Math.random()*xs.length)]:null;
+   base.forEach(a=>{const same=by[a.v.it+"|"+a.c.type+"|"+!!a.past];
+     KJ().filter(j=>knows(j.ar)).forEach(j=>{let b=null;
+       if(j.k==="p")b=one(same.filter(x=>x.p!==a.p&&x.c.x!==a.c.x&&(x.pron||x.p===0)&&(a.pron||a.p===0)));
+       /* not: only in the present (the course says لا with the present; the past takes ما or لَم, not taught yet) */
+       if(j.k==="n"&&G.neg()&&!a.past){b=one(same.filter(x=>x.p===a.p&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{neg:true,pron:false})}
+       /* then: going somewhere, then doing something there or going on (أَذهَبُ إِلى السّوق ثُمَّ أَشتَري التَّمر); never like, want, live */
+       if(j.k==="s"&&a.c.type==="to"&&!KJ_STATE.test(a.v.it)){b=one(base.filter(x=>x.p===a.p&&!!x.past===!!a.past&&x.v!==a.v&&!KJ_STATE.test(x.v.it)&&["d","f","t","in","to"].includes(x.c.type)&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{pron:false})}
+       if(b)add({t:"K",cj:j.ar,a,b})})})}
   return SPECS=out;
 }
+/* 3.46: what a joined half can be about: drinks, food, places, languages, things, clothes */
+const KJ_C=["d","f","in","to","lang","t","w"],KJ_STATE=/^(أُحِبُّ|أُريدُ|أَسكُنُ|أَعرِفُ|أَتَكَلَّمُ)/,KJ=()=>(C.combo.join||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],k:r[3]}));
 /* ---------- a sentence in Arabic, English and Russian ---------- */
 function cbRender(s){
+  if(s.t==="K"){const r1=cbRender(s.a),r2=cbRender(s.b),p2=r2.parts.slice(),j=KJ().find(x=>x.ar===s.cj),W=[j.en,j.ru],cut=t=>String(t).replace(/[.]$/,"");
+    const glue=/ـ$|^وَ$|^فَ$/.test(s.cj);let ar;if(glue){p2[0]=s.cj+p2[0];ar=r1.parts.concat(p2)}else ar=r1.parts.concat([s.cj],p2);
+    const off=r1.parts.length+(glue?0:1);
+    return {ar:ar.join(" "),parts:ar,en:cut(r1.en)+W[0]+lc1(r2.en),ru:cut(r1.ru)+W[1]+lc1(r2.ru),slot:r2.slot>=0&&!(glue&&r2.slot===0)?off+r2.slot:-1}}
   if(s.t==="V"){
     const {v,p,c,w}=s,pa=s.past?cb().PAST[v.it]:null,vf=vForm(v,p,!!s.past),ar=[];
     const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.pron)ar.push(PRON[p]);if(s.neg)ar.push("لا");ar.push(vf);
@@ -3128,6 +3149,9 @@ function cbRender(s){
 }
 /* ---------- the same sentence with one thing changed ---------- */
 function variants(s){
+  /* a joined sentence: one thing changed in one of its halves */
+  if(s.t==="K"){const o=[];variants(s.a).forEach(x=>o.push(Object.assign({},s,{a:x,why:x.why,bad:x.bad})));variants(s.b).forEach(x=>o.push(Object.assign({},s,{b:x,why:x.why,bad:x.bad})));
+    return o.filter(x=>usesOf(x).every(a=>a[0]==="#"||knows(a)))}
   const out=[],{V,A,H,T}=cb(),N=nounSubjects();
   if(s.t==="Q"){
     [1,2,3,5].filter(p=>persons().includes(p)&&hasVP(s.v,p,!!s.past)).forEach(p=>{if(p!==s.p)out.push(Object.assign({},s,{p,why:"person"}))});
@@ -3534,7 +3558,7 @@ function gC_reply(s,cx){
 const recentS=ar=>Array.isArray(S.rs)&&S.rs.includes(ar);
 function noteSent(ar){if(!ar)return;S.rs=(Array.isArray(S.rs)?S.rs:[]).filter(x=>x!==ar);S.rs.push(ar);if(S.rs.length>150)S.rs.splice(0,S.rs.length-150)}
 /* the kind of a sentence: its shape and what it shows (not, a yes/no question, a time word, a pronoun, an adjective) */
-const tplOf=s=>s.t+(s.qw||"")+(s.t==="PL"?"·"+s.pr[1]:"")+(s.p===5?"·they":"")+(s.adj?"·adj":"")+(s.k?"·"+s.k:"")+(s.c&&["t","o","h"].includes(s.c.type)?"·"+s.c.type:"")+(s.past?"·past":"")+(s.yd?"·yesterday":"")+(s.m?"·with":"")+(s.tw?"·when":"")+(s.neg?"·not":"")+(s.q?"·q":"")+(s.w?"·time":"")+(s.pron?"·pron":"")+(s.p===4?"·she":"")+(s.t==="D"&&s.a?"·adj":"")+(s.n&&s.n.poss?"·poss":"");
+const tplOf=s=>s.t+(s.cj||"")+(s.qw||"")+(s.t==="PL"?"·"+s.pr[1]:"")+(s.p===5?"·they":"")+(s.adj?"·adj":"")+(s.k?"·"+s.k:"")+(s.c&&["t","o","h"].includes(s.c.type)?"·"+s.c.type:"")+(s.past?"·past":"")+(s.yd?"·yesterday":"")+(s.m?"·with":"")+(s.tw?"·when":"")+(s.neg?"·not":"")+(s.q?"·q":"")+(s.w?"·time":"")+(s.pron?"·pron":"")+(s.p===4?"·she":"")+(s.t==="D"&&s.a?"·adj":"")+(s.n&&s.n.poss?"·poss":"");
 function buildSent(){
   setPool();const sp=specs();if(!sp.length)return [];
   const by={};sp.forEach(s=>{(by[s.t]=by[s.t]||[]).push(s)});const ts=shuffle(Object.keys(by)),out=[],used=new Set(),seen=new Set();
