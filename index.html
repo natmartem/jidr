@@ -895,7 +895,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ac:0,sn:0,cl:{},found:{},ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
+const DEF={ac:0,sn:0,cl:{},found:{},ls:{},rl:"",ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -1243,7 +1243,7 @@ const fadingItems=()=>learnedItems().filter(it=>{const ps=fxPairs([it]);return !
 function markDone(st){
   if(!isDone(st))S.done.push(st.id);
   S.dt=S.dt||{};S.dt[st.id]=S.ac||0; /* the answer count when it was done: Practice gives recent lessons a share */
-  [...st.letters,...st.W,...st.P].forEach(it=>{if(!S.srs[it.key])S.srs[it.key]={n:0,w:0}});
+  [...st.letters,...st.W,...st.P].forEach(it=>{if(!S.srs[it.key]){S.srs[it.key]={n:0,w:0};lsStart(it,1)}});
   save();
 }
 
@@ -3524,7 +3524,18 @@ function foundRec(w,ok){
   if(!w||!w.key||learned(w))return;S.found=S.found||{};S.found[w.key]=1;if(w.bank)ITEMS[w.key]=w;
   if(!S.srs[w.key])S.srs[w.key]={n:0,w:0};fxRec(w,"m",ok?3:1);
   S.cl=S.cl||{};(S.cl[w.key]||(S.cl[w.key]={})).m=ok?[2,2,S.sn||0,"1"]:[1,0,-1,"0"];
+  lsStart(w,1);
 }
+/* ---------- 3.50 practice picker (spec "Picking") ----------
+   Learning stage: a new or found item comes back about 10 questions later, then at the start of the next session and the one
+   after; a miss keeps it at its step. S.ls[key] = [step, answer count, session]. No dates: answers and sessions only. */
+function lsStart(it,step){if(!it||!it.key||earOnly(it))return;S.ls=S.ls||{};if(!S.ls[it.key])S.ls[it.key]=[step||0,S.ac||0,S.sn||0]}
+function lsDue(key){const x=(S.ls||{})[key];if(!x)return false;const [st,ac,sn]=x,A=S.ac||0,N=S.sn||0;
+  return st===0||st===1&&A-ac>=10||st===2&&N>sn||st===3&&N>sn}
+function lsRec(it,ok){const x=(S.ls||{})[it&&it.key];if(!x||!lsDue(it.key))return;
+  if(!ok){x[1]=S.ac||0;return}x[0]++;x[1]=S.ac||0;x[2]=S.sn||0;if(x[0]>3)delete S.ls[it.key]}
+/* how the last 15 answers went: below 75% right the next batch is asked a column easier, above 90% new words come sooner */
+const recentRate=()=>{const r=S.rl||"";return r.length<8?.85:[...r].filter(c=>c==="1").length/r.length};
 /* ---------- ear: meaning from sound alone ---------- */
 /* 3.38: by ear the traps are words that SOUND alike (سَرير and صَغير, كَبير: same melody فَعيل, letters that are twins to the ear),
    not ones that look alike on paper, which an ear question can't test */
@@ -4894,6 +4905,9 @@ function buildReview(){
   /* an item's weakest way: lowest recall; a way never asked counts as .5, so it comes before ones held well */
   const weakest=it=>{const ps=byIt.get(it)||[];if(!ps.length)return null;return ps.slice().sort((x,y)=>(x.r??.5)-(y.r??.5)+(Math.random()-.5)*.02)[0]};
   const taken=new Set(),plan=[],add=(it,fc)=>{if(taken.has(it.key))return false;taken.add(it.key);plan.push([it,fc]);return true};
+  /* 3.50: the learning stage first: new and found items at their next step (about 10 questions later, then the next sessions) */
+  const ease=recentRate()<.75?1:0;
+  shuffle(all.filter(it=>lsDue(it.key))).slice(0,5).forEach(it=>{const p=weakest(it);add(it,p?p.fc:null)});
   /* this week's lessons, each in its weakest way */
   shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p)add(it,p.fc);else if(!p)add(it,null)});
   /* fading memories, lowest recall first; the three weakest topics get a nudge */
@@ -4914,20 +4928,27 @@ function buildReview(){
   if(mw.length>=4){const q=gW_match(mw);if(q)out.push(q)}
   /* your repeated mix-ups, the two words side by side */
   mixPairs().slice(0,2).forEach(x=>{const q=gW_vs(x.a,x.b);if(q){q.vs=1;out.push(q)}});
+  /* 3.50: covering sentences: a made sentence that uses two or more of the planned words asks them together (each is credited) */
+  const covered=new Set();
+  {const pk=new Map(plan.filter(([it])=>it.type==="W"&&!mw.includes(it)&&levelOf(it)>=1).map(([it])=>[it.ar,it]));
+   if(pk.size>=2){let n=0;for(const x of shuffle(specs())){if(n>=2)break;const hit=x.uses.filter(a=>pk.has(a)&&!covered.has(a));if(hit.length<2||recentS(cbRender(x).ar))continue;
+     const q=leastUsed([gC_pick(x),gC_build(x),gC_mean(x)]);if(q){q.keepS=1;q.tpl=tplOf(x);q.sent=cbRender(x).ar;out.push(q);hit.forEach(a=>covered.add(a));n++}}}}
   /* 3.32: up to three of the planned words are asked through a rule or a sentence instead, once their meaning is held */
   let rel=0;
-  plan.forEach(([it,fc])=>{if(mw.includes(it)&&fc==="m")return;let q=null;
+  plan.forEach(([it,fc])=>{if(mw.includes(it)&&fc==="m"||covered.has(it.ar))return;let q=null;
     if(rel<3&&fc!=="m"&&Math.random()<.4){q=relFor(it);if(q)rel++}
     /* 3.35: a phrase already answered comes back as a twin far more often than as itself (by ear stays itself: twins have no recording).
        3.38: from the first answer on, and 85% of the time, so the same lesson line doesn't keep coming back */
     if(!q&&it.type==="P"&&fc!=="h"&&((S.fx[it.key]||{}).m||[])[3]>=1&&Math.random()<.85)q=twinQ(it);
-    q=q||(fc&&fxGen(it,fc))||askFor(it);if(q)out.push(q)});
+    /* asked at its column, or one easier while the last answers went badly */
+    {const row=fc&&rowOfFc(it,fc);q=q||(row&&genRow(it,row,Math.max(1,clOf(it,row)-ease)))||askFor(it,ease)}
+    if(q){if(lsDue(it.key))q.keepS=1;out.push(q)}});
   /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
      to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
   {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
    /* 3.45.1 (note 4): at most one new word a batch (built or guessed), and none while one was asked in the last 4 questions,
       so most of the session goes to what is already learnt. The weakest shape first. */
-   const recentNew=Q&&Q.endless?Q.qs.slice(-4).some(q=>q.gp):false;
+   const recentNew=ease||(Q&&Q.endless&&recentRate()<=.9?Q.qs.slice(-4).some(q=>q.gp):false);
    if(!recentNew){const wantB=Math.random()<.4,bs=new Set();let q=null;
      const build=()=>{for(const [c] of ps.slice(0,4)){const b=gG_build(c,buildLv(c),bs);if(b)return b}return null};
      const guess=()=>ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0],bs)).find(Boolean)||gG_guess(null,null,bs);
@@ -5264,7 +5285,8 @@ function answer(ok,shownAns){
   if(q.ltr&&q.ltr.length){q.ltr.forEach(c=>{const L=ITEMS["L:"+c];if(L&&learned(L)){fxRec(L,"h",ok?3:1);clRec(L,"L",ok)}})}
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
-  if(!q.nograde&&!(q.ltr&&q.ltr.length)){grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
+  if(!q.nograde){S.rl=((S.rl||"")+(ok?"1":"0")).slice(-15)}
+  if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
   else if(q.ltr&&q.ltr.length){S.ac=(S.ac||0)+1;recordSkills(q,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
@@ -5309,7 +5331,7 @@ function comeBack(){
   const it=q.item;if(!isFxItem(it)||earOnly(it))return;Q.back=Q.back||new Set();if(Q.back.has(it.key))return;
   setPool();FMT[q.label[0]]=(FMT[q.label[0]]||0)+5;
   /* 3.45: one column easier, in the same row */
-  const fc=facetOf(q),row=rowOfFc(it,fc);
+  const fc=facetOf(q),row=q.row||rowOfFc(it,fc);
   let b=row?genRow(it,row,Math.max(1,(q.col||clOf(it,row))-1)):null;if(b&&b.label[0]===q.label[0])b=null;
   if(!b)b=askFor(it,9);if(!b||b.label[0]===q.label[0])return;
   /* four to seven questions on, at a place where neither neighbour is the same kind of question */

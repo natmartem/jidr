@@ -60,6 +60,11 @@ for (const stage of [14, 45, 999]) {
         if (x.t === "K" && !!x.a.past !== !!x.b.past) bad.push("joined halves in two tenses");
         if (x.by && (/^walk/.test(x.v.en) || cb().BYNOT.includes(x.c.x.ar))) bad.push("by " + x.by.en + " + " + x.v.en + " " + x.c.x.ar); });
       [...new Set(bad)].slice(0, 5).forEach(b => errors.push("sentence sense: " + b)); }
+    /* 3.50 practice picker: a session of three Review batches mixes many kinds and never asks the same kind twice in a row */
+    { const sess = []; Q = { endless: true, qs: [], i: 0 }; for (let b = 0; b < 3; b++) { try { const qs = buildReview(); Q.qs.push(...qs); sess.push(...qs); } catch (e) {} } Q = null;
+      const kinds = new Set(sess.map(q => q.label[0])).size, twice = sess.filter((q, i) => i && sess[i - 1].label[0] === q.label[0] && q.kind !== "match").length;
+      if (STEPS.filter(isDone).length >= 20 && kinds < 8) errors.push(`Practice session: only ${kinds} kinds of question in three batches`);
+      if (twice > 2) errors.push(`Practice session: the same kind twice in a row ${twice} times`); }
     /* 3.45.1 (note 1): a question about a Saudi item says so (the guard adds the tag; this catches a kind built around it) */
     const qs = []; for (let i = 0; i < 10; i++) try { qs.push(...buildReview()); } catch (e) {}
     qs.filter(q => q.item && isSa(q.item) && !/Saudi|dtag sa/.test(q.label[0] + (q.prompt || ""))).slice(0, 3).forEach(q => errors.push(`Saudi item without the Saudi tag: ${q.label[0]} · ${q.item.ar}`));
