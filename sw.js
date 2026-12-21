@@ -1,6 +1,6 @@
 /* Jidr · Copyright © 2026 natmartem · SPDX-License-Identifier: AGPL-3.0-or-later */
 /* Jidr service worker.
-   - index.html, course.js, rec-extra.json, jidr-audio*.json: network first (a new upload shows up the next time you open the app online),
+   - index.html, course.js, answers.json, rec-extra.json, jidr-audio*.json: network first (a new upload shows up the next time you open the app online),
      falling back to the saved copy when offline or the network is slow.
    - audio/en/index.json (the list of English meaning clips): network first too.
    - everything else (icons, fonts, manifest, the English clips in audio/en/): saved on first install or first use, served from the phone.
@@ -44,7 +44,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  const fresh = req.mode === "navigate" || /\/(course\.js|rec-extra\.json|jidr-audio(-\d)?\.json|audio\/en\/index\.json)$/.test(url.pathname);
+  const fresh = req.mode === "navigate" || /\/(course\.js|answers\.json|rec-extra\.json|jidr-audio(-\d)?\.json|audio\/en\/index\.json)$/.test(url.pathname);
   if (fresh) {
     const keyName = url.pathname.endsWith("audio/en/index.json") ? "audio/en/index.json" : (url.pathname.split("/").pop() || "index.html");
     const network = fetch(req, { cache: "no-cache" }).then(res => {

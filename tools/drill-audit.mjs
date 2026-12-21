@@ -39,7 +39,11 @@ for (const stage of [14, 45, 999]) {
   await page.evaluate(n => { S.done = STEPS.slice(0, n).map(s => s.id);
     STEPS.slice(0, n).forEach(st => [...st.letters, ...st.W, ...st.P].forEach(it => { grade(it.key, true); grade(it.key, true) })); S.lang = "both"; save(); }, stage);
   await page.reload({ waitUntil: "networkidle0" });
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate(async () => {
+    /* 3.45: every column of every row is reached: the typed meanings are loaded, and each learnt item is put on a column in turn */
+    try { ANS = await (await fetch("answers.json")).json(); } catch (e) {}
+    const cols = { m: [1, 2, 4, 5], sp: [1, 2, 3, 4, 5], h: [1, 2], L: [1, 2, 3, 4, 5] };
+    Object.keys(S.srs).forEach((k, i) => { const o = S.cl[k] = {}; Object.keys(cols).forEach(r => { o[r] = [cols[r][i % cols[r].length], 6, 0, "1111"]; }); });
     GUARD.stats = {}; const shown = {}, errors = [];
     const add = q => { if (q && q.label) shown[q.label[0]] = (shown[q.label[0]] || 0) + 1; };
     const run = (f, w) => { try { (f() || []).forEach(add); } catch (e) { errors.push(w + ": " + e.message); } };
