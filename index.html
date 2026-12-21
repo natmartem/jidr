@@ -746,6 +746,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 .bl-fact .bl-pair small{display:block;font:400 12.5px var(--f-body);color:var(--mute);text-align:center}
 .l1in{display:block;width:100%;font:inherit;font-size:18px;padding:12px 14px;border:2px solid var(--line,#ccc);border-radius:12px;margin:10px 0 4px;background:var(--card,#fff);color:inherit}
 .l1in.ok{border-color:#1a8a5a}.l1in.no{border-color:#c0392b}
+.lv5{display:inline-flex;gap:3px;vertical-align:middle}.lv5 i{width:7px;height:7px;border-radius:50%;background:var(--line,#ccc)}.lv5 i.on{background:var(--accent,#2a7)}.lv5[data-lv="1"] i.on{background:#d9822b}.lv5w{white-space:nowrap}.lv5w.nl{opacity:.6}
 </style>
 </head>
 <body data-lang="both">
@@ -1330,6 +1331,41 @@ function itemLevel(it){
   const need=needFx(it),mn=Math.min(...need.map(f=>fxS(it,f)));
   if(mn>=21)return 3;if(mn>=7)return 2;return fxS(it,need[0])>=3?1:0;
 }
+/* ---------- 3.50 levels, as her cards show them (spec "Levels") ----------
+   Five levels per way of knowing (row): 0 New (fewer than 3 answers that way) · 1 Needs practice (a miss in the last 3) ·
+   2 Recognise it (choosing) · 3 Recall with a hint · 4 Recall freely. A way's level comes from its column on the ladder and its
+   last answers, so it moves only with answers (no days). Units without a ladder (a rule, a pattern, sounds, roots of unmet words)
+   read their memory the same way: few answers New, faded Needs practice, then by how long it holds. A group (topic, root,
+   pattern, principle, the alphabet) takes the level that at least 80% of its met units reach; unmet units don't count. */
+const LV5=[["New","Новое"],["Needs practice","Нужна практика"],["Recognise it","Узнаю"],["Recall with a hint","Вспоминаю с подсказкой"],["Recall freely","Вспоминаю свободно"]];
+const WAY5={m:["Meaning","Значение"],sp:["Spelling","Написание"],h:["By ear","На слух"],fo:["Forms","Формы"],L:["Letter","Буква"]};
+function wayLv(it,row){
+  const c=clGet(it,row);if(!c)return null;const h=c[3]||"";
+  if(h.length<3&&c[1]<3)return 0;if(h.slice(-3).includes("0"))return 1;
+  return c[0]>=5?4:c[0]>=4?3:2;
+}
+/* the ways an item is known on its card: meaning, spelling, by ear (recorded); a phrase by meaning and ear; a letter as itself */
+const waysOf=it=>!it?[]:it.type==="L"?["L"]:earOnly(it)?["h"]:it.type==="P"?(hasA(it.key)?["m","h"]:["m"]):(hasA(it.key)?["m","sp","h"]:["m","sp"]);
+function unitLv(key){
+  const m=unitM(key);if(!m)return null;if((m[3]||0)<3)return 0;
+  if(fsR(now()-m[2],m[0])<.7)return 1;return m[0]>=21?4:m[0]>=7?3:2;
+}
+/* a group of units (levels, null = not met): the highest level at least 80% of the met ones reach */
+function groupLv(lvs){
+  const met=lvs.filter(x=>x!=null);if(!met.length)return null;
+  for(let L=4;L>0;L--)if(met.filter(x=>x>=L).length>=.8*met.length)return L;return 0;
+}
+/* every way of every met item, as levels */
+const itemsLvs=its=>its.filter(learned).flatMap(it=>waysOf(it).map(r=>wayLv(it,r)));
+/* frequent mix-ups among these items: pairs you picked one for the other at least twice, most frequent first */
+function mixOfGroup(its,n){
+  const ks=new Set(its.map(x=>x.ar)),by={};
+  (S.mx||[]).forEach(m=>{if(!ks.has(m.a)&&!ks.has(m.b))return;const k=[m.a,m.b].sort().join("|");by[k]=(by[k]||0)+1});
+  return Object.entries(by).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,n||3).map(([k,c])=>{const [a,b]=k.split("|");return {a,b,n:c}});
+}
+/* one level shown: the word and five dots, the level's dots filled */
+const lvDots=lv=>lv==null?"":`<span class="lv5" data-lv="${lv}">${[0,1,2,3,4].map(i=>`<i class="${i<=lv?"on":""}"></i>`).join("")}</span>`;
+const lvTag=lv=>lv==null?`<span class="lv5w nl">${bi("Not met yet","Ещё не встречалось")}</span>`:`<span class="lv5w">${lvDots(lv)} ${bi(LV5[lv][0],LV5[lv][1])}</span>`;
 /* a topic's level: the one reached by at least 80% of its learnt items */
 function topicLevel(T){const sc=topicScore(T);return sc?sc.lv:null}
 /* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
