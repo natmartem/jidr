@@ -75,6 +75,8 @@ for (const stage of [14, 45, 999]) {
     /* 3.45.1 (note 5): a closed-set card shows every member with at least three examples */
     for (const id of ["front", "ends"]) { const d = document.createElement("div"); d.innerHTML = wkPage("Pr:" + id);
       [...d.querySelectorAll(".setrow")].forEach(r => { const n = r.querySelectorAll(".wkw").length; if (n < 3) errors.push(`Pr:${id}: “${r.querySelector(".ar").textContent}” has ${n} examples`); }); }
+    /* numbers in use without recordings too (typing the number is the kind asked then) */
+    learnedItems().filter(it => it.type === "W" && numV(it.ar) > 0).forEach(it => { for (let i = 0; i < 4; i++) run(() => [numFor(it)], "numbers " + it.key); });
     /* 3.49: the same builders once more as if every item had a recording, so the kinds that need audio are asked too */
     { const had = new Set(Object.keys(AUD)); Object.keys(ITEMS).forEach(k => { if (!AUD[k]) AUD[k] = ["x"]; });
       for (let i = 0; i < 10; i++) run(() => buildReview(), "Practice (audio)");
