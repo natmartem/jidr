@@ -115,6 +115,27 @@ const SCAN = () => {
   return out;
 };
 
+/* 3.50 levels: a wiki card shows levels as dots and words (five levels), never the old four with bars and percentages, and a group
+   card shows its level where a single word, phrase or letter shows its ways and no drill button. Run inside the page, given the card's key. */
+const LEVEL_CHECK = key0 => {
+  const key = wkNorm(key0), out = [], wp = document.querySelector(".wkpage"); if (!wp) return out;
+  const OLD = /\b(Developing|Known|Solid)\b|Развивается|Знаю|Прочно/;
+  const lvEls = [...wp.querySelectorAll(".tbox, .fxr, .trow small, .tb-top, .lv5w, .famh")];
+  for (const e of lvEls) {
+    const t = (e.innerText || "").replace(/\s+/g, " ");
+    if (OLD.test(t)) out.push({ k: "levels", sig: "old level words", ex: `${key}: “${t.slice(0, 60)}”` });
+    if (/%/.test(t)) out.push({ k: "levels", sig: "percent in a level line", ex: `${key}: “${t.slice(0, 60)}”` });
+    if (/held back|held well|lowest way/i.test(t)) out.push({ k: "levels", sig: "held-back line", ex: `${key}: “${t.slice(0, 60)}”` });
+  }
+  if (wp.querySelector(".tbar, .tways, .lvp")) out.push({ k: "levels", sig: "bar or old level pill", ex: key });
+  if (/^(W|P|L):/.test(key) && wp.querySelector("[data-focus]")) out.push({ k: "levels", sig: "drill button on a single card", ex: key });
+  const group = /^(Tp|Tc|Pt):/.test(key) || key === "A" || /^G:[a-z]/.test(key) || (/^R:[^:]+$/.test(key));
+  const hasLevelHead = [...wp.querySelectorAll("h3.wkh")].some(h => /^(Level|Уровень)/.test(h.innerText.trim()));
+  if ((group || (/^Pr:/.test(key) && hasLevelHead)) && !wp.querySelector(".tbox .lv5w")) out.push({ k: "levels", sig: "group card without a level", ex: key });
+  if (/^(W|P|L):/.test(key) && wp.querySelector(".tbox")) out.push({ k: "levels", sig: "overall level box on a single card", ex: key });
+  return out;
+};
+
 /* ---------- walking the app ---------- */
 const found = new Map(); let screens = 0;
 const add = (where, list) => {
@@ -141,6 +162,9 @@ async function session(width, lang, stepsDone) {
   await page.reload({ waitUntil: "load" });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   const go = js => page.evaluate(js);
+  /* 3.50: with lessons done, mark their items met and give some of them answers, so the level lines of the cards have something to read */
+  if (stepsDone) await go(`(()=>{S.srs=S.srs||{};let i=0;STEPS.slice(0,${stepsDone}).forEach(st=>[...st.letters,...st.W,...st.P].forEach(it=>{S.srs[it.key]={n:1,w:0};
+    if(i++%2===0){for(let k=0;k<4;k++)clRec(it,waysOf(it)[0],k!==2);}}));render()})()`);
   for (const tab of ["home", "path", "roots", "manage"]) {
     await go(`(()=>{if(sheetOpen)closeSheet();Q=null;go(${JSON.stringify(tab)})})()`);
     await scan(page, `${label} · tab ${tab}`);
@@ -196,6 +220,7 @@ async function session(width, lang, stepsDone) {
   for (const key of pick) {
     await go(`(()=>{WK=[];wikiOpen(${JSON.stringify(key)})})()`);
     await scan(page, `${label} · wiki ${key}`);
+    add(`${label} · wiki ${key}`, await page.evaluate(LEVEL_CHECK, key));
   }
   /* a wiki page opened over a running drill, as from quiz feedback */
   if (drills.length) {
@@ -210,7 +235,7 @@ for (const w of widths) for (const l of langs) for (const n of states) await ses
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "levels", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);
