@@ -31,6 +31,7 @@ await new Promise(r => server.listen(0, r));
 const url = `http://localhost:${server.address().port}/index.html`;
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"], protocolTimeout: 900000 });
 const problems = [];
+const MADE = new Set(); let NAMED = [];
 
 for (const stage of [14, 45, 999]) {
   const page = await browser.newPage();
@@ -42,7 +43,7 @@ for (const stage of [14, 45, 999]) {
   const r = await page.evaluate(async () => {
     /* 3.45: every column of every row is reached: the typed meanings are loaded, and each learnt item is put on a column in turn */
     try { ANS = await (await fetch("answers.json")).json(); } catch (e) {}
-    const cols = { m: [1, 2, 4, 5], sp: [1, 2, 3, 4, 5], h: [1, 2], L: [1, 2, 3, 4, 5] };
+    const cols = ROWCOLS;
     Object.keys(S.srs).forEach((k, i) => { const o = S.cl[k] = {}; Object.keys(cols).forEach(r => { o[r] = [cols[r][i % cols[r].length], 6, 0, "1111"]; }); });
     GUARD.stats = {}; const shown = {}, errors = [];
     const add = q => { if (q && q.label) shown[q.label[0]] = (shown[q.label[0]] || 0) + 1; };
@@ -69,11 +70,25 @@ for (const stage of [14, 45, 999]) {
     /* 3.45.1 (note 5): a closed-set card shows every member with at least three examples */
     for (const id of ["front", "ends"]) { const d = document.createElement("div"); d.innerHTML = wkPage("Pr:" + id);
       [...d.querySelectorAll(".setrow")].forEach(r => { const n = r.querySelectorAll(".wkw").length; if (n < 3) errors.push(`Pr:${id}: “${r.querySelector(".ar").textContent}” has ${n} examples`); }); }
-    return { stats: GUARD.stats, shown, errors };
+    /* 3.49: the same builders once more as if every item had a recording, so the kinds that need audio are asked too */
+    { const had = new Set(Object.keys(AUD)); Object.keys(ITEMS).forEach(k => { if (!AUD[k]) AUD[k] = ["x"]; });
+      for (let i = 0; i < 10; i++) run(() => buildReview(), "Practice (audio)");
+      STEPS.filter(isDone).forEach(st => run(() => buildStepQuiz(st), "lesson (audio) " + st.id));
+      Object.keys(DRILLS).forEach(k => { for (let i = 0; i < 3; i++) run(() => DRILLS[k].ok() ? DRILLS[k].build() : [], "drill (audio) " + k); });
+      /* every cell of the ladder for every learnt item, and numbers in use, so rare kinds are reached on purpose */
+      learnedItems().forEach(it => { Object.keys(RG[it.type] || {}).forEach(row => (ROWCOLS[row] || []).forEach(c => { S.cl[it.key] = S.cl[it.key] || {}; S.cl[it.key][row] = [c, 6, 0, "1111"]; run(() => [genRow(it, row, c)], "cell " + it.key + " " + row + c); }));
+        if (it.type === "W" && numV(it.ar) > 0) for (let i = 0; i < 4; i++) run(() => [numFor(it)], "numbers " + it.key); });
+      Object.keys(AUD).forEach(k => { if (!had.has(k)) delete AUD[k]; }); }
+    /* 3.49: tables keyed by a question's label name only kinds that still exist (a removed drill leaves no label behind) */
+    { const made = new Set(Object.keys(shown).concat(Object.keys(GUARD.stats || {})));
+      const named = [...GUARD_EXEMPT.looks, ...GUARD_EXEMPT.final, ...SKILLS.flatMap(s => s[3]), ...Object.keys(GLBL), ...SPOT_LBL, ...FX_M, ...FX_F, ...FX_S, ...FX_T, ...FX_B];
+      window.__named = [...new Set(named)]; window.__made = [...made]; }
+    return { stats: GUARD.stats, shown, errors, named: window.__named, made: window.__made };
   });
   const name = stage === 999 ? "all lessons" : `${stage} lessons`;
   console.log(`\n== ${name}`);
   r.errors.forEach(e => problems.push(`${name}: script error in ${e}`));
+  (r.made || []).forEach(l => MADE.add(l)); NAMED = r.named || NAMED;
   errs.forEach(e => problems.push(`${name}: page error ${e}`));
   Object.entries(r.stats).sort((a, b) => b[1].bad / b[1].n - a[1].bad / a[1].n).forEach(([label, s]) => {
     const rej = s.bad / s.n, soft = [];
@@ -87,5 +102,7 @@ for (const stage of [14, 45, 999]) {
   await page.close();
 }
 await browser.close(); server.close();
+/* 3.49: a label named in a table (guard exemptions, skills, principles, facets) that no drill produces any more is a leftover */
+NAMED.filter(l => !MADE.has(l)).forEach(l => problems.push(`“${l}” is named in a label table, but no drill asks it any more: take it out`));
 if (problems.length) { console.error(`\n✗ ${problems.length} problem${problems.length > 1 ? "s" : ""}:\n` + problems.map(p => "  - " + p).join("\n")); process.exit(1); }
 console.log("\n✓ no kind of question gives its answer away");

@@ -786,11 +786,10 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
    Kinds whose skill IS one of these (vowel marks, which root, Standard case endings) are exempt from that one (GUARD_EXEMPT).
    tools/drill-audit.mjs measures every kind against these cues; CLAUDE.md makes it a rule for every change. */
 const GUARD={on:true,stats:{}};
-const GUARD_EXEMPT={looks:new Set(["Which word has a different root?","Root + meaning: which word?","Read it without marks","Which vowels are right?","Which spelling is right?","Heavy or light: which spelling?","Which letter is missing?","One or many?","Which colour form fits?"]),
-  skel:new Set(["Which word has a different root?"]),
+const GUARD_EXEMPT={looks:new Set(["Read it without marks","Heavy or light: which spelling?","Which letter is missing?","One or many?","Which colour form fits?"]),
   /* where a final vowel IS the thing tested: the vowels themselves, the I-form أَفعَلُ, and Standard (case endings) vs Saudi (none) */
-  final:new Set(["Which vowels are right?","Read it without marks","Which colour form fits?","One or many?","Heavy or light: which spelling?","Root + meaning: which word?",
-    "Three are Saudi. Which one is Standard?","Same meaning in Standard Arabic?","How do Saudis say it?","Which is the Saudi way to say it?","Which Saudi word means this?"])};
+  final:new Set(["Read it without marks","Which colour form fits?","One or many?","Heavy or light: which spelling?",
+    "Same meaning in Standard Arabic?","How do Saudis say it?","Which is the Saudi way to say it?","Which Saudi word means this?"])};
 const gNz=t=>String(t).replace(/[\u064B-\u0652\u0670ـ]/g,"").replace(/[؟،.!?,:;]/g,"").replace(/\s+/g," ").trim().toLowerCase();
 const gIsAr=o=>/[\u0621-\u064A]/.test(o);
 /* the surface of an option, one value per dimension: a dimension is a giveaway when the right option alone stands out on it */
@@ -813,7 +812,7 @@ function cueCheck(q){
     const sh=(a,b)=>{const c={};b.forEach(t=>c[t]=(c[t]||0)+1);let k=0;a.forEach(t=>{if(c[t]>0){c[t]--;k++}});return k};
     const sc=tk.map((a,i)=>tk.reduce((m,b,j)=>i===j?m:m+sh(a,b),0));if(others.every(i=>sc[ai]>sc[i]))out.push("centre")}}
   /* the odd one out of a cluster: three forms of one word and one other word */
-  if(!GUARD_EXEMPT.skel.has(L)&&os.every(gIsAr)&&n>=4){const v=os.map(o=>gNz(o).replace(/^(ال|وَ|و)/,""));const ot=others.map(i=>v[i]);
+  if(os.every(gIsAr)&&n>=4){const v=os.map(o=>gNz(o).replace(/^(ال|وَ|و)/,""));const ot=others.map(i=>v[i]);
     if(ot.every(x=>x===ot[0])&&v[ai]!==ot[0])out.push("odd-skeleton");
     else{const base=x=>x.replace(/[اةًٌٍ]$/,"");const ob=others.map(i=>base(v[i]));if(ob.every(x=>x===ob[0])&&base(v[ai])!==ob[0])out.push("odd-skeleton")}}
   /* looks: with one Arabic word or short phrase as the prompt, the right option alone looks like it, or alone looks nothing like it */
@@ -856,7 +855,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.48.0",STATE_VER=2;
+const APP_VERSION="3.49.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1254,7 +1253,7 @@ function markDone(st){
    each, until recall falls to 90%), D difficulty (1–10). S.fx[key][facet] = [S, D, clock at last answer, reps, lapses].
    Grades come from the kind of question (matching counts as Hard, typing fast as Easy), never from a button. Retrievability
    only ranks practice in silence; levels come from stability, which drops only on a miss.
-   The old box in S.srs is still kept and updated: lesson ladders and the topic score read it. */
+   S.srs only says an item was met and counts its answers (which items are this week's, how many answers an item has had). */
 const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
 const fsR=(t,s)=>Math.pow(1+19/81*Math.max(0,t)/Math.max(.1,s),-.5);
 const fsClD=d=>Math.min(10,Math.max(1,d));
@@ -1268,21 +1267,21 @@ function fsNext(m,g,day){
   else ns=s*(1+Math.exp(FW[8])*(11-d)*Math.pow(s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
   return [+Math.max(.1,Math.min(3650,ns)).toFixed(2),+nd.toFixed(2),day,(reps||0)+1,(lap||0)+(g===1?1:0)];
 }
-const FX_M=new Set(["Type the meaning","What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which letter is this?","Which sound?"]);
-const FX_F=new Set(["Find the word","Which word fits?","Which one is spelt wrong?","Find the letter","Which spelling is right?","Heavy or light: which spelling?","Which letter is pink?","Find its middle form","Find its start form","Find its end form","Read it without marks"]);
+const FX_M=new Set(["Type the meaning","What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which sound?"]);
+const FX_F=new Set(["Find the word","Which word fits?","Which one is spelt wrong?","Find the letter","Heavy or light: which spelling?","Which letter is pink?","Read it without marks"]);
 const FX_S=new Set(["Build the word","Which letter is missing?"]);
-const FX_T=new Set(["Type the word","Listen and type","Type the missing word","Type the Saudi word"]);
-const FX_B=new Set(["Put the words in order","Fill the gap","Build the sentence","Listen and build"]);
+const FX_T=new Set(["Type the word","Listen and type","Type the missing word","Type the Saudi word","Make the form"]);
+const FX_B=new Set(["Fill the gap","Build the sentence"]);
 /* the facet a question asks, or null when it tests a relation (root, pattern, Saudi twin, number, reply) rather than one item */
 function facetOf(q){
-  const l=q.label[0];if(l==="Say it aloud")return "o";if(FX_T.has(l))return "t";if(q.audio)return "h";
+  const l=q.label[0];if(FX_T.has(l))return "t";if(q.audio)return "h";
   if(FX_S.has(l))return "s";if(FX_B.has(l))return "b";if(FX_F.has(l))return "f";if(FX_M.has(l))return "m";return null;
 }
 /* a right answer on a harder rung also reviews the easier ones, but only those already fading (so fresh ones don't inflate) */
 const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],o:["f","m"],b:["m"]};
 /* a facet is asked once the one below it is held (prerequisites first: no spelling drill while finding it still fails) */
 const FX_PRE={f:"m",s:"f",t:"s",h:"m",o:"f",b:"m"};
-const FX_UP={m:["m","f","s","t","o","b"],f:["f","s","t","o"],s:["s","t"],h:["h"],b:["b"],t:["t"],o:["o"]};
+const FX_UP={m:["m","f","s","t","b"],f:["f","s","t"],s:["s","t"],h:["h"],b:["b"],t:["t"]};
 /* spelling is one skill with two rungs (3.30.0): putting the word together from letters it offers, then typing it with nothing to copy.
    They keep separate memories in the back end (a word is often assembled long before it can be typed from memory, and the drills
    climb from one to the other), but the learner sees one skill, spelling (3.38): its level is the better of the two, as in topic scores. */
@@ -1359,6 +1358,8 @@ function cleanOld(){
 /* 3.44, once: from day stamps to the practice clock. A memory last answered n days ago becomes n clock units ago, so the order of
    what is fading is kept; old answer logs (rules, patterns, sounds, spotting roots) are replayed into unit memories, then removed. */
 function clockMig(){
+  /* 3.49: saying aloud is gone, so its memories go too */
+  if(!S.clean349){Object.values(S.fx||{}).forEach(o=>{if(o&&typeof o==="object")delete o.o});S.clean349=1}
   if(S.clk)return;const d=today();S.ac=S.ac||0;const n0=now(),ago=x=>Math.max(0,d-(+x||d));
   Object.keys(S.fx||{}).forEach(k=>{const o=S.fx[k];Object.keys(o).forEach(f=>{const m=o[f];if(Array.isArray(m))m[2]=+(n0-ago(m[2])).toFixed(2)})});
   const ix=x=>Math.round(S.ac-ago(x)*CLK);
@@ -1438,7 +1439,7 @@ const fxWeak=it=>{const ps=fxPairs([it]);return ps.length?Math.min(...ps.map(p=>
    nothing. Rows: m meaning, sp spelling, h by ear, L a letter. S.cl[key][row] = [column, right answers, session of the first one,
    the last answers as "1"/"0", up to 4]. 2 right → 2; 4 right over more than one session → 4; 6 right and no miss in the last 4
    → 5. A miss steps one column down. The column picks the drill; FSRS still decides when the item comes back. */
-const ROWCOLS={m:[1,2,4,5],sp:[1,2,3,4,5],h:[1,2],L:[1,2,3,4,5]};
+const ROWCOLS={m:[1,2,4,5],sp:[1,2,3,4,5],h:[1,2],fo:[1,2,4,5],L:[1,2,3,4,5]};
 const COLRIGHTS={1:0,2:2,3:2,4:4,5:6};
 const rowOfFc=(it,fc)=>!it?null:it.type==="L"?"L":fc==="m"||fc==="b"?"m":fc==="h"?"h":fc==="f"||fc==="s"||fc==="t"?(it.type==="P"?"m":"sp"):null;
 const clGet=(it,row)=>(((S.cl||{})[it.key]||{})[row])||null;
@@ -1464,10 +1465,12 @@ function clSeed(){
 /* the drills of each row, by column */
 const RG={
   W:{m:{1:[w=>gW_mean(w,1),gW_pic],2:[w=>gW_mean(w,2),gW_pic],4:[w=>gM_type(w,true)],5:[w=>gM_type(w,false)]},
-     sp:{1:[w=>gW_pick(w,1)],2:[w=>gW_pick(w,2),w=>gW_miss(w),gW_wrong,gW_fits,gW_vow],3:[w=>gW_spell(w)],4:[w=>gW_typeW(w,true),w=>gW_miss(w,true)],5:[w=>gW_typeW(w,false)]},
-     h:{1:[w=>gH_mean(w,1)],2:[w=>gH_mean(w,2),gW_listen]}},
+     sp:{1:[w=>gW_pick(w,1)],2:[w=>gW_pick(w,2),w=>gW_miss(w),gW_wrong,gW_fits,gW_vow,gW_twin],3:[w=>gW_spell(w)],4:[w=>gW_typeW(w,true),w=>gW_miss(w,true)],5:[w=>gW_typeW(w,false)]},
+     h:{1:[w=>gH_mean(w,1)],2:[w=>gH_mean(w,2),gW_listen,gW_pair]},
+     /* 3.49 forms: choose the form (what is inside, which colour form, one or many), then make it from the word and a cue */
+     fo:{1:[gW_clitic,gX_colour,gX_coll],2:[gW_clitic,gX_colour,gX_coll],4:[w=>gF_make(w,true)],5:[w=>gF_make(w,false)]}},
   P:{m:{1:[p=>gP_mean(p)],2:[p=>gP_mean(p),gP_gap],4:[p=>gM_type(p,true)],5:[p=>gM_type(p,false)]},h:{1:[p=>gH_mean(p,1)],2:[p=>gH_mean(p,2)]}},
-  L:{L:{1:[gL_name,l=>gL_pick(l,1)],2:[l=>gL_pick(l,2),gL_inword,gS_vowel],3:[l=>gL_spell(l,3)],4:[l=>gL_spell(l,4)],5:[l=>gL_spell(l,5)]}}
+  L:{L:{1:[gL_name,l=>gL_pick(l,1)],2:[l=>gL_pick(l,2),gL_inword],3:[l=>gL_spell(l,3)],4:[l=>gL_spell(l,4)],5:[l=>gL_spell(l,5)]}}
 };
 RG.G=RG.W;
 /* one question for an item in a row, at its column (or lower, when nothing fits there); at column 2 the row's column-3 drills join */
@@ -1476,11 +1479,28 @@ function genRow(it,row,colMax){
   const extra=c=>row==="sp"&&DIA_BY[it.key]?(c===2?[x=>genDia(x)]:c>=4?[x=>gD_type(x,c===4)]:[]):[];
   for(const c of Object.keys(T).map(Number).filter(c=>c<=col).sort((a,b)=>b-a)){
     const gs=T[c].concat(c===2&&T[3]&&col<4?T[3]:[],extra(c));
-    const q=leastUsed(gs.map(g=>{try{return g(it)}catch(e){return null}}).filter(Boolean));if(q){q.col=c;return q}}
+    const q=leastUsed(gs.map(g=>{try{return g(it)}catch(e){return null}}).filter(Boolean));if(q){q.col=c;q.row=row;return q}}
   return null;
 }
 /* one question for an item in a facet: the facet's row, at its column */
 function fxGen(it,fc){const r=rowOfFc(it,fc);return r?genRow(it,r):null}
+/* 3.49: the one way to ask about an item outside Review's plan (drill lists, lesson and topic drills, wrong-again, come back):
+   its weakest way first (lowest recall), at its own column, or "down" columns lower. Once past plain options, sometimes a number
+   in use, a made sentence or a reply instead; sometimes its forms. The old easy-to-hard lists (TIERS, genFor) are gone. */
+function askFor(it,down){
+  if(earOnly(it)){const q=gW_pair(it);return q&&q.audio?q:null}
+  const rows=Object.keys(RG[it.type]||{});if(!rows.length)return null;
+  const m=clOf(it,"m");
+  if(m>=2&&it.type==="W"&&numV(it.ar)>0&&Math.random()<.3){const q=numFor(it);if(q)return q}
+  if(m>=2&&it.type==="W"&&Math.random()<.25){const q=cbFor(it,levelOf(it));if(q)return q}
+  if(m>=2&&it.type!=="L"&&Math.random()<.2){const q=talkFor(it,m>=4);if(q)return q}
+  const ps=fxPairs([it]).map(p=>[rowOfFc(it,p.fc),(p.r??.5)+(Math.random()-.5)*.1]).filter(x=>x[0]&&rows.includes(x[0])).sort((a,b)=>a[1]-b[1]);
+  let order=uniq(ps.map(x=>x[0]).concat(shuffle(rows)));if(rows.includes("fo")&&Math.random()<.25)order=uniq(["fo"].concat(order));
+  for(const row of order){const q=genRow(it,row,Math.max(1,clOf(it,row)-(down||0)));if(q)return q}
+  return null;
+}
+/* how far an item's meaning is along (0 options, 1 tricky options, 2 typing): sets how hard a made sentence about it is */
+const levelOf=it=>{const c=clOf(it,"m");return c>=4?2:c>=2?1:0};
 /* 3.32: kinds of question asked in this session so far. Of the questions that would test the same thing, the kind asked least
    is taken, so a few words still come back in many ways. The count starts from the session's last 30 questions (fmtStart). */
 let FMT={};
@@ -2196,11 +2216,11 @@ function renderStep(){
    Each takes an item and returns a question or null when it does not fit.
    choice: {opts:[{k,html}],ans}   tiles: {tiles:[str],target:str,join,mode}            */
 const LBL={
-  findL:["Find the letter","Найдите букву"], whatS:["Which sound?","Какой звук?"], hear:["Which one do you hear?","Что вы слышите?"],
-  descr:["Which letter fits this sound?","Какая буква так звучит?"], hit:["Which letter is pink?","Какая буква выделена?"],
+  findL:["Find the letter","Найдите букву"], whatS:["Which sound?","Какой звук?"],
+  hit:["Which letter is pink?","Какая буква выделена?"],
   mean:["What does it mean?","Что это значит?"], findW:["Find the word","Найдите слово"], listenW:["What did you hear?","Что прозвучало?"],
   spell:["Build the word","Соберите слово"],
-  order:["Put the words in order","Расставьте слова по порядку"], gap:["Fill the gap","Заполните пропуск"]
+  gap:["Fill the gap","Заполните пропуск"]
 };
 const pool={}; /* filled per quiz: letters, words, phrases the learner may see */
 function lookAlikes(l,n,within){
@@ -2450,23 +2470,6 @@ function vowelVariants(ar,i){
   const atEnd=Math.max(b,lg)===cl.length-1||b===caseSlot(ar);
   return uniq(out).filter(a=>a!==ar&&(!atEnd||ITEMS["W:"+a]));
 }
-function gS_vowel(l){
-  if(l.c==="ة")return null;
-  const ks=new Set(pool.L.map(o=>o.c)),set=MATCH[l.c]||l.c;
-  const c1=(sylOf(l)||[]).filter(x=>readable(x.w,ks)).map(x=>[x.w,x.i]);
-  const c2=WORDS.filter(w=>!/\s/.test(w.ar)&&readable(w,ks)&&!earOnly(w)).map(w=>{const cl=clusters(w.ar);const i=cl.findIndex(c=>set.includes(c[0]));return [w,i]}).filter(x=>x[1]>=0);
-  for(const [w,i] of shuffle(c1).concat(shuffle(c2))){
-    const vs=vowelVariants(w.ar,i).filter(a=>{const o=ITEMS["W:"+a];return !o||!sameSense(o,w)});
-    if(vs.length<2||(l.c==="ا"&&i===0))continue;
-    const ds=shuffle(vs).slice(0,3),cl=clusters(w.ar);
-    const other=ds.map(a=>ITEMS["W:"+a]).filter(Boolean);
-    return {kind:"choice",item:l,label:["Which vowels are right?","Какие огласовки верные?"],prompt:meanHtml(w),
-      opts:shuffle([w.ar,...ds]).map(a=>({k:a,html:`<span class="ar">${esc(a)}</span>`})),ans:w.ar,showItem:w,
-      revealAr:esc(cl.join("")),
-      tail:`${other.map(o=>`<small>${bi(`${esc(o.ar)} = ${esc(o.en)}`,`${esc(o.ar)} = ${esc(o.ru)}`)}</small>`).join("")}`};
-  }
-  return null;
-}
 /* read it without marks (3.23): the word as real texts print it, letters only, with its meaning; which full reading is it?
    Wrong options are other real words with the same letters first, then readings with one vowel changed. */
 function gW_vow(w){
@@ -2656,6 +2659,16 @@ function gW_clitic(w){
   return {kind:"choice",item:w,label:["What is inside this word?","Что внутри этого слова?"],prompt:bigAr(esc(attach(w.ar,pre,suf)),"q-word"),
     opts:shuffle(opts),ans:"g0",one:true,
     after:`<div class="clparts">${parts.map(p=>`<span><b class="ar">${esc(p[0])}</b><small>${bi(esc(p[1]),esc(p[2]))}</small></span>`).join(`<i>+</i>`)}</div>`};
+}
+/* 3.49 Make the form: the word and what to make of it (and your book, with her book), typed. Forms of words that take the little
+   words (CL_N) and one-or-many pairs (C.coll). With a hint, the letters are counted. */
+function gF_make(w,hint){
+  if(!w||w.type!=="W"||earOnly(w))return null;let t,cue;
+  let pr;if(CL_NOUNS.has(w.ar)){pr="clitics";const pre=Math.random()<.5?CL_PRE[0]:pick(CL_PRE.slice(1)),suf=pick(CL_SUF);t=attach(w.ar,pre,suf);cue=bi(esc(cap(clPhrase(w.ar,pre,suf,false))),esc(cap(clPhrase(w.ar,pre,suf,true))))}
+  else if((C.coll||{})[w.ar]){pr="coll";const co=C.coll[w.ar],o=ITEMS["W:"+co[0]];t=co[0];cue=bi("one of them: "+esc(o?sense1(o.en):co[1]||""),"одна штука: "+esc(o?o.ru:co[2]||""))}
+  else return null;
+  const tt=skel(t).trim();if(!tt||tt===skel(w.ar).trim())return null;
+  return {kind:"type",item:w,label:["Make the form","Составьте форму"],pr,prompt:bigAr(esc(w.ar),"q-word")+`<div class="q-mean">${cue}</div>`,target:tt,hint:hint?tt.replace(/\S/g,"•"):"",after:`<div class="ar big">${esc(t)}</div>`};
 }
 /* Saudi ↔ Standard: the same meaning said two ways */
 /* the Standard side counts as taught only when every word of it is a word you have learnt on the path (or a person form of a learnt verb).
@@ -3578,7 +3591,7 @@ function buildSent(){
   const wk=s=>{const f=focusOf(s);return [(f?fxWeak(f)*12:6)+Math.random()*5,f]};
   for(let i=0;out.length<12&&i<40;i++){
     const t=ts[i%ts.length],cand=shuffle(by[t]).slice(0,40).map(s=>[...wk(s),s]).filter(x=>x[1]&&!used.has(x[1].key)).sort((a,b)=>a[0]-b[0]);
-    if(!cand.length)continue;const [,f,s]=cand[0],tier=tierOf(f),cx={want:f};
+    if(!cand.length)continue;const [,f,s]=cand[0],tier=levelOf(f),cx={want:f};
     const gs=tier>=2?[gC_build,gC_type,gC_pick]:tier===1?[gC_pick,gC_build,gC_mean]:[gC_mean,gC_pick];
     const q=shuffle(gs).map(g=>g(s,cx)).find(Boolean);if(!q)continue;const k=cbRender(s).ar;if(seen.has(k))continue;
     seen.add(k);used.add(f.key);out.push(q);
@@ -4708,23 +4721,8 @@ function wkify(root){
   if(!root)return;root.querySelectorAll(".ar").forEach(el=>{if(el.children.length||!el.textContent.trim()||el.closest("button"))return;el.innerHTML=wkText(el.textContent)});
 }
 
-const TIERS={L:[[gL_name,gL_pick,gS_vowel],[gL_pick,gL_inword,gS_vowel],[gL_inword,gS_vowel]],
-  W:[[w=>gW_mean(w,1),w=>gW_pick(w,1),gW_pic],[w=>gW_pick(w,2),gW_listen,gW_pair,gW_clitic,gW_twin,gW_pic,w=>gW_miss(w),gW_spell,w=>gH_mean(w,2),gW_vow,gW_fits,gW_wrong],[gW_spell,w=>gW_miss(w),gW_listen,gW_pair,gW_clitic,w=>gW_typeW(w,true),w=>gH_mean(w,2),gW_vow,gW_fits,gW_wrong]],
-  P:[[p=>gP_mean(p)],[gP_gap,p=>gH_mean(p,1)],[gP_gap,p=>gH_mean(p,2)]]};
-TIERS.G=TIERS.W;
-function genFor(it,tier){
-  /* pair words from Ear steps come back as pairs (their meaning is shown next to the twin), never as plain vocabulary */
-  if(earOnly(it)){const q=gW_pair(it);return q&&q.audio?q:null}
-  if(tier>=1&&DIA_BY[it.key]&&Math.random()<.45){const q=genDia(it);if(q)return q}
-  if(tier>=1&&it.type==="W"&&numV(it.ar)>0&&Math.random()<.5){const q=numFor(it);if(q)return q}
-  if(tier>=1&&it.type==="W"&&Math.random()<.35){const q=cbFor(it,tier);if(q)return q}
-  if(tier>=1&&it.type!=="L"&&Math.random()<.3){const q=talkFor(it,tier>=2);if(q)return q}
-  for(let t=tier;t>=0;t--){const q=leastUsed(TIERS[it.type][t].map(g=>g(it)));if(q)return q}
-  return null;
-}
 /* a pair word given a home topic in course.js (قَدَم → the body, 3.29) is real vocabulary, not only an ear pair */
 const earOnly=w=>!!(w&&w.type==="W"&&w.step&&w.step.kind==="sound"&&PAIRS[w.ar]&&!(C.home||{})[w.ar]);
-const tierOf=it=>{const s=fxS(it,"m");return s<3?0:s<7?1:2}; /* 3.23.3: from memory, not the old box */
 function setPool(extra){
   POOLSTEP=extra&&extra.id?extra:null;SPECS=null;fmtStart();
   const ks=knownSet();
@@ -4749,7 +4747,7 @@ function buildConceptQuiz(st){
   const sp=GFOCUS[g.id],ws=its.map(it=>[fxWeak(it)*12+Math.random()*3,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12);
   /* a rule with few examples (هٰذا, هٰذِهِ) asks about each of them in more than one way */
   const out=[],seen=new Set();
-  for(let r=0;r<3&&out.length<10;r++)ws.forEach(it=>{if(out.length>=12)return;const q=(r===0&&sp&&sp(it))||genFor(it,r);if(!q)return;const k=it.key+"|"+q.label[0];if(seen.has(k))return;seen.add(k);out.push(q)});
+  for(let r=0;r<3&&out.length<10;r++)ws.forEach(it=>{if(out.length>=12)return;const q=(r===0&&sp&&sp(it))||askFor(it,2-r);if(!q)return;const k=it.key+"|"+q.label[0];if(seen.has(k))return;seen.add(k);out.push(q)});
   const toks=Object.keys(GTOK).filter(k=>GTOK[k].includes(g.id));
   if(toks.length){const seen=new Set();shuffle(specs().filter(x=>x.uses.some(a=>toks.includes(a)))).slice(0,30).forEach(x=>{if(seen.size>=3)return;
     const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){const k=cbRender(x).ar;if(!seen.has(k)){seen.add(k);out.push(q)}}})}
@@ -4775,7 +4773,6 @@ function buildStepQuiz(st){
     return out.slice(0,16);
   }
   st.letters.forEach(l=>{const a=pick([gL_name,l=>gL_pick(l,1)])(l)||gL_pick(l,1);if(a)out.push(a)});
-  st.letters.forEach(l=>{const b=gS_vowel(l);if(b)out.push(b)});
   if(st.letters.length)st.letters.forEach(l=>{const c=gL_inword(l)||gL_pick(l,2);if(c&&out.length<st.letters.length*3)out.push(c)});
   const ph=st.kind==="letters"?st.P.slice(0,1):st.P;
   /* the word ladder: match in fours, then each word read for meaning, then found in Arabic among look-alikes, then spelt.
@@ -4861,16 +4858,15 @@ function buildReview(){
   /* an item's weakest way: lowest recall; a way never asked counts as .5, so it comes before ones held well */
   const weakest=it=>{const ps=byIt.get(it)||[];if(!ps.length)return null;return ps.slice().sort((x,y)=>(x.r??.5)-(y.r??.5)+(Math.random()-.5)*.02)[0]};
   const taken=new Set(),plan=[],add=(it,fc)=>{if(taken.has(it.key))return false;taken.add(it.key);plan.push([it,fc]);return true};
-  let says=0;const okFc=fc=>fc!=="o"||says++<2; /* at most two to say aloud per session */
   /* this week's lessons, each in its weakest way */
-  shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p&&okFc(p.fc))add(it,p.fc);else if(!p)add(it,null)});
+  shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p)add(it,p.fc);else if(!p)add(it,null)});
   /* fading memories, lowest recall first; the three weakest topics get a nudge */
   pairs.filter(p=>p.r!=null&&p.r<.95).map(p=>[p.r-(weak.has(p.it.topic)||weak.has(p.it.also)?.04:0)+Math.random()*.01,p]).sort((a,b)=>a[0]-b[0])
-    .forEach(([,p])=>{if(plan.length<9&&okFc(p.fc))add(p.it,p.fc)});
+    .forEach(([,p])=>{if(plan.length<9)add(p.it,p.fc)});
   /* ways never asked yet, easier rungs first, the most recent lessons first */
   const RUNG={m:0,f:1,h:2,b:2,s:3,t:4,o:5};let fresh=0;
   pairs.filter(p=>p.r==null).sort((a,b)=>RUNG[a.fc]-RUNG[b.fc]||((b.it.step&&b.it.step.si)||0)-((a.it.step&&a.it.step.si)||0))
-    .forEach(p=>{if(fresh<4&&plan.length<11&&okFc(p.fc)&&add(p.it,p.fc))fresh++});
+    .forEach(p=>{if(fresh<4&&plan.length<11&&add(p.it,p.fc))fresh++});
   /* a topic at or near full marks, in turn, so a 100 is checked now and then */
   const top=shuffle(scored.filter(x=>x[1].p>=90).map(x=>x[0]))[0];
   shuffle(all.filter(it=>top?inT(it,top):itemLevel(it)>=2)).slice(0,6).forEach(it=>{if(plan.length<12){const p=weakest(it);add(it,p?p.fc:null)}});
@@ -4889,7 +4885,7 @@ function buildReview(){
     /* 3.35: a phrase already answered comes back as a twin far more often than as itself (by ear stays itself: twins have no recording).
        3.38: from the first answer on, and 85% of the time, so the same lesson line doesn't keep coming back */
     if(!q&&it.type==="P"&&fc!=="h"&&((S.fx[it.key]||{}).m||[])[3]>=1&&Math.random()<.85)q=twinQ(it);
-    q=q||(fc&&fxGen(it,fc))||genFor(it,tierOf(it));if(q)out.push(q)});
+    q=q||(fc&&fxGen(it,fc))||askFor(it);if(q)out.push(q)});
   /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
      to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
   {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
@@ -4916,7 +4912,7 @@ function buildReview(){
     const t=Object.keys(byT).map(t=>[(tc[t]||0)+Math.random()*.8,t]).sort((a,b)=>a[0]-b[0])[0];if(!t)break;
     const fresh=x=>!seen.has(cbRender(x).ar)&&!cw(x).some(a=>usedW.has(a));
     const x=byT[t[1]].find(x=>fresh(x)&&!recentS(cbRender(x).ar))||byT[t[1]].find(fresh);if(!x){delete byT[t[1]];continue}
-    const f=focusOf(x),tier=f?tierOf(f):0;
+    const f=focusOf(x),tier=f?levelOf(f):0;
     const q=leastUsed((tier>=1?[gC_pick,gC_build,gC_type,gC_mean,gC_reply]:[gC_mean,gC_pick,gC_reply]).map(g=>g(x)));
     if(q){q.tpl=t[1];q.sent=cbRender(x).ar;if(seen.size<2)q.keepS=1;tc[t[1]]=(tc[t[1]]||0)+1;seen.add(cbRender(x).ar);cw(x).forEach(a=>usedW.add(a));out.push(q)}else byT[t[1]].splice(byT[t[1]].indexOf(x),1)}
   /* one by ear, when something learnt is recorded and nothing in the session is by ear yet */
@@ -4933,7 +4929,7 @@ function buildEar(){
   shuffle(pool.W.filter(w=>learned(w)&&!earOnly(w))).map(gW_mp).filter(Boolean).slice(0,3).forEach(q=>out.push(q));
   shuffle(pool.W.filter(w=>learned(w)&&!earOnly(w)&&PAIRS[w.ar]&&!earOnly(ITEMS["W:"+PAIRS[w.ar]]))).slice(0,3).forEach(w=>{const q=gW_pair(w);if(q&&q.audio)out.push(q)});
   shuffle(pool.W.filter(w=>learned(w)&&!earOnly(w))).map(gW_twin).filter(Boolean).slice(0,2).forEach(q=>out.push(q));
-  shuffle(pool.L).forEach(l=>{if(out.length>=10)return;const q=pick([l=>gL_pick(l,2),gS_vowel,gL_name])(l)||gL_pick(l,2);if(q)out.push(q)});
+  shuffle(pool.L).forEach(l=>{if(out.length>=10)return;const q=pick([l=>gL_pick(l,2),gL_inword,gL_name])(l)||gL_pick(l,2);if(q)out.push(q)});
   return shuffle(out).slice(0,10);
 }
 const DRILLS={
@@ -4949,10 +4945,9 @@ const DRILLS={
   saudi:{t:["Saudi & Standard","Саудовский и литературный"],ok:()=>[...WORDS,...PHRASES].filter(x=>learned(x)&&x.step.kind==="spoken").length>=3,build:()=>{setPool();const it=shuffle([...WORDS,...PHRASES].filter(x=>learned(x)&&(x.step.kind==="spoken"||x.step.spoken)));
     /* about half the questions compare Saudi with Standard Arabic */
     return it.slice(0,14).map((x,i)=>(i%2===0&&DIA_BY[x.key]?genDia(x):null)||(x.type==="W"?(pick([gW_mean,gW_pick,gW_pic,gW_miss])(x)||gW_mean(x)):(pick([gP_mean,gP_gap])(x)||gP_mean(x)))).filter(Boolean).slice(0,12)}},
-  syll:{t:["Vowel marks","Знаки гласных"],ok:()=>{setPool();return pool.L.filter(l=>gS_vowel(l)).length>=2},build:()=>{setPool();const c=pool.L.filter(l=>gS_vowel(l));
-    /* 3.23: about half are whole words printed without marks, as in real texts */
-    const ws=shuffle(pool.W.filter(w=>learned(w))).sort((a,b)=>fxWeak(a)-fxWeak(b)).map(gW_vow).filter(Boolean).slice(0,6);
-    return shuffle(shuffle(c.concat(c,c)).slice(0,12-ws.length).map(gS_vowel).filter(Boolean).concat(ws))}},
+  syll:{t:["Vowel marks","Знаки гласных"],ok:()=>{setPool();return pool.W.filter(w=>learned(w)&&gW_vow(w)).length>=2},build:()=>{setPool();
+    /* 3.49: real words only: the options are words of one skeleton (كَتَبَ, كُتُب), never made-up vowels */
+    return shuffle(pool.W.filter(w=>learned(w))).sort((a,b)=>fxWeak(a)-fxWeak(b)).map(gW_vow).filter(Boolean).slice(0,12)}},
   inside:{t:["Letters inside words","Буквы внутри слов"],ok:()=>{setPool();return pool.L.filter(l=>gL_inword(l)).length>=2},build:()=>{setPool();
     return shuffle(pool.L.concat(pool.L)).map(gL_inword).filter(Boolean).slice(0,12)}},
   alike:{t:["Look-alike letters","Похожие буквы"],ok:()=>{setPool();return pool.L.length>=3},build:()=>{setPool();
@@ -5085,15 +5080,15 @@ function rootSheet(r){
 }
 /* skills: last 40 answers per skill and per sound contrast */
 const SKILLS=[
- ["shapes",["Letter shapes","Формы букв"],.85,["Find the letter","Which one is spelt wrong?","Which letter is pink?","Which letter is this?","Find its middle form","Find its start form","Find its end form"]],
- ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which letter fits this sound?","Which one do you hear?","Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
- ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Which vowels are right?","Read it without marks"]],
- ["words",["Word meaning","Значение слов"],.85,["Find the word","Which word fits?","Which one doesn't belong?","Which picture?","Which spelling is right?","What did you hear?","Match the pairs","Count in Arabic","Which number did you hear?","One or many?"]],
- ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Root + meaning: which word?","What does this shape mean?","Which word has a different root?","Which colour form fits?"]],
+ ["shapes",["Letter shapes","Формы букв"],.85,["Find the letter","Which one is spelt wrong?","Which letter is pink?"]],
+ ["sounds",["Hearing sound contrasts","Различение звуков"],.9,["Which word did you hear?","Which one means this?","Heavy or light: which spelling?","Which sound?"]],
+ ["vowels",["Vowels and syllables","Гласные и слоги"],.9,["Read it without marks"]],
+ ["words",["Word meaning","Значение слов"],.85,["Find the word","Which word fits?","Which picture?","What did you hear?","Match the pairs","Which number did you hear?","One or many?","Type the meaning"]],
+ ["roots",["Roots and patterns","Корни и шаблоны"],.85,["Tap the root letters in order","Which colour form fits?","Build a new word","A word you haven't met: guess it"]],
  ["clitics",["Attached words","Прилипающие слова"],.85,["What is inside this word?"]],
- ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic"]],
- ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Put the words in order","Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence","Listen and build"]],
- ["conversation",["Replies and everyday phrases","Ответы и бытовые фразы"],.85,["What do you answer?","Which answer fits?","What do you say?","Say it aloud"]],
+ ["typing",["Spelling and typing","Правописание и набор"],.8,["Build the word","Listen and type","Type the word","Which letter is missing?","Type the missing word","Type the number in Arabic","Make the form","Listen and spell","Type the Saudi word"]],
+ ["sentences",["Phrases and reading","Фразы и чтение"],.85,["Fill the gap","What does this sentence say?","Which sentence says this?","Build the sentence"]],
+ ["conversation",["Replies and everyday phrases","Ответы и бытовые фразы"],.85,["What do you answer?","Which answer fits?","What do you say?"]],
  ["listening",["Listening (with audio)","Аудирование (со звуком)"],.85,[]],
  ["saudi",["Saudi & Standard","Саудовский и литературный"],.85,[]]
 ];
@@ -5109,9 +5104,9 @@ function skillsOf(q){
 /* every topic (step) and every principle (wiki grammar page) keeps its own last 40 answers too */
 const GCORE={colours:["o03"],vowels:["v01"],clitics:["c01"],present:["s22"],past:["j04"],roots:["s03"],verbforms:["f01","f02"],saudi:["d01","d02","d03","d04"],numbers:["s24"]};
 const GTOK={"عَلى":["prepositions"],"تَحتَ":["prepositions"],"بِجانِب":["prepositions"],"أَمامَ":["prepositions"],"وَراءَ":["prepositions"],"فَوقَ":["prepositions"],"داخِل":["prepositions"],"بَينَ":["prepositions"],"#nominal":["nominal"],"#past":["past"],"#saudi":["saudi"],"#fem":["gender"],"مَعَ":["prepositions"],"هٰذا":["this"],"هٰذِهِ":["this","gender"],"ماذا":["qwords"],"#she":["present","pronouns"],"#col":["colours"],"#you":["present"],"#we":["present"],"#q":["questions"],"لا":["questions"],"هَل":["questions"],"أَينَ":["questions"],"#adj":["nominal","gender"],"#poss":["clitics"]};
-const GLBL={"Which colour form fits?":"colours","One or many?":"coll","What is inside this word?":"clitics","Count in Arabic":"numbers","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Which vowels are right?":"vowels","Read it without marks":"vowels",
-  "Find its middle form":"join","Find its start form":"join","Find its end form":"join","Which letter is pink?":"join",
-  "Tap the root letters in order":"roots","Root + meaning: which word?":"roots","What does this shape mean?":"roots","Which word has a different root?":"roots"};
+const GLBL={"Which colour form fits?":"colours","One or many?":"coll","What is inside this word?":"clitics","Which number did you hear?":"numbers","Type the number in Arabic":"numbers","Read it without marks":"vowels",
+  "Which letter is pink?":"join",
+  "Tap the root letters in order":"roots"};
 let GEX=null;
 /* principles an item belongs to by itself: the step that teaches it, the page's examples, its pattern, a question mark, a number, Saudi */
 function gOfItem(it){
@@ -5128,7 +5123,7 @@ function gOfItem(it){
 }
 function principlesOf(q,it){
   const out=gOfItem(it||q.item),l=q.label[0];
-  if(GLBL[l])out.add(GLBL[l]);
+  if(GLBL[l])out.add(GLBL[l]);if(q.pr)out.add(q.pr);
   (q.uses||[]).forEach(a=>(GTOK[a]||[]).forEach(g=>out.add(g)));
   return [...out];
 }
@@ -5233,7 +5228,7 @@ function answer(ok,shownAns){
   if(q.ltr&&q.ltr.length){q.ltr.forEach(c=>{const L=ITEMS["L:"+c];if(L&&learned(L)){fxRec(L,"h",ok?3:1);clRec(L,"L",ok)}})}
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
-  if(!q.nograde&&!(q.ltr&&q.ltr.length)){grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
+  if(!q.nograde&&!(q.ltr&&q.ltr.length)){grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
   else if(q.ltr&&q.ltr.length){S.ac=(S.ac||0)+1;recordSkills(q,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
@@ -5280,7 +5275,7 @@ function comeBack(){
   /* 3.45: one column easier, in the same row */
   const fc=facetOf(q),row=rowOfFc(it,fc);
   let b=row?genRow(it,row,Math.max(1,(q.col||clOf(it,row))-1)):null;if(b&&b.label[0]===q.label[0])b=null;
-  if(!b)b=genFor(it,0);if(!b||b.label[0]===q.label[0])return;
+  if(!b)b=askFor(it,9);if(!b||b.label[0]===q.label[0])return;
   /* four to seven questions on, at a place where neither neighbour is the same kind of question */
   const L=b.label[0],lab=j=>Q.qs[j]&&Q.qs[j].label[0];let at=Math.min(Q.qs.length,Q.i+5);
   for(let j=Q.i+5;j<=Math.min(Q.qs.length,Q.i+8);j++)if(lab(j-1)!==L&&lab(j)!==L){at=j;break}
@@ -5583,7 +5578,7 @@ function abScore(fc){const its=learnedItems().filter(it=>!earOnly(it)&&fxAvail(i
 function buildAbDrill(fc){setPool();const its=learnedItems().filter(it=>!earOnly(it)&&fxAvail(it).includes(fc)).map(it=>[(fxRet(it,fc)??.45)+Math.random()*.08,it]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   const out=[];for(const it of its){if(out.length>=12)break;const q=fxGen(it,fc);if(q)out.push(q)}return out}
 function buildRootDrill(rs){setPool();const ws=uniq(rs.flatMap(rootWords)).map(w=>[fxWeak(w)*10+Math.random()*2,w]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,10),out=[];
-  ws.forEach((w,i)=>{const p=fxPairs([w]).sort((x,y)=>(x.r??.5)-(y.r??.5))[0];const q=(p&&fxGen(w,p.fc))||genFor(w,tierOf(w));if(q)out.push(q)});
+  ws.forEach((w,i)=>{const p=fxPairs([w]).sort((x,y)=>(x.r??.5)-(y.r??.5))[0];const q=askFor(w);if(q)out.push(q)});
   return shuffle(out).slice(0,12)}
 /* 3.45: roots are found in words you haven't met (in a word you know, the root is already in memory), each followed by its guess */
 function buildSpotDrill(){setPool();const out=[],skip=new Set();for(let i=0;i<8&&out.length<12;i++){const g=gG_guess(null,null,skip);if(!g)break;skip.add(g.item.key);const r=gG_root(g.item);if(r)out.push(r,g)}return out}
@@ -5632,8 +5627,7 @@ function buildTopicDrill(T,countOnly){
     /* 3.23: about half the items in the way that holds the topic back (spelling holds back → typing counts too) */
     if(lowW&&i%2===0&&fxAvail(it).includes(lowW)){q=fxGen(it,lowW);if(!q&&lowW==="s")q=fxGen(it,"t")}
     if(!q&&T.type==="rule"&&gs.length)q=GFOCUS[pick(gs)](it);
-    if(!q)for(const p of fxPairs([it]).sort((x,y)=>(x.r??.5)-(y.r??.5))){q=fxGen(it,p.fc);if(q)break} /* 3.23: its most faded way */
-    if(!q)q=genFor(it,tierOf(it));if(q)out.push(q)});
+    if(!q)q=askFor(it); /* its most faded way */if(q)out.push(q)});
   const toks=Object.keys(GTOK).filter(k=>GTOK[k].some(g=>T.g.includes(g))),keys=new Set(ord.map(x=>x.ar));
   const sp=specs().filter(x=>toks.length?x.uses.some(a=>toks.includes(a)):x.uses.some(a=>keys.has(a))),seen=new Set();
   for(const x of shuffle(sp)){if(seen.size>=3)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
@@ -5764,7 +5758,7 @@ const GFOCUS={
   clitics:it=>it.type==="W"&&CL_NOUNS.has(it.ar)?gW_clitic(it):null,
   numbers:it=>it.type==="W"&&numV(it.ar)>0?numFor(it):null,
   saudi:it=>DIA_BY[it.key]&&Math.random()<.6?genDia(it):null,
-  vowels:it=>it.type==="L"?gS_vowel(it):null,
+  vowels:it=>it.type==="W"?gW_vow(it):null,
   join:it=>it.type==="L"?gL_inword(it):null,
   hamza:it=>it.type==="L"?gL_pick(it,2):null,
   colours:it=>gX_colour(it),
@@ -5774,7 +5768,7 @@ function buildFocus(key,countOnly){
   if(key.startsWith("Tp:")){const T=topicById(key.slice(3));return T?buildTopicDrill(T,countOnly):countOnly?0:[]}
   /* 3.42: a topic card's drill: its learnt words and phrases, most faded first */
   if(key.startsWith("Tc:")){const its=tcItems(key.slice(3)).filter(it=>learned(it)&&!earOnly(it));if(countOnly)return its.length;setPool();
-    return shuffle(its.map(it=>[fxWeak(it)*12+Math.random()*3,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12).map(it=>genFor(it,tierOf(it))).filter(Boolean))}
+    return shuffle(its.map(it=>[fxWeak(it)*12+Math.random()*3,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,12).map(it=>askFor(it)).filter(Boolean))}
   /* a pattern drill counts its questions: two learnt words already give six (which pattern, root + pattern, build it) */
   if(key.startsWith("R:")){const r=key.slice(2);return countOnly?rootWords(r).length*2:buildRootDrill([r])}
   if(key==="Rt")return countOnly?rootsMet().length*2:buildRootDrill(rootsMet());
@@ -5789,8 +5783,8 @@ function buildFocus(key,countOnly){
   setPool();
   const ws=its.map(it=>[fxWeak(it)*12+Math.random()*3,it]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
   const out=[];
-  ws.forEach(it=>{const q=(sp&&sp(it))||genFor(it,tierOf(it));if(q)out.push(q)});
-  if(sf){const seen=new Set();shuffle(specs().filter(sf)).slice(0,30).forEach(s=>{if(seen.size>=3)return;const f=focusOf(s),tier=f?tierOf(f):0;
+  ws.forEach(it=>{const q=(sp&&sp(it))||askFor(it);if(q)out.push(q)});
+  if(sf){const seen=new Set();shuffle(specs().filter(sf)).slice(0,30).forEach(s=>{if(seen.size>=3)return;const f=focusOf(s),tier=f?levelOf(f):0;
     const gs=tier>=2?[gC_build,gC_type,gC_pick]:tier===1?[gC_pick,gC_build,gC_mean]:[gC_mean,gC_pick];const q=shuffle(gs).map(g=>g(s,{want:f})).find(Boolean);
     if(q){const k=cbRender(s).ar;if(!seen.has(k)){seen.add(k);out.push(q)}}})}
   return shuffle(out).slice(0,12);
@@ -6656,7 +6650,7 @@ document.addEventListener("click",e=>{
     if(d.check!==undefined)return check();
     if(d.next!==undefined)return next();
     if(d.quit!==undefined){if(Q.endless)return endEndless();if(Q.i>0&&Q.i<Q.qs.length&&!confirm("Stop this drill? Answers so far are saved."))return;Q=null;return render()}
-    if(d.again!==undefined){const its=uniq(Q.wrong);setPool();const qs=its.map(it=>genFor(it,0)).filter(Boolean);Q=null;return startQuiz(shuffle(qs.concat(qs.map(x=>genFor(x.item,1)).filter(Boolean))).slice(0,10),{})}
+    if(d.again!==undefined){const its=uniq(Q.wrong);setPool();const qs=its.map(it=>askFor(it,9)).filter(Boolean);Q=null;return startQuiz(shuffle(qs.concat(qs.map(x=>askFor(x.item,1)).filter(Boolean))).slice(0,10),{})}
     if(d.endq!==undefined){const st=d.step,wr=d.wkret;Q=null;if(st)return openStep(st);UI.step=null;render();if(wr)wikiOpen(wr);return}
   }
   if(d.lang){S.lang=d.lang;save();return render()}
