@@ -852,7 +852,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.50.0",STATE_VER=2;
+const APP_VERSION="3.50.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1275,9 +1275,9 @@ function facetOf(q){
   if(FX_S.has(l))return "s";if(FX_B.has(l))return "b";if(FX_F.has(l))return "f";if(FX_M.has(l))return "m";return null;
 }
 /* a right answer on a harder rung also reviews the easier ones, but only those already fading (so fresh ones don't inflate) */
-const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],o:["f","m"],b:["m"]};
+const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],b:["m"]};
 /* a facet is asked once the one below it is held (prerequisites first: no spelling drill while finding it still fails) */
-const FX_PRE={f:"m",s:"f",t:"s",h:"m",o:"f",b:"m"};
+const FX_PRE={f:"m",s:"f",t:"s",h:"m",b:"m"};
 const FX_UP={m:["m","f","s","t","b"],f:["f","s","t"],s:["s","t"],h:["h"],b:["b"],t:["t"]};
 /* spelling is one skill with two rungs (3.30.0): putting the word together from letters it offers, then typing it with nothing to copy.
    They keep separate memories in the back end (a word is often assembled long before it can be typed from memory, and the drills
@@ -1327,6 +1327,8 @@ function itemLevel(it){
    last answers, so it moves only with answers (no days). Units without a ladder (a rule, a pattern, sounds, roots of unmet words)
    read their memory the same way: few answers New, faded Needs practice, then by how long it holds. A group (topic, root,
    pattern, principle, the alphabet) takes the level that at least 80% of its met units reach; unmet units don't count. */
+/* contract values (docs/DRILLING.md § Contract; tools/check.mjs compares them): change only with the doc, on her decision */
+const GROUP_SHARE=.8,LEARN_STEP_ANSWERS=10,PACE_WINDOW=15,PACE_EASIER=.75,PACE_HARDER=.9,NEW_WORD_GAP=4;
 const LV5=[["New","Новое"],["Needs practice","Нужна практика"],["Recognise it","Узнаю"],["Recall with a hint","Вспоминаю с подсказкой"],["Recall freely","Вспоминаю свободно"]];
 const WAY5={m:["Meaning","Значение"],sp:["Spelling","Написание"],h:["By ear","На слух"],fo:["Forms","Формы"],L:["Letter","Буква"]};
 function wayLv(it,row){
@@ -1343,14 +1345,16 @@ function unitLv(key){
 /* a group of units (levels, null = not met): the highest level at least 80% of the met ones reach */
 function groupLv(lvs){
   const met=lvs.filter(x=>x!=null);if(!met.length)return null;
-  for(let L=4;L>0;L--)if(met.filter(x=>x>=L).length>=.8*met.length)return L;return 0;
+  for(let L=4;L>0;L--)if(met.filter(x=>x>=L).length>=GROUP_SHARE*met.length)return L;return 0;
 }
 /* every way of every met item, as levels */
 const itemsLvs=its=>its.filter(learned).flatMap(it=>waysOf(it).map(r=>wayLv(it,r)));
-/* frequent mix-ups among these items: pairs you picked one for the other at least twice, most frequent first */
-function mixOfGroup(its,n){
-  const ks=new Set(its.map(x=>x.ar||x.c)),by={};
-  (S.mx||[]).forEach(m=>{if(!ks.has(m.a)&&!ks.has(m.b))return;const k=[m.a,m.b].sort().join("|");by[k]=(by[k]||0)+1});
+/* frequent mix-ups of a group: pairs you picked one for the other at least twice, most frequent first. A pair counts when either
+   word is the group's, so mixing a topic word with a word from elsewhere shows too (her call, 3.50.1); a rule also counts the
+   mix-ups its own changes caused (gids: the principles recorded with the mistake) */
+function mixOfGroup(its,n,gids){
+  const ks=new Set(its.map(x=>x.ar||x.c)),gs=new Set(gids||[]),by={};
+  (S.mx||[]).forEach(m=>{if(!ks.has(m.a)&&!ks.has(m.b)&&!(m.g||[]).some(g=>gs.has(g)))return;const k=[m.a,m.b].sort().join("|");by[k]=(by[k]||0)+1});
   return Object.entries(by).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,n||3).map(([k,c])=>{const [a,b]=k.split("|");return {a,b,n:c}});
 }
 /* one level shown: the word and five dots, the level's dots filled */
@@ -1375,7 +1379,7 @@ function mixHtml(mx){
   return `<div class="tmix"><p class="qlabel">${bi("Often mixed up","Часто путаете")}</p>${mx.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}</div>`).join("")}</div>`;
 }
 /* the one block every group card shows: its level, its frequent mix-ups, its drill */
-const groupBox=(lvs,its,drill)=>`<div class="tbox"><div class="tb-top">${lvTag(groupLv(lvs))}</div>${mixHtml(mixOfGroup(its,3))}${drill||""}</div>`;
+const groupBox=(lvs,its,drill,gids)=>`<div class="tbox"><div class="tb-top">${lvTag(groupLv(lvs))}</div>${mixHtml(mixOfGroup(its,3,gids))}${drill||""}</div>`;
 /* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
 function fxSeed(){
   if(S.fxSeed)return;S.fx=S.fx||{};const IVS=[.5,1,2,4,8,16,32],d=today();
@@ -3530,11 +3534,11 @@ function foundRec(w,ok){
    after; a miss keeps it at its step. S.ls[key] = [step, answer count, session]. No dates: answers and sessions only. */
 function lsStart(it,step){if(!it||!it.key||earOnly(it))return;S.ls=S.ls||{};if(!S.ls[it.key])S.ls[it.key]=[step||0,S.ac||0,S.sn||0]}
 function lsDue(key){const x=(S.ls||{})[key];if(!x)return false;const [st,ac,sn]=x,A=S.ac||0,N=S.sn||0;
-  return st===0||st===1&&A-ac>=10||st===2&&N>sn||st===3&&N>sn}
+  return st===0||st===1&&A-ac>=LEARN_STEP_ANSWERS||st===2&&N>sn||st===3&&N>sn}
 function lsRec(it,ok){const x=(S.ls||{})[it&&it.key];if(!x||!lsDue(it.key))return;
   if(!ok){x[1]=S.ac||0;return}x[0]++;x[1]=S.ac||0;x[2]=S.sn||0;if(x[0]>3)delete S.ls[it.key]}
 /* how the last 15 answers went: below 75% right the next batch is asked a column easier, above 90% new words come sooner */
-const recentRate=()=>{const r=S.rl||"";return r.length<8?.85:[...r].filter(c=>c==="1").length/r.length};
+const recentRate=()=>{const r=(S.rl||"").slice(-PACE_WINDOW);return r.length<8?.85:[...r].filter(c=>c==="1").length/r.length};
 /* ---------- ear: meaning from sound alone ---------- */
 /* 3.38: by ear the traps are words that SOUND alike (سَرير and صَغير, كَبير: same melody فَعيل, letters that are twins to the ear),
    not ones that look alike on paper, which an ear question can't test */
@@ -4197,7 +4201,7 @@ const isVocabTopic=T=>famOfTopic(T)==="vocab"&&!ROOT_TOPIC[T.id];
 function wkTopics(){
   return `<div class="trows">${TOPICS.filter(isVocabTopic).map(T=>{
     const ws=WORDS.filter(w=>inT(w,T)&&!earOnly(w)),its=ws.length?ws:PHRASES.filter(p=>p.topic===T),n=its.filter(learned).length,sc=topicScore(T),m=its.length;
-    const sub=n?`<small class="muted">${sc?lvTag(topicLv(T))+" ":""}${ws.length?bi(`${n} of ${m} words met`,`${n} из ${m} слов встречено`):bi(`${n} of ${m} phrases met`,`${n} из ${m} фраз встречено`)}</small>`
+    const sub=n?`<small class="muted">${sc?lvTag(topicLv(T))+" ":""}</small>`
       :`<small class="muted">${ws.length?bi(`${m} words`,`слов: ${m}`):bi(`${m} phrases`,`фраз: ${m}`)}</small>`;
     return wkRow(`data-wk="Tp:${esc(T.id)}"`,bi(esc(T.t[0]),esc(T.t[1])),sub,sc?"Tp:"+T.id:"",!n)}).join("")}</div>`;
 }
@@ -4222,7 +4226,7 @@ function wkPrinciples(){
 function wkRoots(){
   const all=Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r));if(!all.length)return "";
   const first=r=>Math.min(...rootWords(r).map(w=>w.step.si)),met=rootsMet().filter(r=>all.includes(r)).sort((a,b)=>first(a)-first(b));
-  return `${wkH(`${famIcon("build")} ${bi("Roots","Корни")}`,bi(`${met.length} met of ${all.length}`,`встречено ${met.length} из ${all.length}`))}<p class="lead">${bi("One root, a family of words: each page shows them all. Here are the roots you've met, in the order the path brings them.","Один корень — семья слов: на странице корня они все. Здесь корни, которые вы уже встретили, в порядке пути.")}</p>
+  return `${wkH(`${famIcon("build")} ${bi("Roots","Корни")}`,"")}<p class="lead">${bi("One root, a family of words: each page shows them all. Here are the roots you've met, in the order the path brings them.","Один корень — семья слов: на странице корня они все. Здесь корни, которые вы уже встретили, в порядке пути.")}</p>
    <div class="row wkchips">${met.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}${wkB("Tp:patterns",`${bi(`All ${all.length} roots, and the patterns`,`Все корни (${all.length}) и шаблоны`)} ›`,"pchip later")}</div>`;
 }
 function wkIndexBody(){return wkIndex2()}
@@ -4248,10 +4252,10 @@ const famRowLv=r=>r.T?topicLv(r.T):r.key==="Rt"?groupLv(rootsMet().map(rootLv)):
 function famBlock(f){
   const rows=famRows(f.id).map(r=>Object.assign(r,{lv:r.sc?famRowLv(r):null})),on=rows.filter(r=>r.sc).sort((a,b)=>a.sc.p-b.sc.p),off=rows.filter(r=>!r.sc);
   const flv=on.length?groupLv(on.map(r=>r.lv)):null;
-  const sub=r=>r.T?`${r.T.steps.filter(isDone).length}/${r.T.steps.length} ${bi("lessons","уроков")}`:r.key==="Rt"&&r.sc?`${r.sc.n} ${bi("roots met","корней")}`:"";
+  
   const drillOf=r=>r.drill||r.key;
   return `<h3 class="wkh famh"><span>${famIcon(f.id)} ${bi(esc(f.t[0]),esc(f.t[1]))}</span>${on.length?lvTag(flv):`<span class="famn">${bi("Not started","Не начато")}</span>`}</h3><div class="trows">${on.concat(off).map(r=>
-    scRow(`data-wk="${esc(r.key==="Rt"?"Tp:patterns":r.key)}"`,bi(esc(r.t[0]),esc(r.t[1])),sub(r),r.lv,drillOf(r))).join("")}</div>`;
+    scRow(`data-wk="${esc(r.key==="Rt"?"Tp:patterns":r.key)}"`,bi(esc(r.t[0]),esc(r.t[1])),"",r.lv,drillOf(r))).join("")}</div>`;
 }
 function wkIndexPage(){return `<div class="wkhead"><span class="kind">${bi("Wiki","Вики")}</span></div><p class="lead">${bi("Everything in Jidr, linked: tap any word, root, pattern or letter to follow it. Reading here never changes your progress.","Всё в Jidr связано: нажмите на любое слово, корень, шаблон или букву и идите дальше. Чтение здесь не меняет ваш прогресс.")}</p>`+wkIndexBody()}
 function wkUnknown(tok){
@@ -4640,7 +4644,7 @@ function wkAlphaPage(){
 const allRoots=()=>Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r));
 function wkAllRoots(){
   const rs=allRoots(),met=new Set(rootsMet()),ord=rs.slice().sort((a,b)=>(met.has(b)-met.has(a))||WORDS.filter(w=>w.root===b).length-WORDS.filter(w=>w.root===a).length);
-  return cardHead(bi("Roots","Корни"),["Every root","Все корни"],`<small>${bi(`${met.size} met of ${rs.length}`,`встречено ${met.size} из ${rs.length}`)}</small>`)+
+  return cardHead(bi("Roots","Корни"),["Every root","Все корни"],"")+
    `<p class="lead">${bi("Every root in the course, the ones you've met first. Each has a card with all its words.","Все корни курса, сначала встреченные. У каждого своя карточка со всеми словами.")}</p><div class="row wkchips">${ord.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`,"pchip"+(met.has(r)?"":" later"))).join("")}</div>`;
 }
 
@@ -4648,7 +4652,7 @@ function wkAllRoots(){
 const prLv=Ts=>groupLv(Ts.flatMap(T=>topicUnits(T).lvs));
 function wkIndex2(){
   const tRow=id=>{const T=W2T[id],its=tcItems(id),n=its.filter(learned).length,sc=tcScore(id);
-    return wkRow(`data-wk="Tc:${id}"`,bi(esc(T.t[0]),esc(T.t[1])),`<small class="muted">${sc?lvTag(groupLv(itemsLvs(its)))+" ":""}${bi(`${n} of ${its.length} learned`,`${n} из ${its.length} выучено`)}</small>`,sc?"Tc:"+id:"",!n)};
+    return wkRow(`data-wk="Tc:${id}"`,bi(esc(T.t[0]),esc(T.t[1])),`<small class="muted">${sc?lvTag(groupLv(itemsLvs(its)))+" ":""}</small>`,sc?"Tc:"+id:"",!n)};
   const pRow=p=>{const Ts=(PR_T[p.id]||[]).map(topicById).filter(Boolean),sc=Ts.length?topicScore(Ts[0]):null;
     return wkRow(`data-wk="Pr:${p.id}"`,bi(esc(p.t[0]),esc(p.t[1])),sc?`<span class="tr-l">${lvTag(prLv(Ts))}</span>`:"",sc?"Tp:"+Ts[0].id:"",!sc)};
   const met=rootsMet(),first=r=>Math.min(...rootWords(r).map(w=>w.step.si)),ms=met.slice().sort((a,b)=>first(a)-first(b)),pats=Object.keys(C.pats).filter(k=>WORDS.some(w=>w.pat===k));
@@ -4657,7 +4661,7 @@ function wkIndex2(){
    ${wkSec("alpha",bi("Alphabet","Алфавит"),LET.length)}<div class="trows">${wkRow(`data-wk="A"`,bi("All the letters","Все буквы"),`<small class="muted">${bi("by shape and by sound · joining · vowel marks","по форме и по звуку · соединение · огласовки")}</small>`,"","")}</div>
    <div class="row wkchips ltrs">${LET.map(l=>wkB("L:"+l.c,`<span class="ar">${l.c}</span>`,"pchip ltc"+(learned(l)?"":" later"))).join("")}</div>
    ${wkSec("roots",bi("Roots and patterns","Корни и шаблоны"))}<div class="trows">${wkRow(`data-wk="Pr:roots"`,bi("How roots and patterns work","Как работают корни и шаблоны"),"","","")}${wkRow(`data-wk="Pr:bend"`,bi("Roots that bend","Гнущиеся корни"),"","","")}</div>
-   ${wkH(bi("Roots you've met","Встреченные корни"),bi(`${met.length} of ${allRoots().length}`,`${met.length} из ${allRoots().length}`))}<div class="row wkchips">${ms.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}${wkB("Rt:all",`${bi(`All ${allRoots().length} roots`,`Все корни (${allRoots().length})`)} ›`,"pchip later")}</div>
+   ${wkH(bi("Roots you've met","Встреченные корни"),"")}<div class="row wkchips">${ms.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}${wkB("Rt:all",`${bi(`All ${allRoots().length} roots`,`Все корни (${allRoots().length})`)} ›`,"pchip later")}</div>
    <details class="wkfd"><summary>${bi(`All ${pats.length} patterns`,`Все шаблоны (${pats.length})`)}</summary>${patTable()}</details>
    ${wkSec("topics",bi("Topics","Темы"),(W2.topics||[]).length)}<p class="lead">${bi("The words you need in a place, with their Saudi column, phrases and readings. ▶ drills what you've learnt in it.","Слова, нужные в конкретном месте, с саудовским столбцом, фразами и текстами. ▶ тренирует выученное.")}</p><div class="trows">${(W2.topics||[]).map(t=>tRow(t[0])).join("")}</div>
    ${wkSec("principles",bi("Rules","Правила"))}${["word","make","family"].map(k=>{const ps=Object.values(W2P).filter(p=>p.kind===k);return ps.length?wkH(bi(IDX_P[k][0],IDX_P[k][1]))+`<div class="trows">${ps.map(pRow).join("")}</div>`:""}).join("")}
@@ -4898,7 +4902,7 @@ function buildReview(){
   const weakest=it=>{const ps=byIt.get(it)||[];if(!ps.length)return null;return ps.slice().sort((x,y)=>(x.r??.5)-(y.r??.5)+(Math.random()-.5)*.02)[0]};
   const taken=new Set(),plan=[],add=(it,fc)=>{if(taken.has(it.key))return false;taken.add(it.key);plan.push([it,fc]);return true};
   /* 3.50: the learning stage first: new and found items at their next step (about 10 questions later, then the next sessions) */
-  const ease=recentRate()<.75?1:0;
+  const ease=recentRate()<PACE_EASIER?1:0;
   shuffle(all.filter(it=>lsDue(it.key))).slice(0,5).forEach(it=>{const p=weakest(it);add(it,p?p.fc:null)});
   /* this week's lessons, each in its weakest way */
   shuffle(all.filter(isRec)).sort((a,b)=>(r(a).n||0)-(r(b).n||0)).forEach(it=>{if(plan.length>=4)return;const p=weakest(it);if(p)add(it,p.fc);else if(!p)add(it,null)});
@@ -4940,7 +4944,7 @@ function buildReview(){
   {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
    /* 3.45.1 (note 4): at most one new word a batch (built or guessed), and none while one was asked in the last 4 questions,
       so most of the session goes to what is already learnt. The weakest shape first. */
-   const recentNew=ease||(Q&&Q.endless&&recentRate()<=.9?Q.qs.slice(-4).some(q=>q.gp):false);
+   const recentNew=ease||(Q&&Q.endless&&recentRate()<=PACE_HARDER?Q.qs.slice(-NEW_WORD_GAP).some(q=>q.gp):false);
    if(!recentNew){const wantB=Math.random()<.4,bs=new Set();let q=null;
      const build=()=>{for(const [c] of ps.slice(0,4)){const b=gG_build(c,buildLv(c),bs);if(b)return b}return null};
      const guess=()=>ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0],bs)).find(Boolean)||gG_guess(null,null,bs);
@@ -5277,7 +5281,7 @@ function answer(ok,shownAns){
   if(q.ltr&&q.ltr.length){q.ltr.forEach(c=>{const L=ITEMS["L:"+c];if(L&&learned(L)){fxRec(L,"h",ok?3:1);clRec(L,"L",ok)}})}
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
-  if(!q.nograde){S.rl=((S.rl||"")+(ok?"1":"0")).slice(-15)}
+  if(!q.nograde){S.rl=((S.rl||"")+(ok?"1":"0")).slice(-PACE_WINDOW)}
   if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
   else if(q.ltr&&q.ltr.length){S.ac=(S.ac||0)+1;recordSkills(q,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
@@ -5627,7 +5631,7 @@ function buildRootDrill(rs){setPool();const ws=uniq(rs.flatMap(rootWords)).map(w
 /* 3.45: roots are found in words you haven't met (in a word you know, the root is already in memory), each followed by its guess */
 function buildSpotDrill(){setPool();const out=[],skip=new Set();for(let i=0;i<8&&out.length<12;i++){const g=gG_guess(null,null,skip);if(!g)break;skip.add(g.item.key);const r=gG_root(g.item);if(r)out.push(r,g)}return out}
 /* the score as a small block: number, bar, level word, one row per way (or the rule's answers), what holds it back, the drill */
-function topicBox(T){const u=topicUnits(T);return groupBox(u.lvs,u.its,focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему")))}
+function topicBox(T){const u=topicUnits(T);return groupBox(u.lvs,u.its,focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему")),T.type==="rule"?[T.id]:null)}
 /* the topic's drill: its learnt items, most faded first, half of them in the way that holds the topic back; matching for words; sentences that use it */
 function buildTopicDrill(T,countOnly){
   const its=topicItems(T).filter(it=>!earOnly(it));if(countOnly)return T.id==="sounds"?buildEar().length:its.length;

@@ -125,6 +125,8 @@ const LEVEL_CHECK = key0 => {
     const t = (e.innerText || "").replace(/\s+/g, " ");
     if (OLD.test(t)) out.push({ k: "levels", sig: "old level words", ex: `${key}: “${t.slice(0, 60)}”` });
     if (/%/.test(t)) out.push({ k: "levels", sig: "percent in a level line", ex: `${key}: “${t.slice(0, 60)}”` });
+    /* 3.50.1 (her call): rows and cards show the level, not counts of what was met or learnt */
+    if (/\d+ (of|из) \d+|\d+\/\d+ (lessons|уроков)|\d+ (met|learned)|встречено \d+/.test(t)) out.push({ k: "levels", sig: "a count beside a level", ex: `${key}: “${t.slice(0, 60)}”` });
     if (/held back|held well|lowest way/i.test(t)) out.push({ k: "levels", sig: "held-back line", ex: `${key}: “${t.slice(0, 60)}”` });
   }
   if (wp.querySelector(".tbar, .tways, .lvp")) out.push({ k: "levels", sig: "bar or old level pill", ex: key });

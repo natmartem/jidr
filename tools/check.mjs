@@ -153,8 +153,23 @@ if (C) {
     const f = fnAt(m.index); if (!ok.has(f)) err("index.html", `today() used for scheduling in ${f || "top level"}: the clock is the answer count`); else n++; }
   console.log(`· practice clock: no dates in scheduling (${n} allowed uses in migration and the audio cache)`); }
 
+/* 3.50.1: the drilling contract. docs/DRILLING.md is the specification of drilling, memory, picking and levels; its contract
+   values must equal the code's, so the design changes only on purpose (code and doc in one commit, on her decision). */
+{
+  const doc = readFileSync(new URL("../docs/DRILLING.md", import.meta.url), "utf8"), html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  const m = doc.match(/```contract\n([\s\S]*?)```/); if (!m) err("docs/DRILLING.md", "has no contract block");
+  else m[1].trim().split("\n").forEach(line => { const [k, ...v] = line.split("="); const want = v.join("=").replace(/\s+/g, "");
+    if (k === "LV5") { const got = (html.match(/const LV5=\[(.*?)\];/) || [])[1] || ""; const names = [...got.matchAll(/\["([^"]+)","[^"]+"\]/g)].map(x => x[1]).join("|");
+      if (names.replace(/\s+/g, "") !== want) err("contract LV5", `index.html has “${names}”, docs/DRILLING.md says “${v.join("=")}”`); return; }
+    const at = html.search(new RegExp("(?:const |,)" + k + "=")); let got = null;
+    if (at >= 0) { let i = html.indexOf(k + "=", at) + k.length + 1, d = 0, j = i;
+      for (; j < html.length; j++) { const c = html[j]; if ("{[(".includes(c)) d++; else if ("}])".includes(c)) d--; else if (d === 0 && (c === ";" || c === "," || c === "\n")) break; }
+      got = html.slice(i, j).replace(/\s+/g, ""); }
+    if (got !== want) err(`contract ${k}`, got == null ? "is not defined in index.html" : `index.html has ${got}, docs/DRILLING.md says ${want}: change both together, on purpose`); });
+}
 if (errors.length) {
   console.error(`✗ ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n` + errors.map(e => "  - " + e).join("\n"));
   process.exit(1);
 }
+
 console.log("✓ all scripts parse; course.js loads and its keys hold together");

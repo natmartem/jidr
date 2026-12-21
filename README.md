@@ -52,6 +52,7 @@ What Jidr uses that others made, and the ideas it is built on.
 **Methods** (implemented from their published descriptions; no code copied)
 - Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition. Since 3.44 it runs on a practice clock: time is counted in answers (50 to a unit), never in days.
 - Joined sentences (since 3.46: and, but, then) and the course's sentence tables, drafted from a tagged lexicon of every course word (tools/data/lexicon.json) and checked by hand.
+- How drilling, memory, practice and levels work, and the rules every new course follows: docs/DRILLING.md (since 3.50.1).
 - Practice picks by need (since 3.50): a learning stage for new and found words, lowest recall first, sentences that carry two planned words, and a pace set by the last 15 answers. Levels on every card are five steps with dots, from answers only.
 - Every drill path follows the ladder (since 3.49), and forms are a row of it: choose the form, then make it.
 - The drill ladder (since 3.45: choose from plain options → from tricky ones → type with a hint → type with nothing, one column per row of what is tested): cued before free recall and graded difficulty, after Nation and Laufer & Goldstein below, and the 85% line further down.
