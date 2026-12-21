@@ -836,20 +836,27 @@ function cueSoft(q){
 const gUntag=q=>{if(q&&Array.isArray(q.opts))q.opts.forEach(o=>{if(typeof o.html==="string")o.html=o.html.replace(/\s*\((Najdi|Hijazi|Saudi)\)/g,"")});return q};
 /* soft cues the right option has on this one question */
 const softN=q=>{const r=cueSoft(q);return r?Object.values(r).filter(x=>x[0]).length:0};
+/* 3.45.1 (note 1): when the item asked about is Saudi, the question says so. Without it, a Saudi answer and its Standard twin
+   are both right for the meaning shown, so the Standard option is not a fair trap. Done here, so every kind inherits it. */
+function saMark(q){
+  if(!q||!q.item||q.saMk||typeof isSa!=="function"||!isSa(q.item))return q;q.saMk=1;
+  if(/Saudi|dtag sa/.test(String(q.label&&q.label[0])+(q.prompt||"")))return q;
+  q.prompt=SA_TAG+(q.prompt||"");return q;
+}
 function guardGen(g,name){
   const w=function(...a){let best=null,bs=99;
-    for(let t=0;t<8;t++){const q=g.apply(this,a);if(!q||!GUARD.on)return q;gUntag(q);const c=cueCheck(q),l=q.label&&q.label[0]||name,st=GUARD.stats[l]||(GUARD.stats[l]={n:0,bad:0,cues:{},soft:{}});
+    for(let t=0;t<8;t++){const q=g.apply(this,a);if(!q||!GUARD.on)return saMark(q);gUntag(q);const c=cueCheck(q),l=q.label&&q.label[0]||name,st=GUARD.stats[l]||(GUARD.stats[l]={n:0,bad:0,cues:{},soft:{}});
       st.n++;if(c.length){st.bad++;c.forEach(x=>st.cues[x]=(st.cues[x]||0)+1);continue}
       /* no hard cue: keep the try where the right option stands out least on the soft cues; never drop a question for them */
       const k=softN(q);if(k<bs){best=q;bs=k}if(!k)break;if(t>=3)break}
     if(best){const st=GUARD.stats[best.label&&best.label[0]||name],sf=cueSoft(best);if(st&&sf)Object.entries(sf).forEach(([d,[x,y]])=>{const z=st.soft[d]||(st.soft[d]=[0,0,0]);z[0]+=x;z[1]+=y;z[2]++})}
-    return best};
+    return saMark(best)};
   w.raw=g;return w;
 }
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.45.0",STATE_VER=2;
+const APP_VERSION="3.45.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2858,12 +2865,12 @@ const G={loc:()=>gateOk("s04")&&knows("في"),adj:()=>gateOk("r01")||gateOk("s23
 const GRAM={o03:"#col",s11:"#you",s22:"#we",c01:"#poss",s18:"#q",s15:"#when",s12:"#when",r01:"#adj",s23:"#adj",s16:"#adj"};
 function cb(){
   if(CB)return CB;const X=C.combo||{};
-  const P=(X.places||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],to:r[3],ruTo:r[4],ag:r[5],rg:r[6],toOnly:r[7]==="to"}));
+  const P=(X.places||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],to:r[3],ruTo:r[4],ag:r[5],rg:r[6],toOnly:r[7]==="to",lit:r[8]||null}));
   const F=(X.food||[]).map(r=>({ar:r[0],kind:r[1],en:r[2],ruAcc:r[3],ru:r[4],ag:r[5],rg:r[6]}));
   const H=(X.people||[]).map(r=>({ar:r[0],need:r[1],en:r[2],ru:r[3],g:r[4]}));
   const A=(X.adjs||[]).map(r=>({ar:r[0],en:r[1],ru:{m:r[2],f:r[3],n:r[4]},fits:r[5],opp:r[6],fem:r[7]||""}));
   const T=(X.things||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],ag:r[3],rg:r[4],ruAcc:r[5]||r[2],w:r[6]==="w"}));
-  const V=(X.verbs||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ing:r[4],ru:r[5],c:r[6].split(" "),ruLang:r[7]||null,places:r[8]?r[8].split(" "):null,ruOnce:r[9]||null}));
+  const V=(X.verbs||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ing:r[4],ru:r[5],c:r[6].split(" "),ruLang:r[7]||null,places:r[8]?r[8].split(" "):null,ruOnce:r[9]||null,lit:r[10]==="lit"}));
   const Wn=(X.when||[]).map(r=>({ar:r[0],need:r[1].split("+"),en:r[2],ru:r[3],pos:r[4]}));
   const HP=(X.objPeople||[]).map(r=>({ar:r[0],need:r[1],en:r[2],acc:r[3],dat:r[4],ins:r[5]}));
   const BODY=(X.body||[]).map(r=>({ar:r[0],g:r[1],en:r[2],ru:r[3]}));
@@ -3036,7 +3043,7 @@ function cbRender(s){
     const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.pron)ar.push(PRON[p]);if(s.neg)ar.push("لا");ar.push(vf);
     const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:c.type==="d"||c.type==="f"||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+defAr(c.x.ar):c.type==="to"?"إِلى "+defAr(c.x.ar):c.type==="msg"?"رِسالة":c.x.def;
     ar.push(...ca.split(" "));if(s.m)ar.push("مَعَ",s.m.ar);if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.yd)ar.push("أَمس");if(s.q)ar[ar.length-1]+="؟";
-    const ae=s.adj?sense1(s.adj.en):"",ce=c.adv?c.x.en:s.adj?(c.type==="in"?`in ${artA(ae)} ${ae} ${nounEn(c.x.ar)}`:`${artA(ae)} ${ae} ${c.x.en}`):c.type==="in"?c.x.en:c.type==="to"?c.x.to:c.type==="msg"?"a message":c.type==="lang"?c.x.en:c.type==="w"||c.type==="t"||c.type==="o"?"the "+c.x.en:c.x.en;
+    const ae=s.adj?sense1(s.adj.en):"",ce=c.adv?c.x.en:s.adj?(c.type==="in"?`in ${artA(ae)} ${ae} ${nounEn(c.x.ar)}`:`${artA(ae)} ${ae} ${c.x.en}`):c.type==="in"?(v.lit&&c.x.lit?c.x.lit[0]:c.x.en):c.type==="to"?c.x.to:c.type==="msg"?"a message":c.type==="lang"?c.x.en:c.type==="w"||c.type==="t"||c.type==="o"?"the "+c.x.en:c.x.en;
     const HE=c.type==="h"?cb().hEn[v.it]:null,vEn=HE?HE[0]:v.en,vEn3=HE?HE[1]:v.en3,vPa=pa?pa[1]+(HE?HE[0].slice(HE[0].indexOf(" ")):""):"";
     const S=EN_P[p];let core;
     if(pa)core=s.q?`did ${S} ${vEn}`:`${S} ${vPa}`;
@@ -3046,7 +3053,7 @@ function cbRender(s){
     let en=core+" "+ce;if(s.m)en+=" with "+s.m.en;if(w)en=w.pos==="s"?w.en+", "+en:en+" "+w.en;if(s.yd)en+=" yesterday";
     const once=w&&v.ruOnce&&(w.need[0]==="غَداً"||w.need[0]==="اليَوم"||w.need[0]==="الآن");
     const vr=ruVerb(v,p,!!pa,c.type==="lang",once);
-    let cr=c.adv?c.x.ru:c.type==="in"?c.x.ru:c.type==="to"?c.x.ruTo:c.type==="msg"?"письмо":c.type==="lang"?(v.ruLang?c.x.acc:c.x.po):c.type==="h"?(cb().hcase[v.it]==="dat"?c.x.dat:c.x.acc):c.x.ruAcc;
+    let cr=c.adv?c.x.ru:c.type==="in"?(v.lit&&c.x.lit?c.x.lit[1]:c.x.ru):c.type==="to"?c.x.ruTo:c.type==="msg"?"письмо":c.type==="lang"?(v.ruLang?c.x.acc:c.x.po):c.type==="h"?(cb().hcase[v.it]==="dat"?c.x.dat:c.x.acc):c.x.ruAcc;
     if(s.adj){const rg=c.x.rg||"m";if(c.type==="in"){const pr=(c.x.ru==="дома"?"в доме":c.x.ru).split(" ");cr=pr[0]+" "+ruPrep(s.adj,rg)+" "+pr.slice(1).join(" ")}else cr=ruAccA(s.adj,rg)+" "+c.x.ruAcc}
     let ru=RU_P[p]+" "+(s.neg?"не ":"")+vr+" "+cr;if(s.m)ru+=" с "+s.m.ins;if(w)ru=w.pos==="s"?w.ru+" "+lc1(ru):ru+" "+w.ru;if(s.yd)ru="Вчера "+lc1(ru);
     return {ar:ar.join(" "),parts:ar,en:cap(en)+(s.q?"?":"."),ru:ru+(s.q?"?":"."),slot:ar.indexOf(vf)};
@@ -3280,7 +3287,11 @@ function gC_build(s,cx){
   /* one wrong tile: the word that changes in the closest wrong sentence (another person, a missing ة…) */
   const tiles=parts.slice(),have=new Set(parts);
   for(const [,y] of wrongOnes(s,"pick")){const d=y.parts.map(noP).find(x=>x&&!have.has(x));if(d){tiles.push(d);break}}
-  const alt=[];if(s.w){const wp=s.w.ar.split(" ").length,core=s.w.pos==="s"?parts.slice(wp):parts.slice(0,parts.length-wp),wa=s.w.ar.split(" ");alt.push(core.concat(wa).join(" "),wa.concat(core).join(" "))}
+  const alt=[];
+  /* 3.45.1 (note 3): هُم يَدرُسونَ… and يَدرُسونَ… are both right: the verb carries the person, so the pronoun may be left out */
+  if(s.t==="V"&&PRON.includes(parts[0])&&parts.length>2)alt.push(parts.slice(1).join(" "));
+  if(s.w){const wp=s.w.ar.split(" ").length,core=s.w.pos==="s"?parts.slice(wp):parts.slice(0,parts.length-wp),wa=s.w.ar.split(" ");alt.push(core.concat(wa).join(" "),wa.concat(core).join(" "));
+    if(s.t==="V"&&PRON.includes(core[0]))alt.push(core.slice(1).concat(wa).join(" "),wa.concat(core.slice(1)).join(" "))}
   return {kind:"tiles",mode:"order",item:focusOf(s,cx),uses:s.uses,label:SL.build,prompt:(s.t==="SA"?SA_TAG:"")+`<div class="q-mean">${bi(esc(r.en),esc(r.ru))}</div>`,tiles:shuffle(tiles),target:parts.join(" "),alt,join:" ",need:parts.length,words:true,gen:true,
     after:cbAfter(r,s,[s]),showAr:r.ar};
 }
@@ -3673,7 +3684,7 @@ const factHtml=f=>factCard(f)+wkChips(factLinks(f).filter(k=>!WK.length||k!==WK[
    The topic page lists the topic's lessons by name. An item with no topic links its lesson, by name. */
 let WK_HERE=null; /* the topic whose page is being drawn: its own rows show their status only, no link back to it */
 /* 3.42: cards never link to lessons, so this is a status only: ✓ learned, now (on the step you're on or one done), later */
-const stepTag=it=>{if(!it||!it.step)return "";const L=learned(it),now=!L&&(it.step.si<=curIndex()||isDone(it.step));
+const stepTag=it=>{if(!it||!it.step||(it.step===GSTEP&&!learned(it)))return "";const L=learned(it),now=!L&&(it.step.si<=curIndex()||isDone(it.step));
   return `<span class="pchip stag static${L||now?"":" later"}">${L?"✓":now?bi("now","сейчас"):bi("later","позже")}</span>`};
 /* a word with no page of its own, met only inside phrases or reading lines: the chip of the earliest one, which is how it is learnt (3.30.0) */
 const tokItems=tok=>{const k=bareW(tok);return PHRASES.concat(TEXTS.flatMap(t=>t.items)).filter(p=>p.step&&p.parts.some(a=>bareW(a.replace(/[؟،.!?,:]/g,""))===k)).sort((x,y)=>x.step.si-y.step.si)};
@@ -3765,7 +3776,7 @@ function wkAnat(w){
    One function for every place that glosses a tapped or listed form (phrase rows, word pages). */
 const WK_CL={"ي":"ي","ك":"كَ","ه":"هُ","ها":"ها","نا":"نا","هم":"هُم"};
 /* Russian gender from the ending, with the everyday exceptions (мать, дочь… are feminine; папа, дедушка… masculine) */
-const ruGender=t=>/(^|\s)(папа|дедушка|мужчина|дядя|юноша|судья)$/.test(t)?"m":/(мать|дочь|ночь|дверь|соль|жизнь|любовь|вещь|площадь|тетрадь|осень|радость|помощь)$/.test(t)?"f":/[ая]$/.test(t)?"f":/[оеё]$/.test(t)?"n":"m";
+const ruGender=t=>/(^|\s)(папа|дедушка|мужчина|дядя|юноша|судья)$/.test(t)?"m":/(мать|дочь|ночь|дверь|соль|жизнь|любовь|вещь|площадь|тетрадь|осень|радость|помощь)$/.test(t)?"f":/мя$/.test(t)?"n":/[ая]$/.test(t)?"f":/[оеё]$/.test(t)?"n":"m";
 /* a preposition with an ending (3.38): the ending is who, not whose. Index: ـي, ـكَ, ـكِ, ـكُم, ـهُ, ـها, ـنا, ـهُم */
 const PREP_PRON={
   "عند":{f:["عِندي","عِندَكَ","عِندَكِ","عِندَكُم","عِندَهُ","عِندَها","عِندَنا","عِندَهُم"],ar:"عِندَ",gl:["at, by (has)","у (есть)"],en:["I have","you have (to a man)","you have (to a woman)","you have (to several)","he has","she has","we have","they have"],
@@ -3945,9 +3956,12 @@ function wkPhrasePage(it){
   const fs=factsFor([it.key,it.key.replace(/ /g,"_")]);if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
 }
+/* 3.45.1 (notes 6-7): a real word from the guess bank, found by its Arabic with or without ال and marks. Every word a drill can
+   show has a word card and sits on its root and pattern cards (not met yet: greyed, like any word of the course not learnt) */
+const gbOf=a=>{const k=bareW(String(a)).replace(/^ال/,"");return GBANK.find(g=>bareW(g.ar)===k)||null};
 function wkRootPage(v,inTopic){
   const [r,f0]=v.split(":");
-  const ws=WORDS.filter(w=>w.root===r).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si));
+  const ws=WORDS.concat(GBANK).filter(w=>w.root===r).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si));
   let h=`<div class="wkhead"><span class="kind">${bi("Root","Корень")}</span><small>${ws.filter(learned).length}/${ws.length} ${bi("learned","выучено")}</small></div>
    <div class="rootbig ar">${[...r].map(c=>{const k=BASE[c]&&byC[BASE[c]]&&!byC[c]?BASE[c]:c;return byC[k]?wkB("L:"+k,esc(c),"wk"):esc(c)}).join(" ")}</div><p class="wkmean">${ROOTM[r]?bi(esc(ROOTM[r][0]),esc(ROOTM[r][1])):""}</p>`;
   /* 3.24: the root's score, from the memory of its learnt words (a root with its own topic shows that topic's box: the same words) */
@@ -3962,7 +3976,7 @@ function wkRootPage(v,inTopic){
 }
 function wkPatPage(code){
   const P=C.pats[code];if(!P)return "";
-  const ws=WORDS.filter(w=>w.pat===code).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si));
+  const ws=WORDS.concat(GBANK).filter(w=>w.pat===code).sort((a,b)=>(learned(b)-learned(a))||(a.step.si-b.step.si));
   /* one table, two groups: course words, then real words from roots the course hasn't taught. Each word in layers: root amber, the pattern (its vowels and added letters) teal */
   const row=(r,ar,en,ru,w)=>{const lw=r?layW(ar,r):`<span class="ar">${esc(ar)}</span>`;return `<tr${w&&!learned(w)?' class="later"':""}><td>${r&&ROOTM[r]?wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span>`,"pchip rootc"):r?`<span class="ar rt">${spaced(r)}</span>`:""}</td><td>${w?wkB(w.key,lw,"wkbare xw"):`<span class="xw">${lw}</span>`}</td><td>${bi(esc(en),esc(ru))}<div>${w?stepTag(w):`<small class="muted">${bi("not in the course","вне курса")}</small>`}</div></td></tr>`};
   const more=patMore(code),rows=ws.map(w=>row(w.root,w.ar,w.en,w.ru,w));
@@ -4449,8 +4463,8 @@ const PR_T={al:["al"],front:["clitics"],ends:["clitics"],gender:["gender","colou
   roots:["patterns","verbforms"],pronouns:["pronouns"],this:["this"],preps:["prepositions"]};
 /* the rule, for the cards that had no concept of their own */
 const PR_TXT={
- front:["Five little words are written joined to the word after them: وَ and, فَ so, then, بِـ with, by, in, لِـ for, to, كَـ like. They never stand alone, so a long word often starts with one: وَبَيتي is وَ + بَيتي, and my house. Peel them off and the word you know appears. الـ the also sits in front, and has a card of its own.",
-  "Пять маленьких слов пишутся слитно со следующим словом: وَ и, فَ и вот, так что, بِـ с, при помощи, в, لِـ для, к, كَـ как. Отдельно они не стоят, поэтому длинное слово часто начинается с одного из них: وَبَيتي — это وَ + بَيتي, и мой дом. Отклейте их, и появится знакомое слово. Артикль الـ тоже стоит впереди, у него своя карточка."],
+ front:["Five little words are written joined to the word after them: وَ and, فَ so, then, بِـ with, by, in, لِـ for, to, كَـ like. They never stand alone, so a long word often starts with one: وَبَيتي is وَ + بَيتي, and my house. Peel them off and the word you know appears. With الـ, لِـ swallows the alif: لِـ + الغَداء is لِلغَداء, for lunch. الـ the also sits in front, and has a card of its own.",
+  "Пять маленьких слов пишутся слитно со следующим словом: وَ и, فَ и вот, так что, بِـ с, при помощи, в, لِـ для, к, كَـ как. Отдельно они не стоят, поэтому длинное слово часто начинается с одного из них: وَبَيتي — это وَ + بَيتي, и мой дом. Отклейте их, и появится знакомое слово. С артиклем لِـ съедает алиф: لِـ + الغَداء = لِلغَداء, на обед. Артикль الـ тоже стоит впереди, у него своя карточка."],
  ends:["The endings say whose, or whom: ـي my, ـكَ your (to a man), ـكِ your (to a woman), ـكُم your (several), ـهُ his, ـها her, ـنا our, ـهُم their. On a noun they say whose: كِتابُها her book. On a preposition they say whom: مَعي with me, عِندَنا we have. A word ending in ة turns it into ت before an ending: مَدرَسة, مَدرَسَتي my school.",
   "Окончания говорят, чей или кого: ـي мой, ـكَ твой (мужчине), ـكِ твой (женщине), ـكُم ваш, ـهُ его, ـها её, ـنا наш, ـهُم их. На существительном — чей: كِتابُها её книга. На предлоге — кого, кому: مَعي со мной, عِندَنا у нас есть. Перед окончанием ة превращается в ت: مَدرَسة, مَدرَسَتي моя школа."],
  idafa:["X of Y: put two nouns side by side, the thing first and the owner second: بابُ البَيت the door of the house. The first word never takes الـ, and its ة is read as t: مَدرَسةُ البِنت, madrasat al-bint, the girl's school. The pair is definite when the second word is. Russian does the same with the genitive: дверь дома.",
@@ -4460,6 +4474,33 @@ const PR_TXT={
  bend:["Some roots have a weak letter, و or ي, or a doubled one, and they bend. The weak letter becomes a long vowel or drops out, and a doubled letter is written once with shadda: قالَ he said is from ق و ل, باعَ he sold from ب ي ع, حَبَّ he loved from ح ب ب. The pattern is still there, only the weak letter changes. Their verb tables are written out in full on their root cards.",
   "У некоторых корней есть слабая буква, و или ي, или удвоенная, и такие корни гнутся. Слабая буква становится долгим гласным или выпадает, а удвоенная пишется один раз с шаддой: قالَ он сказал — от ق و ل, باعَ он продал — от ب ي ع, حَبَّ он любил — от ح ب ب. Шаблон на месте, меняется только слабая буква. Их глагольные таблицы полностью выписаны на карточках корней."]
 };
+/* 3.45.1 (note 5): a card about a closed set shows every member, each with several different real examples: the course's own
+   phrases, readings, words and made sentences first (learnt ones first), then the examples in wiki2.setEx for members the course
+   rarely shows. Each example opens its word. */
+let SETX=null;
+function setExamples(){
+  if(SETX)return SETX;SETX={};const no=new Set((W2.notPeel||[]).map(bareW)),seen=new Set(),src=[];
+  PHRASES.forEach(p=>src.push([p.ar,learned(p)]));TEXTS.forEach(t=>(t.items||[]).forEach(l=>src.push([l.ar||"",isDone(t.step)])));WORDS.forEach(w=>src.push([w.ar,learned(w)]));
+  try{specs().forEach(x=>src.push([cbRender(x).ar,true]))}catch(e){}
+  src.sort((a,b)=>b[1]-a[1]).forEach(([a])=>String(a).split(/\s+/).forEach(t=>{const k=t.replace(/[؟،.!?,:«»]/g,""),b=bareW(k);if(!k||seen.has(b)||no.has(b))return;seen.add(b);
+    const pe=peelTok(k);if(!pe||!pe.w||!pe.parts||!pe.parts.length)return;const g=tokGloss(pe.w,pe.parts,k);if(!g)return;
+    /* only examples whose meaning reads right: an ending on a noun or a preposition (not on a verb or a question word), and
+       بِـ لِـ كَـ only on nouns whose Russian case is written out (CL_N); the rest come from wiki2.setEx */
+    const sf=pe.parts.some(p=>WK_SUF.includes(p)),pp=sf&&prepPron(pe.w,k,pe.parts.filter(p=>WK_SUF.includes(p)));
+    const noun=!/^(I|we|you|he|she|they|on|at|in|with|to|for|upon|how|what|where)\b|\?$/i.test(pe.w.en)&&!VMAP[bareW(pe.w.ar)],pre=pe.parts.some(p=>WK_PRE.includes(p));
+    if(sf&&!(noun||pp&&!pre))return;
+    if(pe.parts.some(p=>WK_PRE.slice(2).includes(p))&&!(CL_N[pe.w.ar]&&!pe.parts.some(p=>p[0]==="ال")))return;
+    pe.parts.filter(p=>WK_PRE.includes(p)||WK_SUF.includes(p)).forEach(p=>{const L=SETX[p[1]]||(SETX[p[1]]=[]);if(!L.some(x=>x.w===pe.w))L.push({ar:k,en:g[0],ru:g[1],w:pe.w})})}));
+  return SETX;
+}
+function setTable(set,suf){
+  const X=setExamples();
+  const rows=set.map(p=>{const own=((W2.setEx||{})[p[0]+(suf&&p[0]!=="كم"?"s":"")]||[]).map(e=>({ar:e[0],en:e[1],ru:e[2]})),ex=[];
+    for(const e of (suf?[]:own).concat(X[p[1]]||[],suf?own:[])){if(ex.length>=6)break;if(!ex.some(y=>bareW(y.ar)===bareW(e.ar)))ex.push(e)}
+    return `<div class="setrow"><p class="lead"><span class="ar" style="font-size:1.5em;white-space:nowrap">${esc(p[1])}</span> · ${bi(esc(p[2]),esc(p[3]))}</p><div class="row wkchips">${ex.map(e=>`<div class="wkw">${wkB("t:"+e.ar.replace(/[؟?]/g,""),`<span class="ar">${esc(e.ar)}</span>`,"pchip")}<small>${bi(esc(e.en),esc(e.ru))}</small></div>`).join("")}</div></div>`});
+  return wkH(bi(suf?"Every ending, in many words":"Every little word in front, in many words",suf?"Все окончания на разных словах":"Все маленькие слова впереди на разных словах"))
+    +rows.join("");
+}
 /* tabs without script: a radio per tab, the panel after it shows when it is checked */
 const tabs=(id,ts)=>`<div class="ctabs">${ts.map((t,i)=>`<input type="radio" name="${id}" id="${id}-${i}"${i?"":" checked"}><label for="${id}-${i}">${t[0]}</label>`).join("")}${ts.map((t,i)=>`<div class="ctab ct${i}">${t[1]}</div>`).join("")}</div>`;
 function wkPrPage(id){
@@ -4479,6 +4520,7 @@ function wkPrPage(id){
     h+=gs.map(g=>(gs.length>1||PR_TXT[id]?wkH(bi(esc(g.t[0]),esc(g.t[1]))):"")+(PR_TXT[id]?"":`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`)+gBody(g,null,gs.length>1,{skip,noPoss:id==="front"})).join("");
   }
   if(id==="ends"){const n="كِتاب",nw=WORDS.find(x=>x.ar===n);h+=wkH(bi("My, your, his… book","Мой, твой, его… книга"))+possTable(n,nw&&nw.root||"كتب",null)}
+  if(id==="front"||id==="ends")h+=setTable(id==="front"?WK_PRE:WK_SUF,id==="ends");
   if(id==="roots"){h+=wkH(bi("Roots","Корни"))+`<div class="row wkchips">${wkB("Rt:all",`${bi(`All ${allRoots().length} roots`,`Все корни (${allRoots().length})`)} ›`)}</div>`}
   if(id==="bend"){const wr=Object.keys(FORMS()).filter(r=>ROOTM[r]&&(/[وي]/.test(r)||new Set([...r]).size<[...r].length));
     if(wr.length)h+=wkH(bi("Roots that bend, with their tables","Гнущиеся корни с таблицами"))+`<div class="row wkchips">${wr.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span>`)).join("")}</div>`}
@@ -4575,7 +4617,7 @@ function wkPage(key){
   if(t==="Pr")return withLessons(key,wkPrPage(v));
   if(t==="Rd")return withLessons(key,wkRdPage(v));
   if(t==="Rt")return wkAllRoots();
-  if(t==="W"){const w=ITEMS["W:"+v];return w?wkWordPage(w):wkUnknown(v)}
+  if(t==="W"){const w=ITEMS["W:"+v]||gbOf(v);return w?wkWordPage(w):wkUnknown(v)}
   if(t==="P"||t==="T"){const it=ITEMS[t+":"+v];if(it)return wkPhrasePage(it)}
   if(t==="R"&&ROOTM[v.split(":")[0]])return v.includes(":")?wkRootPage(v):withLessons("R:"+v,wkRootPage(v));
   if(t==="Tp"){const T=topicById(v);if(T){WK_HERE=T.id;try{return wkTopicPage(T)}finally{WK_HERE=null}}}
@@ -4583,11 +4625,11 @@ function wkPage(key){
   if(t==="Pt"&&C.pats[v])return withLessons("Pt:"+v,wkPatPage(v));
   if(t==="L"&&v==="ى")return wkMaqsuraPage();
   if(t==="L"&&byC[v])return withLessons("L:"+v,wkLetterPage(byC[v]));
-  if(t==="G"){const g=WG().find(x=>x.id===v);if(g)return wkGrammarPage(g)}
+  if(t==="G"){const gb=gbOf(v);if(gb)return wkWordPage(gb);const g=WG().find(x=>x.id===v);if(g)return wkGrammarPage(g)}
   if(t==="t"){const tok=v.replace(/[؟،.!?,:]/g,"");if(!tok)return wkIndexPage();
     /* a single letter (from the letter-by-letter view, or a lone letter) goes straight to its letter page */
     {const sk=[...skel(tok)];if(sk.length===1&&sk[0]==="ى")return wkMaqsuraPage();if(sk.length===1){const c=BASE[sk[0]]&&byC[BASE[sk[0]]]&&!byC[sk[0]]?BASE[sk[0]]:sk[0];if(byC[c]&&!ITEMS["W:"+tok])return wkLetterPage(byC[c])}}
-    const whole=ITEMS["W:"+tok];if(whole)return wkWordPage(whole);
+    const whole=ITEMS["W:"+tok]||gbOf(tok);if(whole)return wkWordPage(whole);
     /* a one-word phrase (تَشَرَّفنا, تَفَضَّل, سَلامتَك!) opens the phrase itself, with its progress (3.30.0) */
     {const k=bareW(tok),ph=PHRASES.find(p=>bareW(p.ar.replace(/[؟،.!?,:]/g,""))===k);if(ph)return wkPhrasePage(ph)}
     {const cf=colFem(tok);if(cf)return `<p class="lead" style="text-align:center">${bi(`You tapped <span class="ar">${esc(tok)}</span>: the she-form of <span class="ar">${esc(cf.it.ar)}</span>, used with a feminine word${cf.sa?" (Saudi speech drops the last hamza)":""}.`,`Вы нажали <span class="ar">${esc(tok)}</span>: женская форма <span class="ar">${esc(cf.it.ar)}</span>, при слове женского рода${cf.sa?" (в саудовской речи без конечной хамзы)":""}.`)}</p>`+wkWordPage(cf.it)}
@@ -4615,7 +4657,7 @@ function wkNorm(key){
   if(t==="H")return ({saudi:"Tc:greet",script:"A",sounds:"A",build:"Pr:roots"})[v]||"I";
   /* 3.42: old topic, theme and concept pages open their card in the tree */
   if(t==="Th"){const st=STEPS.find(x=>x.id===v);return st?(homeKeys(st)[0]||"I"):"I"}
-  if(t==="G")return G2CARD[v]||"I";
+  if(t==="G")return /[\u0600-\u06FF]/.test(v)?key:G2CARD[v]||"I";
   if(t==="Tp")return OLD2CARD[v]||"I";
   if(t==="C")return "A";
   if(t==="K")return wkNorm(({shapes:"A",sounds:"A",vowels:"A",roots:"Pr:roots",clitics:"Pr:front",saudi:"Tc:greet",words:"I",typing:"I",sentences:"I",conversation:"I",listening:"A"})[v]||"I");
@@ -4814,11 +4856,16 @@ function buildReview(){
   /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
      to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
   {const ps=patsMet().map(c=>[c,patScore(c)]).filter(x=>x[1]).sort((a,b)=>a[1].p-b[1].p||a[1].n-b[1].n||Math.random()-.5);
-   const bs=new Set();for(const [c] of ps.slice(0,4)){const q=gG_build(c,buildLv(c),bs);if(q){bs.add(q.item.key);q.keepS=1;out.push(q);break}}
-   /* 3.40: two guesses a batch (she asked for more of them): the weakest shape first, then any; never the same word twice */
-   const gs=new Set();for(let i=0;i<2;i++){const gq=ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0],gs)).find(Boolean)||gG_guess(null,null,gs);if(gq){gs.add(gq.item.key);gq.keepS=1;
-     /* 3.45: half the time, tap the root of the new word first: finding a root is a skill for words you haven't met */
-     const rq=i===0&&Math.random()<.5?gG_root(gq.item):null;if(rq){rq.keepS=1;rq.pair=gq;out.push(rq)}out.push(gq)}}}
+   /* 3.45.1 (note 4): at most one new word a batch (built or guessed), and none while one was asked in the last 4 questions,
+      so most of the session goes to what is already learnt. The weakest shape first. */
+   const recentNew=Q&&Q.endless?Q.qs.slice(-4).some(q=>q.gp):false;
+   if(!recentNew){const wantB=Math.random()<.4,bs=new Set();let q=null;
+     const build=()=>{for(const [c] of ps.slice(0,4)){const b=gG_build(c,buildLv(c),bs);if(b)return b}return null};
+     const guess=()=>ps.filter(x=>GUESS_PATS.has(x[0])).map(x=>gG_guess(null,x[0],bs)).find(Boolean)||gG_guess(null,null,bs);
+     q=wantB?build()||guess():guess()||build();
+     if(q){q.keepS=1;
+       /* 3.45: sometimes tap the root of the new word first: finding a root is a skill for words you haven't met */
+       const rq=!q.found&&Math.random()<.35?gG_root(q.item):null;if(rq){rq.keepS=1;rq.pair=q;out.push(rq)}out.push(q)}}}
   /* a sentence from combinations of known words, preferring the ones in this session; two sentences never share a content word,
      and none repeats one from the last questions of an endless session */
   const ks=new Set(its.map(x=>x.ar)),sp=specs(),pref=shuffle(sp.filter(x=>x.uses.some(a=>ks.has(a)))).concat(shuffle(sp));

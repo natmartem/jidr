@@ -51,6 +51,16 @@ for (const stage of [14, 45, 999]) {
     STEPS.filter(isDone).forEach(st => { for (let i = 0; i < 2; i++) run(() => buildStepQuiz(st), "lesson " + st.id); });
     Object.keys(DRILLS).forEach(k => { for (let i = 0; i < 4; i++) run(() => DRILLS[k].ok() ? DRILLS[k].build() : [], "drill " + k); });
     (TOPICS || []).forEach(T => run(() => buildTopicDrill(T), "topic " + T.id));
+    /* 3.45.1 (note 1): a question about a Saudi item says so (the guard adds the tag; this catches a kind built around it) */
+    const qs = []; for (let i = 0; i < 10; i++) try { qs.push(...buildReview()); } catch (e) {}
+    qs.filter(q => q.item && isSa(q.item) && !/Saudi|dtag sa/.test(q.label[0] + (q.prompt || ""))).slice(0, 3).forEach(q => errors.push(`Saudi item without the Saudi tag: ${q.label[0]} · ${q.item.ar}`));
+    /* 3.45.1 (notes 6-7): every word a drill can show opens its own word card and sits on its root card */
+    WORDS.concat(GBANK).forEach(w => { const h = wkPage(wkNorm(w.key));
+      if (/isn't in Jidr's word list/.test(h) || !/wkhead/.test(h)) errors.push(`no word card: ${w.key}`);
+      else if (w.root && ROOTM[w.root] && !wkPage(wkNorm("R:" + w.root)).includes(w.ar)) errors.push(`not on its root card: ${w.key}`); });
+    /* 3.45.1 (note 5): a closed-set card shows every member with at least three examples */
+    for (const id of ["front", "ends"]) { const d = document.createElement("div"); d.innerHTML = wkPage("Pr:" + id);
+      [...d.querySelectorAll(".setrow")].forEach(r => { const n = r.querySelectorAll(".wkw").length; if (n < 3) errors.push(`Pr:${id}: “${r.querySelector(".ar").textContent}” has ${n} examples`); }); }
     return { stats: GUARD.stats, shown, errors };
   });
   const name = stage === 999 ? "all lessons" : `${stage} lessons`;

@@ -2690,9 +2690,9 @@ home: {
    Wrong options are the same sentence with one thing changed (person, ending, place, adjective, gender), so the learner has to
    read the part that carries the meaning, not guess from the rest. */
 combo: {
-/* places: [course word, EN "where" (in/at), RU где, EN where to, RU куда, Arabic gender for adjectives (m/f/"" = not used with adjectives), RU gender] */
+/* places: [course word, EN "where" (in/at), RU где, EN where to, RU куда, Arabic gender for adjectives (m/f/"" = not used with adjectives), RU gender, "to" = only as a direction, [EN, RU] said literally after verbs marked "lit" (live: in the house, в доме)] */
 places: [
- ["بَيت","at home","дома","home","домой","m","m"],
+ ["بَيت","at home","дома","home","домой","m","m","",["in the house","в доме"]],
  ["مَكتَب","at the office","в офисе","to the office","в офис","m","m"],
  ["مَدرَسة","at school","в школе","to school","в школу","f","f"],
  ["مَطعَم","at the restaurant","в ресторане","to the restaurant","в ресторан","m","m"],
@@ -2845,7 +2845,7 @@ things: [
  ["فِنجان","coffee cup","чашка","m","f","чашку"]
 ],
 /* verbs: [course word or phrase that teaches it, [I, you, he, we], EN, EN he-form, EN -ing, [RU я, ты, он, мы], what follows,
-   RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу)].
+   RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу), "lit" = takes a place literally (live: in the house, not at home)].
    What follows: d drinks, f food (with ال), D F the same without ال (want), in = في + place, to = إِلى + place, msg = رِسالة, lang = العَرَبيّة, w = clothes (things marked "w") */
 verbs: [
  ["أَشرَبُ",["أَشرَبُ","تَشرَبُ","يَشرَبُ","نَشرَبُ"],"drink","drinks","drinking",["пью","пьёшь","пьёт","пьём"],"d"],
@@ -2858,7 +2858,7 @@ verbs: [
  ["يَدرُسُ",["أَدرُسُ","تَدرُسُ","يَدرُسُ","نَدرُسُ"],"study","studies","studying",["учусь","учишься","учится","учимся"],"in lang",["учу","учишь","учит","учим"],"بَيت مَدرَسة جامِعة"],
  ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً",["أَتَكَلَّمُ","تَتَكَلَّمُ","يَتَكَلَّمُ","نَتَكَلَّمُ"],"speak","speaks","speaking",["говорю","говоришь","говорит","говорим"],"lang slow"],
  ["أَفهَم",["أَفهَمُ","تَفهَمُ","يَفهَمُ","نَفهَمُ"],"understand","understands","understanding",["понимаю","понимаешь","понимает","понимаем"],"lang"],
- ["أَسكُنُ",["أَسكُنُ","تَسكُنُ","يَسكُنُ","نَسكُنُ"],"live","lives","living",["живу","живёшь","живёт","живём"],"in","","بَيت شَقّة مَدينة فُندُق"],
+ ["أَسكُنُ",["أَسكُنُ","تَسكُنُ","يَسكُنُ","نَسكُنُ"],"live","lives","living",["живу","живёшь","живёт","живём"],"in","","بَيت شَقّة مَدينة فُندُق","","lit"],
  ["أَنامُ",["أَنامُ","تَنامُ","يَنامُ","نَنامُ"],"sleep","sleeps","sleeping",["сплю","спишь","спит","спим"],"in","","بَيت شَقّة غُرفة صالة فُندُق"],
  ["أَلبَسُ",["أَلبَسُ","تَلبَسُ","يَلبَسُ","نَلبَسُ"],"wear","wears","wearing",["ношу","носишь","носит","носим"],"w"],
  ["أَجلِسُ",["أَجلِسُ","تَجلِسُ","يَجلِسُ","نَجلِسُ"],"sit","sits","sitting",["сижу","сидишь","сидит","сидим"],"in","","مَطبَخ صالة غُرفة حَديقة مَقهى مَطعَم مَكتَبة"],
@@ -3166,6 +3166,23 @@ princ: [
  ["this","family","This and that","Этот и эта"],
  ["preps","family","Prepositions","Предлоги"]
 ],
+/* 3.45.1 (note 5): a card about a closed set (the little words in front, the endings) lists every member with several real
+   examples (keys: the front word's letter; an ending's letters + s, ـكُم as كم). Most come from the course's own phrases, readings and made sentences; these fill the members the course rarely shows.
+   notPeel: tokens that only look like a member + word (مِن فَضلِكَ is not فَـ + ضَلَّ). */
+setEx: {
+ "ف":[["فَآكُلُ","so I eat","поэтому я ем"],["فَأَشرَبُ","so I drink","поэтому я пью"],["فَأَنامُ","so I go to bed","поэтому я ложусь спать"],["فَأَدرُسُ","so I study","поэтому я учусь"]],
+ "ب":[["بِالسَّيّارة","by car","на машине"],["بِالعَرَبيّة","in Arabic","по-арабски"],["بِكَم؟","for how much?","за сколько?"],["بِالحَليب","with milk","с молоком"],["بِالتّاكسي","by taxi","на такси"]],
+ "ل":[["لِصَديقي","for my friend","для моего друга"],["لِلمُعَلِّم","for the teacher","для учителя"],["لِأُمّي","for my mother","для моей мамы"],["لِلغَداء","for lunch","на обед"],["لِلعَشاء","for dinner","на ужин"]],
+ "يs":[["كِتابي","my book","моя книга"],["بَيتي","my house","мой дом"],["اِسمي","my name","моё имя"]],
+ "كs":[["كِتابُكَ","your (to a man) book","твоя книга"],["بَيتُكَ","your (to a man) house","твой дом"],["اِسمُكَ","your (to a man) name","твоё имя"]],
+ "هs":[["كِتابُهُ","his book","его книга"],["بَيتُهُ","his house","его дом"],["اِسمُهُ","his name","его имя"]],
+ "هاs":[["كِتابُها","her book","её книга"],["بَيتُها","her house","её дом"],["اِسمُها","her name","её имя"]],
+ "ناs":[["كِتابُنا","our book","наша книга"],["بَيتُنا","our house","наш дом"],["اِسمُنا","our name","наше имя"]],
+ "همs":[["كِتابُهُم","their book","их книга"],["بَيتُهُم","their house","их дом"],["اِسمُهُم","their name","их имя"]],
+ "كم":[["كِتابُكُم","your book (to several)","ваша книга"],["بَيتُكُم","your house (to several)","ваш дом"],["صَديقُكُم","your friend (to several)","ваш друг"]],
+ "ك":[["كَالجَمَل","like a camel","как верблюд"],["كَأَخي","like my brother","как мой брат"],["كَالفُندُق","like a hotel","как гостиница"],["كَالمَطعَم","like a restaurant","как ресторан"]]
+},
+notPeel: ["فَضلِكَ","لَو"],
 lessonHome: {
  "s01":["A"], "g-hamza":["A","L:ء"], "s02":["A"], "g-roots":["Pr:roots"], "s03":["R:كتب"], "s04":["A"],
  "g-pronouns":["Pr:pronouns"], "s05":["A"], "s06":["T:food"], "s07":["A"], "g-this":["Pr:this"], "g-qwords":["T:questions"],
