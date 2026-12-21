@@ -856,7 +856,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.47.0",STATE_VER=2;
+const APP_VERSION="3.48.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2944,7 +2944,7 @@ function usesOf(s){
   if(s.t==="A"){u.push(s.n.word,s.a.ar,"#adj");if(isCol(s.a))u.push("#col")}
   if(s.t==="W"){u.push(s.n.word,"أَينَ")}
   if(s.n&&s.n.poss&&s.n.poss!=="ي")u.push("#poss");
-  if(s.neg)u.push("لا");if(s.q)u.push("هَل","#q");if(s.w){u.push(...s.w.need,"#when")}
+  if(s.neg)u.push("لا");if(s.q)u.push("هَل","#q");if(s.qx)u.push(s.qx,"#q");if(s.w){u.push(...s.w.need,"#when")}
   return u;
 }
 /* all sentences the learner can make right now (cached per quiz) */
@@ -2993,6 +2993,10 @@ function specs(){
     {const a=adjOne(c);if(a)add(Object.assign({},b,{adj:a}))}
     if(G.neg())add(Object.assign({},b,{neg:true}));
     if(G.q()&&(p===1||p===2||p===4||p===5))add(Object.assign({},b,{q:true}));
+    /* 3.48: when…? (مَتى تَذهَبُ إِلى السّوق؟) for things you do at a time; who…? (مَن يَذهَبُ إِلى السّوق؟) takes the he-form */
+    if(QX_C.includes(c.type)&&!isState(v)){
+      if(knows("مَتى")&&(p===1||p===2||p===4||p===5))add(Object.assign({},b,{qx:"مَتى",pron:p===4}));
+      if(knows("مَن")&&p===2)add(Object.assign({},b,{qx:"مَن",pron:false}))}
     /* 3.34: with someone (أَذهَبُ إِلى السّوقِ مَعَ أُمّي) */
     if(G.with()&&(c.type==="in"||c.type==="to")){const hp=cb().HP.filter(x=>knows(x.need));if(hp.length)add(Object.assign({},b,{m:pick(hp)}))}
     /* 3.47: how you get there (أَذهَبُ إِلى السّوق بِالباص), only after going somewhere, never after walking */
@@ -3050,14 +3054,15 @@ function specs(){
        /* not: only in the present (the course says لا with the present; the past takes ما or لَم, not taught yet) */
        if(j.k==="n"&&G.neg()&&!a.past){b=one(same.filter(x=>x.p===a.p&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{neg:true,pron:false})}
        /* then: going somewhere, then doing something there or going on (أَذهَبُ إِلى السّوق ثُمَّ أَشتَري التَّمر); never like, want, live */
-       if(j.k==="s"&&a.c.type==="to"&&!KJ_STATE.test(a.v.it)){b=one(base.filter(x=>x.p===a.p&&!!x.past===!!a.past&&x.v!==a.v&&!KJ_STATE.test(x.v.it)&&["d","f","t","in","to"].includes(x.c.type)&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{pron:false})}
+       if(j.k==="s"&&a.c.type==="to"&&!isState(a.v)){b=one(base.filter(x=>x.p===a.p&&!!x.past===!!a.past&&x.v!==a.v&&!isState(x.v)&&["d","f","t","in","to"].includes(x.c.type)&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{pron:false})}
        if(b)add({t:"K",cj:j.ar,a,b})})})}
   return SPECS=out;
 }
+const QX_C=["in","to","d","f","t"];
 /* 3.47: ways of getting to a place: not to rooms or the street; a plane only to a town */
 const byFor=c=>cb().BYNOT.includes(c.x.ar)?[]:cb().BY.filter(x=>knows(x.need)&&(!x.only||x.only.includes(c.x.ar)));
 /* 3.46: what a joined half can be about: drinks, food, places, languages, things, clothes */
-const KJ_C=["d","f","in","to","lang","t","w"],KJ_STATE=/^(أُحِبُّ|أُريدُ|أَسكُنُ|أَعرِفُ|أَتَكَلَّمُ)/,KJ=()=>(C.combo.join||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],k:r[3]}));
+const KJ_C=["d","f","in","to","lang","t","w"],isState=v=>/^(like|love|want|live|know|speak|understand)\b/.test(v.en),KJ=()=>(C.combo.join||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],k:r[3]}));
 /* ---------- a sentence in Arabic, English and Russian ---------- */
 function cbRender(s){
   if(s.t==="K"){const r1=cbRender(s.a),r2=cbRender(s.b),p2=r2.parts.slice(),j=KJ().find(x=>x.ar===s.cj),W=[j.en,j.ru],cut=t=>String(t).replace(/[.]$/,"");
@@ -3066,13 +3071,15 @@ function cbRender(s){
     return {ar:ar.join(" "),parts:ar,en:cut(r1.en)+W[0]+lc1(r2.en),ru:cut(r1.ru)+W[1]+lc1(r2.ru),slot:r2.slot>=0&&!(glue&&r2.slot===0)?off+r2.slot:-1}}
   if(s.t==="V"){
     const {v,p,c,w}=s,pa=s.past?cb().PAST[v.it]:null,vf=vForm(v,p,!!s.past),ar=[];
-    const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.pron)ar.push(PRON[p]);if(s.neg)ar.push("لا");ar.push(vf);
+    const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.qx)ar.push(s.qx);if(s.pron&&!s.qx)ar.push(PRON[p]);if(s.neg)ar.push("لا");ar.push(vf);if(s.pron&&s.qx)ar.push(PRON[p]);
     const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:c.type==="d"||c.type==="f"||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+defAr(c.x.ar):c.type==="to"?"إِلى "+defAr(c.x.ar):c.type==="msg"?"رِسالة":c.x.def;
-    ar.push(...ca.split(" "));if(s.by)ar.push(s.by.ar);if(s.m)ar.push("مَعَ",s.m.ar);if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.yd)ar.push("أَمس");if(s.q)ar[ar.length-1]+="؟";
+    ar.push(...ca.split(" "));if(s.by)ar.push(s.by.ar);if(s.m)ar.push("مَعَ",s.m.ar);if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.yd)ar.push("أَمس");if(s.q||s.qx)ar[ar.length-1]+="؟";
     const ae=s.adj?sense1(s.adj.en):"",ce=c.adv?c.x.en:s.adj?(c.type==="in"?`in ${artA(ae)} ${ae} ${nounEn(c.x.ar)}`:`${artA(ae)} ${ae} ${c.x.en}`):c.type==="in"?(v.lit&&c.x.lit?c.x.lit[0]:c.x.en):c.type==="to"?c.x.to:c.type==="msg"?"a message":c.type==="lang"?c.x.en:c.type==="w"||c.type==="t"||c.type==="o"?"the "+c.x.en:c.x.en;
     const HE=c.type==="h"?cb().hEn[v.it]:null,vEn=HE?HE[0]:v.en,vEn3=HE?HE[1]:v.en3,vPa=pa?pa[1]+(HE?HE[0].slice(HE[0].indexOf(" ")):""):"";
     const S=EN_P[p];let core;
-    if(pa)core=s.q?`did ${S} ${vEn}`:`${S} ${vPa}`;
+    if(s.qx==="مَن")core=`Who ${pa?vPa:vEn3}`;
+    else if(s.qx)core=pa?`When did ${S} ${vEn}`:`When ${P3(p)?"does":"do"} ${S} ${vEn}`;
+    else if(pa)core=s.q?`did ${S} ${vEn}`:`${S} ${vPa}`;
     else if(c.type==="msg"){const be=["am","are","is","are","is","are"][p];
       core=s.q?`${cap(be)} ${S} ${v.ing}`:s.neg?`${p===0?"I'm not":P3(p)?S+" isn't":S+" aren't"} ${v.ing}`:`${p===0?"I'm":P3(p)?S+"'s":S+"'re"} ${v.ing}`}
     else core=s.q?`${P3(p)?"does":"do"} ${S} ${vEn}`:s.neg?`${S} ${P3(p)?"doesn't":"don't"} ${vEn}`:`${S} ${P3(p)?vEn3:vEn}`;
@@ -3081,8 +3088,8 @@ function cbRender(s){
     const br=s.by&&s.by.need!=="مَشياً"&&cb().BYRU[v.it],vr=br?(pa?br[1][[1,0,0,2,1,2][p]]:br[0][p===4?2:p===5?4:p]):ruVerb(v,p,!!pa,c.type==="lang",once);
     let cr=c.adv?c.x.ru:c.type==="in"?(v.lit&&c.x.lit?c.x.lit[1]:c.x.ru):c.type==="to"?c.x.ruTo:c.type==="msg"?"письмо":c.type==="lang"?(v.ruLang?c.x.acc:c.x.po):c.type==="h"?(cb().hcase[v.it]==="dat"?c.x.dat:c.x.acc):c.x.ruAcc;
     if(s.adj){const rg=c.x.rg||"m";if(c.type==="in"){const pr=(c.x.ru==="дома"?"в доме":c.x.ru).split(" ");cr=pr[0]+" "+ruPrep(s.adj,rg)+" "+pr.slice(1).join(" ")}else cr=ruAccA(s.adj,rg)+" "+c.x.ruAcc}
-    let ru=RU_P[p]+" "+(s.neg?"не ":"")+vr+" "+cr;if(s.by)ru+=" "+s.by.ru;if(s.m)ru+=" с "+s.m.ins;if(w)ru=w.pos==="s"?w.ru+" "+lc1(ru):ru+" "+w.ru;if(s.yd)ru="Вчера "+lc1(ru);
-    return {ar:ar.join(" "),parts:ar,en:cap(en)+(s.q?"?":"."),ru:ru+(s.q?"?":"."),slot:ar.indexOf(vf)};
+    let ru=s.qx==="مَن"?"Кто "+vr+" "+cr:(s.qx?"Когда "+RU_P[p].toLowerCase()+" ":RU_P[p]+" ")+(s.neg?"не ":"")+vr+" "+cr;if(s.by)ru+=" "+s.by.ru;if(s.m)ru+=" с "+s.m.ins;if(w)ru=w.pos==="s"?w.ru+" "+lc1(ru):ru+" "+w.ru;if(s.yd)ru="Вчера "+lc1(ru);
+    return {ar:ar.join(" "),parts:ar,en:cap(en)+(s.q||s.qx?"?":"."),ru:ru+(s.q||s.qx?"?":"."),slot:ar.indexOf(vf)};
   }
   if(s.t==="Q"){
     const {v,p,qw}=s,pa=!!s.past,to=qw==="أَينَ"&&vComps(v).some(c=>c.type==="to")&&!vComps(v).some(c=>c.type==="in"),ar=[qw,vForm(v,p,pa)+"؟"],S=EN_P[p];
@@ -3564,7 +3571,7 @@ function gC_reply(s,cx){
 const recentS=ar=>Array.isArray(S.rs)&&S.rs.includes(ar);
 function noteSent(ar){if(!ar)return;S.rs=(Array.isArray(S.rs)?S.rs:[]).filter(x=>x!==ar);S.rs.push(ar);if(S.rs.length>150)S.rs.splice(0,S.rs.length-150)}
 /* the kind of a sentence: its shape and what it shows (not, a yes/no question, a time word, a pronoun, an adjective) */
-const tplOf=s=>s.t+(s.cj||"")+(s.by?"·by":"")+(s.qw||"")+(s.t==="PL"?"·"+s.pr[1]:"")+(s.p===5?"·they":"")+(s.adj?"·adj":"")+(s.k?"·"+s.k:"")+(s.c&&["t","o","h"].includes(s.c.type)?"·"+s.c.type:"")+(s.past?"·past":"")+(s.yd?"·yesterday":"")+(s.m?"·with":"")+(s.tw?"·when":"")+(s.neg?"·not":"")+(s.q?"·q":"")+(s.w?"·time":"")+(s.pron?"·pron":"")+(s.p===4?"·she":"")+(s.t==="D"&&s.a?"·adj":"")+(s.n&&s.n.poss?"·poss":"");
+const tplOf=s=>s.t+(s.cj||"")+(s.by?"·by":"")+(s.qx?"·"+s.qx:"")+(s.qw||"")+(s.t==="PL"?"·"+s.pr[1]:"")+(s.p===5?"·they":"")+(s.adj?"·adj":"")+(s.k?"·"+s.k:"")+(s.c&&["t","o","h"].includes(s.c.type)?"·"+s.c.type:"")+(s.past?"·past":"")+(s.yd?"·yesterday":"")+(s.m?"·with":"")+(s.tw?"·when":"")+(s.neg?"·not":"")+(s.q?"·q":"")+(s.w?"·time":"")+(s.pron?"·pron":"")+(s.p===4?"·she":"")+(s.t==="D"&&s.a?"·adj":"")+(s.n&&s.n.poss?"·poss":"");
 function buildSent(){
   setPool();const sp=specs();if(!sp.length)return [];
   const by={};sp.forEach(s=>{(by[s.t]=by[s.t]||[]).push(s)});const ts=shuffle(Object.keys(by)),out=[],used=new Set(),seen=new Set();

@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise(r => server.listen(0, r));
 const url = `http://localhost:${server.address().port}/index.html`;
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"], protocolTimeout: 900000 });
 const problems = [];
 
 for (const stage of [14, 45, 999]) {
@@ -51,6 +51,14 @@ for (const stage of [14, 45, 999]) {
     STEPS.filter(isDone).forEach(st => { for (let i = 0; i < 2; i++) run(() => buildStepQuiz(st), "lesson " + st.id); });
     Object.keys(DRILLS).forEach(k => { for (let i = 0; i < 4; i++) run(() => DRILLS[k].ok() ? DRILLS[k].build() : [], "drill " + k); });
     (TOPICS || []).forEach(T => run(() => buildTopicDrill(T), "topic " + T.id));
+    /* 3.46–3.48: made sentences make sense: no "then" or "when?" with like / want / live / know / speak, no vehicle after walking
+       or to a room, the joined halves in one tense */
+    { SPECS = null; const sp = specs(), bad = [];
+      sp.forEach(x => { if (x.qx && isState(x.v)) bad.push("when/who + " + x.v.en);
+        if (x.t === "K" && x.cj === "ثُمَّ" && (isState(x.a.v) || isState(x.b.v))) bad.push("then + " + x.a.v.en + "/" + x.b.v.en);
+        if (x.t === "K" && !!x.a.past !== !!x.b.past) bad.push("joined halves in two tenses");
+        if (x.by && (/^walk/.test(x.v.en) || cb().BYNOT.includes(x.c.x.ar))) bad.push("by " + x.by.en + " + " + x.v.en + " " + x.c.x.ar); });
+      [...new Set(bad)].slice(0, 5).forEach(b => errors.push("sentence sense: " + b)); }
     /* 3.45.1 (note 1): a question about a Saudi item says so (the guard adds the tag; this catches a kind built around it) */
     const qs = []; for (let i = 0; i < 10; i++) try { qs.push(...buildReview()); } catch (e) {}
     qs.filter(q => q.item && isSa(q.item) && !/Saudi|dtag sa/.test(q.label[0] + (q.prompt || ""))).slice(0, 3).forEach(q => errors.push(`Saudi item without the Saudi tag: ${q.label[0]} · ${q.item.ar}`));
