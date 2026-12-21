@@ -100,7 +100,7 @@ if (C) {
     if (X.sa) { Object.values(X.sa).forEach(k => k && k.w && add(k.w)); (X.sa.when || []).forEach(t => add(t[0])); }
     if (X.where) { (X.where.preps || []).forEach(r => add(r[0])); (X.where.rules || []).forEach(r => [r[0], r[2]].forEach(l => l.split(" ").forEach(add))); add("هُنا"); }
     if (X.have) { add(X.have.w); (X.have.x || []).forEach(r => add(r[0])); }
-    (X.adv || []).forEach(r => add(r[0])); (X.jobs || []).forEach(r => add(r[0])); (X.join || []).forEach(r => add(r[0]));
+    (X.adv || []).forEach(r => add(r[0])); (X.jobs || []).forEach(r => add(r[0])); (X.join || []).forEach(r => add(r[0])); (X.by || []).forEach(r => add(r[1]));
     /* little words the engine itself puts into sentences */
     ["في","إِلى","لا","هَل","أَينَ","ماذا","هٰذا","هٰذِهِ","مَعَ","أَمس","رِسالة","هُم","نَحنُ","هُوَ","هِيَ","أَنا","أَنتَ","أَنتِ"].forEach(add);
     Object.keys(X.past || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.past ${k}`, "is not a combo verb"); });
@@ -113,7 +113,7 @@ if (C) {
         if (used.has(w)) err(`combo.coverage “${w}”`, `is combined now: take it out of the ${g[0] === "next" ? "backlog" : "never list"}`);
         if (g[0] === "next") next++; }); });
     words.forEach(w => { if (!used.has(w) && !listed[w]) err(`word “${w}”`, "is in no combination and not in combo.coverage: wire it into combo, or list it as never with a reason"); });
-    const BACKLOG_MAX = 173; /* 3.46 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
+    const BACKLOG_MAX = 150; /* 3.46 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
     if (next > BACKLOG_MAX) err("combo.coverage", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire the new words in instead of adding them to the backlog`);
     else console.log(`· combinations: ${used.size} words combined, ${next} in the backlog, ${Object.values(listed).filter(x => x === "never").length} never`); }
   /* 3.40 guess bank: real words NOT on the path, each a known root in a known shape, every root letter in the word */
