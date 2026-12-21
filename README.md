@@ -50,7 +50,7 @@ What Jidr uses that others made, and the ideas it is built on.
 - Arabic recordings: made by the speakers who recorded them, who keep all rights.
 
 **Methods** (implemented from their published descriptions; no code copied)
-- Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition.
+- Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition. Since 3.44 it runs on a practice clock: time is counted in answers (50 to a unit), never in days.
 - Knowing a word in separate ways (recognition and recall, form and meaning): I.S.P. Nation, *Learning Vocabulary in Another Language*; B. Laufer and Z. Goldstein (2004), "Testing vocabulary knowledge: size, strength, and computer adaptiveness", *Language Learning*.
 - Asking a known word in varied ways, and again soon after a miss: R.A. Bjork (1994), "Memory and metamemory considerations in the training of human beings" (desirable difficulties: varying the conditions of practice); J.D. Karpicke and H.L. Roediger (2008), "The critical importance of retrieval for learning", *Science*.
 - Wrong options that teach: J.L. Little and E.L. Bjork, research on multiple-choice tests with competitive alternatives (2012, 2015).

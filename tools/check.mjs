@@ -145,6 +145,14 @@ if (C) {
     console.log(`· wiki tree: ${Object.keys(W.lessonHome || {}).length} lessons with a home card, ${seenW.size} words with a parent`); }
 }
 
+// 3.44 (G14): no dates in scheduling or scoring. The clock is the answer count (S.ac); today() may appear only where old day
+// stamps are converted once (fxSeed, clockMig) and for the English-audio cache, which is not scheduling.
+{ const app = read("index.html"), ok = new Set(["fxSeed", "clockMig", "warmEn"]);
+  const fnAt = i => { const m = [...app.slice(0, i).matchAll(/function (\w+)\(/g)].pop(); return m ? m[1] : ""; };
+  let n = 0; for (const m of app.matchAll(/today\(\)/g)) { if (app.slice(m.index - 20, m.index).includes("const today=")) continue;
+    const f = fnAt(m.index); if (!ok.has(f)) err("index.html", `today() used for scheduling in ${f || "top level"}: the clock is the answer count`); else n++; }
+  console.log(`· practice clock: no dates in scheduling (${n} allowed uses in migration and the audio cache)`); }
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n` + errors.map(e => "  - " + e).join("\n"));
   process.exit(1);
