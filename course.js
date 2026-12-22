@@ -3221,7 +3221,7 @@ situ: [
 },
 
 /* 3.41.0 wiki overhaul, release 1: the card tree as data. Nothing reads it on screen yet.
-   Card ids: A = Alphabet, L:<letter>, R:<root letters>, P:<pats key>, T:<topic>, Pr:<principle>, Rd:<reading or story id>.
+   Card ids: A = Alphabet, L:<letter>, R:<root letters>, P:<pats key>, T:<topic>, Pr:<principle>.
    Rules (DECISIONS-wiki-overhaul in the project): a lesson links up to one card, or two; cards never list lessons. */
 wiki2: {
 topics: [
@@ -3280,17 +3280,17 @@ notPeel: ["فَضلِكَ","لَو"],
 lessonHome: {
  "s01":["A"], "g-hamza":["A","L:ء"], "s02":["A"], "g-roots":["Pr:roots"], "s03":["R:كتب"], "s04":["A"],
  "g-pronouns":["Pr:pronouns"], "s05":["A"], "s06":["T:food"], "s07":["A"], "g-this":["Pr:this"], "g-qwords":["T:questions"],
- "g-vowels":["A"], "v01":["A"], "r01":["Rd:r01"], "g-nominal":["T:describe"], "s08":["R:حبب"], "s09":["A"], "g-al":["Pr:al"],
+ "g-vowels":["A"], "v01":["A"], "r01":["T:home"], "g-nominal":["T:describe"], "s08":["R:حبب"], "s09":["A"], "g-al":["Pr:al"],
  "c01":["Pr:front","Pr:ends"], "s10":["R:درس"], "s11":["T:food","R:شرب"], "s12":["A"], "g-prepositions":["Pr:preps"], "e01":["A"],
  "d01":["T:greet"], "g-saudi":["T:greet"], "s13":["R:علم"], "e02":["A"], "s14":["R:عمل"], "d02":["T:day"], "s15":["T:time"],
- "s16":["P:dr"], "g-gender":["Pr:gender"], "s17":["P:pl"], "t-home":["T:home"], "r02":["Rd:r02"], "t-link":["T:link"],
+ "s16":["P:dr"], "g-gender":["Pr:gender"], "s17":["P:pl"], "t-home":["T:home"], "r02":["T:time"], "t-link":["T:link"],
  "t-iwords":["T:day"], "s22":["Pr:verbs"], "w01":["T:talk"], "d10":["T:talk"], "h01":["T:home"], "h02":["R:فتح"], "h03":["T:home"],
  "h04":["Pr:preps"], "h05":["P:tl"], "h06":["T:home"], "v02":["T:day"], "o01":["T:clothes"], "o03":["Pr:gender"],
- "g-colours":["Pr:gender","P:cl"], "d05":["T:home"], "d11":["T:clothes"], "r04":["Rd:r04"], "s18":["T:family"],
+ "g-colours":["Pr:gender","P:cl"], "d05":["T:home"], "d11":["T:clothes"], "r04":["T:home"], "s18":["T:family"],
  "g-questions":["T:questions"], "g-plurals":["Pr:number"], "k01":["T:food"], "s20":["T:shopping"], "v05":["T:shopping"],
  "k02":["T:food"], "g-coll":["Pr:number"], "k03":["T:food"], "k04":["R:طبخ"], "d03":["T:food"], "d04":["T:greet"], "d06":["T:food"],
- "r03":["Rd:r03"], "s24":["T:numbers","Pr:numerals"], "s19":["T:around"], "m01":["T:around"], "v03":["T:day"], "m02":["T:around"],
- "m04":["T:around"], "m03":["P:pr"], "d07":["T:around"], "m05":["T:around"], "b01":["T:body"], "d09":["T:body"], "r05":["Rd:r05"],
+ "r03":["T:food"], "s24":["T:numbers","Pr:numerals"], "s19":["T:around"], "m01":["T:around"], "v03":["T:day"], "m02":["T:around"],
+ "m04":["T:around"], "m03":["P:pr"], "d07":["T:around"], "m05":["T:around"], "b01":["T:body"], "d09":["T:body"], "r05":["T:around"],
  "x01":["T:describe"], "t-describe":["T:describe"], "n01":["T:nature"], "n02":["T:nature"], "d12":["T:nature"], "j01":["T:time"],
  "j05":["T:time"], "j02":["T:link"], "j03":["T:day"], "v04":["T:day"], "d08":["T:link"], "j04":["Pr:verbs"], "s21":["P:af"],
  "f01":["P:f2","P:f5"], "f02":["Pr:roots"], "s23":["T:feel"], "s25":["T:greet"]

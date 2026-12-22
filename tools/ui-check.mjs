@@ -9,6 +9,7 @@
 //   text     "undefined", "NaN" or "[object" on screen
 //   twice    the same section heading twice on one wiki page
 //   lessonlink  a wiki card that links to a lesson (cards never link down to lessons)
+//   plain    a tally, an intro line or a drill button on a main screen or lesson, or a reading in the wiki (3.53)
 //   error    a script error or a failed console call
 // and, as notes only: small     a button smaller than 24 px on its short side.
 // Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
@@ -111,6 +112,16 @@ const SCAN = () => {
   /* 3.42: a wiki card never links down to a lesson (lessons link up to their card) */
   { const wp = (sheet || document).querySelector(".wkpage"), ls = wp ? [...wp.querySelectorAll('[data-wk^="S:"],[data-wk^="Th:"]')] : [];
     if (ls.length) out.push({ k: "lessonlink", sig: ls[0].dataset.wk, ex: `a card links to the lesson ${ls[0].dataset.wk}` }); }
+  /* 3.53: main screens and lessons carry no tallies and no intro lines; readings live on the path, never in the wiki */
+  { const plain = (sig, ex) => out.push({ k: "plain", sig, ex }), v = document.querySelector("#view"), tab = !sheet && !Q && !UI.listen ? S.tab : "";
+    if (storageOK && document.querySelector("#stats").innerText.trim()) plain("text in the header", document.querySelector("#stats").innerText);
+    const heads = [...(sheet || v).querySelectorAll("h2, h3, summary, .kind")].find(h => !h.closest(".fb-list") && /·\s*\d+\s*$|\d+\s*\/\s*\d+/.test(h.innerText));
+    if (heads && !Q) plain("a count in a heading", heads.innerText);
+    if ((sheet || v).querySelector('[data-wk^="Rd:"], .wkpage [data-opentext], .wkidx [data-opentext]')) plain("a reading in the wiki", tab);
+    if (tab === "home" && v.querySelector(".ha small, .ha .ar + *")) plain("text around a Home card's name", v.querySelector(".ha").innerText);
+    if ((tab === "home" || tab === "roots" || tab === "path" && !UI.step) && v.querySelector(".lead, .bar")) plain("an intro line or bar on a main screen", tab);
+    if (tab === "roots" && v.querySelector("[data-focus], [data-drill]")) plain("a drill button on the wiki's front page", tab);
+    if (tab === "path" && !UI.step) { const miss = TEXTS.filter(t => !v.querySelector(`[data-opentext="${t.id}"]`)); if (miss.length) plain("a reading missing from the path", miss.map(t => t.id).join(" ")); } }
   if (sheet) sheet.scrollTop = 0; else scrollTo(0, 0);
   return out;
 };
@@ -207,7 +218,7 @@ async function session(width, lang, stepsDone) {
   /* wiki pages */
   const keys = await go(`(()=>{
     const k=["I","F","A","Rt:all"];
-    (C.wiki2&&C.wiki2.topics||[]).forEach(t=>k.push("Tc:"+t[0]));(C.wiki2&&C.wiki2.princ||[]).forEach(p=>k.push("Pr:"+p[0]));(C.texts||[]).forEach(t=>k.push("Rd:"+t.id));(C.steps||[]).filter(s=>s.kind==="story").forEach(s=>k.push("Rd:"+s.id));
+    (C.wiki2&&C.wiki2.topics||[]).forEach(t=>k.push("Tc:"+t[0]));(C.wiki2&&C.wiki2.princ||[]).forEach(p=>k.push("Pr:"+p[0]));
     Object.keys(ITEMS).forEach(x=>{if(/^(W|P|T|L):/.test(x))k.push(x)});
     Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r)).forEach(r=>k.push("R:"+r));
     Object.keys(C.pats).forEach(p=>k.push("Pt:"+p));
@@ -237,7 +248,7 @@ for (const w of widths) for (const l of langs) for (const n of states) await ses
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "levels", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "levels", "plain", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);

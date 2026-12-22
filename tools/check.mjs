@@ -133,7 +133,7 @@ if (C) {
      every word has one parent (a topic or a closed family); every word's pattern tag is a known shape. */
   { const W = C.wiki2 || {}, T = new Set((W.topics || []).map(t => "T:" + t[0])), P = new Set((W.princ || []).map(t => "Pr:" + t[0]));
     const real = c => c === "A" || T.has(c) || P.has(c) || (c.startsWith("P:") && (C.pats || {})[c.slice(2)]) || (c.startsWith("R:") && (C.roots || {})[c.slice(2)])
-      || (c.startsWith("L:") && (C.letters || []).some(l => l[0] === c.slice(2))) || (c.startsWith("Rd:") && ((C.steps || []).some(s => s.id === c.slice(3)) || (C.texts || []).some(t => t.id === c.slice(3))));
+      || (c.startsWith("L:") && (C.letters || []).some(l => l[0] === c.slice(2)));
     (C.steps || []).filter(s => !/^t\d/.test(s.id)).forEach(s => { const h = (W.lessonHome || {})[s.id];
       if (!Array.isArray(h) || h.length < 1 || h.length > 2) err(`lesson ${s.id}`, "needs one home card, or two, in wiki2.lessonHome");
       else h.forEach(c => { if (!real(c)) err(`lesson ${s.id}`, `links to the unknown card ${c}`); }); });
