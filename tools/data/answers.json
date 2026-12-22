@@ -992,30 +992,30 @@
    "дом большой и красив"
   ]
  },
- "أُمّي في البَيت.": {
+ "أُمّي في المَكتَب.": {
   "definite": true,
   "en": [
-   "my mom is at home",
-   "my mother is at home",
-   "my mum is at home"
+   "my mom is at the office",
+   "my mother is at the office",
+   "my mum is at the office"
   ],
   "ru": [
-   "мама дома",
-   "моя мама дома",
-   "мать дома"
+   "мама в офисе",
+   "моя мама в офисе",
+   "мать в офисе",
+   "мама на работе"
   ]
  },
- "أَبي في المَكتَب.": {
+ "أَبي في البَيت.": {
   "definite": true,
   "en": [
-   "my dad is at the office",
-   "my father is at the office"
+   "my dad is at home",
+   "my father is at home"
   ],
   "ru": [
-   "папа в офисе",
-   "мой папа в офисе",
-   "отец в офисе",
-   "папа на работе"
+   "папа дома",
+   "мой папа дома",
+   "отец дома"
   ]
  },
  "أُريدُ قَهوة وَخُبزاً.": {

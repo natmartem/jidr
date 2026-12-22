@@ -106,6 +106,7 @@ if (C) {
     ["في","إِلى","لا","هَل","أَينَ","ماذا","مَتى","مَن","هٰذا","هٰذِهِ","مَعَ","أَمس","رِسالة","هُم","نَحنُ","هُوَ","هِيَ","أَنا","أَنتَ","أَنتِ"].forEach(add);
     Object.keys(X.past || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.past ${k}`, "is not a combo verb"); });
     Object.keys(X.they || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.they ${k}`, "is not a combo verb"); });
+    (X.jobs || []).forEach(r => { if (!r[3] || !/ة$/.test(r[3]) || !r[4]) err(`combo job ${r[0]}`, "has no she-form: any person can have any job"); });
     (X.verbs || []).forEach(r => { if (!(X.they || {})[r[0]]) err(`combo verb ${r[0]}`, "has no they-form in combo.they"); });
     const listed = {}; let next = 0;
     (X.coverage || []).forEach((g, i) => { if (!["never", "next"].includes(g[0]) || !g[1] || !Array.isArray(g[2])) { err(`combo.coverage ${i + 1}`, "needs [never|next, reason or kind of sentence, words]"); return; }
