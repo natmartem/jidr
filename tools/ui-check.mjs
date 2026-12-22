@@ -122,6 +122,12 @@ const SCAN = () => {
     if ((tab === "home" || tab === "roots" || tab === "path" && !UI.step) && v.querySelector(".lead, .bar")) plain("an intro line or bar on a main screen", tab);
     if (tab === "roots" && v.querySelector("[data-focus], [data-drill]")) plain("a drill button on the wiki's front page", tab);
     if (tab === "path" && !UI.step) { const miss = TEXTS.filter(t => !v.querySelector(`[data-opentext="${t.id}"]`)); if (miss.length) plain("a reading missing from the path", miss.map(t => t.id).join(" ")); } }
+  /* 3.55: a lesson's row never links back to that lesson's own shape */
+  { const st = !sheet && UI.step && STEPS.find(s => s.id === UI.step);
+    if (st && st.pat && document.querySelector(`#view .wr [data-pat="${st.pat}"]`)) out.push({ k: "plain", sig: "a row links back to its lesson's shape", ex: st.id }); }
+  /* 3.55: Arabic in small print or inside a sentence is big enough to read its vowel marks */
+  { const t = [...(sheet || document).querySelectorAll("small .ar, small .ai, p bdi.ar")].find(e => shown(e) && /[\u0621-\u064A]/.test(e.textContent) && parseFloat(getComputedStyle(e).fontSize) < 17);
+    if (t) out.push({ k: "tinyar", sig: sig(t), ex: `“${t.textContent.slice(0, 20)}” at ${getComputedStyle(t).fontSize}` }); }
   if (sheet) sheet.scrollTop = 0; else scrollTo(0, 0);
   return out;
 };
@@ -269,12 +275,47 @@ async function session(width, lang, stepsDone) {
   await page.close();
 }
 
+/* 3.55: with everything recorded (the files are fake), one item never gets two speaker buttons; and every Arabic word in the
+   course's prose opens a card */
+async function recorded() {
+  const page = await browser.newPage();
+  await page.evaluateOnNewDocument(() => { delete Object.getPrototypeOf(navigator).serviceWorker; });
+  await page.setViewport({ width: 390, height: 800 });
+  await page.goto(BASE, { waitUntil: "load" });
+  const bad = await page.evaluate(() => {
+    const out = [];
+    S.done = STEPS.map(s => s.id);
+    [...Object.keys(ITEMS), ...TEXTS.flatMap(t => t.items.map(i => i.key))].forEach(k => { AUD[k] = [{ m: "audio/wav", d: "AAAA", src: "local", sp: 1 }]; });
+    const same = b => sayNorm((b.dataset.play || b.dataset.sayt || "").replace(/^[LWPTX]:/, ""));
+    const scan = where => { const root = document.querySelector("#sheet .sheet") || document.querySelector("#view");
+      if (root.querySelector(".spk + .spk")) out.push({ k: "voices", sig: "two speaker buttons side by side", ex: where });
+      root.querySelectorAll("[data-sayt]").forEach(b => { if ([...b.parentElement.querySelectorAll("[data-play]")].some(p => same(p) === same(b))) out.push({ k: "voices", sig: "a second speaker for one item", ex: `${where}: ${same(b)}` }); }); };
+    for (const s of STEPS) { openStep(s.id); scan("lesson " + s.id); }
+    for (const t of TEXTS) { openText(t.id); scan("reading " + t.id); closeSheet(); }
+    const cards = [...Object.keys(ITEMS).filter(k => /^[WP]:/.test(k)), ...Object.keys(ROOTM).map(r => "R:" + r), ...C.wiki2.princ.map(t => "Pr:" + t[0])];
+    for (const k of cards) { WK = []; wikiOpen(k); scan("card " + k); closeSheet(); }
+    const words = t => String(t || "").split(/[^\u0621-\u0652\u0670]+/).filter(m => m && !/ـ/.test(m) && [...skel(m)].length > 1 && !isPatTok(m));
+    const prose = [...FACTS.flatMap(f => [f.en, f.ru]), ...Object.values(FORMS()).flatMap(F => F.n || [])];
+    /* not words: a memory phrase, the article, a piece of a root, a shape */
+    const SKIP = new Set(["خُصَّ", "ضَغطٍ", "قِظ", "ال"]);
+    for (const t of new Set(prose.flatMap(words))) {
+      const card = !wkPage("t:" + t).includes("isn't in Jidr");
+      if (!card && !SKIP.has(t)) out.push({ k: "deadend", sig: "a word in a fact or root note has no card", ex: t });
+      if (card !== wkKnows(t)) out.push({ k: "deadend", sig: "wkKnows disagrees with wkPage", ex: t });
+    }
+    return out;
+  });
+  add("everything recorded", bad);
+  await page.close();
+}
+await recorded();
+
 const widths = QUICK ? [390] : [360, 390], langs = QUICK ? ["ru"] : ["ru", "both"], states = [0, 14];
 for (const w of widths) for (const l of langs) for (const n of states) await session(w, l, n);
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "levels", "plain", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "levels", "plain", "voices", "deadend", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);

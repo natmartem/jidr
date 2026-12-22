@@ -129,6 +129,15 @@ if (C) {
       if (onPath.has(strip(g[0]))) err(w, "is a path word: take it out of the bank");
       if (seenG.has(strip(g[0]))) err(w, "is in the bank twice"); seenG.add(strip(g[0])); });
     console.log(`· guess bank: ${(C.guess || []).length} words`); }
+  /* 3.55: a meaning is plain English or Russian: a drill shows it, so Arabic in it gives the answer away (examples go in eg) */
+  { const AR = /[\u0621-\u064A]/;
+    (C.steps || []).forEach(s => (s.words || []).forEach(x => { if (AR.test(x[2] + x[3])) err(`word “${x[0]}”`, "has Arabic in its meaning"); }));
+    (C.guess || []).forEach(g => { if (AR.test(g[1] + g[2])) err(`guess “${g[0]}”`, "has Arabic in its meaning"); });
+    const seenK = new Set();
+    (C.kin || []).forEach(k => { const w = `kin “${k[0]}”`;
+      if (k.length < 3 || !k[0] || !k[1] || !k[2]) err(w, "needs [arabic, EN, RU, root, pattern, f]");
+      if (k[4] && !(C.pats || {})[k[4]]) err(w, `has the unknown pattern ${k[4]}`);
+      if (seenK.has(k[0])) err(w, "is in kin twice"); seenK.add(k[0]); }); }
   /* 3.41.0 wiki overhaul: the card tree. Every lesson links up to one card, or two, and each id names a real card;
      every word has one parent (a topic or a closed family); every word's pattern tag is a known shape. */
   { const W = C.wiki2 || {}, T = new Set((W.topics || []).map(t => "T:" + t[0])), P = new Set((W.princ || []).map(t => "Pr:" + t[0]));
