@@ -10,7 +10,7 @@
 //             out on it, against how often a WRONG one does. A kind fails when the right one stands out in 20% of its
 //             questions or more and at least twice as often as a wrong one: the learner could learn to spot it.
 // Fails (exit 1) on: a soft cue that fails, a kind whose questions are rejected 90% of the time or more, a script error.
-// The rule behind it, and what to do when it fails, is in CLAUDE.md ("Drills test Arabic, not test-taking").
+// When it fails, fix how the generator picks its options; never loosen the check to pass.
 // Needs Chrome (CHROME=/path, default /usr/bin/google-chrome) and puppeteer-core (npm i --no-save puppeteer-core).
 import http from "node:http";
 import { readFile } from "node:fs/promises";
@@ -112,9 +112,10 @@ for (const stage of [14, 45, 999]) {
 }
 await browser.close(); server.close();
 /* 3.49: a label named in a table (guard exemptions, skills, principles, facets) that no drill produces any more is a leftover */
-/* 3.50.1: every kind of question asked is listed in docs/DRILLING.md (a new kind is added there on purpose) */
-{ const doc = (await import("node:fs")).readFileSync(new URL("../docs/DRILLING.md", import.meta.url), "utf8").replace(/\s+/g, " ");
-  [...MADE].filter(l => !doc.includes(l)).forEach(l => problems.push(`“${l}” is asked but not listed in docs/DRILLING.md: add it to its row or to the kinds outside the rows`)); }
+/* every kind of question asked is listed in tools/drilling.json (a new kind is added there on purpose) */
+{ const kinds = new Set(JSON.parse(await readFile(join(ROOT, "tools/drilling.json"), "utf8")).kinds);
+  if (process.env.LIST_KINDS) console.log("KINDS " + JSON.stringify([...MADE].sort()));
+  [...MADE].filter(l => !kinds.has(l)).forEach(l => problems.push(`“${l}” is asked but not listed in tools/drilling.json: add it there and to the drilling guide, on purpose`)); }
 NAMED.filter(l => !MADE.has(l)).forEach(l => problems.push(`“${l}” is named in a label table, but no drill asks it any more: take it out`));
 if (problems.length) { console.error(`\n✗ ${problems.length} problem${problems.length > 1 ? "s" : ""}:\n` + problems.map(p => "  - " + p).join("\n")); process.exit(1); }
 console.log("\n✓ no kind of question gives its answer away");

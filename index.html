@@ -781,7 +781,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
    Soft cues (cueSoft: length, number of words, a question mark, script, a final vowel) are fine on one question and a giveaway
    only when a kind makes the right option stand out more often than its wrong ones: counted per kind, failed by the audit.
    Kinds whose skill IS one of these (vowel marks, which root, Standard case endings) are exempt from that one (GUARD_EXEMPT).
-   tools/drill-audit.mjs measures every kind against these cues; CLAUDE.md makes it a rule for every change. */
+   tools/drill-audit.mjs measures every kind against these cues. */
 const GUARD={on:true,stats:{}};
 const GUARD_EXEMPT={looks:new Set(["Read it without marks","Heavy or light: which spelling?","Which letter is missing?","One or many?","Which colour form fits?"]),
   /* where a final vowel IS the thing tested: the vowels themselves, the I-form أَفعَلُ, and Standard (case endings) vs Saudi (none) */
@@ -1327,7 +1327,7 @@ function itemLevel(it){
    last answers, so it moves only with answers (no days). Units without a ladder (a rule, a pattern, sounds, roots of unmet words)
    read their memory the same way: few answers New, faded Needs practice, then by how long it holds. A group (topic, root,
    pattern, principle, the alphabet) takes the level that at least 80% of its met units reach; unmet units don't count. */
-/* contract values (docs/DRILLING.md § Contract; tools/check.mjs compares them): change only with the doc, on her decision */
+/* contract values (tools/drilling.json; tools/check.mjs compares them): change both together, on purpose */
 const GROUP_SHARE=.8,LEARN_STEP_ANSWERS=10,PACE_WINDOW=15,PACE_EASIER=.75,PACE_HARDER=.9,NEW_WORD_GAP=4;
 const LV5=[["New","Новое"],["Needs practice","Нужна практика"],["Recognise it","Узнаю"],["Recall with a hint","Вспоминаю с подсказкой"],["Recall freely","Вспоминаю свободно"]];
 const WAY5={m:["Meaning","Значение"],sp:["Spelling","Написание"],h:["By ear","На слух"],fo:["Forms","Формы"],L:["Letter","Буква"]};

@@ -3,7 +3,7 @@
 // 1. Every script parses: course.js, sw.js and each inline <script> in index.html and record.html.
 //    One stray quote inside a string stops the whole app from starting, so this is the main check.
 // 2. course.js loads and its keys hold together: unique step ids, texts after a real step, Saudi pairs on real items.
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import vm from "node:vm";
 
 const root = new URL("../", import.meta.url);
@@ -154,20 +154,35 @@ if (C) {
     const f = fnAt(m.index); if (!ok.has(f)) err("index.html", `today() used for scheduling in ${f || "top level"}: the clock is the answer count`); else n++; }
   console.log(`· practice clock: no dates in scheduling (${n} allowed uses in migration and the audio cache)`); }
 
-/* 3.50.1: the drilling contract. docs/DRILLING.md is the specification of drilling, memory, picking and levels; its contract
-   values must equal the code's, so the design changes only on purpose (code and doc in one commit, on her decision). */
+/* 3.50.1: the drilling contract. tools/drilling.json holds the values the drilling design rests on; they must equal the code's,
+   so the design changes only on purpose (both in one commit, on natmartem's decision). */
 {
-  const doc = readFileSync(new URL("../docs/DRILLING.md", import.meta.url), "utf8"), html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  const m = doc.match(/```contract\n([\s\S]*?)```/); if (!m) err("docs/DRILLING.md", "has no contract block");
-  else m[1].trim().split("\n").forEach(line => { const [k, ...v] = line.split("="); const want = v.join("=").replace(/\s+/g, "");
+  const html = read("index.html"), values = JSON.parse(read("tools/drilling.json")).values;
+  Object.entries(values).forEach(([k, v]) => { const want = v.replace(/\s+/g, "");
     if (k === "LV5") { const got = (html.match(/const LV5=\[(.*?)\];/) || [])[1] || ""; const names = [...got.matchAll(/\["([^"]+)","[^"]+"\]/g)].map(x => x[1]).join("|");
-      if (names.replace(/\s+/g, "") !== want) err("contract LV5", `index.html has “${names}”, docs/DRILLING.md says “${v.join("=")}”`); return; }
+      if (names.replace(/\s+/g, "") !== want) err("contract LV5", `index.html has “${names}”, tools/drilling.json says “${v}”`); return; }
     const at = html.search(new RegExp("(?:const |,)" + k + "=")); let got = null;
     if (at >= 0) { let i = html.indexOf(k + "=", at) + k.length + 1, d = 0, j = i;
       for (; j < html.length; j++) { const c = html[j]; if ("{[(".includes(c)) d++; else if ("}])".includes(c)) d--; else if (d === 0 && (c === ";" || c === "," || c === "\n")) break; }
       got = html.slice(i, j).replace(/\s+/g, ""); }
-    if (got !== want) err(`contract ${k}`, got == null ? "is not defined in index.html" : `index.html has ${got}, docs/DRILLING.md says ${want}: change both together, on purpose`); });
+    if (got !== want) err(`contract ${k}`, got == null ? "is not defined in index.html" : `index.html has ${got}, tools/drilling.json says ${want}: change both together, on purpose`); });
 }
+/* every word, phrase and reading line uses only letters taught by its lesson or earlier; a hamza on a seat needs ء and the seat, ى counts as ي */
+if (C) {
+  const seat = { "أ": "ءا", "إ": "ءا", "آ": "ءا", "ؤ": "ءو", "ئ": "ءي", "ى": "ي" }, all = new Set(C.letters.map(l => l[0])), known = new Set(); let n = 0;
+  const look = (where, ar) => { n++; const m = [...new Set([...ar].flatMap(c => [...(seat[c] || c)]).filter(c => all.has(c) && !known.has(c)))];
+    if (m.length) err(where, `“${ar}” uses ${m.join(" ")} before it is taught`); };
+  C.steps.forEach(s => { [...(s.L || "")].forEach(c => known.add(c)); [...(s.words || []), ...(s.phrases || [])].forEach(w => look(`step ${s.id}`, w[0]));
+    (C.texts || []).filter(t => t.after === s.id).forEach(t => t.lines.forEach(l => look(`text ${t.id}`, l[0]))); });
+  console.log(`· letters: ${n} words, phrases and lines use only letters already taught`);
+}
+
+/* the public repo holds code, course and README.md; working documents are kept elsewhere */
+{ const walk = (d, at) => readdirSync(d, { withFileTypes: true }).forEach(e => { if (["node_modules", ".git"].includes(e.name)) return;
+    if (e.isDirectory()) walk(new URL(e.name + "/", d), at + e.name + "/");
+    else if (/\.md$/i.test(e.name) && at + e.name !== "README.md") err(at + e.name, "is a document: only README.md belongs in the public repo"); });
+  walk(root, ""); }
+
 if (errors.length) {
   console.error(`✗ ${errors.length} problem${errors.length > 1 ? "s" : ""}:\n` + errors.map(e => "  - " + e).join("\n"));
   process.exit(1);
