@@ -24,7 +24,7 @@ A small installable web app for learning everyday Arabic, Standard and Saudi sid
 - **Home** offers what is most useful now: the next lesson, a reading, Practice or Listen.
 - **Path**: short lessons in order, all open.
 - **Practice** runs until you stop, and picks what needs it most.
-- **Listen**: hands-free, with English or with pauses to repeat, also with the screen locked.
+- **Listen**: hands-free and non-stop, with English or with pauses to repeat, also with the screen locked, and with a sleep timer.
 - **Wiki**: a card for every letter, word, root, pattern, topic and rule.
 - **More**: feedback, recordings, settings, backup and adding your own lessons.
 

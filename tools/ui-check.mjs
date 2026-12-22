@@ -1,6 +1,6 @@
 // Jidr · interface scan in a real browser, at phone width. Run: node tools/ui-check.mjs   (also runs on GitHub for every push)
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// It opens every tab (and the Listen menu in both styles), every step page, every Practice drill (before and after an answer), the step quizzes and every wiki page,
+// It opens every tab (the Listen menu in both styles and its player, with the sleep timer run to its end), every step page, every Practice drill (before and after an answer), the step quizzes and every wiki page,
 // for a new learner and for one with 14 steps done, in Russian and in English + Russian, at 360 and 390 px, and looks for:
 //   tap      a visible button or link that is covered by something else, so a tap lands elsewhere (the 3.13.0 bug)
 //   clip     a button cut off by its box or by the screen edge (the hidden vowel-marks "Off" option)
@@ -190,6 +190,32 @@ async function session(width, lang, stepsDone) {
   for (const st of ["easy", "repeat"]) {
     await go(`(()=>{go("home");S.au=Object.assign({},S.au||{},{style:${JSON.stringify(st)}});openListen("menu")})()`);
     await scan(page, `${label} · listen menu, ${st}`);
+  }
+  /* the player, with beeps for recordings and only a few items, so a run is short */
+  if (stepsDone) {
+    const r = await go(`(async()=>{
+      const wait=async(f,ms)=>{const t=Date.now();while(!f()&&Date.now()-t<ms)await new Promise(r=>setTimeout(r,50));return f()};
+      const x=new Float32Array(SR*.4);for(let i=0;i<x.length;i++)x[i]=.3*Math.sin(i/9);
+      const u=new Uint8Array(await wavBlob([x],x.length).arrayBuffer());let b="";u.forEach(c=>b+=String.fromCharCode(c));const d=btoa(b),bad=[];
+      window.__had=Object.keys(AUD);STEPS.slice(0,14).forEach(st=>[...st.letters,...st.W,...st.P].forEach(it=>{if(!AUD[it.key])AUD[it.key]=[{m:"audio/wav",d,src:"local",sp:1}]}));
+      const before=JSON.stringify(S);S.au={style:"repeat"};
+      openListen("menu");apStart(sessMix());openListen("play");
+      if(!await wait(()=>AP.mode==="blk"&&AP.on,15000))return ["the player did not start"];
+      const n0=AP.steps.length;if(n0-AP.i<400)bad.push("a run does not go on by itself");
+      document.querySelector('[data-ap="sleep:30"]').click();
+      if(!(AP.at&&Math.abs(sleepLeft()-18e5)<2000))bad.push("the timer did not start");
+      apPause();const l=sleepLeft();await new Promise(r=>setTimeout(r,300));if(AP.at||Math.abs(sleepLeft()-l)>5)bad.push("the timer runs while paused");
+      apResume();await wait(()=>AP.on&&AP.at,3000);AP.at=Date.now()+1500;const it=AP.steps[AP.i].item;
+      if(!await wait(()=>!AP.on,25000))bad.push("the timer did not stop it");
+      if(!aplayer.paused)bad.push("still sounding after the timer");
+      if(AP.sleep||aplayer.volume!==1)bad.push("the timer or the volume was not reset");
+      if(AP.i&&AP.steps[AP.i].item===AP.steps[AP.i-1].item)bad.push("stopped inside an item");
+      const at=AP.i;apResume();if(!await wait(()=>AP.on&&AP.mode==="blk",8000)||AP.i<at)bad.push("play does not go on from where it stopped");
+      const A=JSON.parse(before),B=JSON.parse(JSON.stringify(S));delete A.au;delete B.au;delete A.tab;delete B.tab;if(JSON.stringify(A)!==JSON.stringify(B))bad.push("Listen changed the saved progress");
+      apAct("sleep:45");return bad})()`);
+    if (r.length) add(`${label} · listen player`, r.map(ex => ({ k: "error", sig: "sleep timer: " + ex, ex })));
+    await scan(page, `${label} · listen player, sleep timer on`);
+    await go(`(()=>{apStop();Object.keys(AUD).forEach(k=>{if(!__had.includes(k))delete AUD[k]})})()`);
   }
   await go(`(()=>{UI.listen=null;go("home")})()`);
   await go(`(()=>{go("manage");document.querySelectorAll("#view details").forEach(d=>d.open=true)})()`);

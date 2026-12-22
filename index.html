@@ -839,7 +839,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.53.0",STATE_VER=2;
+const APP_VERSION="3.54.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -896,7 +896,7 @@ function migrate(s){
   if(!s.sk||typeof s.sk!=="object")s.sk={};
   if(!Array.isArray(s.mx))s.mx=[];
   if(!Array.isArray(s.readT))s.readT=[];
-  if(!s.au||typeof s.au!=="object")s.au={};
+  if(!s.au||typeof s.au!=="object")s.au={};delete s.au.endless; /* 3.54: Listen always keeps going; the sleep timer stops it */
   if(!s.fx||typeof s.fx!=="object"||Array.isArray(s.fx))s.fx={};
   /* 3.23.2, once: Good night was added to the Time lesson after it was done and then asked cold in Review. If it was never
      answered right, it goes back to "added since you did this lesson", so the lesson's drill teaches it first */
@@ -5720,13 +5720,13 @@ function buildFocus(key,countOnly){
    Saudi → Standard → English → Saudi; texts line by line (Arabic → English → Arabic), then whole, twice. No pauses to speak.
    The English is pre-made mp3s in audio/en/ (Kokoro-82M, tools/make-en-audio.py), named by enHash of the text, so it bakes
    into the same WAV blocks and plays with the screen locked. A meaning with no clip uses the phone's English voice (screen on). */
-const AU_DEF={pause:"m",reps:2,style:"easy",endless:"1"};
+const AU_DEF={pause:"m",reps:2,style:"easy"};
 const EASY=()=>AU().style==="easy";
 const AU=()=>Object.assign({},AU_DEF,S.au||{});
 const PMULT={s:.75,m:1,l:1.45};
 const SR=22050;
 const aplayer=$("#aplayer");
-const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,say:false,done:false,blocked:false,quiet:false,onEnd:null,heard:new Set(),lastKeys:null,rounds:[]};
+const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,say:false,done:false,blocked:false,quiet:false,onEnd:null,heard:new Set(),lastKeys:null,rounds:[],sleep:0,left:0,at:0};
 const ptx=p=>p?(S.lang==="ru"?p[1]:p[0]):"";
 
 /* --- sound building blocks --- */
@@ -5830,16 +5830,14 @@ const PT={
   next:["Coming up next on your path. Say each one","Дальше на вашем пути. Повторяйте каждое"],
   sent:["Phrases. Say each one after the voice","Фразы. Повторяйте каждую за голосом"],
   words:["Words. Say each one after the voice","Слова. Повторяйте каждое за голосом"],
-  lines:["Your turn: line by line. Say each line in the pause","Ваша очередь: строка за строкой. Произносите каждую в паузе"],
-  again:["Once more, from the start","Ещё раз, с начала"]};
+  lines:["Your turn: line by line. Say each line in the pause","Ваша очередь: строка за строкой. Произносите каждую в паузе"]};
 const PTE={
   known:["Words you know. Recall the meaning before the English","Знакомые слова. Вспомните значение до английского"],
   saudi:["Saudi and Standard, side by side, with the English","Саудовский и литературный рядом, с английским"],
   letters:["New letters: their sounds","Новые буквы и их звуки"],
   next:["Coming up next on your path: English first, then Arabic","Дальше на вашем пути: сначала английский, потом арабский"],
   sent:["Phrases, with their English","Фразы с английским"],
-  words:["Words, with their English","Слова с английским"],
-  again:["Once more: recall the meaning before the English","Ещё раз: вспомните значение до английского"]};
+  words:["Words, with their English","Слова с английским"]};
 const pt=k=>EASY()?PTE[k]||PT[k]:PT[k];
 const textRec=t=>t.items.filter(rec);
 function addText(z,t,reps){
@@ -5861,8 +5859,8 @@ function mixText(ex){
   const done=TEXTS.filter(t=>isDone(t.step)&&okT(t)).sort((a,b)=>a.step.si-b.step.si);
   return done.length?done[done.length-1]:null;
 }
-function sessMix(ex){ /* ex: keys already heard in this run (Keep going): none of them comes back until everything has played */
-  const A=AU(),cur=STEPS[curIndex()]||null,due=new Set(fadingItems().map(x=>x.key)),hd=k=>!!(ex&&ex.has(k)),endless=A.endless==="1";
+function sessMix(ex){ /* ex: keys already heard in this run: none of them comes back until everything has played */
+  const A=AU(),cur=STEPS[curIndex()]||null,due=new Set(fadingItems().map(x=>x.key)),hd=k=>!!(ex&&ex.has(k));
   const sa=shuffle(DIA.filter(d=>learned(d.it)&&pairOK(d)&&!hd(d.it.key)&&!hd(d.mo.key))).slice(0,4),saK=new Set(sa.map(d=>d.it.key));
   const lw=WORDS.filter(w=>learned(w)&&rec(w)&&!saK.has(w.key)&&!hd(w.key));
   const oldW=[...shuffle(lw.filter(w=>due.has(w.key))),...shuffle(lw.filter(w=>!due.has(w.key)))].slice(0,12);
@@ -5876,8 +5874,6 @@ function sessMix(ex){ /* ex: keys already heard in this run (Keep going): none o
   if(newW.length){z.part(pt("next"));newW.forEach(w=>put(w,false))}
   if(oldP.length||newP.length){z.part(pt("sent"));oldP.forEach(p=>put(p,true));newP.forEach(p=>put(p,learned(p)))}
   const t=mixText(ex);if(t)addText(z,t,A.reps);
-  const echo=[...oldW,...newW]; /* the closing "once more" pass is a repeat: not when Keep going is on */
-  if(!endless&&echo.length>3){z.part(pt("again"));shuffle(echo).forEach(w=>E?z.easy(w,true,2):z.reps(w,1))}
   return z;
 }
 function sessText(id){const t=TEXTS.find(x=>x.id===id);if(!t||!textRec(t).length)return null;const z=Sess(t.t,t.spoken?["Saudi dialogue","Саудовский диалог"]:["Text","Текст"]);addText(z,t,AU().reps);return z}
@@ -5891,11 +5887,6 @@ function sessStep(id){
   if(ps.length){z.part(pt("sent"));ps.forEach(put)}
   if(sa.length){z.part(pt("saudi"));sa.forEach(d=>E?z.easyPair(d):z.pair(d))}
   return z;
-}
-function sessInfo(z){
-  if(!z)return {min:0,n:0};let sec=0;const seen=new Set();
-  z.steps.forEach(st=>{if(st.t==="chime")sec+=.85;else{const d=st.tr?estDur(st.text,1):estDur(st.it.ar);sec+=d+gapAfter(st,d)/1000;if(!st.tr)seen.add(st.k)}});
-  return {min:Math.max(1,Math.round(sec/60)),n:seen.size};
 }
 
 /* --- the player --- */
@@ -5923,13 +5914,12 @@ function apClear(keep){
   if(!keep&&AP.next){AP.next.p.then(b=>{if(b)URL.revokeObjectURL(b.url)});AP.next=null}
   AP.mode="";
 }
-const endlessOn=()=>AU().endless==="1";
 const keysOf=steps=>{const k=new Set();steps.forEach(st=>{if(st.t==="say"&&!st.tr)k.add(st.k)});return k};
 const apTitle=st=>((AP.rounds[(st&&st.round)||0])||{}).title||AP.sess.title;
-/* Keep going (3.39): when a session runs low, a new round of items not yet heard in this run is added to its end.
+/* It never stops by itself (3.39): when a session runs low, a new round of items not yet heard in this run is added to its end.
    Only when everything recorded has played does it start over (and then not with what played last). */
 function apExtend(){
-  if(!AP.sess||!endlessOn())return false;
+  if(!AP.sess)return false;
   const has=z=>z.steps.some(s=>s.t==="say");
   let z=sessMix(AP.heard);
   if(!has(z)){AP.heard=new Set(AP.lastKeys||[]);z=sessMix(AP.heard);
@@ -5939,11 +5929,24 @@ function apExtend(){
   z.steps.forEach(s=>{s.item+=base;s.round=r});
   AP.rounds.push({start:AP.steps.length,title:z.title});AP.steps.push(...z.steps);return true;
 }
+/* Sleep timer (3.54): chosen on the player, for this run only. AP.sleep = minutes chosen, AP.at = when it ends while playing,
+   AP.left = what is left while paused. The voice fades over the last 30 seconds and it stops between two items, never inside one.
+   It is driven by the player's own events (timeupdate, ended), which go on with the screen locked, not by a page timer. */
+const SLEEP=[0,15,30,45,60];
+const sleepLeft=()=>AP.at?AP.at-Date.now():AP.left;
+function sleepSet(m){AP.sleep=m;AP.at=0;AP.left=m*60000;sleepSync()}
+function sleepSync(){ /* the clock runs only while it plays */
+  if(AP.sleep){if(AP.on&&!AP.at)AP.at=Date.now()+AP.left;else if(!AP.on&&AP.at){AP.left=AP.at-Date.now();AP.at=0}}
+  const v=AP.sleep?Math.max(.15,Math.min(1,sleepLeft()/30000)):1;if(Math.abs(aplayer.volume-v)>.01)try{aplayer.volume=v}catch(e){}
+}
+const sleepDue=()=>!!AP.sleep&&sleepLeft()<=0;
+function sleepStop(i){AP.tok++;apClear();AP.i=i;AP.on=false;sleepSet(0);apUI()} /* paused at the next item: play goes on from there */
 function apPlay(){AP.on=true;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{AP.blocked=true;AP.on=false;apUI()})}
 async function apGo(i,keep){
   const tok=++AP.tok;apClear(keep);AP.on=true;
-  if(AP.sess&&endlessOn()){let g=0;while(AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always more than one 4-minute block ahead, so the next block is baked before this one ends and a new round starts without a gap */
+  if(AP.sess){let g=0;while(AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always more than one 4-minute block ahead, so the next block is baked before this one ends and a new round starts without a gap */
   if(i>=AP.steps.length){apFinish();return}
+  if(keep&&sleepDue())return sleepStop(i);
   AP.i=Math.max(0,i);AP.done=false;apUI();
   const st=AP.steps[AP.i];
   if(bakeable(st)){
@@ -5968,7 +5971,7 @@ function apLive(st,tok){
     return}
   AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},50); /* nothing to play: skip */
 }
-function apFinish(){AP.on=false;AP.done=true;AP.mode="";apUI();msState()}
+function apFinish(){AP.on=false;sleepSet(0);AP.done=true;AP.mode="";apUI();msState()}
 function apPause(){
   if(!AP.sess)return;AP.on=false;
   if(AP.mode==="blk"||AP.mode==="file"){AP.quiet=true;aplayer.pause();AP.quiet=false}
@@ -5998,7 +6001,7 @@ function apStart(z){
   if(!z||!z.steps.some(st=>st.t==="say"))return false;
   apClear();AP.sess=z;AP.steps=z.steps;AP.i=0;AP.done=false;AP.heard=keysOf(z.steps);AP.lastKeys=new Set(AP.heard);AP.rounds=[{start:0,title:z.title}];msInit();apGo(0);return true;
 }
-function apStop(){AP.tok++;apClear();AP.on=false;AP.sess=null;AP.steps=[];AP.done=false;AP.heard=new Set();AP.lastKeys=null;AP.rounds=[];try{aplayer.removeAttribute("src");aplayer.load()}catch(e){}
+function apStop(){AP.tok++;apClear();AP.on=false;sleepSet(0);AP.sess=null;AP.steps=[];AP.done=false;AP.heard=new Set();AP.lastKeys=null;AP.rounds=[];try{aplayer.removeAttribute("src");aplayer.load()}catch(e){}
   if("mediaSession" in navigator){try{navigator.mediaSession.metadata=null}catch(e){}}msState();apUI()}
 /* iOS lets a page start sound only from a tap: wake the player right in the tap */
 function apUnlock(){try{aplayer.src=SILENT;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
@@ -6006,6 +6009,8 @@ aplayer.addEventListener("timeupdate",()=>{
   if(AP.mode!=="blk"||!AP.blk)return;const t=aplayer.currentTime,o=AP.blk.offs;let k=0;
   for(let x=0;x<o.length;x++)if(o[x].t0<=t+.02)k=x;
   const j=o[k].j,say=!!AP.steps[j].rep&&t>o[k].t1;
+  sleepSync();
+  if(j>AP.i&&sleepDue()&&(AP.steps[j].item!==AP.steps[AP.i].item||sleepLeft()<-20000))return sleepStop(j); /* a whole text is one item: there, after the next line */
   if(j!==AP.i||say!==AP.say){AP.i=j;AP.say=say;apUI()}
 });
 aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true);else if(AP.onEnd){const f=AP.onEnd;AP.onEnd=null;f()}});
@@ -6042,18 +6047,16 @@ function vListen(){
      :bi("A pause after each item to say it aloud. Saying it, not just hearing it, is what makes a word stick. Best when you can speak: a walk, the kitchen.","Пауза после каждого элемента, чтобы сказать его вслух. Слово запоминается, когда его говоришь, а не только слышишь. Лучше всего, когда можно говорить: прогулка, кухня.")}
    <small>${bi("Nothing is checked or scored, and your progress doesn't change.","Ничего не проверяется и не оценивается, прогресс не меняется.")}</small></p></section>`;
   if(!na)return head+`<section class="card"><h2>${bi("It needs recordings","Нужны записи")}</h2><p class="lead">${bi("Listen plays only real voices, and there are no recordings on this phone yet. Ask your speaker to record on the recorder page, then load the file in More.","«Слушать» проигрывает только живые голоса, а записей на этом телефоне пока нет. Попросите диктора записать слова на странице записи, затем загрузите файл в разделе «Ещё».")}</p><button type="button" class="btn" data-tab="manage">${bi("Recordings in More","Записи в «Ещё»")}</button></section>`;
-  const mix=sessMix(),mi=sessInfo(mix),cur=STEPS[curIndex()];
+  const any=sessMix().steps.some(st=>st.t==="say"),cur=STEPS[curIndex()];
   const ts=TEXTS.map(t=>[t,textRec(t).length]).filter(x=>x[1]),tsNone=TEXTS.length-ts.length;
   const ss=STEPS.filter(st=>isDone(st)||st===cur).map(st=>[st,stepRec(st).length]).filter(x=>x[1]);
   return head+`<section class="card"><h2>${bi("Today's mix","На сегодня")}</h2>
-   ${mi.n?`<p class="lead">${bi(`Words you know, Saudi next to Standard, what's next on your path, phrases and a text line by line. Only what has a recording. About ${mi.min} min, ${mi.n} items.`,`Знакомые слова, саудовский рядом с литературным, следующее на пути, фразы и текст строка за строкой. Только то, что записано. Около ${mi.min} мин, элементов: ${mi.n}.`)}</p>
+   ${any?`<p class="lead">${bi(`Words you know, Saudi next to Standard, what's next on your path, phrases and a text line by line. Only what has a recording.`,`Знакомые слова, саудовский рядом с литературным, следующее на пути, фразы и текст строка за строкой. Только то, что записано.`)}</p>
    <button type="button" class="btn primary big" data-lsn="mix">${HEADI} ${bi("Start listening","Начать")}</button>
    <p class="lead"><small>${bi("Recordings keep playing with the screen locked. The lock screen and headphone buttons pause and skip.","Записи играют и при заблокированном экране. Пауза и пропуск — с экрана блокировки и кнопками наушников.")}</small></p>`
    :`<p class="lead">${bi("None of the words you've met so far has a recording yet. Pick a text or a lesson below, or ask your speaker to record more.","Ни у одного из пройденных слов пока нет записи. Выберите текст или урок ниже или попросите диктора записать больше.")}</p>`}</section>
   <section class="card"><h2>${bi("Settings","Настройки")}</h2>
    ${E?"":`<div class="lsn-set"><span>${bi("Pause to repeat","Пауза для повтора")}</span>${auSeg("pause",A.pause,[["s","Short","Короткая"],["m","Medium","Средняя"],["l","Long","Длинная"]])}</div>`}
-   <div class="lsn-set"><span>${bi("Keep going","Не останавливаться")}</span>${auSeg("endless",A.endless,[["1","On","Да"],["0","Off","Нет"]])}</div>
-   <p class="lead"><small>${A.endless==="1"?bi("When a session ends, a new round starts by itself with items you haven't heard yet. Nothing comes back until everything recorded has played; then it begins again with a fresh order.","Когда сессия заканчивается, сама начинается новая — с тем, что вы ещё не слышали. Ничего не повторяется, пока не прозвучит всё записанное; потом порядок меняется и всё начинается сначала."):bi("Off: it stops when the session ends.","Выключено: после конца сессии звук останавливается.")}</small></p>
    <div class="lsn-set"><span>${bi("Hear the Arabic","Арабский звучит")}</span>${auSeg("reps",A.reps,[[1,"1×","1×"],[2,"2×","2×"],[3,"3×","3×"]])}</div>
    <p class="lead"><small>${E?bi("With two speakers recorded, the second hearing comes in the other voice.","Если записаны два диктора, второй раз звучит другим голосом."):bi("The pause grows with the length of what you hear. Make it longer if you can't finish in time. With two speakers recorded, the repeat comes in the other voice.","Пауза растёт с длиной фразы. Сделайте её длиннее, если не успеваете. Если записаны два диктора, повтор звучит другим голосом.")}</small></p></section>
   ${ts.length?`<details class="card fold"><summary><h2>${bi("Texts and dialogues","Тексты и диалоги")}</h2><span class="skc" aria-hidden="true">›</span></summary><p class="lead">${E?bi("Line by line with the English, then the whole text twice in Arabic. About ten times through the same text is what tunes the ear to its rhythm, so come back to the same one.","Строка за строкой с английским, затем весь текст дважды по-арабски. Слух настраивается на ритм примерно за десять прослушиваний одного текста, так что возвращайтесь к тому же."):bi("The whole text, then line by line with pauses, then the whole text again. About ten times through the same text is what tunes the ear to its rhythm, so come back to the same one.","Весь текст, затем строка за строкой с паузами, затем снова весь. Слух настраивается на ритм примерно за десять прослушиваний одного текста, так что возвращайтесь к тому же.")}</p>
@@ -6082,13 +6085,14 @@ function vListenPlay(){
     <button type="button" class="ap-b" data-ap="stop" aria-label="Stop">${STOPI}</button>
    </div>
    <small id="ap-count"></small>
+   <div class="lsn-set"><span>${bi("Sleep timer, min","Таймер сна, мин")}</span><div class="seg" role="group" id="ap-sleep">${SLEEP.map(m=>`<button type="button" data-ap="sleep:${m}">${m||bi("Off","Нет")}</button>`).join("")}</div></div>
   </section>
   <p class="lead" style="text-align:center"><small>${bi("Tap the Arabic to see the meaning. With headphones, the lock screen and the headphone buttons control it too.","Нажмите на арабский текст, чтобы увидеть значение. В наушниках управлять можно и с экрана блокировки, и кнопками наушников.")}</small></p>`;
 }
 let apShown=-1;
 const onListenPlay=()=>S.tab==="home"&&UI.listen==="play"&&!Q;
 function apUI(){
-  msState();
+  sleepSync();msState();
   const mini=$("#mini"),st=AP.steps[AP.i];
   if(mini){
     if(AP.sess&&!onListenPlay()&&!Q){mini.hidden=false;
@@ -6098,6 +6102,7 @@ function apUI(){
   document.body.classList.toggle("has-mini",!!(mini&&!mini.hidden));
   if(!$("#ap"))return;
   if(st)msMeta(st);
+  $("#ap-sleep").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ap==="sleep:"+AP.sleep)));
   const ti=$("#ap-title");if(ti&&AP.sess){const T=apTitle(st);ti.innerHTML=bi(esc(T[0]),esc(T[1]))}
   $("#ap-pp").innerHTML=AP.on?PAUSEI:PLAYI;
   const rn=(st&&st.round)||0,r0=AP.rounds[rn]?AP.rounds[rn].start:0,r1=AP.rounds[rn+1]?AP.rounds[rn+1].start:AP.steps.length;
@@ -6119,8 +6124,8 @@ function apUI(){
   }
   /* easy style: the meaning shows when the English is heard, and stays for the rest of the item */
   if(st.tr&&mean.innerHTML)mean.hidden=false;
-  const items=new Set(AP.steps.slice(r0,r1).filter(x=>x.t!=="chime").map(x=>x.item)).size,done=new Set(AP.steps.slice(r0,AP.i).filter(x=>x.t!=="chime").map(x=>x.item)).size,n=Math.min(done+1,items);
-  $("#ap-count").innerHTML=(endlessOn()?bi(`Round ${rn+1} · ${n} of ${items} · keeps going`,`Круг ${rn+1} · ${n} из ${items} · дальше само`):bi(`${n} of ${items}`,`${n} из ${items}`))+(AP.mode==="file"?" · "+bi("keep the screen on for this one","для этой записи не выключайте экран"):"");
+  const items=new Set(AP.steps.slice(r0,r1).filter(x=>x.t!=="chime").map(x=>x.item)).size,done=new Set(AP.steps.slice(r0,AP.i).filter(x=>x.t!=="chime").map(x=>x.item)).size,n=Math.min(done+1,items),lm=Math.max(1,Math.ceil(sleepLeft()/60000));
+  $("#ap-count").innerHTML=bi(`Round ${rn+1} · ${n} of ${items}`,`Круг ${rn+1} · ${n} из ${items}`)+(AP.sleep?" · "+bi(`stops in ${lm} min`,`ещё ${lm} мин`):"")+(AP.mode==="file"?" · "+bi("keep the screen on for this one","для этой записи не выключайте экран"):"");
 }
 function openListen(v){
   const was=UI.listen;S.tab="home";UI.step=null;Q=null;UI.listen=v;save();
@@ -6140,6 +6145,7 @@ function apAct(a){
   if(a==="again")return apSkip(0);
   if(a==="next")return apSkip(1);
   if(a==="open")return openListen("play");
+  if(a.startsWith("sleep:")){sleepSet(+a.slice(6));return apUI()}
   if(a==="mean"){const m=$("#ap-mean");if(m&&m.innerHTML)m.hidden=!m.hidden}
 }
 
