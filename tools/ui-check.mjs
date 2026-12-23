@@ -122,6 +122,11 @@ const SCAN = () => {
     if ((tab === "home" || tab === "roots" || tab === "path" && !UI.step) && v.querySelector(".lead, .bar")) plain("an intro line or bar on a main screen", tab);
     if (tab === "roots" && v.querySelector("[data-focus], [data-drill]")) plain("a drill button on the wiki's front page", tab);
     if (tab === "path" && !UI.step) { const miss = TEXTS.filter(t => !v.querySelector(`[data-opentext="${t.id}"]`)); if (miss.length) plain("a reading missing from the path", miss.map(t => t.id).join(" ")); } }
+  /* 3.56: colours, marks and buttons explain themselves: no line on a card or lesson says what they are */
+  { const box = sheet ? sheet.querySelector(".wkpage") || sheet : UI.step && !Q ? document.querySelector("#view") : null;
+    const bad = box && [...box.querySelectorAll(".lead, .bl")].find(e => e.querySelector("span.rt:not(.ar), span.vwk, span.pm:not(.ar)") && /amber|teal|pink|янтарн|бирюзов|розов/i.test(e.textContent)
+      || /\(amber\)|янтарн|бирюзов|▶ to hear|tap (any word|a letter|to hear)|нажмите(, чтобы послушать| на (слово|букву))/i.test(e.textContent));
+    if (bad) out.push({ k: "plain", sig: "a line explains colours or buttons", ex: bad.textContent.replace(/\s+/g, " ").slice(0, 80) }); }
   /* 3.55: a lesson's row never links back to that lesson's own shape */
   { const st = !sheet && UI.step && STEPS.find(s => s.id === UI.step);
     if (st && st.pat && document.querySelector(`#view .wr [data-pat="${st.pat}"]`)) out.push({ k: "plain", sig: "a row links back to its lesson's shape", ex: st.id }); }
@@ -266,6 +271,9 @@ async function session(width, lang, stepsDone) {
     await go(`(()=>{WK=[];wikiOpen(${JSON.stringify(key)})})()`);
     await scan(page, `${label} · wiki ${key}`);
     add(`${label} · wiki ${key}`, await page.evaluate(LEVEL_CHECK, key));
+    /* 3.56: lesson phrases are listed on topic cards only */
+    if (!key.startsWith("Tc:") && await page.evaluate(() => [...document.querySelectorAll("#sheet .wkpage h3.wkh")].some(h => /^(Phrases|Фразы)/.test(h.innerText.trim()))))
+      add(`${label} · wiki ${key}`, [{ k: "plain", sig: "a phrase list on a card that is not a topic", ex: key }]);
   }
   /* a wiki page opened over a running drill, as from quiz feedback */
   if (drills.length) {

@@ -266,6 +266,7 @@ body[data-lang="both"] .wkforms small>.l-en+.l-ru::before{content:none}
 .wbw-w.no b{color:var(--bad)}
 .wbw-w small{font-size:16px;opacity:.85}
 .wbw-w.ex{border-style:dashed;opacity:.8}
+.dhead{font-size:13px;color:var(--mute)}.dhead b:last-child{text-align:right}
 .dtab{display:flex;flex-direction:column;gap:8px}.drow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--line)}.drow:last-child{border-bottom:0}
 .dsa,.dmsa{display:flex;align-items:center;gap:6px}.dsa{justify-content:flex-start}.dmsa{justify-content:flex-end}.drow .ar{font-size:22px}.dsa .ar{color:var(--root)}.dm{grid-column:1/-1;text-align:center}
 .clparts{display:flex;flex-direction:row-reverse;justify-content:center;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-top:6px}
@@ -843,7 +844,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.55.0",STATE_VER=2;
+const APP_VERSION="3.56.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -1030,7 +1031,7 @@ function marksCard(st){
 function sylCard(st){
   const ks=lettersUpTo(st),rows=st.letters.map(l=>[l,sylItems(l,ks)]).filter(r=>r[1].length);
   if(!rows.length)return "";
-  return `<section class="card"><h2>${bi("Read these first","Сначала слоги")}</h2><p class="lead">${bi("Real syllables with each new letter, cut from words in this course: different vowels, places in the word and shapes. The word underneath shows where it came from; tap to hear it if it's recorded.","Настоящие слоги с каждой новой буквой, взятые из слов курса: разные гласные, места в слове и формы. Слово под слогом показывает, откуда он; нажмите, чтобы послушать, если есть запись.")}</p>
+  return `<section class="card"><h2>${bi("Read these first","Сначала слоги")}</h2>
   ${rows.map(([l,sy])=>`<div class="sylr"><span class="ar sylL" lang="ar">${l.c}</span><div class="sytg">${sy.map(sylTile).join("")}</div></div>`).join("")}</section>`;
 }
 
@@ -1692,7 +1693,6 @@ function patSheet(code){
   return `<div class="sheet-bg" data-closesheet></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Pattern">
    <div class="row" style="justify-content:space-between"><span class="kind">${bi("Pattern","Шаблон")}</span><button type="button" class="x" data-closesheet aria-label="Close">×</button></div>
    <div class="patbig ar">${patT(code)}</div><p style="text-align:center">${bi(esc(P.en),esc(P.ru))}</p>
-   <p class="lead" style="text-align:center">${bi("Amber ف ع ل are the slots. Put a root's three letters in them, in order.","Янтарные ف ع ل — это места для корня. Вставьте в них три буквы корня по порядку.")}</p>
    <div class="peqs">${rows||`<p class="lead">${bi("No words with this pattern yet.","Пока нет слов с этим шаблоном.")}</p>`}</div>
    <p class="kind" style="margin-top:6px">${bi("Other patterns","Другие шаблоны")}</p>
    <div class="row">${others.map(k=>`<button type="button" class="pchip ar" data-pat="${k}">${patT(k)}</button>`).join("")}</div></div>`;
@@ -2214,7 +2214,7 @@ function renderStep(){
   if(st.kind==="story")h+=`<section class="card story"><div class="ar story-t" lang="ar" data-sayd>${st.P.map(p=>wkText(p.ar)).join(" ")}</div>
    ${wholeSpk(st.P)}
    <details><summary>${bi("Sentence by sentence","По предложениям")}</summary><div class="wl">${st.P.map(readRow).join("")}</div></details></section>`;
-  if(recapOf(st).length)h+=`<section class="card"><h2>${bi("All the words, in one table","Все слова в одной таблице")}</h2>${st.W.length?`<p class="lead">${recapLead(1)}</p>`:""}${recapTable(st)}</section>`;
+  if(recapOf(st).length)h+=`<section class="card"><h2>${bi("All the words, in one table","Все слова в одной таблице")}</h2>${recapTable(st)}</section>`;
   else if(restW.length)h+=`<section class="card"><h2>${bi("Words","Слова")}</h2><div class="wl">${groupWords(restW).map(w=>wordRow(w,false,st.pat)).join("")}</div></section>`;
   /* a phrase already in the recap table (greetings by the time of day) is not listed again */
   const inRc=new Set(recapOf(st).flatMap(g=>g.its)),PL=st.P.filter(p=>!inRc.has(p));
@@ -2785,8 +2785,8 @@ const DIA_GENS=[gD_toMsa,gD_toSa,gD_which];
 const genDia=it=>{const d=DIA_BY[it.key];return d?shuffle(DIA_GENS).map(g=>g(d)).find(Boolean)||null:null};
 function diaCard(st){
   const ds=DIA.filter(d=>d.it.step===st);if(!ds.length)return "";
-  return `<section class="card"><h2>${bi("Saudi and Standard side by side","Саудовское и литературное рядом")}</h2><p class="lead">${bi("Same meaning, two ways. You'll read the right column in books and news, and hear the left one in Riyadh and Jeddah.","Одно значение, два способа. Правую колонку вы встретите в книгах и новостях, левую услышите в Эр-Рияде и Джидде.")}</p>
-   <div class="dtab">${ds.map(d=>`<div class="drow"><div class="dsa"><span class="ar" lang="ar">${esc(d.sa)}</span>${spk(d.it.key)}</div><i>⇄</i><div class="dmsa"><span class="ar" lang="ar">${esc(d.msa)}</span>${spk(d.mk)}</div>
+  return `<section class="card"><h2>${bi("Saudi and Standard side by side","Саудовское и литературное рядом")}</h2>
+   <div class="dtab"><div class="drow dhead"><b>🇸🇦 ${bi("Saudi","Саудовский")}</b><i></i><b>${bi("Standard","Литературный")}</b></div>${ds.map(d=>`<div class="drow"><div class="dsa"><span class="ar" lang="ar">${esc(d.sa)}</span>${spk(d.it.key)}</div><i>⇄</i><div class="dmsa"><span class="ar" lang="ar">${esc(d.msa)}</span>${spk(d.mk)}</div>
     <small class="dm">${bi(esc(d.en),esc(d.ru))}${d.nen?` · ${bi(esc(d.nen),esc(d.nru))}`:""}</small></div>`).join("")}</div></section>`;
 }
 /* odd one out: which word is from a different root */
@@ -4124,8 +4124,7 @@ function wkPatPage(code){
   /* one table, two groups: course words, then real words from roots the course hasn't taught. Each word in layers: root amber, the pattern (its vowels and added letters) teal */
   const row=(r,ar,en,ru,w)=>{const lw=r?layW(ar,r):`<span class="ar">${esc(ar)}</span>`;return `<tr${w&&!learned(w)?' class="later"':""}><td>${r&&ROOTM[r]?wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span>`,"pchip rootc"):r?`<span class="ar rt">${spaced(r)}</span>`:""}</td><td>${w?wkB(w.key,lw,"wkbare xw"):`<span class="xw">${lw}</span>`}</td><td>${bi(esc(en),esc(ru))}<div>${w?stepTag(w):`<small class="muted">${bi("not in the course","вне курса")}</small>`}</div></td></tr>`};
   const more=patMore(code),rows=ws.map(w=>row(w.root,w.ar,w.en,w.ru,w));
-  let h=`<div class="wkhead"><span class="kind">${bi("Pattern","Шаблон")}</span></div><div class="patbig ar">${patT(code)}</div><p class="wkmean">${bi(esc(P.en),esc(P.ru))}</p>
-   <p class="lead" style="text-align:center">${bi("<span class=\"rt\">Amber</span> ف ع ل are the slots: put a root's three letters in them, in order. <span class=\"vwk\">Teal</span> is the pattern itself, its vowels and any added letters, and it stays the same in every word.","<span class=\"rt\">Янтарные</span> ف ع ل — места для корня: вставьте в них три буквы корня по порядку. <span class=\"vwk\">Бирюзовое</span> — сам шаблон, его гласные и добавочные буквы; он одинаков во всех словах.")}</p>`;
+  let h=`<div class="wkhead"><span class="kind">${bi("Pattern","Шаблон")}</span></div><div class="patbig ar">${patT(code)}</div><p class="wkmean">${bi(esc(P.en),esc(P.ru))}</p>`;
   h+=wkH(bi("Level","Уровень"))+patBox(code);
   const heads=[bi("Root","Корень"),bi("Word","Слово"),bi("Meaning","Значение")];
   if(rows.length||more.length)h+=htab(heads,(rows.length?[`<tr class="grp"><th colspan="3">${bi("In the course","В курсе")} · ${rows.length}</th></tr>`].concat(rows):[])
@@ -4220,7 +4219,6 @@ function wkGrammarPage(g){
 function wkFactsPage(){
   const open=FACTS.filter(factOpen),by={};open.forEach(f=>{(by[f.k]=by[f.k]||[]).push(f)});
   return `<div class="wkhead"><span class="kind">${bi("Fun facts","Интересные факты")}</span></div>`+
-   (open.length<FACTS.length?`<p class="lead">${bi("More facts open as you reach the lessons they belong to.","Новые факты открываются, когда вы доходите до их уроков.")}</p>`:"")+
    Object.keys(FK).filter(k=>by[k]).map(k=>`<details class="wkfd"><summary>${FK[k][0]} ${bi(FK[k][1][0],FK[k][1][1])}</summary>${by[k].map(factHtml).join("")}</details>`).join("");
 }
 function wkSearch(q){
@@ -4247,7 +4245,7 @@ function wkUnknown(tok){
    <p class="lead" style="text-align:center">${bi("This exact word isn't in Jidr's word list yet. Its letters:","Этого слова пока нет в списке Jidr. Его буквы:")}</p>
    <div class="row wkchips" style="justify-content:center">${uniq([...skel(tok)].map(c=>c==="ى"?c:BASE[c]||c).filter(c=>byC[c]||c==="ى")).map(c=>wkB("L:"+c,`<span class="ar">${c}</span>`,"pchip ltc")).join("")}</div>`+
    (()=>{const k=bareW(tok),ps=PHRASES.concat(TEXTS.flatMap(t=>t.items)).filter(p=>p.parts.some(a=>bareW(a)===k));
-     return ps.length?wkH(bi("It appears in","Встречается в"))+`<p class="lead">${bi("Learn it as part of the whole phrase.","Учите его вместе со всей фразой.")}</p><div class="wl">${ps.slice(0,6).map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`+wkChips(uniq(ps.map(p=>p.key)).slice(0,3)):""})();
+     return ps.length?wkH(bi("It appears in","Встречается в"))+`<div class="wl">${ps.slice(0,6).map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`+wkChips(uniq(ps.map(p=>p.key)).slice(0,3)):""})();
 }
 /* ---------- family hubs (H:id): the family's main table, its concepts, and how practice is going ---------- */
 const firstSent=t=>{const m=String(t).match(/^.*?[.!?](\s|$)/);return (m?m[0]:String(t)).trim()};
@@ -4287,8 +4285,7 @@ function hubBuild(){
   h+=wkH(bi("Patterns","Шаблоны"))+patTable();
   const VF=[["v","I"],["f2","II"],["f3","III"],["f4","IV"],["f5","V"],["f6","VI"],["f7","VII"],["f8","VIII"],["f10","X"]];
   const vroots=uniq(WORDS.filter(w=>w.root&&w.pat&&/^f\d/.test(w.pat)).map(w=>w.root));
-  if(vroots.length)h+=wkH(bi("Verb forms","Формы глагола"))+`<p class="lead">${bi("One root across the verb forms; an empty cell is a form the course hasn't taught.","Один корень в разных формах глагола; пустая клетка — форма, которой в курсе пока нет.")}</p>
-   <div class="vgrid-wrap"><table class="vgrid"><thead><tr><th></th>${VF.map(([k,n])=>`<th>${wkB("Pt:"+k,n)}</th>`).join("")}</tr></thead><tbody>
+  if(vroots.length)h+=wkH(bi("Verb forms","Формы глагола"))+`<div class="vgrid-wrap"><table class="vgrid"><thead><tr><th></th>${VF.map(([k,n])=>`<th>${wkB("Pt:"+k,n)}</th>`).join("")}</tr></thead><tbody>
    ${vroots.map(r=>`<tr><th class="ar rt">${wkB("R:"+r,spaced(r),"wkbare rt")}</th>${VF.map(([k])=>{const w=WORDS.find(x=>x.root===r&&x.pat===k);return `<td>${w?wkB(w.key,`<span class="ar${learned(w)?"":" dim"}">${esc(w.ar)}</span>`,"wk"):""}</td>`}).join("")}</tr>`).join("")}
    </tbody></table></div>`;
   return h;
@@ -4302,9 +4299,9 @@ function hubSaudi(){
     return `<span class="pm">${esc(cs[0])}</span>`+hlx(cs.slice(1,cs.length-end).join(""),root)+(end?`<span class="pm">${esc(cs.slice(-end).join(""))}</span>`:"")};
   const side=(ar,it,key,verb)=>{const root=it&&it.root,html=verb?vcol(ar,root):hlx(ar,root);
     return `<div class="sacell">${it&&it.type==="W"?wkB(it.key,`<span class="ar">${html}</span>`,"wk"):verb?wkB("t:"+ar,`<span class="ar">${html}</span>`,"wk"):`<span class="ar">${wkText(ar)}</span>`}${spk(key)}</div>`};
-  let h=(g?`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`:"")+`<p class="lead">${bi("Tap any word to open it, ▶ to hear it. Every Saudi word is marked 🇸🇦 everywhere in Jidr.","Нажмите на слово, чтобы открыть его, ▶ — чтобы услышать. Саудовские слова везде в Jidr отмечены 🇸🇦.")}</p>`;
+  let h=g?`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`:"";
   TH.concat(more,phr).filter(t=>t.ds.length).forEach(t=>{const verb=t.id==="do";
-    h+=wkH(bi(esc(t.t[0]),esc(t.t[1])))+(verb?`<p class="lead">${bi("Same system on both sides: the <span class=\"pm\">pink</span> letter in front says who, أَـ I, تَـ you. Saudi just drops the final vowel.","Система одна и та же: <span class=\"pm\">розовая</span> буква впереди говорит, кто: أَـ я, تَـ ты. Саудовский просто отбрасывает конечную гласную.")} ${wkB("G:present",bi("The present","Настоящее время")+" ›","wklink")}</p>`:"")+
+    h+=wkH(bi(esc(t.t[0]),esc(t.t[1])))+(verb?`<p class="lead">${bi("Saudi just drops the final vowel.","Саудовский просто отбрасывает конечную гласную.")} ${wkB("G:present",bi("The present","Настоящее время")+" ›","wklink")}</p>`:"")+
     htab([`🇸🇦 ${bi("Saudi","Саудовский")}`,bi("Standard","Литературный"),bi("Meaning","Значение")],
     t.ds.map(d=>`<tr><td>${side(d.sa,d.it,d.it.key,verb)}</td><td>${side(d.msa,d.mi,d.mk,verb)}</td><td>${bi(esc(d.en),esc(d.ru))}${d.nen?`<small class="bl">${bi(esc(d.nen),esc(d.nru))}</small>`:""}</td></tr>`),"sa")});
   return h;
@@ -4329,7 +4326,7 @@ function anNote(w){
     bm=bw?[sense1(bw.en),sense1(bw.ru)]:w.root&&ROOTM[w.root]?[sense1(ROOTM[w.root][0]),sense1(ROOTM[w.root][1])]:null;
   const base=bw?wkB(bw.key,`<span class="ar">${hlx(bw.ar,bw.root)}</span> <small>${bi(esc(bm[0]),esc(bm[1]))}</small> ›`,"pchip"):`<span class="ar">${hlx(b,w.root)}</span>${bm?` <small>${bi(esc(bm[0]),esc(bm[1]))}</small>`:""}`;
   const more=WORDS.filter(x=>x!==w&&/\u064B/.test(x.ar)&&!/\s/.test(x.ar)).slice(0,6);
-  return `<p class="lead">${bi(`The <span class="pm">pink</span> ending -an <span class="ar">ـً</span> makes a noun say “when” or “how”, like Russian <i>вечер → вечером</i>. The same ending is in the words below.`,`<span class="pm">Розовое</span> окончание -ан <span class="ar">ـً</span> превращает существительное в слово «когда» или «как», как <i>вечер → вечером</i>. То же окончание — в словах ниже.`)}</p>
+  return `<p class="lead">${bi(`The ending -an <span class="ar">ـً</span> makes a noun say “when” or “how”, like Russian <i>вечер → вечером</i>.`,`Окончание -ан <span class="ar">ـً</span> превращает существительное в слово «когда» или «как», как <i>вечер → вечером</i>.`)}</p>
    <div class="row wkchips" style="justify-content:center">${base} <span>→</span> <span class="ar">${anW(w.ar,w.root)}</span> <small>${bi(esc(sense1(w.en)),esc(sense1(w.ru)))}</small></div>
    ${more.length?`<div class="row wkchips">${more.map(x=>wkB(x.key,`${anW(x.ar,x.root)} <small>${bi(esc(sense1(x.en)),esc(sense1(x.ru)))}</small>`,"pchip"+(learned(x)?"":" later"))).join("")}</div>`:""}`;
 }
@@ -4341,7 +4338,7 @@ function recapTable(st){
   return htab([bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),gs.flatMap(g=>[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{const d=saOf(w);
     return `<tr><td><div class="sacell">${wkB(w.key,anW(w.ar,w.root||""),"wk")}${spk(w.key)}</div></td>${!hasSa?`<td>${bi(esc(w.en),esc(w.ru))}</td>`:!d&&w.type!=="W"?`<td colspan="2">${bi(esc(w.en),esc(w.ru))}</td>`:`<td>${bi(esc(w.en),esc(w.ru))}</td><td>${d?`<div class="sacell">${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span>`,"wk")}${spk(d.it.key)}</div>`:""}</td>`}</tr>`}))),hasSa?(gs.some(g=>g.its.some(w=>w.type!=="W"))?"rc":"rc rcw"):"rc rc2");
 }
-const recapLead=short=>short?bi("This lesson's words with the ones you met earlier. <span class=\"pm\">Pink</span>: the -an ending.","Слова этого урока и встреченные раньше. <span class=\"pm\">Розовым</span>: окончание -ан."):bi("This lesson's words with the ones you met earlier, all in one table. The <span class=\"pm\">pink</span> ending ـاً (-an) turns a noun into “in the …”: صَباح morning, صَباحاً in the morning.","Слова этого урока и встреченные раньше, в одной таблице. <span class=\"pm\">Розовое</span> окончание ـاً (-ан) превращает существительное в «…ом»: صَباح утро, صَباحاً утром.");
+const recapLead=()=>bi("The ending ـاً (-an) turns a noun into “in the …”: صَباح morning, صَباحاً in the morning.","Окончание ـاً (-ан) превращает существительное в «…ом»: صَباح утро, صَباحاً утром.");
 function wkThemePage(st){
   let h=`<div class="wkhead"><span class="kind">${famIcon("vocab")} ${bi("Theme","Тема")}</span>${wkB(st.T?"Tp:"+st.T.id:"S:"+st.id,`${isDone(st)?"✓ ":""}${st.T?bi(esc(st.T.t[0]),esc(st.T.t[1])):bi("lesson","урок")} ›`,"pchip stag"+(isDone(st)?"":" later"))}</div><h2 class="wkt">${bi(esc(st.t[0]),esc(st.t[1]))}</h2>`;
   if(recapOf(st).length)h+=`<p class="lead">${recapLead()}</p>`+recapTable(st);
@@ -4360,7 +4357,7 @@ function wkGlossPage(tok,g){
   const parts=pre.length?`<div class="clparts">${pre.map(p=>`<span><b class="ar">${esc(p[0])}</b><small>${bi(p[1],p[2])}</small></span><i>+</i>`).join("")}<span><b class="ar">${esc(rest)}</b><small>${bi(esc(sense1(g.en.replace(/^the /,""))),esc(sense1(g.ru)))}</small></span></div>`:"";
   return `<div class="wkhead"><span class="kind">${bi("Word in a set phrase","Слово из устойчивой фразы")}</span>${firstTag(ps)}</div><div class="wkbig ar" lang="ar">${esc(tok)}</div>
    <p class="wkmean">${g.wa?bi("and + ","и + "):""}${bi(esc(g.en),esc(g.ru))}</p>${parts}<div class="row" style="justify-content:center">${splitBtn(tok)}</div>
-   <p class="lead" style="text-align:center">${(d=>d?bi(`The Standard Arabic side of a Saudi word, read in books and the news. In Saudi speech: `,`Литературная пара саудовского слова: так пишут в книгах и новостях. В саудовской речи: `)+wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span> ›`,"wk ar"):bi("Met only inside a set phrase, so it is learned with the whole phrase rather than drilled on its own.","Встречается только внутри устойчивой фразы, поэтому учится вместе с ней, а не отдельно."))(DIA.find(d=>d.msa.split(/\s+/).some(t=>bareW(t)===k)&&!d.sa.split(/\s+/).some(t=>bareW(t)===k)))}</p>`+
+   ${(d=>d?`<p class="lead" style="text-align:center">🇸🇦 ${wkB(d.it.key,`<span class="ar">${esc(d.sa)}</span> ›`,"wk ar")}</p>`:"")(DIA.find(d=>d.msa.split(/\s+/).some(t=>bareW(t)===k)&&!d.sa.split(/\s+/).some(t=>bareW(t)===k)))}`+
    (ps.length?wkH(bi("Appears in","Встречается в"))+`<div class="wl">${ps.slice(0,6).map(p=>wkLine(p.ar,p.en,p.ru,p.key)).join("")}</div>`:"");
 }
 /* ---------- root × pattern tables (X:root or X:root:form) ----------
@@ -4447,7 +4444,7 @@ function rootForms(r,f0){
   const F=FORMS()[r],vf=VFORMS.filter(f=>conjOf(r,f)),f=vf.includes(f0)?f0:vf[0];let h="";
   if(f){
     const cj=conjOf(r,f),row=F.w.find(x=>x[0]===f);
-    h+=wkH(bi("Who and when","Кто и когда"))+`<p class="lead">${bi("Three layers in one word: <span class=\"rt\">amber</span> root letters carry the meaning, <span class=\"vwk\">teal</span> vowels say when, <span class=\"pm\">pink</span> says who. Past: who is at the end, like Spanish escrib<b>í</b>, escrib<b>iste</b>. Present: who is at the start.","В одном слове три слоя: <span class=\"rt\">янтарные</span> буквы корня несут смысл, <span class=\"vwk\">бирюзовые</span> гласные говорят, когда, <span class=\"pm\">розовое</span> — кто. Прошедшее: кто — в конце, как в испанском escrib<b>í</b>, escrib<b>iste</b>. Настоящее: кто — в начале.")}</p>`;
+    h+=wkH(bi("Who and when","Кто и когда"))+`<p class="lead">${bi("The past endings work like Spanish escrib<b>í</b>, escrib<b>iste</b>.","Окончания прошедшего времени — как в испанском escrib<b>í</b>, escrib<b>iste</b>.")}</p>`;
     if(vf.length>1)h+=`<div class="row wkchips">${vf.map(k=>`<button type="button" class="pchip${k===f?" on":""}" data-wkswap="R:${esc(r)}:${k}">${VNUM[k]} <span class="ar">${hlR(F.w.find(x=>x[0]===k)[1],r)}</span></button>`).join("")}</div>`;
     {const vr=vRule(r,f,cj);if(vr)h+=`<p class="lead xrule">${vr}</p>`}
     h+=`<p class="xcap">${bi(esc(row[2]),esc(row[3]))} · ${wkB("Pt:"+f,`<span class="ar">${patT(f)}</span> ›`,"pchip xpt")}</p>
@@ -4514,7 +4511,7 @@ function wkKinPage(k){
 /* real words of a root: its verb table's other words, then the ones the prose names */
 const kinRows=(r,have)=>(C.kin||[]).filter(k=>k[3]===r&&k[5]!=="f"&&!(have||[]).some(a=>bareW(a)===bareW(k[0]))&&!WORDS.concat(GBANK).some(w=>w.ar===k[0])).map(([ar,en,ru,,pat])=>
   `<tr><td>${pat&&C.pats[pat]?wkB("Pt:"+pat,`<span class="ar">${patT(pat)}</span>`,"pchip xpt"):""}</td><td lang="ar">${wkB("t:"+ar,`<span class="xw ar">${hlR(ar,r)}</span>`,"wkbare xw ar")}</td><td>${bi(esc(en),esc(ru))}<div><small class="muted">${bi("not in the course","вне курса")}</small></div></td></tr>`);
-const moreWords=rows=>rows.length?wkH(bi("More real words from this root","Ещё настоящие слова от этого корня"))+`<p class="lead">${bi("Everyday words the course hasn't taught yet. No root takes every pattern: a shape that fits is a good guess, not a guarantee.","Ходовые слова, которых пока нет в курсе. Ни один корень не принимает все шаблоны: подходящая форма — хорошая догадка, а не гарантия.")}</p><table class="xt"><tbody>${rows.join("")}</tbody></table>`:"";
+const moreWords=rows=>rows.length?wkH(bi("More real words from this root","Ещё настоящие слова от этого корня"))+`<p class="lead">${bi("No root takes every pattern: a shape that fits is a good guess, not a guarantee.","Ни один корень не принимает все шаблоны: подходящая форма — хорошая догадка, а не гарантия.")}</p><table class="xt"><tbody>${rows.join("")}</tbody></table>`:"";
 const W2=C.wiki2||{topics:[],princ:[],lessonHome:{},wordParent:{}};
 const W2T={},W2P={};(W2.topics||[]).forEach(t=>W2T[t[0]]={id:t[0],t:[t[1],t[2]]});(W2.princ||[]).forEach(p=>W2P[p[0]]={id:p[0],kind:p[2]?p[1]:"word",t:[p[2],p[3]]});
 /* an old topic, concept or theme page → its new card */
@@ -4616,7 +4613,7 @@ function wkPrPage(id){
     /* one card, a tab per tense; the full table of every person comes from a root with its table written out */
     const g0=gs[0],g1=gs[1],R0="كتب",tbl=FORMS()[R0]?rootForms(R0):"",skip=arOn(tbl);
     h+=tabs("vt",[[bi("Present","Настоящее"),(g0?`<p class="bl">${bi(esc(g0.en),esc(g0.ru))}</p>`+gBody(g0,null,true,{skip}):"")],[bi("Past","Прошедшее"),(g1?`<p class="bl">${bi(esc(g1.en),esc(g1.ru))}</p>`+gBody(g1,null,true,{skip}):"")]]);
-    if(tbl)h+=wkH(bi("Every person, both tenses","Все лица, оба времени"))+`<p class="lead">${bi(`One verb written out: <span class="ar">كَتَبَ</span>, to write. Every verb with a table is on its root card.`,`Один глагол полностью: <span class="ar">كَتَبَ</span>, писать. У каждого глагола с таблицей она есть на карточке корня.`)}</p>`+tbl;
+    if(tbl)h+=wkH(bi("Every person, both tenses","Все лица, оба времени"))+tbl;
     const vr=Object.keys(FORMS()).filter(r=>r!==R0&&ROOTM[r]);
     if(vr.length)h+=wkH(bi("Verbs with a full table","Глаголы с полной таблицей"))+`<div class="row wkchips">${[R0].concat(vr).map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`)).join("")}</div>`;
   }else{
@@ -4643,8 +4640,8 @@ function wkPrPage(id){
 /* ---------- Alphabet ---------- */
 function wkAlphaPage(){
   const T=topicById("letters"),gj=WG().find(g=>g.id==="join"),gv=WG().find(g=>g.id==="vowels");
-  let h=cardHead(bi("Alphabet","Алфавит"),["Alphabet","Алфавит"],`<small>${LET.filter(learned).length}/${LET.length} ${bi("learned","выучено")}</small>`);
-  h+=`<p class="bl">${bi("28 letters, plus ة and ء. Letters that share a body are told apart by their dots; tap a letter for its sound, its shapes, its look-alikes and real words.","28 букв, плюс ة и ء. Буквы с одним телом различаются точками; нажмите на букву, чтобы увидеть звук, формы, похожие буквы и настоящие слова.")}</p>`;
+  let h=cardHead(bi("Alphabet","Алфавит"),["Alphabet","Алфавит"],"");
+
   h+=hubScript();
   h+=hubSounds();
   if(gj)h+=`<details class="wkfd"><summary>${bi(esc(gj.t[0]),esc(gj.t[1]))}</summary><p class="bl">${bi(esc(gj.en),esc(gj.ru))}</p>${gBody(gj)}</details>`;
@@ -4659,7 +4656,7 @@ const allRoots=()=>Object.keys(ROOTM).filter(r=>WORDS.some(w=>w.root===r));
 function wkAllRoots(){
   const rs=allRoots(),met=new Set(rootsMet()),ord=rs.slice().sort((a,b)=>(met.has(b)-met.has(a))||WORDS.filter(w=>w.root===b).length-WORDS.filter(w=>w.root===a).length);
   return cardHead(bi("Roots","Корни"),["Every root","Все корни"],"")+
-   `<p class="lead">${bi("Every root in the course, the ones you've met first. Each has a card with all its words.","Все корни курса, сначала встреченные. У каждого своя карточка со всеми словами.")}</p><div class="row wkchips">${ord.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`,"pchip"+(met.has(r)?"":" later"))).join("")}</div>`;
+   `<div class="row wkchips">${ord.map(r=>wkB("R:"+r,`<span class="ar rt">${spaced(r)}</span> <small>${bi(esc(sense1(ROOTM[r][0])),esc(sense1(ROOTM[r][1])))}</small>`,"pchip"+(met.has(r)?"":" later"))).join("")}</div>`;
 }
 
 /* ---------- the index: search, then the four ways in ---------- */
@@ -4692,16 +4689,8 @@ function cardNotes(key,html){
   const paras=ns.filter(n=>!have.includes(n[0].slice(0,40))&&!have.includes(n[1].slice(0,40))).map(n=>({ns:[n]}));if(!paras.length)return "";
   return wkH(bi("How it works","Как это устроено"))+paras.map(p=>`<p class="bl">${bi(wkMix(p.ns.map(n=>n[0]).join(" ")),wkMix(p.ns.map(n=>n[1]).join(" ")))}</p>`).join("");
 }
-/* phrases a lesson taught, on its home card when that card is not a topic (topics list their phrases already) */
-function cardPhrases(key,html){
-  if(key.startsWith("Tc:"))return "";
-  const sts=STEPS.filter(st=>homeKeys(st).includes(key)&&st.kind!=="story"),have=arOn(html);
-  const ps=PHRASES.filter(p=>sts.includes(p.step)&&!have.has(bareW(p.ar)));if(!ps.length)return "";
-  /* a phrase is a line: the Arabic gets the full width, the meaning under it */
-  return wkH(bi("Phrases","Фразы"))+`<div class="rdls">${ps.map(p=>`<div class="rdl${learned(p)?"":" later"}"><div class="row">${wkB(p.key,`<span class="ar rdar">${esc(p.ar)}</span>`,"wkword")}${spk(p.key)}${saFlag(p)}</div><small>${bi(esc(p.en),esc(p.ru))}</small></div>`).join("")}</div>`;
-}
 /* the content a card takes over from its lessons goes after its intro, before its first section */
-const withLessons=(key,html)=>{const add=cardNotes(key,html)+cardPhrases(key,html);if(!add)return html;const i=html.indexOf('<h3 class="wkh');return i<0?html+add:html.slice(0,i)+add+html.slice(i)};
+const withLessons=(key,html)=>{const add=cardNotes(key,html);if(!add)return html;const i=html.indexOf('<h3 class="wkh');return i<0?html+add:html.slice(0,i)+add+html.slice(i)};
 /* the lesson's way up into the wiki: its home card, or two */
 const homeChips=st=>{const ks=homeKeys(st);return ks.length?`<div class="row wkchips homec">${ks.map(k=>wkB(k,`📖 ${wkLabel(k)} ›`)).join("")}</div>`:""};
 

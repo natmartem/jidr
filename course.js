@@ -228,8 +228,8 @@ steps: [
 
 { id:"s03", kind:"root", root:"كتب",
   t:["One root, a whole family","Один корень — целая семья"],
-  en:"The root letters (amber) carry the meaning “write”. The pattern around them says what kind of word it is: فاعِل is the one who does it, مَفعَل the place, مَفعول the thing it was done to.",
-  ru:"Корневые буквы (янтарные) несут смысл «писать». Шаблон вокруг них говорит, что это за слово: فاعِل — кто делает, مَفعَل — место, مَفعول — то, что сделано.",
+  en:"The root letters carry the meaning “write”. The pattern around them says what kind of word it is: فاعِل is the one who does it, مَفعَل the place, مَفعول the thing it was done to.",
+  ru:"Корневые буквы несут смысл «писать». Шаблон вокруг них говорит, что это за слово: فاعِل — кто делает, مَفعَل — место, مَفعول — то, что сделано.",
   words:[
    ["كَتَبَ","kataba","he wrote","он написал","كتب","v"],
    ["كِتاب","kitāb","book","книга","كتب","fi"],
