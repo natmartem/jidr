@@ -158,6 +158,9 @@ if (C) {
 
 // 3.44 (G14): no dates in scheduling or scoring. The clock is the answer count (S.ac); today() may appear only where old day
 // stamps are converted once (fxSeed, clockMig) and for the English-audio cache, which is not scheduling.
+/* 3.57: a colour variable that was never defined falls back to its default (white) in every look: the typing box was white on white */
+{ const html = read("index.html"), def = new Set([...html.matchAll(/(--[\w-]+)\s*:/g)].map(m => m[1]));
+  for (const v of new Set([...html.matchAll(/var\((--[\w-]+)/g)].map(m => m[1]))) if (!def.has(v)) err("index.html", `var(${v}) is used but never defined`); }
 { const app = read("index.html"), ok = new Set(["fxSeed", "clockMig", "warmEn"]);
   const fnAt = i => { const m = [...app.slice(0, i).matchAll(/function (\w+)\(/g)].pop(); return m ? m[1] : ""; };
   let n = 0; for (const m of app.matchAll(/today\(\)/g)) { if (app.slice(m.index - 20, m.index).includes("const today=")) continue;

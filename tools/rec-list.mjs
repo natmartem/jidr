@@ -85,8 +85,12 @@ const out = await page.evaluate(() => {
     const si = it && it.step ? it.step.si : ws.length ? Math.min(...ws.map(w => w.step.si)) : k.startsWith("R:") ? 9999 : T ? T.steps[0].si : 0;
     const f = it ? src(it) : k.startsWith("R:") ? "root " + spaced(k.slice(2)) : "";
     const d = document.createElement("div"); d.innerHTML = h;
-    top(d).filter(e => e.closest("table") || e.matches(".wkword,.big")).forEach(e => add(tx(e), si, "", f));
+    top(d).filter(e => e.closest("table") || e.matches(".wkword,.w-ar,.big")).forEach(e => add(tx(e), si, "", f));
   });
+  // 4. every word of a root's table, also the verb forms behind a tab that isn't open
+  Object.entries(C.forms || {}).forEach(([r, F]) => { const ws = WORDS.filter(w => w.root === r); const si = ws.length ? Math.min(...ws.map(w => w.step.si)) : 9999;
+    /* a verb is written as its table writes it (the app looks recordings up by the exact marks) */
+    F.w.forEach(x => { const cj = VFORMS.includes(x[0]) ? conjOf(r, x[0]) : null; (cj ? [cjWord(cj[0][3]), cjWord(cj[1][3])] : [x[1]]).forEach(a => add(a, si, x[2], "root " + spaced(r))); }); });
   const by = {};
   const put = (m, kind) => m.forEach((o, ar) => { (by[o.si] = by[o.si] || { forms: [], sents: [] })[kind].push([ar, o.en || o.from || ""]); });
   put(forms, "forms"); put(sents, "sents");

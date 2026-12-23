@@ -318,12 +318,48 @@ async function recorded() {
 }
 await recorded();
 
+/* 3.57, everything learnt: what is typed can be read in the light and the dark; no two buttons in one row lead to the same card;
+   a pattern card always has a drill, and it asks her own words too */
+async function learnt(scheme) {
+  const page = await browser.newPage();
+  await page.evaluateOnNewDocument(() => { delete Object.getPrototypeOf(navigator).serviceWorker; });
+  await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
+  await page.setViewport({ width: 390, height: 800 });
+  await page.goto(BASE, { waitUntil: "load" });
+  const bad = await page.evaluate(scheme => {
+    const out = [];
+    S.done = STEPS.map(s => s.id); S.srs = S.srs || {};
+    STEPS.forEach(st => [...st.letters, ...st.W, ...st.P].forEach(it => { S.srs[it.key] = { n: 1, w: 0 }; }));
+    const lum = c => { const [r, g, b] = c.match(/[\d.]+/g).slice(0, 3).map(x => { const v = x / 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+    startQuiz([gM_type(PHRASES.find(p => ansOf(p)) || WORDS.find(w => ansOf(w)), true)].filter(Boolean), { drill: "review" });
+    const i = document.querySelector("#l1in");
+    if (!i) out.push({ k: "contrast", sig: "no typing box to check", ex: scheme });
+    else { const s = getComputedStyle(i), a = lum(s.color), b = lum(s.backgroundColor), r = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      if (r < 4.5) out.push({ k: "contrast", sig: "typed letters hard to read", ex: `${scheme}: ${r.toFixed(1)}:1` }); }
+    Q = null; render();
+    const twins = (box, where) => { const seen = new Map();
+      box.querySelectorAll("[data-wk],[data-rootsheet],[data-pat]").forEach(b => { const k = wkNorm(b.dataset.wk || (b.dataset.rootsheet ? "R:" + b.dataset.rootsheet : "Pt:" + b.dataset.pat));
+        if (seen.has(k)) out.push({ k: "twolinks", sig: "two buttons to one card", ex: `${where}: ${k}` }); seen.set(k, 1); }); };
+    const d = document.createElement("div");
+    [...WORDS, ...PHRASES].forEach(it => { d.innerHTML = rpLinks(it); twins(d, "feedback " + it.key); });
+    const cards = [...WG().map(g => "G:" + g.id), ...Object.keys(ROOTM).map(r => "R:" + r), ...Object.keys(C.pats).map(p => "Pt:" + p)];
+    for (const k of cards) { d.innerHTML = wkPage(k) || ""; d.querySelectorAll(".wkchips").forEach(row => twins(row, "card " + k)); }
+    for (const c of Object.keys(C.pats)) { const mine = patWords(c).filter(w => learned(w) && !earOnly(w)); if (mine.length < 2) continue;
+      const q = buildPatDrill([c]);
+      if (q.length < 3 || !q.some(x => x.item && mine.includes(x.item))) out.push({ k: "drills", sig: "a pattern with learnt words has no drill of them", ex: `${c}: ${q.length} questions` }); }
+    return out;
+  }, scheme);
+  add(`everything learnt, ${scheme}`, bad);
+  await page.close();
+}
+await learnt("light"); await learnt("dark");
+
 const widths = QUICK ? [390] : [360, 390], langs = QUICK ? ["ru"] : ["ru", "both"], states = [0, 14];
 for (const w of widths) for (const l of langs) for (const n of states) await session(w, l, n);
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "levels", "plain", "voices", "deadend", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "levels", "plain", "voices", "deadend", "contrast", "twolinks", "drills", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);

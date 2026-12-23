@@ -73,7 +73,7 @@ for (const stage of [14, 45, 999]) {
     /* 3.45.1 (notes 6-7): every word a drill can show opens its own word card and sits on its root card */
     WORDS.concat(GBANK).forEach(w => { const h = wkPage(wkNorm(w.key));
       if (/isn't in Jidr's word list/.test(h) || !/wkhead/.test(h)) errors.push(`no word card: ${w.key}`);
-      else if (w.root && ROOTM[w.root] && !wkPage(wkNorm("R:" + w.root)).includes(w.ar)) errors.push(`not on its root card: ${w.key}`); });
+      else if (w.root && ROOTM[w.root] && ![wkPage(wkNorm("R:" + w.root))].some(h => h.includes(w.ar) || h.includes(`data-wk="${w.key}"`))) errors.push(`not on its root card: ${w.key}`); });
     /* every word of a made sentence can be tapped: it opens a word, a phrase or a form, never "not in the list" */
     { const toks = new Set(); specs().forEach(x => cbRender(x).ar.replace(/[؟،.!]/g, "").split(/\s+/).forEach(t => t && toks.add(t)));
       const phr = new Set(PHRASES.map(p => bareW(p.ar.replace(/[؟،.!?,:]/g, ""))));
