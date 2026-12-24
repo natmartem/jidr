@@ -94,11 +94,11 @@ if (C) {
      either in a combination table (combo.*) or listed in combo.coverage: "never" with the reason, or "next", the backlog.
      The backlog may only shrink: a new lesson wires its words into the tables, or lists them as never with a reason. */
   { const X = C.combo || {}, used = new Set(), add = a => a && String(a).split("+").forEach(x => used.add(x));
-    (X.verbs || []).forEach(r => add(r[0])); (X.places || []).forEach(r => add(r[0])); (X.food || []).forEach(r => add(r[0])); (X.things || []).forEach(r => add(r[0]));
+    (X.verbs || []).forEach(r => add(r[0])); (X.places || []).concat(X.countries || []).forEach(r => add(r[0])); (X.food || []).forEach(r => add(r[0])); (X.things || []).forEach(r => add(r[0]));
     (X.adjs || []).forEach(r => add(r[0])); (X.people || []).forEach(r => add(r[1])); (X.objPeople || []).forEach(r => add(r[1])); (X.body || []).forEach(r => add(r[0]));
     (X.langs || []).forEach(r => add(r[0])); (X.when || []).forEach(r => add(r[1])); (X.open || []).forEach(add);
     if (X.sa) { Object.values(X.sa).forEach(k => k && k.w && add(k.w)); (X.sa.when || []).forEach(t => add(t[0])); }
-    if (X.where) { (X.where.preps || []).forEach(r => add(r[0])); (X.where.rules || []).forEach(r => [r[0], r[2]].forEach(l => l.split(" ").forEach(add))); add("هُنا"); }
+    if (X.where) { (X.where.preps || []).forEach(r => add(r[4] || r[0])); (X.where.rules || []).forEach(r => [r[0], r[2]].forEach(l => l.split(" ").forEach(add))); add("هُنا"); }
     if (X.have) { add(X.have.w); (X.have.x || []).forEach(r => add(r[0])); }
     (X.adv || []).forEach(r => add(r[0])); (X.jobs || []).forEach(r => add(r[0])); (X.join || []).forEach(r => add(r[0])); (X.by || []).forEach(r => add(r[1])); (X.modal || []).forEach(r => add(r[0])); if (X.modal) add("أَن"); if (X.sa) (X.sa.mod || []).forEach(r => add(r[0]));
     Object.keys(X.ruInf || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.ruInf ${k}`, "is not a combo verb"); });
@@ -108,6 +108,11 @@ if (C) {
     Object.keys(X.they || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.they ${k}`, "is not a combo verb"); });
     (X.jobs || []).forEach(r => { if (!r[3] || !/ة$/.test(r[3]) || !r[4]) err(`combo job ${r[0]}`, "has no she-form: any person can have any job"); });
     (X.verbs || []).forEach(r => { if (!(X.they || {})[r[0]]) err(`combo verb ${r[0]}`, "has no they-form in combo.they"); });
+    /* 3.59: a country row is complete (every Russian case it is said in), and the map says each pair one way only */
+    (X.countries || []).forEach(r => { if (r.length < 7 || r.slice(0, 5).some(x => !x)) err(`combo.countries ${r[0]}`, "needs [arabic, EN, RU where, RU to, RU genitive, gender, RU gender]"); if (!arabic.has(r[0])) err(`combo.countries ${r[0]}`, "is not a course word or phrase"); });
+    { const opp = { "شَمالَ": "جَنوبَ", "جَنوبَ": "شَمالَ", "شَرقَ": "غَربَ", "غَربَ": "شَرقَ" }, seen = {};
+      ((X.where || {}).rules || []).filter(r => opp[r[1]]).forEach(r => r[0].split(" ").forEach(a => r[2].split(" ").forEach(b => { const k = [a, b].sort().join("|"), side = a < b ? r[1] : opp[r[1]];
+        if (seen[k] && seen[k] !== side) err(`map ${a} ${r[1]} ${b}`, "contradicts another line of combo.where.rules"); seen[k] = side; }))); }
     const listed = {}; let next = 0;
     (X.coverage || []).forEach((g, i) => { if (!["never", "next"].includes(g[0]) || !g[1] || !Array.isArray(g[2])) { err(`combo.coverage ${i + 1}`, "needs [never|next, reason or kind of sentence, words]"); return; }
       g[2].forEach(w => { if (!words.has(w)) err(`combo.coverage “${w}”`, "is not a course word");

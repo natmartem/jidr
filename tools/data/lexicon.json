@@ -3937,7 +3937,7 @@
  },
  "مِصر": {
   "step": "e01",
-  "order": 123,
+  "order": 125,
   "stepKind": "sound",
   "pos": "noun",
   "cls": [
@@ -3945,16 +3945,14 @@
   ],
   "n": "sg",
   "human": false,
-  "count": true,
-  "saudi": false,
-  "combo": "none",
-  "coverage": "never",
-  "engineUse": "sound-pair",
+  "count": false,
   "g": "f",
   "ruG": "m",
   "sem": [
    "country"
   ],
+  "saudi": false,
+  "engineUse": "free",
   "gloss": {
    "en": "Egypt",
    "ru": "Египет",
@@ -18287,5 +18285,1220 @@
    "ru": "извините",
    "tr": "āsif"
   }
+ },
+ "بَلَد": {
+  "step": "y01",
+  "order": 231,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "بِلاد",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "country",
+   "ru": "страна",
+   "tr": "balad"
+  },
+  "root": "بلد"
+ },
+ "السُّعوديّة": {
+  "step": "y01",
+  "order": 232,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Saudi Arabia",
+   "ru": "Саудовская Аравия",
+   "tr": "as-suʿūdiyya"
+  },
+  "root": "سعد"
+ },
+ "الإِمارات": {
+  "step": "y01",
+  "order": 233,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "the Emirates (UAE)",
+   "ru": "Эмираты (ОАЭ)",
+   "tr": "al-imārāt"
+  },
+  "root": "أمر"
+ },
+ "الكُوَيت": {
+  "step": "y01",
+  "order": 234,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Kuwait",
+   "ru": "Кувейт",
+   "tr": "al-kuwayt"
+  }
+ },
+ "قَطَر": {
+  "step": "y01",
+  "order": 235,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Qatar",
+   "ru": "Катар",
+   "tr": "qaṭar"
+  }
+ },
+ "البَحرَين": {
+  "step": "y01",
+  "order": 236,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Bahrain",
+   "ru": "Бахрейн",
+   "tr": "al-baḥrayn"
+  },
+  "root": "بحر"
+ },
+ "عُمان": {
+  "step": "y01",
+  "order": 237,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Oman",
+   "ru": "Оман",
+   "tr": "ʿumān"
+  }
+ },
+ "روسيا": {
+  "step": "y01",
+  "order": 238,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Russia",
+   "ru": "Россия",
+   "tr": "rūsyā"
+  }
+ },
+ "أَمريكا": {
+  "step": "y01",
+  "order": 239,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "America",
+   "ru": "Америка",
+   "tr": "amrīkā"
+  }
+ },
+ "العِراق": {
+  "step": "y02",
+  "order": 240,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Iraq",
+   "ru": "Ирак",
+   "tr": "al-ʿirāq"
+  }
+ },
+ "سوريا": {
+  "step": "y02",
+  "order": 241,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Syria",
+   "ru": "Сирия",
+   "tr": "sūryā"
+  }
+ },
+ "لُبنان": {
+  "step": "y02",
+  "order": 242,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Lebanon",
+   "ru": "Ливан",
+   "tr": "lubnān"
+  }
+ },
+ "الأُردُنّ": {
+  "step": "y02",
+  "order": 243,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Jordan",
+   "ru": "Иордания",
+   "tr": "al-urdunn"
+  }
+ },
+ "فِلَسطين": {
+  "step": "y02",
+  "order": 244,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Palestine",
+   "ru": "Палестина",
+   "tr": "filasṭīn"
+  }
+ },
+ "اليَمَن": {
+  "step": "y02",
+  "order": 245,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Yemen",
+   "ru": "Йемен",
+   "tr": "al-yaman"
+  },
+  "root": "يمن"
+ },
+ "عاصِمة": {
+  "step": "y02",
+  "order": 246,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "عَواصِم",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "capital city",
+   "ru": "столица",
+   "tr": "ʿāṣima"
+  },
+  "root": "عصم"
+ },
+ "سُعوديّ": {
+  "step": "y03",
+  "order": 247,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "سُعوديّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Saudi",
+   "ru": "саудовец, саудовский",
+   "tr": "suʿūdiyy"
+  },
+  "root": "سعد"
+ },
+ "مِصريّ": {
+  "step": "y03",
+  "order": 248,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "مِصريّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Egyptian",
+   "ru": "египтянин, египетский",
+   "tr": "miṣriyy"
+  }
+ },
+ "لُبنانيّ": {
+  "step": "y03",
+  "order": 249,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "لُبنانيّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Lebanese",
+   "ru": "ливанец, ливанский",
+   "tr": "lubnāniyy"
+  }
+ },
+ "سوريّ": {
+  "step": "y03",
+  "order": 250,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "سوريّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Syrian",
+   "ru": "сириец, сирийский",
+   "tr": "sūriyy"
+  }
+ },
+ "كُوَيتيّ": {
+  "step": "y03",
+  "order": 251,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "كُوَيتيّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Kuwaiti",
+   "ru": "кувейтец, кувейтский",
+   "tr": "kuwaytiyy"
+  }
+ },
+ "إِماراتيّ": {
+  "step": "y03",
+  "order": 252,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "إِماراتيّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Emirati",
+   "ru": "эмиратец, эмиратский",
+   "tr": "imārātiyy"
+  },
+  "root": "أمر"
+ },
+ "أَمريكيّ": {
+  "step": "y03",
+  "order": 253,
+  "stepKind": "pattern",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": true,
+  "fem": "أَمريكيّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "American",
+   "ru": "американец, американский",
+   "tr": "amrīkiyy"
+  }
+ },
+ "جِنسيّة": {
+  "step": "y03",
+  "order": 254,
+  "stepKind": "pattern",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "جِنسيّات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "nationality",
+   "ru": "гражданство",
+   "tr": "jinsiyya"
+  },
+  "root": "جنس"
+ },
+ "المَغرِب": {
+  "step": "y04",
+  "order": 255,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "n",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Morocco",
+   "ru": "Марокко",
+   "tr": "al-maghrib"
+  },
+  "root": "غرب"
+ },
+ "الجَزائِر": {
+  "step": "y04",
+  "order": 256,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Algeria",
+   "ru": "Алжир",
+   "tr": "al-jazāʾir"
+  },
+  "root": "جزر"
+ },
+ "تونِس": {
+  "step": "y04",
+  "order": 257,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Tunisia",
+   "ru": "Тунис",
+   "tr": "tūnis"
+  }
+ },
+ "ليبيا": {
+  "step": "y04",
+  "order": 258,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Libya",
+   "ru": "Ливия",
+   "tr": "lībyā"
+  }
+ },
+ "موريتانيا": {
+  "step": "y04",
+  "order": 259,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "f",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Mauritania",
+   "ru": "Мавритания",
+   "tr": "mūrītānyā"
+  }
+ },
+ "السّودان": {
+  "step": "y04",
+  "order": 260,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "m",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Sudan",
+   "ru": "Судан",
+   "tr": "as-sūdān"
+  },
+  "root": "سود"
+ },
+ "الصّومال": {
+  "step": "y04",
+  "order": 261,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "m",
+  "ruG": "n",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Somalia",
+   "ru": "Сомали",
+   "tr": "aṣ-ṣūmāl"
+  }
+ },
+ "جيبوتي": {
+  "step": "y04",
+  "order": 262,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": false,
+  "g": "f",
+  "ruG": "n",
+  "sem": [
+   "country"
+  ],
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "Djibouti",
+   "ru": "Джибути",
+   "tr": "jībūtī"
+  }
+ },
+ "شَمال": {
+  "step": "y05",
+  "order": 263,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "north",
+   "ru": "север",
+   "tr": "shamāl"
+  },
+  "root": "شمل"
+ },
+ "جَنوب": {
+  "step": "y05",
+  "order": 264,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "south",
+   "ru": "юг",
+   "tr": "janūb"
+  },
+  "root": "جنب"
+ },
+ "شَرق": {
+  "step": "y05",
+  "order": 265,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "east",
+   "ru": "восток",
+   "tr": "sharq"
+  },
+  "root": "شرق"
+ },
+ "غَرب": {
+  "step": "y05",
+  "order": 266,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "west",
+   "ru": "запад",
+   "tr": "gharb"
+  },
+  "root": "غرب"
+ },
+ "خَليج": {
+  "step": "y05",
+  "order": 267,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "خُلجان",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "gulf",
+   "ru": "залив",
+   "tr": "khalīj"
+  },
+  "root": "خلج"
+ },
+ "جَزيرة": {
+  "step": "y05",
+  "order": 268,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "جُزُر",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "island",
+   "ru": "остров",
+   "tr": "jazīra"
+  },
+  "root": "جزر"
+ },
+ "أُسافِرُ": {
+  "step": "y06",
+  "order": 269,
+  "stepKind": "theme",
+  "pos": "verb",
+  "tense": "present",
+  "form": "present1s",
+  "agent": [
+   "person",
+   "family"
+  ],
+  "time": true,
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "I travel",
+   "ru": "я езжу, путешествую",
+   "tr": "usāfiru"
+  },
+  "root": "سفر"
+ },
+ "سَفَر": {
+  "step": "y06",
+  "order": 270,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "travel",
+   "ru": "путешествие",
+   "tr": "safar"
+  },
+  "root": "سفر"
+ },
+ "جَواز": {
+  "step": "y06",
+  "order": 271,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "thing"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "جَوازات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "passport",
+   "ru": "паспорт",
+   "tr": "jawāz"
+  },
+  "root": "جوز"
+ },
+ "تَأشيرة": {
+  "step": "y06",
+  "order": 272,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "تَأشيرات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "visa",
+   "ru": "виза",
+   "tr": "taʾshīra"
+  },
+  "root": "أشر"
+ },
+ "رِحلة": {
+  "step": "y06",
+  "order": 273,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "رِحلات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "trip; flight",
+   "ru": "поездка; рейс",
+   "tr": "riḥla"
+  },
+  "root": "رحل"
+ },
+ "شَرِكة": {
+  "step": "y07",
+  "order": 274,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "place"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "شَرِكات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "company",
+   "ru": "компания",
+   "tr": "sharika"
+  },
+  "root": "شرك"
+ },
+ "دَوليّ": {
+  "step": "y07",
+  "order": 275,
+  "stepKind": "theme",
+  "pos": "adj",
+  "attr": true,
+  "pred": true,
+  "nationality": false,
+  "fem": "دَوليّة",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "international",
+   "ru": "международный",
+   "tr": "dawliyy"
+  },
+  "root": "دول"
+ },
+ "مُدير": {
+  "step": "y07",
+  "order": 276,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "person"
+  ],
+  "n": "sg",
+  "human": true,
+  "count": true,
+  "g": "m",
+  "plural": "مُدَراء",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "manager, director",
+   "ru": "начальник, директор",
+   "tr": "mudīr"
+  },
+  "root": "دور"
+ },
+ "مُوَظَّف": {
+  "step": "y07",
+  "order": 277,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "person"
+  ],
+  "n": "sg",
+  "human": true,
+  "count": true,
+  "g": "m",
+  "plural": "مُوَظَّفون",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "employee",
+   "ru": "сотрудник",
+   "tr": "muwaẓẓaf"
+  },
+  "root": "وظف"
+ },
+ "زَميل": {
+  "step": "y07",
+  "order": 278,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "person"
+  ],
+  "n": "sg",
+  "human": true,
+  "count": true,
+  "g": "m",
+  "plural": "زُمَلاء",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "colleague",
+   "ru": "коллега",
+   "tr": "zamīl"
+  },
+  "root": "زمل"
+ },
+ "اِجتِماع": {
+  "step": "y07",
+  "order": 279,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "اِجتِماعات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "meeting",
+   "ru": "встреча, совещание",
+   "tr": "ijtimāʿ"
+  },
+  "root": "جمع"
+ },
+ "مَشروع": {
+  "step": "y07",
+  "order": 280,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "مَشاريع",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "project",
+   "ru": "проект",
+   "tr": "mashrūʿ"
+  },
+  "root": "شرع"
+ },
+ "شُغل": {
+  "step": "d13",
+  "order": 281,
+  "stepKind": "spoken",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "saudi": true,
+  "engineUse": "free",
+  "gloss": {
+   "en": "work (Saudi)",
+   "ru": "работа (по-саудовски)",
+   "tr": "shughl"
+  },
+  "root": "شغل"
+ },
+ "ديرة": {
+  "step": "d13",
+  "order": 282,
+  "stepKind": "spoken",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "saudi": true,
+  "engineUse": "free",
+  "gloss": {
+   "en": "hometown, home region",
+   "ru": "родной город, родные места",
+   "tr": "dīra"
+  },
+  "root": "دور"
+ },
+ "شاحِن": {
+  "step": "h06",
+  "order": 292,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "شَواحِن",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "charger",
+   "ru": "зарядка, зарядное устройство",
+   "tr": "shāḥin"
+  },
+  "root": "شحن"
+ },
+ "مَسرَح": {
+  "step": "m05",
+  "order": 468,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "m",
+  "plural": "مَسارِح",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "theatre",
+   "ru": "театр",
+   "tr": "masraḥ"
+  },
+  "root": "سرح"
+ },
+ "حَفلة": {
+  "step": "m05",
+  "order": 469,
+  "stepKind": "theme",
+  "pos": "noun",
+  "cls": [
+   "abstract"
+  ],
+  "n": "sg",
+  "human": false,
+  "count": true,
+  "g": "f",
+  "plural": "حَفَلات",
+  "saudi": false,
+  "engineUse": "free",
+  "gloss": {
+   "en": "party, concert",
+   "ru": "вечеринка, концерт",
+   "tr": "ḥafla"
+  },
+  "root": "حفل"
  }
 }

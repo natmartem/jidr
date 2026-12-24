@@ -10797,5 +10797,571 @@
   "ru": [
    "чай горячий"
   ]
+ },
+ "بَلَد": {
+  "definite": true,
+  "en": [
+   "country",
+   "land"
+  ],
+  "ru": [
+   "страна"
+  ]
+ },
+ "السُّعوديّة": {
+  "definite": true,
+  "en": [
+   "saudi arabia",
+   "saudi",
+   "ksa"
+  ],
+  "ru": [
+   "саудовская аравия",
+   "саудия"
+  ]
+ },
+ "الإِمارات": {
+  "definite": true,
+  "en": [
+   "the emirates",
+   "emirates",
+   "uae",
+   "the uae",
+   "united arab emirates",
+   "the united arab emirates"
+  ],
+  "ru": [
+   "эмираты",
+   "оаэ",
+   "объединённые арабские эмираты",
+   "объединенные арабские эмираты"
+  ]
+ },
+ "الكُوَيت": {
+  "definite": true,
+  "en": [
+   "kuwait"
+  ],
+  "ru": [
+   "кувейт"
+  ]
+ },
+ "قَطَر": {
+  "definite": true,
+  "en": [
+   "qatar"
+  ],
+  "ru": [
+   "катар"
+  ]
+ },
+ "البَحرَين": {
+  "definite": true,
+  "en": [
+   "bahrain"
+  ],
+  "ru": [
+   "бахрейн"
+  ]
+ },
+ "عُمان": {
+  "definite": true,
+  "en": [
+   "oman"
+  ],
+  "ru": [
+   "оман"
+  ]
+ },
+ "روسيا": {
+  "definite": true,
+  "en": [
+   "russia"
+  ],
+  "ru": [
+   "россия"
+  ]
+ },
+ "أَمريكا": {
+  "definite": true,
+  "en": [
+   "america",
+   "usa",
+   "the usa",
+   "us",
+   "the us",
+   "united states",
+   "the united states"
+  ],
+  "ru": [
+   "америка",
+   "сша",
+   "соединённые штаты",
+   "соединенные штаты"
+  ]
+ },
+ "العِراق": {
+  "definite": true,
+  "en": [
+   "iraq"
+  ],
+  "ru": [
+   "ирак"
+  ]
+ },
+ "سوريا": {
+  "definite": true,
+  "en": [
+   "syria"
+  ],
+  "ru": [
+   "сирия"
+  ]
+ },
+ "لُبنان": {
+  "definite": true,
+  "en": [
+   "lebanon"
+  ],
+  "ru": [
+   "ливан"
+  ]
+ },
+ "الأُردُنّ": {
+  "definite": true,
+  "en": [
+   "jordan"
+  ],
+  "ru": [
+   "иордания"
+  ]
+ },
+ "فِلَسطين": {
+  "definite": true,
+  "en": [
+   "palestine"
+  ],
+  "ru": [
+   "палестина"
+  ]
+ },
+ "اليَمَن": {
+  "definite": true,
+  "en": [
+   "yemen"
+  ],
+  "ru": [
+   "йемен"
+  ]
+ },
+ "عاصِمة": {
+  "definite": true,
+  "en": [
+   "capital",
+   "capital city",
+   "a capital",
+   "the capital"
+  ],
+  "ru": [
+   "столица"
+  ]
+ },
+ "سُعوديّ": {
+  "definite": true,
+  "en": [
+   "saudi",
+   "saudi arabian"
+  ],
+  "ru": [
+   "саудовец",
+   "саудовский"
+  ]
+ },
+ "مِصريّ": {
+  "definite": true,
+  "en": [
+   "egyptian"
+  ],
+  "ru": [
+   "египтянин",
+   "египетский"
+  ]
+ },
+ "لُبنانيّ": {
+  "definite": true,
+  "en": [
+   "lebanese"
+  ],
+  "ru": [
+   "ливанец",
+   "ливанский"
+  ]
+ },
+ "سوريّ": {
+  "definite": true,
+  "en": [
+   "syrian"
+  ],
+  "ru": [
+   "сириец",
+   "сирийский"
+  ]
+ },
+ "كُوَيتيّ": {
+  "definite": true,
+  "en": [
+   "kuwaiti"
+  ],
+  "ru": [
+   "кувейтец",
+   "кувейтский"
+  ]
+ },
+ "إِماراتيّ": {
+  "definite": true,
+  "en": [
+   "emirati"
+  ],
+  "ru": [
+   "эмиратец",
+   "эмиратский"
+  ]
+ },
+ "أَمريكيّ": {
+  "definite": true,
+  "en": [
+   "american"
+  ],
+  "ru": [
+   "американец",
+   "американский"
+  ]
+ },
+ "جِنسيّة": {
+  "definite": true,
+  "en": [
+   "nationality",
+   "citizenship"
+  ],
+  "ru": [
+   "гражданство",
+   "национальность"
+  ]
+ },
+ "المَغرِب": {
+  "definite": true,
+  "en": [
+   "morocco"
+  ],
+  "ru": [
+   "марокко"
+  ]
+ },
+ "الجَزائِر": {
+  "definite": true,
+  "en": [
+   "algeria"
+  ],
+  "ru": [
+   "алжир"
+  ]
+ },
+ "تونِس": {
+  "definite": true,
+  "en": [
+   "tunisia"
+  ],
+  "ru": [
+   "тунис"
+  ]
+ },
+ "ليبيا": {
+  "definite": true,
+  "en": [
+   "libya"
+  ],
+  "ru": [
+   "ливия"
+  ]
+ },
+ "موريتانيا": {
+  "definite": true,
+  "en": [
+   "mauritania"
+  ],
+  "ru": [
+   "мавритания"
+  ]
+ },
+ "السّودان": {
+  "definite": true,
+  "en": [
+   "sudan",
+   "the sudan"
+  ],
+  "ru": [
+   "судан"
+  ]
+ },
+ "الصّومال": {
+  "definite": true,
+  "en": [
+   "somalia"
+  ],
+  "ru": [
+   "сомали"
+  ]
+ },
+ "جيبوتي": {
+  "definite": true,
+  "en": [
+   "djibouti"
+  ],
+  "ru": [
+   "джибути"
+  ]
+ },
+ "شَمال": {
+  "definite": true,
+  "en": [
+   "north",
+   "the north"
+  ],
+  "ru": [
+   "север"
+  ]
+ },
+ "جَنوب": {
+  "definite": true,
+  "en": [
+   "south",
+   "the south"
+  ],
+  "ru": [
+   "юг"
+  ]
+ },
+ "شَرق": {
+  "definite": true,
+  "en": [
+   "east",
+   "the east"
+  ],
+  "ru": [
+   "восток"
+  ]
+ },
+ "غَرب": {
+  "definite": true,
+  "en": [
+   "west",
+   "the west"
+  ],
+  "ru": [
+   "запад"
+  ]
+ },
+ "خَليج": {
+  "definite": true,
+  "en": [
+   "gulf",
+   "the gulf",
+   "bay"
+  ],
+  "ru": [
+   "залив"
+  ]
+ },
+ "جَزيرة": {
+  "definite": true,
+  "en": [
+   "island",
+   "an island"
+  ],
+  "ru": [
+   "остров"
+  ]
+ },
+ "أُسافِرُ": {
+  "definite": true,
+  "en": [
+   "i travel",
+   "i'm travelling",
+   "i am travelling",
+   "i'm traveling",
+   "i am traveling"
+  ],
+  "ru": [
+   "я езжу",
+   "я еду",
+   "я путешествую",
+   "путешествую",
+   "езжу",
+   "еду"
+  ]
+ },
+ "سَفَر": {
+  "definite": true,
+  "en": [
+   "travel",
+   "travelling",
+   "traveling",
+   "journey"
+  ],
+  "ru": [
+   "путешествие",
+   "поездка"
+  ]
+ },
+ "جَواز": {
+  "definite": true,
+  "en": [
+   "passport",
+   "a passport"
+  ],
+  "ru": [
+   "паспорт",
+   "загранпаспорт"
+  ]
+ },
+ "تَأشيرة": {
+  "definite": true,
+  "en": [
+   "visa",
+   "a visa"
+  ],
+  "ru": [
+   "виза"
+  ]
+ },
+ "رِحلة": {
+  "definite": true,
+  "en": [
+   "trip",
+   "flight",
+   "journey",
+   "a trip"
+  ],
+  "ru": [
+   "поездка",
+   "рейс",
+   "путешествие"
+  ]
+ },
+ "شَرِكة": {
+  "definite": true,
+  "en": [
+   "company",
+   "a company",
+   "firm"
+  ],
+  "ru": [
+   "компания",
+   "фирма"
+  ]
+ },
+ "دَوليّ": {
+  "definite": true,
+  "en": [
+   "international"
+  ],
+  "ru": [
+   "международный"
+  ]
+ },
+ "مُدير": {
+  "definite": true,
+  "en": [
+   "manager",
+   "director",
+   "boss"
+  ],
+  "ru": [
+   "начальник",
+   "директор",
+   "менеджер",
+   "руководитель"
+  ]
+ },
+ "مُوَظَّف": {
+  "definite": true,
+  "en": [
+   "employee",
+   "an employee",
+   "staff member"
+  ],
+  "ru": [
+   "сотрудник",
+   "работник",
+   "служащий"
+  ]
+ },
+ "زَميل": {
+  "definite": true,
+  "en": [
+   "colleague",
+   "coworker",
+   "co-worker"
+  ],
+  "ru": [
+   "коллега"
+  ]
+ },
+ "اِجتِماع": {
+  "definite": true,
+  "en": [
+   "meeting",
+   "a meeting"
+  ],
+  "ru": [
+   "встреча",
+   "совещание",
+   "собрание"
+  ]
+ },
+ "مَشروع": {
+  "definite": true,
+  "en": [
+   "project",
+   "a project"
+  ],
+  "ru": [
+   "проект"
+  ]
+ },
+ "شُغل": {
+  "definite": true,
+  "en": [
+   "work",
+   "job"
+  ],
+  "ru": [
+   "работа"
+  ]
+ },
+ "ديرة": {
+  "definite": true,
+  "en": [
+   "hometown",
+   "home region",
+   "home town"
+  ],
+  "ru": [
+   "родной город",
+   "родные места",
+   "родина"
+  ]
+ },
+ "جُزُر القَمَر": {
+  "definite": true,
+  "en": [
+   "the comoros",
+   "comoros",
+   "comoro islands"
+  ],
+  "ru": [
+   "коморы",
+   "коморские острова"
+  ]
  }
 }

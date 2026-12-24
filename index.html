@@ -845,7 +845,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.58.0",STATE_VER=2;
+const APP_VERSION="3.59.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2124,6 +2124,20 @@ const RP_PIC={
     <rect x="40" y="30" width="240" height="15" fill="#efeadb"/>${rpG.label(160,42,"مَلابِس","#5a3d2a",12)}
     <circle cx="96" cy="58" r="4" fill="#d8d0c0"/><path d="M88 64h16l4 30h-24z" fill="#2d67b0"/><path d="M96 94v8M90 102h12" stroke="#8a7a62" stroke-width="1.6"/><rect x="106" y="73" width="36" height="13" fill="#ffffff" stroke="#c9c2b2" stroke-width=".6"/>${rpG.label(124,83,"١٠٠ ريال","#2a1d18",7.5)}
     <path d="M150 58h112" stroke="#8a7a62" stroke-width="1.4"/>${[170,198,226].map((x,i)=>`<path d="M${x} 58v3" stroke="#8a7a62"/><path d="M${x-9} 62h18l4 6l-3 1.6l-2 -2v20h-16v-20l-2 2l-3 -1.6z" fill="${["#ffffff","#efe9dc","#ffffff"][i]}"/>`).join("")}<rect x="192" y="80" width="30" height="12" fill="#ffffff" stroke="#c9c2b2" stroke-width=".6"/>${rpG.label(207,89,"رَخيص","#2a1d18",7.5)}${rpG.ground(106)}`],
+  t31:["dusk",0,p=>`${rpG.sun(258,74,13,"#f3a65c")}<rect y="86" width="320" height="12" fill="#3f6f86"/><path d="M0 87h320" stroke="#f3c08a" stroke-width="1" opacity=".6"/>
+    ${[[52,1],[84,.8]].map(([x,k])=>`<g transform="translate(${x} 86) scale(${k})"><path d="M-3 0L-1.4 -62H1.4L3 0z" fill="#9fb3b8"/><circle cx="0" cy="-26" r="9" fill="#4f8f98"/><circle cx="0" cy="-48" r="5.4" fill="#4f8f98"/><path d="M0 -62v-10" stroke="#9fb3b8" stroke-width="1.2"/></g>`).join("")}
+    ${rpG.palm(292,106,54,.8)}<rect y="98" width="320" height="22" fill="#4a4038"/><path d="M0 98h320" stroke="#8a7a66" stroke-width="1.6"/>
+    ${rpG.table(136,86,60)}${rpZ(166,86,1.2,`${rpG.tea(156,86)}${rpG.tea(176,86)}`)}
+    <path d="M112 118V92h4v12h14v14M220 118V92h-4v12h-14v14" stroke="#c9b08a" stroke-width="3" fill="none"/>`],
+  t32:["day",1,p=>`${rpG.wall(p)}<rect x="36" y="8" width="248" height="88" fill="#6b4f38"/><rect x="40" y="12" width="240" height="80" fill="#7fb0bd"/>
+    <path d="M96 12H206L212 26L200 32L214 44L224 40L232 50L252 54L244 70L206 82L158 90L150 78L128 50L104 26z" fill="#e3cc9e"/><path d="M150 78L158 90L206 82L200 72L176 74z" fill="#d9a866"/><path d="M252 54L244 70L206 82L200 72L226 62L232 50z" fill="#c98f5c"/>
+    <path d="M40 12H84L98 34L122 64L138 92H40z" fill="#d8bd8a"/><circle cx="209" cy="38" r="1.8" fill="#b8352a"/>
+    ${rpG.label(166,54,"السُّعوديّة","#4a3a2c",10)}${rpG.label(178,83,"اليَمَن","#4a3a2c",8.5)}${rpG.label(228,68,"عُمان","#4a3a2c",8.5)}
+    <g transform="translate(262 28)"><circle r="10" fill="#efe6d2" opacity=".9"/><path d="M0 -8L2.4 0H-2.4z" fill="#b8352a"/><path d="M0 8L2.4 0H-2.4z" fill="#4a3a2c"/></g>${rpG.floor(102)}`],
+  t33:["night",1,p=>`${rpG.win(p,24,12,130,56,1)}${[[34,40,14],[54,30,16],[78,44,12],[98,24,14],[124,38,16]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${68-y}" fill="#1c1c26"/>${[...Array(3)].map((_,j)=>`<rect x="${x+3+(j%2)*5}" y="${y+5+j*7}" width="2.4" height="3" fill="#ffd896"/>`).join("")}`).join("")}
+    ${rpG.table(20,86,280)}${rpG.floor(104)}<path d="M196 86l5 -32h48l-5 32z" fill="#3a3f48"/><path d="M200 83l4.4 -26h41l-4.4 26z" fill="#cfe3ea"/><rect x="178" y="84" width="72" height="3" rx="1" fill="#6d7580"/>
+    <g transform="translate(74 86)"><rect x="-26" y="-30" width="52" height="30" rx="4" fill="#8e3a30"/><path d="M-9 -30v-6h18v6" stroke="#4d2a24" stroke-width="3" fill="none"/><path d="M-26 -17h52" stroke="#6d2a24" stroke-width="2"/><rect x="-4" y="-20" width="8" height="6" fill="#c9a256"/></g>
+    ${rpG.cup(130,86)}<path d="M272 40l-26 8l-10 -4l-4 1.6l8 6l-6 2l-6 -2l-3 1l7 5l42 -13q6 -4 -2 -4.600z" fill="#efe6d2" opacity=".9" transform="translate(-44 4) scale(.5)"/>`],
   t28:["day",0,p=>`${rpG.sun(232,40,14,"#fff0b8")}<path d="M248 16a7 7 0 1 0 5 11a5.5 5.5 0 1 1 -5 -11z" fill="#f4f1ea" opacity=".6" transform="translate(40 -2)"/><rect y="70" width="320" height="50" fill="#3f86a6"/><rect y="70" width="320" height="2" fill="#bfe1ea" opacity=".7"/>
     ${[[60,84],[150,92],[240,80],[280,96],[110,104]].map(([x,y])=>`<path d="M${x} ${y}q6 -2 12 0" stroke="#bfe1ea" stroke-width="1" fill="none"/>`).join("")}
     <g transform="translate(176 88)"><path d="M-4 -6L48 -6L44 0Q20 6 2 0Z" fill="#6b4426"/><path d="M22 -6L20 -44" stroke="#3b2616" stroke-width="1.6"/><path d="M6 -14L40 -46L30 -10z" fill="#efe6d2"/><path d="M6 -14L40 -46" stroke="#3b2616" stroke-width="1"/></g>
@@ -2133,7 +2147,7 @@ const RP_PIC={
     <g transform="translate(206 104)"><path d="M0 0v-12q0 -4 6 -5l6 -10h36l4 10h8q4 1 4 5v12z" fill="#d8d2c4"/><path d="M14 -26h16v9h-20zM33 -26h14l3 9h-17z" fill="#3d5468"/><rect x="12" y="-31" width="38" height="3" fill="#6b6c69"/><circle cx="12" cy="1" r="6" fill="#1d1d22"/><circle cx="50" cy="1" r="6" fill="#1d1d22"/></g>
     <circle cx="150" cy="100" r="24" fill="#ff8a3d" opacity=".35" filter="url(#bl-blur)"/><path d="M140 106l10 -4l10 4z" fill="#3a2b20"/><path d="M144 102q6 -18 6 -12q4 -10 6 2q4 -6 2 10z" fill="#ff9f43"/><path d="M147 102q3 -10 3 -6q2 -4 3 6z" fill="#ffe08a"/>${rpG.dallah(172,104,.7)}${rpG.tea(124,104)}`],
 };
-const RP_TOPIC={family:"t16",food:"t09",describe:"t19",home:"t06","r-drs":"t07","r-aml":"t12",greet:"t11",around:"t17",time:"t14",shopping:"t18",feel:"t21",clothes:"t27",nature:"t28"};
+const RP_TOPIC={family:"t16",food:"t09",describe:"t19",home:"t06","r-drs":"t07","r-aml":"t12",greet:"t11",around:"t17",time:"t14",shopping:"t18",feel:"t21",clothes:"t27",nature:"t28",countries:"t31"};
 function readPic(t){
   const P=RP_PIC[t.id]||RP_PIC[RP_TOPIC[t.tp||t.topic]]||RP_PIC.t06;if(!P)return "";
   const [sk,indoor,draw]=P,p="rp"+String(t.id).replace(/\W/g,"_"),c=RP_SKY[sk];
@@ -2830,7 +2844,7 @@ const sentHtml=(p,i,cls)=>p.parts.map((x,j)=>j===i?`<span class="${cls||"hit"}">
    then only one option makes sense in the sentence, and the sentence (not a translation) is what decides. */
 function wordKind(w){
   if(!WKIND){const X=C.combo||{},m={},put=(a,k)=>{const it=ITEMS["W:"+a];if(it&&!m[it.key])m[it.key]=k};
-    (X.food||[]).forEach(r=>put(r[0],"food"));(X.body||[]).forEach(r=>put(r[0],"body"));(X.places||[]).forEach(r=>put(r[0],"place"));
+    (X.food||[]).forEach(r=>put(r[0],"food"));(X.body||[]).forEach(r=>put(r[0],"body"));(X.places||[]).concat(X.countries||[]).forEach(r=>put(r[0],"place"));
     (X.things||[]).forEach(r=>put(r[0],"thing"));(X.people||[]).forEach(r=>put(r[1]||r[0],"person"));(X.jobs||[]).forEach(r=>put(r[0],"person"));
     (X.objPeople||[]).forEach(r=>put(r[1],"person"));(X.verbs||[]).forEach(r=>put(r[0],"action"));(X.when||[]).forEach(r=>put(r[0],"time"));
     (X.adjs||[]).forEach(r=>put(r[0],"quality"));
@@ -2919,9 +2933,15 @@ const knows=a=>{const it=itemOf(a);return !!it&&(learned(it)||(!!POOLSTEP&&it.st
 const knowsP=h=>knows(h.need)&&(!h.form||G.adj());
 const twinP=(a,b)=>a!==b&&a.need===b.need; /* the same person as a man and as a woman: never options against each other, English often can't tell them apart */
 const defAr=a=>"ال"+(SUN.has(a[0])?a[0]+"ّ"+a.slice(1):a);
+/* a place as said in a sentence: with الـ, or a country as it is */
+const plAr=p=>p.say||defAr(p.ar);
+/* 3.59: time words that fit a country: not “every day I travel to Egypt” */
+const CO_WHEN=new Set(["غَداً","أَحياناً","صَيف","شِتاء","عُطلة","شَهر","سَنة"]);
 const sunOk=a=>!SUN.has(a[0])||gateOk("s09");
 const withU=a=>HAR.test(a.slice(-1))||/[ىا]$/.test(a)?a:a+"ُ";
-const lc1=t=>t==="I"||/^I /.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
+/* 3.59: a country keeps its capital inside a sentence */
+const PROPN=()=>PROPN.s||(PROPN.s=new Set((C.combo.countries||[]).filter(r=>!r[7]).flatMap(r=>[r[1],sense1((itemOf(r[0])||{ru:""}).ru)])));
+const lc1=t=>PROPN().has(t)||t==="I"||/^I /.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1);
 const TAGRX=/\s*\((to a (?:man|woman)|мужчине|женщине)\)/;
 const tagOf=s=>{const m=String(s).match(TAGRX);return m?[String(s).replace(m[0],"").trim(),m[0]]:[String(s),""]};
 const G={loc:()=>gateOk("s04")&&knows("في"),adj:()=>gateOk("r01")||gateOk("s23")||gateOk("s16"),you:()=>gateOk("s11")||gateOk("s22"),we:()=>gateOk("s22"),
@@ -2930,7 +2950,9 @@ const G={loc:()=>gateOk("s04")&&knows("في"),adj:()=>gateOk("r01")||gateOk("s23
 const GRAM={o03:"#col",s11:"#you",s22:"#we",c01:"#poss",s18:"#q",s15:"#when",s12:"#when",r01:"#adj",s23:"#adj",s16:"#adj"};
 function cb(){
   if(CB)return CB;const X=C.combo||{};
-  const P=(X.places||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],to:r[3],ruTo:r[4],ag:r[5],rg:r[6],toOnly:r[7]==="to",lit:r[8]||null}));
+  const P=(X.places||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],to:r[3],ruTo:r[4],ag:r[5],rg:r[6],toOnly:r[7]==="to",lit:r[8]||null}))
+    /* 3.59 countries (combo.countries): said without an added الـ (say), and with مِن as well (from, ruFrom) */
+    .concat((X.countries||[]).map(r=>({ar:r[0],en:"in "+r[1],ru:r[2],to:"to "+r[1],ruTo:r[3],from:"from "+r[1],ruFrom:(/^на /.test(r[2])?"с ":"из ")+r[4],name:r[1],ruGen:r[4],ag:r[5],rg:r[6],say:r[7]||r[0],co:true})));
   const F=(X.food||[]).map(r=>({ar:r[0],kind:r[1],en:r[2],ruAcc:r[3],ru:r[4],ag:r[5],rg:r[6]}));
   const H=(X.people||[]).map(r=>({ar:r[0],need:r[1],en:r[2],ru:r[3],g:r[4],form:r[5]||null}));
   const A=(X.adjs||[]).map(r=>({ar:r[0],en:r[1],ru:{m:r[2],f:r[3],n:r[4]},fits:r[5],opp:r[6],fem:r[7]||""}));
@@ -2953,6 +2975,7 @@ const sense1=t=>String(t).split(/[,;(]/)[0].trim();
 function nounSubjects(){
   const {P,T,F,H}=cb(),out=[];
   P.forEach(p=>{const it=itemOf(p.ar);if(!it||p.toOnly||!knows(p.ar)||!sunOk(p.ar))return;
+    if(p.co){if(p.ag)out.push({ar:withU(p.say),plain:p.say,word:p.ar,en:p.name,ru:cap(sense1(it.ru)),ag:p.ag,rg:p.rg,cat:"c"});return}
     out.push({ar:withU(defAr(p.ar)),plain:defAr(p.ar),word:p.ar,en:"The "+sense1(it.en),ru:cap(sense1(it.ru)),ag:p.ag,rg:p.rg,cat:"b"})});
   T.forEach(t=>{if(knows(t.ar)&&sunOk(t.ar))out.push({ar:withU(defAr(t.ar)),plain:defAr(t.ar),word:t.ar,en:"The "+t.en,ru:cap(t.ru),ag:t.ag,rg:t.rg,cat:"t"})});
   F.forEach(f=>{if(f.ag&&knows(f.ar)&&sunOk(f.ar))out.push({ar:withU(defAr(f.ar)),plain:defAr(f.ar),word:f.ar,en:"The "+f.en,ru:cap(f.ru),ag:f.ag,rg:f.rg,cat:"d"})});
@@ -2966,7 +2989,7 @@ function vComps(v){
   v.c.forEach(t=>{
     if(t==="d"||t==="f")F.filter(f=>f.kind===t&&knows(f.ar)&&sunOk(f.ar)).forEach(x=>out.push({type:t,x}));
     else if(t==="D"||t==="F")F.filter(f=>f.kind===t.toLowerCase()&&knows(f.ar)).forEach(x=>out.push({type:t,x}));
-    else if(t==="in"&&G.loc()||t==="to"&&G.to())P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&(!v.places||v.places.includes(p.ar))&&!(t==="in"&&p.toOnly)).forEach(x=>out.push({type:t,x}));
+    else if(t==="in"&&G.loc()||t==="to"&&G.to())P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&(!v.places||v.places.includes(p.co?"@co":p.ar))&&!(t==="in"&&p.toOnly)).forEach(x=>out.push({type:t,x}));
     else if(cb().ADV.some(a=>a.type===t))cb().ADV.filter(a=>a.type===t&&knows(a.ar)).forEach(x=>out.push({type:t,x,adv:true}));
     else if(t==="msg"&&knows("رِسالة"))out.push({type:t,x:{ar:"رِسالة"}});
     else if(t==="lang")cb().LANGS.filter(l=>knows(l.ar)).forEach(x=>out.push({type:t,x}));
@@ -2996,19 +3019,19 @@ const ruPrep=(a,g)=>g==="f"?a.ru.f.replace(/ая$/,"ой").replace(/яя$/,"ей
 const ruAccA=(a,g)=>g==="f"?a.ru.f.replace(/ая$/,"ую").replace(/яя$/,"юю"):g==="n"?a.ru.n:a.ru.m;
 const nounEn=ar=>sense1((itemOf(ar)||{en:ar}).en).replace(/^(a|an|the) /i,"").toLowerCase();
 const artA=w=>/^[aeiou]/i.test(w)?"an":"a";
-const adjFor=c=>c.type==="in"?(c.x.ag?"b":null):["t","o","w"].includes(c.type)?"t":null;
+const adjFor=c=>c.type==="in"?(c.x.ag&&!c.x.co?"b":null):["t","o","w"].includes(c.type)?"t":null;
 function usesOf(s){
   if(s.t==="K")return uniq(usesOf(s.a).concat(usesOf(s.b),[s.cj]));
   const u=[];
   if(s.t==="V"){u.push(s.v.it,s.c.type==="h"?s.c.x.need:s.c.x.ar);if(s.past)u.push("#past");if(s.yd)u.push("أَمس");if(s.m)u.push("مَعَ",s.m.need);if(s.by)u.push(s.by.need);if(s.c.type==="in")u.push("في");if(s.c.type==="to")u.push("إِلى");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===4)u.push("#she");if(s.p===5)u.push("#they");if(s.adj){u.push(s.adj.ar,"#adj");if(isCol(s.adj))u.push("#col")}if(s.pron)u.push(PRON[s.p])}
   if(s.t==="Q"){u.push(s.v.it,s.qw);if(s.past)u.push("#past");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===5)u.push("#they")}
   if(s.t==="B"){u.push(s.b.ar);if(s.b.g==="f")u.push("#fem")}
-  if(s.t==="PL"){u.push(s.x.ar,s.pr[0]);if(s.y)u.push(s.y.ar);if(s.z)u.push("وَ",s.z.ar);if(!s.y)u.push("هُنا")}
+  if(s.t==="PL"){u.push(s.x.ar,s.pr[4]||s.pr[0]);if(s.y)u.push(s.y.ar);if(s.z)u.push("وَ",s.z.ar);if(!s.y)u.push("هُنا")}
   if(s.t==="HV"){u.push("عِندي",s.x.ar);if(s.p>0)u.push("#poss");if(s.adj){u.push(s.adj.ar,"#adj");if(isCol(s.adj))u.push("#col")}}
   if(s.t==="J"){u.push(s.h.need,s.j.ar,"#nominal");if(s.h.g==="f")u.push("#fem")}
   if(s.t==="SA"){const D=cb().SA[s.k];u.push(D.w,s.x.need||s.x.ar,"#saudi");if(s.md)u.push(s.md[0]);if(s.tw)u.push(s.tw[0])}
   if(s.t==="D"){u.push(s.n.word,s.n.ag==="f"?"هٰذِهِ":"هٰذا");if(s.a){u.push(s.a.ar,"#adj");if(isCol(s.a))u.push("#col")}}
-  if(s.t==="L"){u.push(s.n.word,s.pl.ar,"في")}
+  if(s.t==="L"){u.push(s.n.word,s.pl.ar,s.fr?"مِن":"في")}
   if(s.t==="A"){u.push(s.n.word,s.a.ar,"#adj");if(isCol(s.a))u.push("#col")}
   if(s.t==="W"){u.push(s.n.word,"أَينَ")}
   if(s.n&&s.n.poss&&s.n.poss!=="ي")u.push("#poss");
@@ -3018,7 +3041,8 @@ function usesOf(s){
 /* all sentences the learner can make right now (cached per quiz) */
 /* adjectives that sound odd with a place: close / far / open / closed for a room inside the home, open / closed for a home or a town */
 const ROOMS=new Set(["مَطبَخ","غُرفة","صالة","حَمّام"]),HOMES=new Set(["بَيت","شَقّة","مَنزِل","مَدينة"]);
-function oddAdj(a,n){const w=n.word,x=a.ar;return ROOMS.has(w)&&/^(قَريب|بَعيد|مَفتوح|مُغلَق)$/.test(x)||HOMES.has(w)&&/^(مَفتوح|مُغلَق)$/.test(x)}
+const INTL=new Set(["شَرِكة","مَدرَسة","جامِعة","مَطار","بَنك","مُستَشفى","فُندُق","مَتحَف"]);
+function oddAdj(a,n){const w=n.word,x=a.ar;return x==="دَوليّ"&&!INTL.has(w)||w==="جَزيرة"&&/^(جَديد|قَديم|مَفتوح|مُغلَق)$/.test(x)||ROOMS.has(w)&&/^(قَريب|بَعيد|مَفتوح|مُغلَق)$/.test(x)||HOMES.has(w)&&/^(مَفتوح|مُغلَق)$/.test(x)}
 /* nouns for “this is a …”: places, things and people, singular and countable, without الـ or an ending */
 /* who can have a job: every person known, man or woman; not “the driver”, and not a whole family */
 const jobPeople=()=>cb().H.filter(h=>h.g&&knowsP(h)&&!h.ar.startsWith("ال")&&h.need!=="عائِلة"&&(!/^أَنت/.test(h.ar)||G.you()));
@@ -3033,14 +3057,15 @@ function saObjs(k){const D=cb().SA[k];if(D.obj==="food")return cb().F.filter(f=>
   if(D.obj==="person")return cb().HP.filter(knowsP);return cb().P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&!p.toOnly)}
 /* the nouns of the where-table: Arabic, EN, RU nominative, RU after a preposition */
 function whNoun(ar){
-  const W=cb().WH,t=cb().T.find(x=>x.ar===ar),f=cb().F.find(x=>x.ar===ar),it=itemOf(ar);if(!it)return null;
+  const W=cb().WH,co=cb().P.find(x=>x.co&&x.ar===ar);if(co)return {ar,en:co.name,ru:sense1(itemOf(ar).ru),ri:co.ruGen,rp:co.ruGen,say:co.say,co:true};
+  const t=cb().T.find(x=>x.ar===ar),f=cb().F.find(x=>x.ar===ar),it=itemOf(ar);if(!it)return null;
   const en=t?t.en:f?f.en:nounEn(ar),ru=t?t.ru:f?f[4]||f.ru:sense1(it.ru).toLowerCase();
   return {ar,en,ru:(f?f.ru:ru),ri:(W.ru[ar]||[])[0],rp:(W.ru[ar]||[])[1]};
 }
 function whereSpecs(){
   const W=cb().WH,out=[],ok=a=>knows(a)&&sunOk(a);
   W.rules.forEach(([xs,prs,ys])=>{const X=xs.split(" ").filter(ok),Y=ys.split(" ").filter(ok);
-    prs.split(" ").forEach(pa=>{const pr=W.preps.find(r=>r[0]===pa);if(!pr||!knows(pa))return;
+    prs.split(" ").forEach(pa=>{const pr=W.preps.find(r=>r[0]===pa);if(!pr||!knows(pr[4]||pa))return;
       X.forEach(x=>{const nx=whNoun(x);if(!nx)return;
         if(pa==="بَينَ"){const ys2=shuffle(Y.filter(y=>y!==x&&whNoun(y)&&whNoun(y).ri));if(ys2.length>=2&&knows("وَ"))out.push({t:"PL",x:nx,pr,y:whNoun(ys2[0]),z:whNoun(ys2[1])});return}
         Y.filter(y=>y!==x).forEach(y=>{const ny=whNoun(y);if(ny&&(pr[3]==="i"?ny.ri:ny.rp))out.push({t:"PL",x:nx,pr,y:ny})})})})});
@@ -3054,8 +3079,11 @@ function specs(){
   /* close / far: not for a room inside the house */
   const fitsN=(a,n)=>a.fits.includes(n.cat)&&!oddAdj(a,n);
   /* 3.35: one adjective per verb, thing and person, from those that can stand before a noun */
-  const adjOne=c=>{const k=adjFor(c);if(!k||!G.adj())return null;const as=A.filter(a=>knows(a.ar)&&attrA(a)&&a.fits.includes(k));return as.length?pick(as):null};
-  V.filter(v=>knows(v.it)).forEach(v=>vComps(v).forEach(c=>ps.forEach(p=>{if(!hasVP(v,p,false))return;
+  const adjOne=c=>{const k=adjFor(c);if(!k||!G.adj())return null;const as=A.filter(a=>knows(a.ar)&&attrA(a)&&a.fits.includes(k)&&!(k==="b"&&oddAdj(a,{word:c.x.ar})));return as.length?pick(as):null};
+  /* 3.59: there are over twenty countries, so each comes with a few people a session, chosen anew: all of them stay in play, and
+     countries don't crowd out home, food and work */
+  const few=(xs,c,n)=>c.x.co?shuffle(xs.slice()).slice(0,n):xs;
+  V.filter(v=>knows(v.it)).forEach(v=>vComps(v).forEach(c=>few(ps,c,1).forEach(p=>{if(!hasVP(v,p,false))return;
     /* he or she + a person (يُساعِدُ جاري): the pronoun is said, since verb + noun also reads “my neighbour helps” */
     const b={t:"V",v,p,c,neg:false,q:false,w:null,pron:p===4||(c.type==="h"&&p===2)};add(b);
     /* with its pronoun too (نَحنُ نَكتُبُ), as the present lesson says it */
@@ -3073,15 +3101,15 @@ function specs(){
     if(c.type==="to"&&!/^أَمشي/.test(v.it)){const by=byFor(c);if(by.length)add(Object.assign({},b,{by:pick(by)}))}
     if(p===4)return;
     /* time words only where they sound natural: not with like / want, and “today”, “tomorrow” only with going, working, studying somewhere */
-    const wok=wn.filter(w=>c.type!=="msg"&&!c.adv&&(!/^(أُسبوع|شَهر|سَنة)$/.test(w.need[1]||"")||c.type==="to")&&!/^(أُحِبّ|أُريد|أَسكُنُ)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
+    const wok=wn.filter(w=>(!c.x.co||CO_WHEN.has(w.need[w.need.length-1])&&(c.type==="to"||w.need[0]!=="غَداً"))&&c.type!=="msg"&&!c.adv&&(!/^(أُسبوع|شَهر|سَنة)$/.test(w.need[1]||"")||c.type==="to")&&!/^(أُحِبّ|أُريد|أَسكُنُ)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
     if(wok.length)add(Object.assign({},b,{w:pick(wok)}));
   })));
   /* 3.34: the past, once the lesson “I did” is done: every person (she has her own -at there), yesterday, did you…?, with someone */
-  if(G.past())V.filter(v=>knows(v.it)&&cb().PAST[v.it]).forEach(v=>vComps(v).filter(c=>c.type!=="lang").forEach(c=>[0,1,2,3,4].concat(G.they()?[5]:[]).filter(p=>(p<1||p>2||G.you()||p===2)&&hasVP(v,p,true)).forEach(p=>{
+  if(G.past())V.filter(v=>knows(v.it)&&cb().PAST[v.it]).forEach(v=>vComps(v).filter(c=>c.type!=="lang").forEach(c=>few([0,1,2,3,4].concat(G.they()?[5]:[]).filter(p=>(p<1||p>2||G.you()||p===2)&&hasVP(v,p,true)),c,1).forEach(p=>{
     const b={t:"V",v,p,c,past:true,pron:c.type==="h"&&(p===2||p===4)};add(b);
     {const a=adjOne(c);if(a)add(Object.assign({},b,{adj:a}))}
     /* “yesterday” only where it fits one day: not with living somewhere */
-    if(knows("أَمس")&&v.it!=="أَسكُنُ")add(Object.assign({},b,{yd:true}));
+    if(knows("أَمس")&&v.it!=="أَسكُنُ"&&!(c.x.co&&c.type==="in"))add(Object.assign({},b,{yd:true}));
     if(G.q()&&(p===1||p===2||p===4||p===5))add(Object.assign({},b,{q:true}));
     if(G.with()&&(c.type==="in"||c.type==="to")){const hp=cb().HP.filter(knowsP);if(hp.length)add(Object.assign({},b,{m:pick(hp)}))}
     if(c.type==="to"&&!/^أَمشي/.test(v.it)){const by=byFor(c);if(by.length)add(Object.assign({},b,{by:pick(by)}))}
@@ -3089,7 +3117,7 @@ function specs(){
   /* 3.34: Saudi, as the lesson says it: أَبغى قَهوة، تَبغى شاي؟ أَروح البيت بُكرة (I and you) */
   if(G.sa()){const SA=cb().SA,tws=SA.when.filter(t=>knows(t[0]));
     Object.keys(SA).filter(k=>SA[k]&&SA[k].w).forEach(k=>{if(!knows(SA[k].w))return;
-      saObjs(k).forEach(x=>[0,1].forEach(p=>{const b={t:"SA",k,p,x};add(b);if(p===1)add(Object.assign({},b,{q:true}));if(tws.length)add(Object.assign({},b,{tw:pick(tws)}))}))})}
+      saObjs(k).forEach(x=>few([0,1],{x},1).forEach(p=>{const b={t:"SA",k,p,x};add(b);if(p===1)add(Object.assign({},b,{q:true}));if(tws.length)add(Object.assign({},b,{tw:pick(tws)}))}))})}
   /* 3.37: I have (عِندي، عِندَكَ…): a thing, with an adjective too, or a brother, a friend, time; do you have…? */
   {const HV=cb().HAVE;if(HV&&knows(HV.w)){const ps=[0].concat(G.poss()?[1,2,3,4,5]:[]);
     const xs=cb().T.filter(x=>knows(x.ar)&&!/^(باب|شُبّاك)$/.test(x.ar)).map(x=>({ar:x.ar,en:artA(x.en)+" "+x.en,ru:x.ru,ag:x.ag,rg:x.rg,thing:x})).concat(HV.x.filter(r=>knows(r[0])).map(r=>({ar:r[0],en:r[1],ru:r[2]})));
@@ -3109,7 +3137,9 @@ function specs(){
   /* 3.33: this is a … (هٰذا بَيت), and with an adjective (هٰذِهِ سَيّارة جَديدة): هٰذا, هٰذِهِ and the adjective all follow the noun */
   if(G.this())thisNouns(N).forEach(n=>{add({t:"D",n,a:null});if(G.adj())A.filter(a=>knows(a.ar)&&attrA(a)&&fitsN(a,n)).forEach(a=>add({t:"D",n,a}))});
   if(G.loc())N.filter(n=>n.cat==="h"&&n.word!=="عائِلة").concat(cb().H.filter(h=>!h.g&&knows(h.need)).map(h=>({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,ag:"",cat:"h"})))
-    .forEach(n=>P.filter(p=>knows(p.ar)&&sunOk(p.ar)).forEach(pl=>{const b={t:"L",n,pl};add(b);if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{q:true}))}));
+    .forEach((n,i,all)=>P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&(!p.co||Math.random()*all.length<3||n.ar==="أَنا"&&Math.random()<.5)).forEach(pl=>{const b={t:"L",n,pl};add(b);if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{q:true}));
+      /* 3.59: where someone is from: أَنا مِن لُبنان, هِيَ مِنَ الكُوَيت */
+      if(pl.co&&knows("مِن")&&!(pl.ar==="بَلَد"&&n.ar==="أَنا")){add(Object.assign({},b,{fr:true}));if(G.q()&&n.ar!=="أَنا")add(Object.assign({},b,{fr:true,q:true}))}}));
   if(G.adj())N.filter(n=>n.ag).forEach(n=>A.filter(a=>knows(a.ar)&&fitsN(a,n)).forEach(a=>{const b={t:"A",n,a};add(b);if(G.q())add(Object.assign({},b,{q:true}))}));
   if(G.where())N.filter(n=>!n.pron||n.ar==="هُوَ"||n.ar==="هِيَ").forEach(n=>add({t:"W",n}));
   /* 3.51: a verb after can / need / try / have to, joined by أَن (يَجِبُ أَن أَشتَرِيَ الخُبز): plain present sentences, one modal
@@ -3118,7 +3148,7 @@ function specs(){
     const m=pick(ms.filter(m=>m.f||b.p!==4));if(m)add(Object.assign({},b,{md:m,pron:m.f?b.pron:false}))})}
   /* 3.51 Saudi: لازِم أَروح البيت, أَبغى أَشوف أُمّي (I and you): the verb as it is */
   if(G.sa()){const SA=cb().SA;(SA.mod||[]).filter(m=>knows(m[0])).forEach(m=>["go","come","see"].filter(k=>SA[k]&&SA[k].inf&&knows(SA[k].w)).forEach(k=>
-    saObjs(k).forEach(x=>[0,1].forEach(p=>add({t:"SA",k,p,x,md:m})))))}
+    saObjs(k).forEach(x=>few([0,1],{x},Math.random()<.4?1:0).forEach(p=>add({t:"SA",k,p,x,md:m})))))}
   /* 3.46: two sentences joined, once the joining word is learnt. وَ: another person, another thing of the same kind (أَنا أَشرَبُ
      القَهوة وَهِيَ تَشرَبُ الشّاي); لٰكِن: yes, then not, about another thing (أَشرَبُ القَهوة لٰكِن لا أَشرَبُ الشّاي); ثُمَّ: one
      person, two things done in turn (آكُلُ الخُبز ثُمَّ أَشرَبُ الحَليب). Same tense in both halves. One of each per plain sentence. */
@@ -3127,17 +3157,17 @@ function specs(){
    const one=xs=>xs.length?xs[Math.floor(Math.random()*xs.length)]:null;
    base.forEach(a=>{const same=by[a.v.it+"|"+a.c.type+"|"+!!a.past];
      KJ().filter(j=>knows(j.ar)).forEach(j=>{let b=null;
-       if(j.k==="p")b=one(same.filter(x=>x.p!==a.p&&x.c.x!==a.c.x&&(x.pron||x.p===0)&&(a.pron||a.p===0)));
+       if(j.k==="p")b=one(same.filter(x=>x.p!==a.p&&x.c.x!==a.c.x&&!x.c.x.co===!a.c.x.co&&(x.pron||x.p===0)&&(a.pron||a.p===0)));
        /* not: only in the present (the course says لا with the present; the past takes ما or لَم, not taught yet) */
-       if(j.k==="n"&&G.neg()&&!a.past){b=one(same.filter(x=>x.p===a.p&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{neg:true,pron:false})}
+       if(j.k==="n"&&G.neg()&&!a.past){b=one(same.filter(x=>x.p===a.p&&x.c.x!==a.c.x&&!x.c.x.co===!a.c.x.co));if(b)b=Object.assign({},b,{neg:true,pron:false})}
        /* then: going somewhere, then doing something there or going on (أَذهَبُ إِلى السّوق ثُمَّ أَشتَري التَّمر); never like, want, live */
-       if(j.k==="s"&&a.c.type==="to"&&!isState(a.v)){b=one(base.filter(x=>x.p===a.p&&!!x.past===!!a.past&&x.v!==a.v&&!isState(x.v)&&["d","f","t","in","to"].includes(x.c.type)&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{pron:false})}
+       if(j.k==="s"&&a.c.type==="to"&&!a.c.x.co&&!isState(a.v)){b=one(base.filter(x=>x.p===a.p&&!x.c.x.co&&!!x.past===!!a.past&&x.v!==a.v&&!isState(x.v)&&["d","f","t","in","to"].includes(x.c.type)&&x.c.x!==a.c.x));if(b)b=Object.assign({},b,{pron:false})}
        if(b)add({t:"K",cj:j.ar,a,b})})})}
   return SPECS=out;
 }
 const QX_C=["in","to","d","f","t"];
 /* 3.47: ways of getting to a place: not to rooms or the street; a plane only to a town */
-const byFor=c=>cb().BYNOT.includes(c.x.ar)?[]:cb().BY.filter(x=>knows(x.need)&&(!x.only||x.only.includes(c.x.ar)));
+const byFor=c=>c.x.co?cb().BY.filter(x=>x.need==="طائِرة"&&knows(x.need)):cb().BYNOT.includes(c.x.ar)?[]:cb().BY.filter(x=>knows(x.need)&&(!x.only||x.only.includes(c.x.ar)));
 /* 3.46: what a joined half can be about: drinks, food, places, languages, things, clothes */
 const KJ_C=["d","f","in","to","lang","t","w"],isState=v=>/^(like|love|want|live|know|speak|understand)\b/.test(v.en),KJ=()=>(C.combo.join||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],k:r[3]}));
 /* ---------- a sentence in Arabic, English and Russian ---------- */
@@ -3151,7 +3181,7 @@ function cbRender(s){
     const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.qx)ar.push(s.qx);if(s.pron&&!s.qx)ar.push(PRON[p]);if(s.neg)ar.push("لا");
     /* 3.51: after a modal, أَن and the verb ending in -a (or -ū for they); a wrong option may keep the -ūna */
     const vs=s.md?(s.sbad?vf:subjOf(vf)):vf;if(s.md)ar.push(s.md.f?s.md.f[p]:"يَجِبُ","أَن");ar.push(vs);if(s.pron&&s.qx)ar.push(PRON[p]);
-    const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:c.type==="d"||c.type==="f"||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+defAr(c.x.ar):c.type==="to"?"إِلى "+defAr(c.x.ar):c.type==="msg"?"رِسالة":c.x.def;
+    const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:c.type==="d"||c.type==="f"||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+plAr(c.x):c.type==="to"?"إِلى "+plAr(c.x):c.type==="msg"?"رِسالة":c.x.def;
     ar.push(...ca.split(" "));if(s.by)ar.push(s.by.ar);if(s.m)ar.push("مَعَ",s.m.ar);if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.yd)ar.push("أَمس");if(s.q||s.qx)ar[ar.length-1]+="؟";
     const ae=s.adj?sense1(s.adj.en):"",ce=c.adv?c.x.en:s.adj?(c.type==="in"?`in ${artA(ae)} ${ae} ${nounEn(c.x.ar)}`:`${artA(ae)} ${ae} ${c.x.en}`):c.type==="in"?(v.lit&&c.x.lit?c.x.lit[0]:c.x.en):c.type==="to"?c.x.to:c.type==="msg"?"a message":c.type==="lang"?c.x.en:c.type==="w"||c.type==="t"||c.type==="o"?"the "+c.x.en:c.x.en;
     const HE=c.type==="h"?cb().hEn[v.it]:null,vEn=HE?HE[0]:v.en,vEn3=HE?HE[1]:v.en3,vPa=pa?pa[1]+(HE?HE[0].slice(HE[0].indexOf(" ")):""):"";
@@ -3183,19 +3213,19 @@ function cbRender(s){
   }
   if(s.t==="SA"){
     const D=cb().SA[s.k],msa=!!s.bad&&!!D.msa,x=s.x,ar=[msa?D.msa[s.p]:D.f[s.p]];if(s.md)ar.unshift(s.md[1][s.p]);
-    if(D.obj==="food"||D.obj==="person")ar.push(x.ar);else ar.push(...(msa?["إِلى",defAr(x.ar)]:[bare(defAr(x.ar))]));
+    if(D.obj==="food"||D.obj==="person")ar.push(x.ar);else ar.push(...(msa?["إِلى",plAr(x)]:[x.co?x.say:bare(defAr(x.ar))]));
     if(s.tw)ar.push(s.tw[0]);if(s.q)ar[ar.length-1]+="؟";
     const Y=s.p?"you":"I",obj=D.obj==="place"?x.to:x.en;
     let en=D.obj==="food"?(s.q?`Do you want ${obj}`:`${cap(Y)} want ${obj}`):s.k==="go"?(s.q?`Are you going ${obj}`:`${s.p?"You're":"I'm"} going ${obj}`):(s.q?`Will you ${D.en} ${obj}`:`${cap(Y)}'ll ${D.en} ${obj}`);
     if(s.k==="come"&&!/^(home|to )/.test(obj))en=en.replace(D.en+" ",D.en+" to ");
     if(s.md)en=`${cap(Y)} ${s.md[2][s.p]} ${D.base||D.en} ${s.k==="come"&&!/^(home|to )/.test(obj)?"to "+obj:obj}`;
     if(s.tw)en+=" "+s.tw[1];en+=s.q?"?":".";
-    let ru=s.md?s.md[3][s.p]+" "+D.inf+" "+(D.obj==="person"?x.acc:x.ruTo):(s.p?"Ты ":"Я ")+D.ru[s.p]+" "+(D.obj==="food"?x.ruAcc:D.obj==="person"?x.acc:x.ruTo);if(s.tw)ru=cap(s.tw[2])+" "+lc1(ru);ru+=s.q?"?":".";
+    let ru=s.md?s.md[3][s.p]+" "+(x.co&&D.coInf||D.inf)+" "+(D.obj==="person"?x.acc:x.ruTo):(s.p?"Ты ":"Я ")+(x.co&&D.coRu||D.ru)[s.p]+" "+(D.obj==="food"?x.ruAcc:D.obj==="person"?x.acc:x.ruTo);if(s.tw)ru=cap(s.tw[2])+" "+lc1(ru);ru+=s.q?"?":".";
     return {ar:ar.join(" "),parts:ar,en,ru,slot:0};
   }
   if(s.t==="PL"){
-    const {x,pr,y,z}=s,ar=[withU(defAr(x.ar)),pr[0]];if(y)ar.push(defAr(y.ar));if(z)ar.push("وَ"+defAr(z.ar));
-    const en=`The ${x.en} is ${pr[1]}${y?" the "+y.en:""}${z?" and the "+z.en:""}.`;
+    const {x,pr,y,z}=s,ar=[withU(plAr(x)),pr[0]];if(y)ar.push(plAr(y));if(z)ar.push("وَ"+defAr(z.ar));
+    const en=`${x.co?cap(x.en):"The "+x.en} is ${pr[1]}${y?(y.co?" ":" the ")+y.en:""}${z?" and the "+z.en:""}.`;
     /* в / на: Russian says на кухне, so في before the kitchen is на (3.38) */
     const fm=n=>pr[3]==="i"?n.ri:n.rp,sw=w=>pr[0]==="في"&&y&&y.ar==="مَطبَخ"?"на":/^с$/.test(pr[2].split(" ").pop())&&/^[сзшжщ][^аеёиоуыэюя]/i.test(w)?pr[2].replace(/с$/,"со"):pr[2];
     const ru=`${cap(x.ru)} ${y?sw(fm(y))+" "+fm(y):pr[2]}${z?" и "+fm(z):""}.`;
@@ -3223,10 +3253,10 @@ function cbRender(s){
   }
   const n=s.n,[ne,tg]=tagOf(n.en),[nr,rtg]=tagOf(n.ru);
   if(s.t==="L"){
-    const ar=(s.q?["هَل"]:[]).concat(n.ar.split(" "),"في",defAr(s.pl.ar));if(s.q)ar[ar.length-1]+="؟";
+    const ar=(s.q?["هَل"]:[]).concat(n.ar.split(" "),s.fr?(plAr(s.pl).startsWith("ال")?"مِنَ":"مِن"):"في",plAr(s.pl));if(s.q)ar[ar.length-1]+="؟";
     const be=ne==="I"?"I'm":ne==="You"?"You're":ne==="He"||ne==="She"?ne+"'s":ne+" is";
     const qb=ne==="You"?"Are you":"Is "+lc1(ne);
-    return {ar:ar.join(" "),parts:ar,en:(s.q?qb:be)+" "+s.pl.en+tg+(s.q?"?":"."),ru:nr+" "+s.pl.ru+rtg+(s.q?"?":"."),slot:ar.length-1};
+    return {ar:ar.join(" "),parts:ar,en:(s.q?qb:be)+" "+(s.fr?s.pl.from:s.pl.en)+tg+(s.q?"?":"."),ru:nr+" "+(s.fr?s.pl.ruFrom:s.pl.ru)+rtg+(s.q?"?":"."),slot:ar.length-1};
   }
   if(s.t==="A"){
     const g=s.bad?(n.ag==="f"?"m":"f"):n.ag,af=g==="f"?(s.a.fem||s.a.ar+"ة"):s.a.ar;
@@ -3278,6 +3308,8 @@ function variants(s){
     all.filter(x=>x.x.ar===s.x.ar&&(x.y&&x.y.ar)===(s.y&&s.y.ar)&&x.pr[0]!==s.pr[0]&&!x.z).forEach(x=>out.push(Object.assign({},x,{why:"prep"})));
     all.filter(x=>x.pr[0]===s.pr[0]&&x.x.ar===s.x.ar&&x.y&&s.y&&x.y.ar!==s.y.ar).forEach(x=>out.push(Object.assign({},x,{why:"thing"})));
     all.filter(x=>x.pr[0]===s.pr[0]&&x.y&&s.y&&x.y.ar===s.y.ar&&x.x.ar!==s.x.ar).forEach(x=>out.push(Object.assign({},x,{why:"who"})));
+    /* 3.59 countries: the other three sides are wrong for the same two, whether or not the map table has a true sentence for them */
+    if(s.pr[4])cb().WH.preps.filter(p=>p[4]&&p[0]!==s.pr[0]&&knows(p[4])).forEach(pr=>out.push(Object.assign({},s,{pr,why:"prep"})));
     /* swapping the two sides changes the meaning only where the relation runs one way (behind, under…), not next to or in front of */
     if(s.y&&!s.z&&!/^(بِجانِب|أَمامَ)$/.test(s.pr[0])&&whNoun(s.y.ar)&&s.x.ri&&s.x.rp)out.push(Object.assign({},s,{x:s.y,y:s.x,why:"swap"}));
     const seen=new Set();return out.filter(x=>{const k=cbRender(x).ar;if(seen.has(k))return false;seen.add(k);return true});
@@ -3301,7 +3333,7 @@ function variants(s){
     (s.past?[0,1,2,3,4].concat(G.they()?[5]:[]):persons()).forEach(p=>{if(p!==s.p&&!(s.q&&(p===0||p===3))&&hasVP(s.v,p,!!s.past))out.push(Object.assign({},s,{p,why:"person"}))});
     /* 3.35: an adjective inside: the same sentence with the adjective's ending wrong, or another adjective */
     if(s.adj){out.push(Object.assign({},s,{bad:true,why:s.adj.fem?"colgender":"gender"}));
-      A.filter(a=>a!==s.adj&&knows(a.ar)&&attrA(a)&&a.fits.includes(adjFor(s.c))).forEach(a=>out.push(Object.assign({},s,{adj:a,why:a.ar===s.adj.opp?"opp":"adj"})))}
+      A.filter(a=>a!==s.adj&&knows(a.ar)&&attrA(a)&&a.fits.includes(adjFor(s.c))&&!(s.c.type==="in"&&oddAdj(a,{word:s.c.x.ar}))).forEach(a=>out.push(Object.assign({},s,{adj:a,why:a.ar===s.adj.opp?"opp":"adj"})))}
     if(G.neg()&&!s.q&&!s.past)out.push(Object.assign({},s,{neg:!s.neg,why:"neg"}));
     /* 3.34: the same sentence in the other tense, so the ending (past) or the prefix (present) is what tells them apart */
     if(G.past()&&cb().PAST[s.v.it]&&hasVP(s.v,s.p,!s.past)&&s.c.type!=="lang"&&!s.neg&&!s.yd&&!s.w&&!(s.q&&s.past&&s.p===4&&!s.pron)&&!(!s.past&&s.p===4&&!s.pron))out.push(Object.assign({},s,{past:!s.past,yd:false,w:null,why:"tense"}));
@@ -3309,13 +3341,13 @@ function variants(s){
     /* 3.51: they after أَن keep -na in one wrong option (يَذهَبونَ for يَذهَبوا): the one visible mark of the -a form */
     if(s.md&&s.p===5&&!s.sbad)out.push(Object.assign({},s,{sbad:true,why:"subj"}));
     if(s.by)byFor(s.c).filter(x=>x.en!==s.by.en).forEach(by=>out.push(Object.assign({},s,{by,why:"by"})));
-    vComps(s.v).filter(c=>c.type===s.c.type&&c.x!==s.c.x&&!(c.type==="h"&&twinP(c.x,s.c.x))&&(!s.adj||adjFor(c))).forEach(c=>out.push(Object.assign({},s,{c,why:"thing"})));
+    vComps(s.v).filter(c=>c.type===s.c.type&&c.x!==s.c.x&&!c.x.co===!s.c.x.co&&!(c.type==="h"&&twinP(c.x,s.c.x))&&(!s.adj||adjFor(c))).forEach(c=>out.push(Object.assign({},s,{c,why:"thing"})));
     V.filter(v=>v!==s.v&&knows(v.it)&&hasVP(v,s.p,!!s.past)&&vComps(v).some(c=>c.type===s.c.type&&c.x===s.c.x)).forEach(v=>out.push(Object.assign({},s,{v,c:vComps(v).find(c=>c.type===s.c.type&&c.x===s.c.x),why:"verb"})));
   }
   else if(s.t==="L"){
     N.filter(n=>n.cat==="h"&&n.word!=="عائِلة"&&n.ar!==s.n.ar&&n.word!==s.n.word).concat(H.filter(h=>!h.g&&knows(h.need)&&h.ar!==s.n.ar&&!s.q).map(h=>({ar:h.ar,plain:h.ar,word:h.need,en:h.en,ru:h.ru,cat:"h"})))
       .forEach(n=>out.push(Object.assign({},s,{n,why:"who"})));
-    cb().P.filter(p=>p!==s.pl&&knows(p.ar)&&sunOk(p.ar)).forEach(pl=>out.push(Object.assign({},s,{pl,why:"place"})));
+    cb().P.filter(p=>p!==s.pl&&!p.co===!s.pl.co&&knows(p.ar)&&sunOk(p.ar)).forEach(pl=>out.push(Object.assign({},s,{pl,why:"place"})));
   }
   else if(s.t==="A"){
     A.filter(a=>a!==s.a&&knows(a.ar)&&a.fits.includes(s.n.cat)&&!oddAdj(a,s.n)).forEach(a=>out.push(Object.assign({},s,{a,why:a.ar===s.a.opp?"opp":"adj"})));
@@ -3381,7 +3413,7 @@ function cbNote(s,shown){
   if(s.t==="SA"&&shown.some(x=>x.bad))notes.push(bi("أُريدُ and أَذهَبُ إِلى are Standard Arabic. A Saudi says أَبغى and أَروح, and أَروح needs no إِلى.","أُريدُ и أَذهَبُ إِلى — литературный арабский. Саудовец скажет أَبغى и أَروح, и после أَروح не нужно إِلى."));
   if(s.t==="D"&&shown.some(x=>x.bw==="dem"))notes.push(bi(`هٰذا goes with a masculine word, هٰذِهِ with a feminine one: ${esc(s.n.word)} is ${s.n.ag==="f"?"feminine":"masculine"}.`,`هٰذا — со словом мужского рода, هٰذِهِ — с женским: ${esc(s.n.word)} ${s.n.ag==="f"?"женского":"мужского"} рода.`));
   if(s.t==="D"&&s.a&&!s.a.fem&&shown.some(x=>x.bw==="adj"))notes.push(bi("ة on the adjective goes with a feminine word: the adjective copies the noun.","ة у прилагательного — при слове женского рода: прилагательное повторяет род существительного."));
-  if(s.t==="J"&&shown.some(x=>x.bad))notes.push(bi(`A job takes ة when it is a woman's: <span class="ar">${esc(s.j.ar)}</span>, he; <span class="ar">${esc(s.j.f)}</span>, she.`,`Профессия женщины — с ة: он <span class="ar">${esc(s.j.ar)}</span>, она <span class="ar">${esc(s.j.f)}</span>.`));
+  if(s.t==="J"&&shown.some(x=>x.bad))notes.push(bi(`A job or a nationality takes ة when it is a woman's: <span class="ar">${esc(s.j.ar)}</span>, he; <span class="ar">${esc(s.j.f)}</span>, she.`,`Профессия или национальность женщины — с ة: он <span class="ar">${esc(s.j.ar)}</span>, она <span class="ar">${esc(s.j.f)}</span>.`));
   if(s.t==="V"&&shown.some(x=>x.p===1)&&!s.q&&!shown.some(x=>x.p===4))notes.push(bi(`تَـ… is “you” said to a man; the same form also means “she”: هِيَ ${esc(s.v.f[1])}.`,`تَـ… — это «ты» мужчине; та же форма значит и «она»: هِيَ ${esc(s.v.f[1])}.`));
   if(s.t==="A"&&s.n.cat==="d"&&s.n.rg&&s.n.ag&&((s.n.ag==="f")!==(s.n.rg==="f")))notes.push(bi(`${esc(s.n.word)} is ${s.n.ag==="f"?"feminine":"masculine"} in Arabic, so the adjective ${s.n.ag==="f"?"takes ة":"has no ة"}. In Russian «${esc(s.n.ru.toLowerCase())}» is ${s.n.rg==="f"?"feminine":s.n.rg==="n"?"neuter":"masculine"}.`,`${esc(s.n.word)} в арабском ${s.n.ag==="f"?"женского":"мужского"} рода, поэтому у прилагательного ${s.n.ag==="f"?"есть ة":"нет ة"}. А «${esc(s.n.ru.toLowerCase())}» в русском — ${s.n.rg==="f"?"женского":s.n.rg==="n"?"среднего":"мужского"} рода.`));
   else if(s.t==="A"&&s.a.fem&&shown.some(x=>x.bad))notes.push(bi(`Colours have their own she-form: ${esc(s.a.ar)} → ${esc(s.a.fem)} with a feminine word, never ة.`,`У цветов своя женская форма: ${esc(s.a.ar)} → ${esc(s.a.fem)} при слове женского рода, никогда не ة.`));
@@ -4034,7 +4066,7 @@ function wkWordPage(w,peel){
   else if(possRows)CL_SUF.forEach(s=>{
     /* أَب and أَخ take a long u before the ending: أَبوكَ، أَخوهُ (but أَبي، أَخي) */
     const [a,b,c]=nn&&nn[4]&&nn[4]!=="-"&&s[0]!=="ي"?["",nn[4],s[0]]:attachParts(fw.ar,CL_PRE[0],s),f=a+b+c,g=tokGloss(fw,[WK_SUF.find(x=>x[0]===bareW(s[0]))],f);fm.push([esc(a)+hlx(b,fw.root)+end(c),f,g[0]+s[3],g[1]+s[4]])});
-  const pl=cb().P.find(x=>x.ar===fw.ar)||cb().F.find(x=>x.ar===fw.ar)||cb().T.find(x=>x.ar===fw.ar);
+  const pl=cb().P.find(x=>x.ar===fw.ar&&!x.co)||cb().F.find(x=>x.ar===fw.ar)||cb().T.find(x=>x.ar===fw.ar);
   const defd=pl||(nn&&!proper)?defAr(fw.ar):null;
   if(defd)fm.unshift([esc(defd.slice(0,2))+hlx(defd.slice(2),fw.root),defd,"the "+sense1(fw.en),sense1(fw.ru)]);
   const ad=cb().A.find(x=>x.ar===fw.ar);if(ad)fm.push(ad.fem?[hlx(ad.fem,fw.root),ad.fem,ad.en+" (with a feminine word: she-form فَعلاء)",(ad.ru.f||ad.ru.m)+" (при слове женского рода)"]:[hlx(fw.ar,fw.root)+end("ة"),fw.ar+"ة",ad.en+" (feminine)",ad.ru.f||ad.ru.m]);

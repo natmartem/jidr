@@ -178,7 +178,26 @@ roots: {
  "دلل":["show the way","указывать путь"], "ضلل":["go astray","сбиваться с пути"], "ذلل":["low, humble","низкий, униженный"], "ظلل":["shade","тень"], "كلب":["dog","собака"], "هرم":["pyramid, old age","пирамида, старость"],
  "حرم":["forbidden, sacred","запретный, священный"], "خول":["maternal uncle","дядя по матери"], "حول":["change, state","изменение, состояние"], "ألم":["pain","боль"],
  "تمم":["complete","завершать"], "بغي":["desire","желать"], "روح":["go","идти"], "شوف":["see","видеть"], "بكر":["early","рано"], "جيء":["come","приходить"],
- "تمر":["dates","финики"], "حقق":["truth, right","истина, право"], "خلص":["finish","заканчивать"], "قبل":["face, accept","встречать, принимать"], "كسر":["break","ломать"], "شهر":["month","месяц"], "عفو":["pardon","прощать"], "فضل":["favour","милость"], "سهل":["easy","лёгкий"], "أهل":["family, welcome","семья, родные"]
+ "تمر":["dates","финики"], "حقق":["truth, right","истина, право"], "خلص":["finish","заканчивать"], "قبل":["face, accept","встречать, принимать"], "كسر":["break","ломать"], "شهر":["month","месяц"], "عفو":["pardon","прощать"], "فضل":["favour","милость"], "سهل":["easy","лёгкий"], "أهل":["family, welcome","семья, родные"],
+ "بلد":["country, land","страна, земля"],
+ "أمر":["command","приказывать"],
+ "عصم":["protect","защищать"],
+ "يمن":["right side; good fortune","правая сторона; благо"],
+ "جنس":["kind, sort","род, вид"],
+ "غرب":["west; go away","запад; удаляться"],
+ "جزر":["island; ebb","остров; отлив"],
+ "شمل":["north; include","север; охватывать"],
+ "شرق":["east; rise (the sun)","восток; восходить"],
+ "خلج":["gulf","залив"],
+ "سفر":["travel","путешествовать"],
+ "جوز":["pass, be allowed","проходить, быть разрешённым"],
+ "أشر":["mark, point","отмечать, указывать"],
+ "رحل":["set off","отправляться в путь"],
+ "شرك":["share","делить, участвовать"],
+ "دول":["state","государство"],
+ "دور":["turn, go round","вращаться"],
+ "وظف":["employ","нанимать на работу"],
+ "زمل":["accompany","сопровождать"]
 },
 
 steps: [
@@ -699,9 +718,9 @@ steps: [
    ["بِبُطء","bibuṭʾ","slowly","медленно","بطء",""],
    ["طَبعاً","ṭabʿan","of course","конечно","طبع",""],
    ["شَيء","shayʾ","thing, something","вещь, что-то","شيأ","fl"],
-   ["إِنجليزيّ","injlīzī","English","английский","",""],
-   ["روسيّ","rūsī","Russian","русский","",""],
-   ["إِسبانيّ","isbānī","Spanish","испанский","",""],
+   ["إِنجليزيّ","injlīzī","English","английский","","ny"],
+   ["روسيّ","rūsī","Russian","русский","","ny"],
+   ["إِسبانيّ","isbānī","Spanish","испанский","","ny"],
    ["هَل","hal","(yes/no question)","ли (вопрос)","",""]],
   phrases:[
    ["تَشَرَّفنا","tasharrafnā","Nice to meet you","Очень приятно"],
@@ -797,6 +816,147 @@ steps: [
    ["بَيتي بِجانِبِ المَدرَسة","baytī bijānibi l-madrasa","My house is next to the school","Мой дом рядом со школой"],
    ["المَخبَزُ قَريب","al-makhbazu qarīb","The bakery is close","Пекарня рядом"]]},
 
+{ id:"y01", kind:"theme",
+  t:["Where are you from? The Gulf","Откуда вы? Страны Залива"],
+  en:"بَلَد is a country, and مِن أَينَ, “from where”, asks for yours. Some countries carry الـ for good, like the Netherlands: السُّعوديّة, الكُوَيت. Others never take it: قَطَر, عُمان. Before الـ, مِن gets a small a to join on: مِنَ الكُوَيت.",
+  ru:"بَلَد — страна, а مِن أَينَ, «из где», — это «откуда». У одних стран الـ приросло навсегда: السُّعوديّة, الكُوَيت. Другие его никогда не берут: قَطَر, عُمان. Перед الـ у مِن появляется краткое «а» для связки: مِنَ الكُوَيت.",
+  words:[
+   ["بَلَد","balad","country","страна","بلد","fal"],
+   ["السُّعوديّة","as-suʿūdiyya","Saudi Arabia","Саудовская Аравия","سعد",""],
+   ["الإِمارات","al-imārāt","the Emirates (UAE)","Эмираты (ОАЭ)","أمر",""],
+   ["الكُوَيت","al-kuwayt","Kuwait","Кувейт","",""],
+   ["قَطَر","qaṭar","Qatar","Катар","",""],
+   ["البَحرَين","al-baḥrayn","Bahrain","Бахрейн","بحر",""],
+   ["عُمان","ʿumān","Oman","Оман","",""],
+   ["روسيا","rūsyā","Russia","Россия","",""],
+   ["أَمريكا","amrīkā","America","Америка","",""]],
+  phrases:[
+   ["مِن أَينَ أَنتِ؟","min ayna anti?","Where are you from? (to a woman)","Откуда ты? (женщине)"],
+   ["مِن أَينَ أَنتَ؟","min ayna anta?","Where are you from? (to a man)","Откуда ты? (мужчине)"],
+   ["أَنا مِن روسيا","anā min rūsyā","I'm from Russia","Я из России"],
+   ["أَسكُنُ في أَمريكا","askunu fī amrīkā","I live in America","Я живу в Америке"],
+   ["هِيَ مِنَ الكُوَيت","hiya mina l-kuwayt","She's from Kuwait","Она из Кувейта"]] },
+{ id:"y02", kind:"theme",
+  t:["From Egypt to Iraq","От Египта до Ирака"],
+  en:"مِصر, Egypt, you have already heard. عاصِمة is a capital: put the country right after it, with nothing in between, and you have “the capital of Egypt”, عاصِمةُ مِصر.",
+  ru:"مِصر, Египет, вы уже слышали. عاصِمة — столица: поставьте страну сразу после, без всякого предлога, и получится «столица Египта», عاصِمةُ مِصر.",
+  words:[
+   ["العِراق","al-ʿirāq","Iraq","Ирак","",""],
+   ["سوريا","sūryā","Syria","Сирия","",""],
+   ["لُبنان","lubnān","Lebanon","Ливан","",""],
+   ["الأُردُنّ","al-urdunn","Jordan","Иордания","",""],
+   ["فِلَسطين","filasṭīn","Palestine","Палестина","",""],
+   ["اليَمَن","al-yaman","Yemen","Йемен","يمن",""],
+   ["عاصِمة","ʿāṣima","capital city","столица","عصم","dr"]],
+  phrases:[
+   ["صَديقي مِن مِصر","ṣadīqī min miṣr","My friend is from Egypt","Мой друг из Египта"],
+   ["القاهِرةُ عاصِمةُ مِصر","al-qāhiratu ʿāṣimatu miṣr","Cairo is the capital of Egypt","Каир — столица Египта"],
+   ["ما عاصِمةُ لُبنان؟","mā ʿāṣimatu lubnān?","What's the capital of Lebanon?","Какая столица у Ливана?"],
+   ["أُختي في الأُردُنّ","ukhtī fī l-urdunn","My sister is in Jordan","Моя сестра в Иордании"]] },
+{ id:"y03", kind:"pattern", pat:"ny",
+  t:["From a country to a person: ـيّ","От страны к человеку: ـيّ"],
+  en:"Add ـيّ to a country and you get its people: مِصر → مِصريّ. الـ falls off, and so do a final ة and ا: السُّعوديّة → سُعوديّ, سوريا → سوريّ. A woman adds ة: مِصريّة. عَرَبيّ and روسيّ were built the same way.",
+  ru:"Добавьте к стране ـيّ — получится её житель: مِصر → مِصريّ. الـ отпадает, как и конечные ة и ا: السُّعوديّة → سُعوديّ, سوريا → سوريّ. Для женщины добавьте ة: مِصريّة. Так же устроены عَرَبيّ и روسيّ.",
+  words:[
+   ["سُعوديّ","suʿūdiyy","Saudi","саудовец, саудовский","سعد","ny"],
+   ["مِصريّ","miṣriyy","Egyptian","египтянин, египетский","","ny"],
+   ["لُبنانيّ","lubnāniyy","Lebanese","ливанец, ливанский","","ny"],
+   ["سوريّ","sūriyy","Syrian","сириец, сирийский","","ny"],
+   ["كُوَيتيّ","kuwaytiyy","Kuwaiti","кувейтец, кувейтский","","ny"],
+   ["إِماراتيّ","imārātiyy","Emirati","эмиратец, эмиратский","أمر","ny"],
+   ["أَمريكيّ","amrīkiyy","American","американец, американский","","ny"],
+   ["جِنسيّة","jinsiyya","nationality","гражданство","جنس",""]],
+  phrases:[
+   ["أَنا روسيّة","anā rūsiyya","I'm Russian (f)","Я русская"],
+   ["هُوَ سُعوديّ","huwa suʿūdiyy","He's Saudi","Он саудовец"],
+   ["هِيَ مِصريّة","hiya miṣriyya","She's Egyptian","Она египтянка"],
+   ["ما جِنسيّتُكِ؟","mā jinsiyyatuki?","What's your nationality? (to a woman)","Какое у тебя гражданство? (женщине)"]] },
+{ id:"y04", kind:"theme",
+  t:["North and East Africa","Северная и Восточная Африка"],
+  en:"More than half of all Arabic speakers live in Africa. With these, the map is complete: twenty-two countries have Arabic as an official language and belong to the Arab League.",
+  ru:"Больше половины всех говорящих по-арабски живут в Африке. С этими странами карта полная: в Лиге арабских государств двадцать две страны, и арабский в них — официальный язык.",
+  words:[
+   ["المَغرِب","al-maghrib","Morocco","Марокко","غرب","pl"],
+   ["الجَزائِر","al-jazāʾir","Algeria","Алжир","جزر",""],
+   ["تونِس","tūnis","Tunisia","Тунис","",""],
+   ["ليبيا","lībyā","Libya","Ливия","",""],
+   ["موريتانيا","mūrītānyā","Mauritania","Мавритания","",""],
+   ["السّودان","as-sūdān","Sudan","Судан","سود",""],
+   ["الصّومال","aṣ-ṣūmāl","Somalia","Сомали","",""],
+   ["جيبوتي","jībūtī","Djibouti","Джибути","",""]],
+  phrases:[
+   ["جُزُر القَمَر","juzur al-qamar","the Comoros","Коморы"],
+   ["الجَزائِرُ كَبيرة","al-jazāʾiru kabīra","Algeria is big","Алжир большой"],
+   ["هُم مِن تونِس","hum min tūnis","They're from Tunisia","Они из Туниса"],
+   ["أَينَ جيبوتي؟","ayna jībūtī?","Where is Djibouti?","Где находится Джибути?"]],
+  recap:[
+   ["Arabia and the Gulf","Аравия и Залив","السُّعوديّة الإِمارات الكُوَيت قَطَر البَحرَين عُمان اليَمَن"],
+   ["Iraq and the Levant","Ирак и Левант","العِراق سوريا لُبنان الأُردُنّ فِلَسطين"],
+   ["The Nile","Нил","مِصر السّودان"],
+   ["The Maghreb","Магриб","المَغرِب الجَزائِر تونِس ليبيا موريتانيا"],
+   ["East Africa","Восточная Африка","الصّومال جيبوتي"],
+   ["In the Indian Ocean","В Индийском океане","جُزُر القَمَر|"]] },
+{ id:"y05", kind:"theme",
+  t:["North, south, east, west","Север, юг, восток, запад"],
+  en:"في before a side means inside: في شَرقِ أَمريكا, in the east of America. The side alone, ending in a, means beyond the border: اليَمَنُ جَنوبَ السُّعوديّة, Yemen is south of Saudi Arabia. المَغرِب, Morocco, is built on غَرب, west.",
+  ru:"في перед стороной света — внутри: في شَرقِ أَمريكا, на востоке Америки. Сама сторона с «а» на конце — за границей: اليَمَنُ جَنوبَ السُّعوديّة, Йемен к югу от Саудовской Аравии. المَغرِب, Марокко, построено на غَرب, «запад».",
+  words:[
+   ["شَمال","shamāl","north","север","شمل","fa"],
+   ["جَنوب","janūb","south","юг","جنب",""],
+   ["شَرق","sharq","east","восток","شرق","fl"],
+   ["غَرب","gharb","west","запад","غرب","fl"],
+   ["خَليج","khalīj","gulf","залив","خلج","fy"],
+   ["جَزيرة","jazīra","island","остров","جزر","fyl"]],
+  phrases:[
+   ["أَسكُنُ في شَرقِ أَمريكا","askunu fī sharqi amrīkā","I live in the east of America","Я живу на востоке Америки"],
+   ["اليَمَنُ جَنوبَ السُّعوديّة","al-yamanu janūba s-suʿūdiyya","Yemen is south of Saudi Arabia","Йемен к югу от Саудовской Аравии"],
+   ["الشَّرقُ الأَوسَط","ash-sharqu l-awsaṭ","the Middle East","Ближний Восток"],
+   ["أَعمَلُ في الخَليج","aʿmalu fī l-khalīj","I work in the Gulf","Я работаю в странах Залива"]] },
+{ id:"y06", kind:"theme",
+  t:["Travelling","В поездке"],
+  en:"أُسافِرُ is “I travel”, for going to another city or country; for a trip across town it stays أَذهَبُ. جَواز alone is enough for a passport; in full it is جَوازُ سَفَر, a travel permit.",
+  ru:"أُسافِرُ — «я еду, путешествую»: в другой город или страну. По своему городу — по-прежнему أَذهَبُ. Для паспорта хватает одного جَواز; полностью — جَوازُ سَفَر, «разрешение на поездку».",
+  words:[
+   ["أُسافِرُ","usāfiru","I travel","я езжу, путешествую","سفر",""],
+   ["سَفَر","safar","travel","путешествие","سفر","fal"],
+   ["جَواز","jawāz","passport","паспорт","جوز","fa"],
+   ["تَأشيرة","taʾshīra","visa","виза","أشر",""],
+   ["رِحلة","riḥla","trip; flight","поездка; рейс","رحل","fil"]],
+  phrases:[
+   ["أُسافِرُ إِلى لُبنانَ غَداً","usāfiru ilā lubnāna ghadan","I'm travelling to Lebanon tomorrow","Завтра я еду в Ливан"],
+   ["أَينَ جَوازُ السَّفَر؟","ayna jawāzu s-safar?","Where's the passport?","Где паспорт?"],
+   ["أُريدُ تَأشيرة","urīdu taʾshīra","I want a visa","Мне нужна виза"],
+   ["رِحلة سَعيدة!","riḥla saʿīda!","Have a good trip!","Счастливого пути!"]] },
+{ id:"y07", kind:"theme",
+  t:["An international company","Международная компания"],
+  en:"The office, once people come from several countries. دَوليّ, international, is دُوَل, states, plus ـيّ. اِجتِماع, a meeting, is a gathering, from the root of جامِعة. A woman adds ة: مُديرة, مُوَظَّفة, زَميلة.",
+  ru:"Офис, где люди из разных стран. دَوليّ, международный, — это دُوَل, государства, плюс ـيّ. اِجتِماع, встреча, — буквально «собрание», от корня слова جامِعة. Для женщины добавьте ة: مُديرة, مُوَظَّفة, زَميلة.",
+  words:[
+   ["شَرِكة","sharika","company","компания","شرك",""],
+   ["دَوليّ","dawliyy","international","международный","دول","ny"],
+   ["مُدير","mudīr","manager, director","начальник, директор","دور",""],
+   ["مُوَظَّف","muwaẓẓaf","employee","сотрудник","وظف",""],
+   ["زَميل","zamīl","colleague","коллега","زمل","fy"],
+   ["اِجتِماع","ijtimāʿ","meeting","встреча, совещание","جمع",""],
+   ["مَشروع","mashrūʿ","project","проект","شرع","dn"]],
+  phrases:[
+   ["أَعمَلُ في شَرِكةٍ دَوليّة","aʿmalu fī sharikatin dawliyya","I work at an international company","Я работаю в международной компании"],
+   ["عِندي اِجتِماعٌ الآن","ʿindī jtimāʿun al-ān","I have a meeting now","У меня сейчас встреча"],
+   ["زَميلَتي مِنَ الأُردُنّ","zamīlatī mina l-urdunn","My colleague (f) is from Jordan","Моя коллега из Иордании"],
+   ["المَشروعُ جَديد","al-mashrūʿu jadīd","The project is new","Проект новый"]] },
+{ id:"d13", kind:"spoken",
+  t:["Saudi: where are you from?","Саудовский: откуда вы?"],
+  en:"مِن أَينَ becomes مِن وين, and أَنتِ becomes إِنتي. Work is شُغل, and “I work” comes from the same root: أَشتِغِل. ديرة is home in the wide sense: your town, your part of the country, where your family is from.",
+  ru:"مِن أَينَ превращается в مِن وين, а أَنتِ — в إِنتي. Работа — شُغل, и «я работаю» от того же корня: أَشتِغِل. ديرة — дом в широком смысле: родной город, родные места, откуда ваша семья.",
+  rec:"Saudi pronunciation, please, as you would say it to a colleague.",
+  words:[
+   ["شُغل","shughl","work (Saudi)","работа (по-саудовски)","شغل","ful"],
+   ["ديرة","dīra","hometown, home region","родной город, родные места","دور",""]],
+  phrases:[
+   ["مِن وين إِنتي؟","min wēn inti?","Where are you from? (to a woman)","Откуда ты? (женщине)"],
+   ["وين تِشتِغلين؟","wēn tishtighlīn?","Where do you work? (to a woman)","Где ты работаешь? (женщине)"],
+   ["أَشتِغِل في شَرِكة","ashtighil fī sharika","I work at a company","Я работаю в компании"],
+   ["أَبغى أَسافِر","abgha asāfir","I want to travel","Хочу поехать куда-нибудь"]] },
 { id:"h05", kind:"pattern", pat:"tl",
   t:["The tool for it: مِفعال","Инструмент: مِفعال"],
   en:"مِـ in front of a root makes the tool for the action. You know مِفتاح, the thing you open with. مِصعَد takes you up (صَعِدَ, he went up), مِلعَقة is for licking: a spoon. Three shapes, one idea: مِفعال, مِفعَل, مِفعَلة. Watch the first vowel: مَـ with a is a place (مَطبَخ), مِـ with i is a tool.",
@@ -878,7 +1038,7 @@ steps: [
    ["أَخضَر","akhḍar","green","зелёный","خضر","cl"],
    ["أَزرَق","azraq","blue","синий, голубой","زرق","cl"],
    ["أَصفَر","aṣfar","yellow","жёлтый","صفر","cl"],
-   ["بُنّيّ","bunnī","brown","коричневый","",""],
+   ["بُنّيّ","bunnī","brown","коричневый","","ny"],
    ["رَماديّ","ramādī","grey","серый","رمد","ny"]],
   phrases:[
    ["ما لَونُهُ؟","mā lawnuhu?","What colour is it? (a he-word)","Какого он цвета?"],
@@ -1764,7 +1924,6 @@ kin: [
  ["تَعريف", "notice; definition, introduction", "объявление; определение, представление", "عرف", "tf"],
  ["زَرافة", "giraffe", "жираф", ""],
  ["مَوسِم", "season", "сезон", "وسم", "pl"],
- ["سَفَر", "journey, travel", "поездка, путешествие", "سفر", "fal"],
  ["القاضي", "the judge", "судья", "قضي", "dr"],
  ["الضَّيعة", "the village (in the Levant)", "деревня (в Леванте)", "ضيع", "fla"],
  ["مِصراع", "a door leaf; half a line of poetry", "створка двери; полустишие", "صرع", "tl"],
@@ -1773,7 +1932,6 @@ kin: [
  ["القُرآن", "the Quran", "Коран", "قرأ"],
  ["قُرآن", "the Quran; recitation", "Коран; чтение вслух", "قرأ"],
  ["مَحمود", "praised; a man's name", "восхваляемый; мужское имя", "حمد", "dn"],
- ["المَغرِب", "the west; Morocco; sunset", "запад; Марокко; закат", "غرب", "pl"],
  ["المَشرِق", "the east, the Arab East", "восток, арабский Восток", "شرق", "pl"],
  ["أَهلِهِ", "its people, his family", "его люди, его семья", "أهل", "", "f"],
  ["مِسكين", "poor thing", "бедняга", "سكن"],
@@ -1840,7 +1998,6 @@ kin: [
  ["لازَوَرد", "lapis lazuli", "лазурит", ""],
  ["بُنّ", "coffee beans", "кофейные зёрна", "بنن", "ful"],
  ["رَماد", "ash", "пепел", "رمد", "fa"],
- ["سُعوديّ", "Saudi", "саудовский", "سعد", "ny"],
  ["عَقل", "mind, reason", "ум, разум", "عقل", "fl"],
  ["هِلال", "crescent", "полумесяц", "هلل", "fi"],
  ["الدَّبَران", "Aldebaran, “the follower”", "Альдебаран, «следующий»", "دبر"],
@@ -1850,7 +2007,6 @@ kin: [
  ["الزَّهر", "the flowers, blossom", "цветы, цветение", "زهر", "fl"],
  ["جُلّاب", "rose-water syrup", "сироп на розовой воде", ""],
  ["المُتَوَسِّط", "middle; the Mediterranean’s “middle”", "средний, срединный", "وسط"],
- ["البَحرَين", "Bahrain, “the two seas”", "Бахрейн, «два моря»", "بحر"],
  ["كُرة", "ball", "мяч", "كرو", "fla"],
  ["وَحِّد", "profess that God is one, praise Him", "восславь Единого", "وحد", "", "f"],
  ["الدّايم", "the Eternal (everyday speech)", "Вечный (разговорное)", "دوم"],
@@ -1883,7 +2039,17 @@ kin: [
  ["حَلَّ", "it set in, arrived; he solved", "наступил; решил", "حلل", "v"],
  ["حَلَقَ", "he shaved", "он побрил", "حلق", "v"],
  ["نزل", "to go down (the root ن ز ل)", "спускаться (корень ن ز ل)", "نزل"],
- ["رِحت", "I went (Saudi)", "я пошёл (по-саудовски)", "روح", "", "f"]
+ ["رِحت", "I went (Saudi)", "я пошёл (по-саудовски)", "روح", "", "f"],
+ ["كوت","a fort by the water","крепость у воды",""],
+ ["إِمارة","emirate","эмират","أمر"],
+ ["لَبَن","yoghurt; milk","йогурт; молоко","لبن","fal"],
+ ["الشّام","the Levant; Damascus","Левант; Дамаск",""],
+ ["بِلاد","lands, a country","земли, страна","بلد","fi"],
+ ["الغَرب","the west","запад","غرب"],
+ ["شِبه","almost, semi-","почти, полу-","شبه","fil"],
+ ["سِفارة","embassy","посольство","سفر"],
+ ["دُوَل","states, countries","государства","دول"],
+ ["مَصر","Egypt; Cairo, as Egyptians say it","Египет; Каир, как говорят египтяне",""]
 ],
 /* an example of a word in use, shown on its card. It stays out of the meaning, so a drill never shows Arabic as a hint */
 eg: {"مَأكول":["مَأكولات","dishes, food","блюда"], "مَجمَع":["مَجمَع تِجاريّ","a shopping centre","торговый центр"]},
@@ -2040,7 +2206,7 @@ facts: [
  ["s12","faith","السَّلامُ عَلَيكُم says “upon you” in the plural even to one person. One traditional explanation: it greets the angels beside them too. Hebrew shalom aleichem is the same greeting, from the same root س ل م.","السَّلامُ عَلَيكُم говорит «вам» во множественном числе даже одному человеку. Одно из традиционных объяснений: приветствие обращено и к ангелам рядом с ним. Ивритское шалом алейхем — то же приветствие, от того же корня س ل م.","P:السَّلامُ_عَلَيكُم R:سلم"],
  ["s09","structure","صَديق (friend) is from the root ص د ق, truth: صِدق means “really, truly”. A friend is the one who is true to you.","صَديق (друг) — от корня ص د ق, «правда»: صِدق значит «правда, честно». Друг — тот, кто вам верен.","W:صَديق W:صِدق R:صدق"],
  ["s23","culture","Many Arabic names are ordinary words: سَعيد “happy”, جَميلة “beautiful”, كَريم “generous”, and مَحمود “praised”, the مَفعول pattern on the root ح م د.","Многие арабские имена — обычные слова: سَعيد «счастливый», جَميلة «красивая», كَريم «щедрый» и مَحمود «восхваляемый» — шаблон مَفعول на корне ح م د.","W:سَعيد W:جَميل Pt:dn"],
- ["s17","parallel","Morocco in Arabic is المَغرِب, “the place where the sun sets”: the place pattern on the root غ ر ب. The Arab East is المَشرِق, where it rises.","Марокко по-арабски — المَغرِب, «место, где садится солнце»: шаблон места на корне غ ر ب. Арабский Восток — المَشرِق, где оно восходит.","Pt:pl"],
+ ["s17","parallel","Morocco in Arabic is المَغرِب, “the place where the sun sets”: the place pattern on the root غ ر ب. The Arab East is المَشرِق, where it rises.","Марокко по-арабски — المَغرِب, «место, где садится солнце»: шаблон места на корне غ ر ب. Арабский Восток — المَشرِق, где оно восходит.","Pt:pl W:المَغرِب"],
  ["s05","culture","Bethlehem is بَيت لَحم, “house of meat” in Arabic, while in Hebrew the same root means bread: one old Semitic word for food, two different staples.","Вифлеем — это بَيت لَحم, по-арабски «дом мяса», а в иврите тот же корень значит «хлеб»: одно древнее семитское слово для еды, два разных главных продукта.","W:لَحم W:بَيت R:لحم"],
  ["s05","history","Hammam (حَمّام), the steam bath, kept its Arabic name in Turkish and Russian: хамам. In everyday Arabic حَمّام is simply the bathroom.","Хаммам (حَمّام), паровая баня, сохранил арабское имя в турецком и русском: «хамам». В обычном арабском حَمّام — просто ванная или туалет.","W:حَمّام"],
  ["s24","history","The digits Europe uses came from India through Arabic books, so they're called Arabic numerals. Arabs call them Indian numerals, and in the Gulf write ١ ٢ ٣.","Цифры, которыми пользуется Европа, пришли из Индии через арабские книги, поэтому их зовут арабскими. Сами арабы называют их индийскими, а в Заливе пишут ١ ٢ ٣.","G:numbers W:واحِد"],
@@ -2158,13 +2324,27 @@ facts: [
  ["n02","parallel","The Sahara is simply صَحراء, “desert”, so the Sahara Desert is the Desert Desert. صَحراء is the she-form of أَصحَر, sand-coloured: the shape of حَمراء.","Сахара — это просто صَحراء, «пустыня», так что «пустыня Сахара» — «пустыня Пустыня». صَحراء — женская форма от أَصحَر «песочного цвета», шаблон حَمراء.","W:صَحراء G:colours"],
  ["n02","parallel","Spanish azahar, orange blossom, is الزَّهر, the flowers. And julep came through Arabic جُلّاب from Persian gulāb, rose water.","Испанское azahar, цвет апельсина, — это الزَّهر, «цветы». А «джулеп» пришёл через арабское جُلّاب из персидского gulāb, «розовая вода».","W:وَرد"],
  ["n02","history","The Mediterranean is البَحر الأَبيَض المُتَوَسِّط, “the white middle sea”: the same وَسَط, middle, that Russian Средиземное and Latin Mediterraneum have, “middle of the land”.","Средиземное море — البَحر الأَبيَض المُتَوَسِّط, «белое срединное море»: та же середина, وَسَط, что в русском «Средиземное» и латинском Mediterraneum.","W:بَحر W:وَسَط W:أَبيَض"],
- ["n02","parallel","Bahrain is البَحرَين, “the two seas”: ـَين is the ending for two.","Бахрейн — البَحرَين, «два моря»: ـَين — окончание для двух.","W:بَحر"],
+ ["y01","parallel","Bahrain is البَحرَين, “the two seas”: ـَين is the ending for two.","Бахрейн — البَحرَين, «два моря»: ـَين — окончание для двух.","W:البَحرَين W:بَحر"],
  ["n02","culture","The date palm is on Saudi Arabia's emblem, above two crossed swords. A palm can give over 100 kg of dates a year.","Финиковая пальма — на гербе Саудовской Аравии, над двумя скрещёнными мечами. Одна пальма может дать больше 100 кг фиников в год.","W:نَخل W:تَمر"],
  ["d12","culture","A كَشتة is the Saudi winter outing: friends or family drive out to the البَرّ, make a fire, pour tea and Arabic coffee with dates, and sometimes stay the night in a tent under the stars.","كَشتة — саудовский зимний выезд: друзья или семья едут в البَرّ, разводят костёр, наливают чай и арабский кофе с финиками, а иногда ночуют в палатке под звёздами.","W:كَشتة W:بَرّ"],
  ["d12","saudi","الدِّنيا تِمطِر, “the world is raining”: Gulf Arabic makes the whole world the subject of the weather. Standard Arabic says the sky rains, السَّماءُ تُمطِرُ.","الدِّنيا تِمطِر, «мир дождит»: в заливных диалектах погода — это то, что делает весь мир. В литературном дождит небо: السَّماءُ تُمطِرُ.","P:الدِّنيا_تِمطِر W:سَماء"],
  ["d12","structure","بَرّ is the land as against the sea, بَحر: بَرّاً وَبَحراً is “by land and sea”. From the same root, بَرّيّ is wild, of the open land.","بَرّ — суша в противоположность морю, بَحر: بَرّاً وَبَحراً — «по суше и по морю». От того же корня بَرّيّ — дикий, полевой.","W:بَرّ W:بَحر"],
  ["b01","parallel","قَدَم, foot, is also the foot you measure in: a pilot gives the height as so many thousand قَدَم, feet. Football is كُرة القَدَم, “the ball of the foot”, built like English foot-ball and Russian футбол. Everyday speech, Saudi included, mostly says رِجل, leg, for the whole leg and foot.","قَدَم — ступня, а ещё фут, мера длины: пилот объявляет высоту в тысячах قَدَم, футов. Футбол — كُرة القَدَم, «мяч ноги», как английское foot-ball и русское «футбол». В разговорной речи, и в саудовской тоже, чаще говорят رِجل — нога целиком.","W:قَدَم"],
- ["s18","saudi","A cat is a بِسّة in Saudi Arabia, as in many dialects: the call “pss-pss” turned into a word.","Кошка в Саудовской Аравии — بِسّة, как во многих диалектах: подзывное «кис-кис» стало словом.","W:قِطّة"]
+ ["s18","saudi","A cat is a بِسّة in Saudi Arabia, as in many dialects: the call “pss-pss” turned into a word.","Кошка в Саудовской Аравии — بِسّة, как во многих диалектах: подзывное «кис-кис» стало словом.","W:قِطّة"],
+["y01","history","الكُوَيت is a small كوت, a fort by the water: the shape فُعَيل makes things little, as ـчик does in Russian.","الكُوَيت — это маленький كوت, крепость у воды: шаблон فُعَيل уменьшает, как русское «-чик».","W:الكُوَيت"],
+["y01","structure","الإِمارات is the plural of إِمارة, the land of an أَمير. English has the same word twice: emir and emirate, and admiral probably began as أَمير too.","الإِمارات — множественное от إِمارة, «владение» أَمير, эмира. От أَمير, вероятно, и слово «адмирал».","W:الإِمارات"],
+["y02","history","لُبنان probably means “the white one”, for the snow on its mountains. لَبَن, yoghurt or milk, has the same three letters.","لُبنان, вероятно, значит «белый» — из-за снега на горах. Те же три буквы в слове لَبَن, йогурт или молоко.","W:لُبنان"],
+["y02","history","Stand facing the sunrise and the right hand points south. اليَمَن is close to يَمين, right, and الشّام, the old name for Syria and its neighbours, is the left-hand side.","Встаньте лицом к восходу: правая рука покажет на юг. اليَمَن родственно يَمين, «право», а الشّام, старое имя Сирии и её соседей, — левая сторона.","W:اليَمَن W:يَمين"],
+["y02","culture","القاهِرة, Cairo, is “the victorious”. Egyptians themselves often call the city مَصر, the same word as the country.","القاهِرة, Каир, — «победоносная». Сами египтяне часто называют город مَصر, тем же словом, что и страну.","W:مِصر W:عاصِمة"],
+["y03","parallel","The ending ـيّ moved into English and Russian whole: Saudi, Kuwaiti, Omani, Iraqi. Russian кувейтский adds its own ending with the same job.","Окончание ـيّ перешло в английский целиком: Saudi, Kuwaiti, Omani, Iraqi. Русское «-ский» делает ту же работу: «кувейтский».","Pt:ny W:كُوَيتيّ W:سُعوديّ"],
+["y04","structure","الجَزائِر is “the islands”, the plural of جَزيرة. The Comoros, جُزُر القَمَر, use another plural of the same word: “islands of the moon”.","الجَزائِر — «острова», множественное от جَزيرة. В названии Комор, جُزُر القَمَر, другое множественное того же слова: «острова луны».","W:الجَزائِر W:جَزيرة W:قَمَر P:جُزُر_القَمَر"],
+["y04","history","Medieval Arab geographers called the lands south of the Sahara بِلاد السّودان, “the lands of the Black people”. The name stayed with one country. The root is that of أَسوَد, black.","Средневековые арабские географы называли земли к югу от Сахары بِلاد السّودان, «страны чернокожих». Имя осталось за одной страной. Корень тот же, что у أَسوَد, чёрный.","W:السّودان W:أَسوَد"],
+["y05","parallel","The Algarve, in the south of Portugal, is الغَرب, the west: it was the western edge of Muslim Iberia.","Алгарви на юге Португалии — это الغَرب, «запад»: западный край мусульманской Иберии.","W:غَرب"],
+["y05","parallel","الجَزيرة, the news channel, is “the island”, short for the Arabian Peninsula: Arabic calls it شِبه الجَزيرة, “almost an island”, like Russian полуостров.","Телеканал «Аль-Джазира» — الجَزيرة, «остров»: так коротко называют Аравийский полуостров. Полностью — شِبه الجَزيرة, «почти остров», совсем как русское «полуостров».","W:جَزيرة"],
+["y06","culture","An embassy is سِفارة, from the same root as سَفَر, travel.","Посольство — سِفارة, от того же корня, что и سَفَر, путешествие.","W:سَفَر W:أُسافِرُ"],
+["y07","structure","اِجتِماع, a meeting, جامِعة, a university, and الجُمُعة, Friday, share the root ج م ع, gather: people, knowledge, a day.","اِجتِماع, встреча, جامِعة, университет, и الجُمُعة, пятница, — от корня ج م ع, «собирать»: людей, знания, день.","W:اِجتِماع W:جامِعة W:الجُمُعة"],
+["y07","structure","A مُدير is the one who makes things turn: the root د و ر is about turning and circles.","مُدير — тот, кто заставляет дело крутиться: корень د و ر — про вращение и круг.","W:مُدير"],
+["d13","saudi","ديرة is older than any border: it was the land a tribe moved around in with its herds. Today people say it warmly of the place their family comes from.","ديرة старше любых границ: это земля, по которой племя кочевало со стадами. Сегодня так тепло называют места, откуда родом семья.","W:ديرة"]
 ],
 /* Wiki: pages about how Arabic works, written only about grammar the steps already teach.
    [id, title EN, title RU, steps where it is taught, explanation EN, explanation RU, examples (course items), sentence tag for “you can already say”, related pages] */
@@ -2388,7 +2568,26 @@ texts: [
  ["إيه، الجَوّ حِلو.","","Yes, the weather's nice.","Да, погода хорошая."],
  ["بَس بُكرة غُبار.","","But tomorrow it'll be dusty.","Но завтра будет пыльно."],
  ["طَيِّب، يَومَ الجُمُعة؟","","OK, on Friday then?","Ладно, тогда в пятницу?"],
- ["تَمام! كَشتة، وَالشّاي عَلَيّ.","","Great! A desert outing, and the tea's on me.","Отлично! Пикник, а чай с меня."]]}
+ ["تَمام! كَشتة، وَالشّاي عَلَيّ.","","Great! A desert outing, and the tea's on me.","Отлично! Пикник, а чай с меня."]]},
+{ id:"t31", after:"y03", topic:"countries", t:["Where are you from?","Откуда ты?"], lines:[
+  ["أَهلاً! مِن أَينَ أَنتِ؟","","Hi! Where are you from?","Привет! Откуда ты?"],
+  ["أَنا مِن روسيا، وَأَسكُنُ في أَمريكا. وَأَنتِ؟","","I'm from Russia, and I live in America. And you?","Я из России, а живу в Америке. А ты?"],
+  ["أَبي مِصريّ وَأُمّي لُبنانيّة.","","My dad is Egyptian and my mom is Lebanese.","Папа египтянин, а мама ливанка."],
+  ["جَميل! وَأَينَ بَيتُكِ؟","","Lovely! And where is your home?","Здорово! А где твой дом?"],
+  ["بَيتي هُنا، في الكُوَيت!","","My home is here, in Kuwait!","Мой дом здесь, в Кувейте!"]] },
+{ id:"t32", after:"y05", topic:"countries", t:["On the map","На карте"], lines:[
+  ["أَينَ اليَمَن؟","","Where is Yemen?","Где Йемен?"],
+  ["اليَمَنُ جَنوبَ السُّعوديّة.","","Yemen is south of Saudi Arabia.","Йемен к югу от Саудовской Аравии."],
+  ["وَعُمان؟","","And Oman?","А Оман?"],
+  ["عُمانُ شَرقَ اليَمَن. بَلَد جَميل!","","Oman is east of Yemen. A beautiful country!","Оман к востоку от Йемена. Красивая страна!"],
+  ["وَما هٰذِهِ الجَزيرة الصَّغيرة في الخَليج؟","","And what is this small island in the Gulf?","А что это за маленький остров в заливе?"],
+  ["هٰذِهِ البَحرَين.","","This is Bahrain.","Это Бахрейн."]] },
+{ id:"t33", after:"y07", topic:"countries", t:["Tomorrow, Qatar","Завтра в Катар"], guess:["شَريك","شرك","fy","partner (the one you share a business with)","партнёр (тот, с кем делят дело)"], lines:[
+  ["أَعمَلُ في شَرِكةٍ دَوليّة.","","I work at an international company.","Я работаю в международной компании."],
+  ["المُديرةُ مِن لُبنان، وَزَميلي مِنَ المَغرِب.","","The manager is from Lebanon, and my colleague is from Morocco.","Начальница из Ливана, а коллега из Марокко."],
+  ["عِندَنا مَشروع جَديد مَعَ شَريك في قَطَر.","","We have a new project with a partner in Qatar.","У нас новый проект с партнёром в Катаре."],
+  ["غَداً أُسافِرُ إِلى قَطَر. عِندي اِجتِماع.","","Tomorrow I'm travelling to Qatar. I have a meeting.","Завтра я еду в Катар. У меня встреча."],
+  ["لٰكِن... أَينَ جَوازي؟!","","But… where is my passport?!","Но… где мой паспорт?!"]] }
 ],
 /* Nouns for the wiki word pages (3.14.0): gender, everyday plural, and the my / your / his… table.
    "word": [gender m | f | mf, plural (Arabic, "" if none in everyday use), plural EN, plural RU, optional extra]
@@ -2464,7 +2663,9 @@ nouns: {
  "مَطَر":["m","أَمطار","rains","дожди"], "رِيح":["f","رِياح","winds","ветры"], "غَيم":["m","غُيوم","clouds","облака"], "ثَلج":["m","ثُلوج","snows","снега"],
  "أَرض":["f","أَراضٍ","lands","земли"], "بَحر":["m","بِحار","seas","моря"], "نَهر":["m","أَنهار","rivers","реки"], "جَبَل":["m","جِبال","mountains","горы"],
  "صَحراء":["f","صَحارى","deserts","пустыни"], "شَجَر":["m","أَشجار","trees (counted)","деревья (по счёту)"], "وَرد":["m","وُرود","roses","розы"], "نَخل":["m","نَخيل","palm groves","пальмы, пальмовые рощи"],
- "بَرّ":["m","","",""], "كَشتة":["f","كَشتات","desert outings","выезды на природу"], "غُبار":["m","","",""], "خَيمة":["f","خِيام","tents","палатки, шатры"]
+ "بَرّ":["m","","",""], "كَشتة":["f","كَشتات","desert outings","выезды на природу"], "غُبار":["m","","",""], "خَيمة":["f","خِيام","tents","палатки, шатры"],
+"السُّعوديّة":["f","","","","-"], "الإِمارات":["f","","","","-"], "الكُوَيت":["f","","","","-"], "قَطَر":["f","","","","-"], "البَحرَين":["f","","","","-"], "عُمان":["f","","","","-"], "روسيا":["f","","","","-"], "أَمريكا":["f","","","","-"], "العِراق":["m","","","","-"], "سوريا":["f","","","","-"], "لُبنان":["m","","","","-"], "الأُردُنّ":["m","","","","-"], "فِلَسطين":["f","","","","-"], "اليَمَن":["m","","","","-"], "المَغرِب":["m","","","","-"], "الجَزائِر":["f","","","","-"], "تونِس":["f","","","","-"], "ليبيا":["f","","","","-"], "موريتانيا":["f","","","","-"], "السّودان":["m","","","","-"], "الصّومال":["m","","","","-"], "جيبوتي":["f","","","","-"],
+ "بَلَد":["m","بِلاد","countries","страны"], "عاصِمة":["f","عَواصِم","capitals","столицы"], "جِنسيّة":["f","جِنسيّات","nationalities","гражданства"], "شَمال":["m","","","","-"], "جَنوب":["m","","","","-"], "شَرق":["m","","","","-"], "غَرب":["m","","","","-"], "خَليج":["m","خُلجان","gulfs","заливы"], "جَزيرة":["f","جُزُر","islands","острова"], "سَفَر":["m","","",""], "جَواز":["m","جَوازات","passports","паспорта"], "تَأشيرة":["f","تَأشيرات","visas","визы"], "رِحلة":["f","رِحلات","trips, flights","поездки, рейсы"], "شَرِكة":["f","شَرِكات","companies","компании"], "مُدير":["m","مُدَراء","managers","начальники"], "مُوَظَّف":["m","مُوَظَّفون","employees","сотрудники"], "زَميل":["m","زُمَلاء","colleagues","коллеги"], "اِجتِماع":["m","اِجتِماعات","meetings","встречи"], "مَشروع":["m","مَشاريع","projects","проекты"], "شُغل":["m","","",""], "ديرة":["f","","",""]
 },
 /* collective nouns: the plain word is the whole kind (apples, eggs, dates); ـة makes one of them. [one of them, EN, RU] */
 coll: {
@@ -2520,7 +2721,7 @@ gloss: {
  "أَبوكِ":["your father (to a woman): أَب with a long u before the ending","твой отец (женщине): أَب с долгим у перед окончанием"],
  "تَعبانة":["tired (a woman)","уставшая"],
  /* 3.38: every word a learner meets has a page: words inside phrases, readings and the Standard side of Saudi pairs */
- "صَديقَتي":["my friend (a woman): صَديقة, that is صَديق + ة, + ـي my","моя подруга: صَديقة, то есть صَديق + ة, + ـي мой"], "جارَتي":["my neighbour (a woman)","моя соседка"], "طَيّارة":["pilot (a woman); in everyday speech also: plane","лётчица; в разговорной речи и самолёт"],
+ "صَديقَتي":["my friend (a woman): صَديقة, that is صَديق + ة, + ـي my","моя подруга: صَديقة, то есть صَديق + ة, + ـي мой"], "جارَتي":["my neighbour (a woman)","моя соседка"], "زَميلَتي":["my colleague (a woman): زَميلة, that is زَميل + ة, + ـي my","моя коллега: زَميلة, то есть زَميل + ة, + ـي мой"], "طَيّارة":["pilot (a woman); in everyday speech also: plane","лётчица; в разговорной речи и самолёт"],
  "أَعِد":["say it again, repeat (to a man): the order form of أُعيدُ, I repeat","повтори (мужчине): повелительная форма от أُعيدُ — я повторяю"],
  "مَفاتيحي":["my keys: مَفاتيح, the plural of مِفتاح (key), + ـي my","мои ключи: مَفاتيح — множественное от مِفتاح (ключ), + ـي мой"],
  "حِذائي":["my shoes: حِذاء + ـي my (the hamza sits on a ي-seat before ـي)","моя обувь: حِذاء + ـي мой (хамза перед ـي садится на подставку ي)"],
@@ -2569,7 +2770,14 @@ gloss: {
  "عِيادة":["a clinic (Standard; Saudi مُستَوصَف)","клиника (литературное; по-саудовски مُستَوصَف)"],
  "قُرص":["a pill, a disc (Standard; Saudi حَبّة)","таблетка, диск (литературное; по-саудовски حَبّة)"],
  "عَباءة":["an abaya, the long cloak (Standard; Saudi عَباية)","абая, длинная накидка (литературное; по-саудовски عَباية)"],
- "عَباءَتي":["my abaya: عَباءة + ـي my (Saudi عَبايَتي)","моя абая: عَباءة + ـي мой (по-саудовски عَبايَتي)"]
+ "عَباءَتي":["my abaya: عَباءة + ـي my (Saudi عَبايَتي)","моя абая: عَباءة + ـي мой (по-саудовски عَبايَتي)"],
+ "القاهِرة":["Cairo","Каир"],
+ "الأَوسَط":["the middle (الشَّرقُ الأَوسَط, the Middle East)","средний (الشَّرقُ الأَوسَط — Ближний Восток)"],
+ "إِنتي":["you (to a woman, Saudi)","ты (женщине, по-саудовски)"],
+ "تِشتِغلين":["you work (to a woman, Saudi)","ты работаешь (женщине, по-саудовски)"],
+ "أَشتِغِل":["I work (Saudi)","я работаю (по-саудовски)"],
+ "أَسافِر":["I travel (Saudi)","я езжу (по-саудовски)"],
+ "جُزُر":["islands","острова"]
 },
 /* masculine ↔ feminine twins shown on each other's wiki page */
 gtwins: [["هٰذا","هٰذِهِ"],["أَنتَ","أَنتِ"],["هُوَ","هِيَ"],["طالِب","طالِبة"],["زَوج","زَوجة"],["جَدّ","جَدّة"]],
@@ -2677,7 +2885,13 @@ dia: [
  ["عَبايَتي سَودا","عَباءَتي سَوداء","My abaya is black","Моя абая чёрная","Saudi drops the last hamza: سَودا for سَوداء.","В саудовском конечная хамза пропадает: سَودا вместо سَوداء.","wear"],
  ["الدِّنيا تِمطِر","السَّماءُ تُمطِرُ","It's raining","Идёт дождь","Saudis make the whole world rain: الدِّنيا is “the world”.","У саудовцев дождит весь мир: الدِّنيا — «мир».","nature"],
  ["الجَوّ حِلو اليوم","الجَوُّ جَميلٌ اليَومَ","The weather's nice today","Сегодня хорошая погода","حِلو is “sweet”: Saudi weather can be sweet.","حِلو — «сладкий»: у саудовцев и погода бывает сладкой.","nature"],
- ["نِطلَع البَرّ؟","هَل نَخرُجُ إِلى البَرّ؟","Shall we go out to the desert?","Поедем на природу?","طَلَعَ is to go up, to go out.","طَلَعَ — подниматься, выходить.","nature"]
+ ["نِطلَع البَرّ؟","هَل نَخرُجُ إِلى البَرّ؟","Shall we go out to the desert?","Поедем на природу?","طَلَعَ is to go up, to go out.","طَلَعَ — подниматься, выходить.","nature"],
+ ["شُغل","عَمَل","work","работа","","","talk"],
+ ["ديرة","بَلَد","hometown, home region","родной город, родные места","بَلَد is a whole country; ديرة is smaller and warmer.","بَلَد — целая страна; ديرة меньше и теплее.","talk"],
+ ["مِن وين إِنتي؟","مِن أَينَ أَنتِ؟","Where are you from? (to a woman)","Откуда ты? (женщине)","To a man: مِن وين إِنت؟","Мужчине: مِن وين إِنت؟","talk"],
+ ["وين تِشتِغلين؟","أَينَ تَعمَلينَ؟","Where do you work? (to a woman)","Где ты работаешь? (женщине)","","","talk"],
+ ["أَشتِغِل في شَرِكة","أَعمَلُ في شَرِكة","I work at a company","Я работаю в компании","","","talk"],
+ ["أَبغى أَسافِر","أُريدُ أَن أُسافِر","I want to travel","Хочу поехать куда-нибудь","No أَن between the two verbs.","Без أَن между двумя глаголами.","talk"]
 ],
 
 /* Root × pattern tables (wiki only: never drilled, never counted). Per root:
@@ -2765,7 +2979,7 @@ topics: [
  ["plurals","rule","Plurals","Множественное число","g-plurals","plurals"],
  ["present","rule","The present: I, you, he, we","Настоящее время: я, ты, он, мы","s22","present"],
  ["past","rule","The past: I did","Прошедшее время: я сделала","j04","past"],
- ["patterns","rule","Patterns","Шаблоны","g-roots s16 s17 h05 m03 s21","roots"],
+ ["patterns","rule","Patterns","Шаблоны","g-roots s16 s17 y03 h05 m03 s21","roots"],
  ["verbforms","rule","Verb forms","Формы глагола","f01 f02","verbforms"],
  ["saudi","rule","Saudi and Standard","Саудовский и литературный","g-saudi","saudi"],
  ["r-ktb","vocab","Writing: ك ت ب","Письмо: ك ت ب","s03",""],
@@ -2773,7 +2987,7 @@ topics: [
  ["r-drs","vocab","Study: د ر س","Учёба: د ر س","s10",""],
  ["r-shrb","vocab","Eat and drink","Есть и пить","s11",""],
  ["r-elm","vocab","Know: ع ل م","Знание: ع ل م","s13",""],
- ["r-aml","vocab","Work: ع م ل","Работа: ع م ل","s14",""],
+ ["r-aml","vocab","Work: ع م ل","Работа: ع م ل","s14 y07",""],
  ["r-fth","vocab","Open: ف ت ح","Открывать: ف ت ح","h02",""],
  ["r-tbkh","vocab","Cook: ط ب خ","Готовить: ط ب خ","k04",""],
  ["food","vocab","Food and drink","Еда и напитки","s06 k01 k02 k03 d03 d06 r03",""],
@@ -2794,7 +3008,8 @@ topics: [
  ["iwords","vocab","Everyday “I” words","Повседневные «я»-слова","t-iwords d02 j03",""],
  ["describe","vocab","Describing things","Описание","x01 t-describe",""],
  ["link","vocab","Linking words","Связки","t-link j02 d08",""],
- ["numbers","vocab","Numbers","Числа","s24","numbers"]
+ ["numbers","vocab","Numbers","Числа","s24","numbers"],
+ ["countries","vocab","Countries and travel","Страны и поездки","y01 y02 y04 y05 y06 d13",""]
 ],
 /* What each principle lets you do (3.25, after Корень): one line under its name in the Wiki's Principles. [English, Russian] */
 can: {
@@ -2842,7 +3057,8 @@ home: {
  "يَوم":"time","اليَوم":"time","وَقت":"time","صَباح":"time","مَساء":"time","ساعة":"time","غَداً":"time","ظُهر":"time",
  "أَهلاً":"greet","شُكراً":"greet","اِسم":"greet","عَرَبيّ":"greet",
  "مَلابِس":"clothes", "قَدَم":"body", "قَلب":"body","فَم":"body","سوق":"shopping","شَمس":"al","مَكتَبة":"r-ktb","طالِب":"patterns",
- "أُمّي وَأَبي":"family","أُحِبُّ القَهوة":"r-hbb","اِسمي ناتاليا":"greet","السَّلامُ عَلَيكُم":"greet","وَعَلَيكُمُ السَّلام":"greet","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"greet"
+ "أُمّي وَأَبي":"family","أُحِبُّ القَهوة":"r-hbb","اِسمي ناتاليا":"greet","السَّلامُ عَلَيكُم":"greet","وَعَلَيكُمُ السَّلام":"greet","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"greet",
+ "مِصر":"countries"
 },
 
 /* Mix and match: tables the app crosses with each other to build new sentences from words and grammar the learner already has.
@@ -2893,7 +3109,9 @@ places: [
  ["بَحر","at the sea","на море","to the sea","на море","m","n"],
  ["نَهر","at the river","на реке","to the river","на реку","m","f"],
  ["جَبَل","on the mountain","на горе","to the mountain","на гору","m","f"],
- ["صَحراء","in the desert","в пустыне","to the desert","в пустыню","f","f"]
+ ["صَحراء","in the desert","в пустыне","to the desert","в пустыню","f","f"],
+ ["شَرِكة","at the company","в компании","to the company","в компанию","f","f"],
+ ["جَزيرة","on the island","на острове","to the island","на остров","f","m"]
 ],
 /* things to eat and drink: [course word, d = drink / f = food, EN, RU object (accusative), RU nominative, Arabic gender, RU gender] */
 food: [
@@ -2972,7 +3190,11 @@ people: [
  ["الرّاكِبةُ","راكِب","The passenger (f)","Пассажирка","f","راكِبة"],["الطَّبّاخةُ","طَبّاخ","The cook (f)","Женщина-повар","f","طَبّاخة"],
  ["الخَبّازةُ","خَبّاز","The baker (f)","Женщина-пекарь","f","خَبّازة"],["الحَلّاقةُ","حَلّاق","The barber (f)","Женщина-парикмахер","f","حَلّاقة"],
  ["النَّجّارةُ","نَجّار","The carpenter (f)","Женщина-плотник","f","نَجّارة"],["الطَّيّارةُ","طَيّار","The pilot (f)","Лётчица","f","طَيّارة"],
- ["صَديقَتي","صَديق","My friend (f)","Моя подруга","f","صَديقة"],["جارَتي","جار","My neighbour (f)","Моя соседка","f","جارة"]
+ ["صَديقَتي","صَديق","My friend (f)","Моя подруга","f","صَديقة"],["جارَتي","جار","My neighbour (f)","Моя соседка","f","جارة"],
+ ["زَميلي","زَميل","My colleague","Мой коллега","m"],
+ ["زَميلَتي","زَميل","My colleague (f)","Моя коллега","f","زَميلة"],
+ ["المُديرُ","مُدير","The manager","Начальник","m"],
+ ["المُديرةُ","مُدير","The manager (f)","Начальница","f","مُديرة"]
 ],
 /* jobs, for anyone: my brother is a driver (أَخي سائِق), my sister is a driver (أُختي سائِقة). [course word, EN, RU, the she-form, RU for her] */
 jobs: [
@@ -2980,15 +3202,25 @@ jobs: [
  ["لاعِب","a player","игрок","لاعِبة","игрок"],["عامِل","a worker","рабочий","عامِلة","рабочая"],["كاتِب","a writer","писатель","كاتِبة","писательница"],
  ["مُدَرِّس","a schoolteacher","преподаватель","مُدَرِّسة","преподавательница"],["مُعَلِّم","a teacher","учитель","مُعَلِّمة","учительница"],["طَبّاخ","a cook","повар","طَبّاخة","повар"],
  ["خَبّاز","a baker","пекарь","خَبّازة","пекарь"],["حَلّاق","a barber","парикмахер","حَلّاقة","парикмахер"],["نَجّار","a carpenter","плотник","نَجّارة","плотник"],
- ["طَيّار","a pilot","лётчик","طَيّارة","лётчица"],["طَبيب","a doctor","врач","طَبيبة","врач"]],
+ ["طَيّار","a pilot","лётчик","طَيّارة","лётчица"],["طَبيب","a doctor","врач","طَبيبة","врач"],
+ ["مُدير","a manager","начальник","مُديرة","начальница"],
+ ["مُوَظَّف","an employee","сотрудник","مُوَظَّفة","сотрудница"],
+ ["سُعوديّ","Saudi","саудовец","سُعوديّة","саудовка"],
+ ["مِصريّ","Egyptian","египтянин","مِصريّة","египтянка"],
+ ["لُبنانيّ","Lebanese","ливанец","لُبنانيّة","ливанка"],
+ ["سوريّ","Syrian","сириец","سوريّة","сирийка"],
+ ["كُوَيتيّ","Kuwaiti","кувейтец","كُوَيتيّة","кувейтка"],
+ ["إِماراتيّ","Emirati","эмиратец","إِماراتيّة","эмиратка"],
+ ["أَمريكيّ","American","американец","أَمريكيّة","американка"],
+ ["روسيّ","Russian","русский","روسيّة","русская"]],
 /* adjectives: [course word (masculine), EN, RU m, RU f, RU n, what it describes: b = buildings and places, t = things, d = drinks, h = people, opposite, the she-form when it isn't the word + ة (colours: أَحمَر → حَمراء)] */
 adjs: [
- ["كَبير","big","большой","большая","большое","bt","صَغير"],
- ["صَغير","small","маленький","маленькая","маленькое","bt","كَبير"],
+ ["كَبير","big","большой","большая","большое","btc","صَغير"],
+ ["صَغير","small","маленький","маленькая","маленькое","btc","كَبير"],
  ["جَديد","new","новый","новая","новое","bt",""],
- ["جَميل","beautiful","красивый","красивая","красивое","bt",""],
- ["قَريب","close","близко","близко","близко","b","بَعيد"],
- ["بَعيد","far","далеко","далеко","далеко","b","قَريب"],
+ ["جَميل","beautiful","красивый","красивая","красивое","btc",""],
+ ["قَريب","close","близко","близко","близко","bc","بَعيد"],
+ ["بَعيد","far","далеко","далеко","далеко","bc","قَريب"],
  ["غالي","expensive","дорогой","дорогая","дорогое","t","رَخيص"],
  ["رَخيص","cheap","дешёвый","дешёвая","дешёвое","t","غالي"],
  ["بارِد","cold","холодный","холодная","холодное","d","حارّ"],
@@ -3015,7 +3247,8 @@ adjs: [
  ["سَيِّئ","bad","плохой","плохая","плохое","btdh","جَيِّد"],
  ["مُمتِع","fun","интересный","интересная","интересное","b",""],
  ["ساخِن","hot","горячий","горячая","горячее","d",""],
- ["دافِئ","warm","тёплый","тёплая","тёплое","db",""]
+ ["دافِئ","warm","тёплый","тёплая","тёплое","db",""],
+ ["دَوليّ","international","международный","международная","международное","b",""]
 ],
 /* things that take adjectives: [course word, EN, RU, Arabic gender, RU gender, RU after “I wear” (accusative), "w" if you wear it] */
 things: [
@@ -3056,6 +3289,38 @@ things: [
  ["قِطّة","cat","кошка","f","f","кошку"],
  ["مِصعَد","elevator","лифт","m","m"]
 ],
+/* countries, and the three words said like them (the Gulf, the capital, my country): [course word, EN, RU where, RU to, RU genitive
+   (из …, к югу от …), Arabic gender, Russian gender ("" = takes no adjective here), as said in a sentence if not the word itself].
+   Used for: in, to, from (أَنا مِن لُبنان), where things lie (اليَمَنُ جَنوبَ السُّعوديّة), Lebanon is beautiful. "@co" in a verb's places lets it take them. */
+countries: [
+ ["السُّعوديّة","Saudi Arabia","в Саудовской Аравии","в Саудовскую Аравию","Саудовской Аравии","f","f"],
+ ["الإِمارات","the Emirates","в Эмиратах","в Эмираты","Эмиратов","",""],
+ ["الكُوَيت","Kuwait","в Кувейте","в Кувейт","Кувейта","f","m"],
+ ["قَطَر","Qatar","в Катаре","в Катар","Катара","f","m"],
+ ["البَحرَين","Bahrain","в Бахрейне","в Бахрейн","Бахрейна","f","m"],
+ ["عُمان","Oman","в Омане","в Оман","Омана","f","m"],
+ ["روسيا","Russia","в России","в Россию","России","f","f"],
+ ["أَمريكا","America","в Америке","в Америку","Америки","f","f"],
+ ["مِصر","Egypt","в Египте","в Египет","Египта","f","m"],
+ ["العِراق","Iraq","в Ираке","в Ирак","Ирака","m","m"],
+ ["سوريا","Syria","в Сирии","в Сирию","Сирии","f","f"],
+ ["لُبنان","Lebanon","в Ливане","в Ливан","Ливана","m","m"],
+ ["الأُردُنّ","Jordan","в Иордании","в Иорданию","Иордании","m","f"],
+ ["فِلَسطين","Palestine","в Палестине","в Палестину","Палестины","f","f"],
+ ["اليَمَن","Yemen","в Йемене","в Йемен","Йемена","m","m"],
+ ["المَغرِب","Morocco","в Марокко","в Марокко","Марокко","m","n"],
+ ["الجَزائِر","Algeria","в Алжире","в Алжир","Алжира","f","m"],
+ ["تونِس","Tunisia","в Тунисе","в Тунис","Туниса","f","m"],
+ ["ليبيا","Libya","в Ливии","в Ливию","Ливии","f","f"],
+ ["موريتانيا","Mauritania","в Мавритании","в Мавританию","Мавритании","f","f"],
+ ["السّودان","Sudan","в Судане","в Судан","Судана","m","m"],
+ ["الصّومال","Somalia","в Сомали","в Сомали","Сомали","m","n"],
+ ["جيبوتي","Djibouti","в Джибути","в Джибути","Джибути","f","n"],
+ ["جُزُر القَمَر","the Comoros","на Коморах","на Коморы","Комор","",""],
+ ["خَليج","the Gulf","в странах Залива","в страны Залива","стран Залива","","","الخَليج"],
+ ["عاصِمة","the capital","в столице","в столицу","столицы","","","العاصِمة"],
+ ["بَلَد","my country","в моей стране","в мою страну","моей страны","","","بَلَدي"]
+],
 /* verbs: [course word or phrase that teaches it, [I, you, he, we], EN, EN he-form, EN -ing, [RU я, ты, он, мы], what follows,
    RU forms with a language (if the verb changes), places it goes with ("" = all), RU forms for one trip today or tomorrow (Russian иду, not хожу), "lit" = takes a place literally (live: in the house, not at home)].
    What follows: d drinks, f food (with ال), D F the same without ال (want), in = في + place, to = إِلى + place, msg = رِسالة, lang = العَرَبيّة, w = clothes (things marked "w") */
@@ -3065,16 +3330,16 @@ verbs: [
  ["أُحِبّ",["أُحِبُّ","تُحِبُّ","يُحِبُّ","نُحِبُّ"],"like","likes","liking",["люблю","любишь","любит","любим"],"d f"],
  ["أُريد",["أُريدُ","تُريدُ","يُريدُ","نُريدُ"],"want","wants","wanting",["хочу","хочешь","хочет","хотим"],"D F"],
  ["أَكتُبُ",["أَكتُبُ","تَكتُبُ","يَكتُبُ","نَكتُبُ"],"write","writes","writing",["пишу","пишешь","пишет","пишем"],"msg in","","بَيت مَكتَب مَكتَبة مَدرَسة"],
- ["أَعمَلُ",["أَعمَلُ","تَعمَلُ","يَعمَلُ","نَعمَلُ"],"work","works","working",["работаю","работаешь","работает","работаем"],"in","","بَيت مَكتَب مَدرَسة مَطعَم جامِعة مَكتَبة سوق مَحَطّة مَخبَز مَعمَل"],
+ ["أَعمَلُ",["أَعمَلُ","تَعمَلُ","يَعمَلُ","نَعمَلُ"],"work","works","working",["работаю","работаешь","работает","работаем"],"in","","بَيت مَكتَب مَدرَسة مَطعَم جامِعة مَكتَبة سوق مَحَطّة مَخبَز مَعمَل شَرِكة @co"],
  ["أَذهَبُ",["أَذهَبُ","تَذهَبُ","يَذهَبُ","نَذهَبُ"],"go","goes","going",["хожу","ходишь","ходит","ходим"],"to","","بَيت مَكتَب مَدرَسة مَطعَم مَطبَخ جامِعة مَكتَبة سوق مَسجِد مَحَطّة مَخبَز مَلعَب",["иду","идёшь","идёт","идём"]],
- ["يَدرُسُ",["أَدرُسُ","تَدرُسُ","يَدرُسُ","نَدرُسُ"],"study","studies","studying",["учусь","учишься","учится","учимся"],"in lang",["учу","учишь","учит","учим"],"بَيت مَدرَسة جامِعة"],
+ ["يَدرُسُ",["أَدرُسُ","تَدرُسُ","يَدرُسُ","نَدرُسُ"],"study","studies","studying",["учусь","учишься","учится","учимся"],"in lang",["учу","учишь","учит","учим"],"بَيت مَدرَسة جامِعة @co"],
  ["أَتَكَلَّمُ العَرَبيّةَ قَليلاً",["أَتَكَلَّمُ","تَتَكَلَّمُ","يَتَكَلَّمُ","نَتَكَلَّمُ"],"speak","speaks","speaking",["говорю","говоришь","говорит","говорим"],"lang slow"],
  ["أَفهَم",["أَفهَمُ","تَفهَمُ","يَفهَمُ","نَفهَمُ"],"understand","understands","understanding",["понимаю","понимаешь","понимает","понимаем"],"lang"],
- ["أَسكُنُ",["أَسكُنُ","تَسكُنُ","يَسكُنُ","نَسكُنُ"],"live","lives","living",["живу","живёшь","живёт","живём"],"in","","بَيت شَقّة مَدينة فُندُق","","lit"],
+ ["أَسكُنُ",["أَسكُنُ","تَسكُنُ","يَسكُنُ","نَسكُنُ"],"live","lives","living",["живу","живёшь","живёт","живём"],"in","","بَيت شَقّة مَدينة فُندُق جَزيرة @co","","lit"],
  ["أَنامُ",["أَنامُ","تَنامُ","يَنامُ","نَنامُ"],"sleep","sleeps","sleeping",["сплю","спишь","спит","спим"],"in","","بَيت شَقّة غُرفة صالة فُندُق"],
  ["أَلبَسُ",["أَلبَسُ","تَلبَسُ","يَلبَسُ","نَلبَسُ"],"wear","wears","wearing",["ношу","носишь","носит","носим"],"w"],
  ["أَجلِسُ",["أَجلِسُ","تَجلِسُ","يَجلِسُ","نَجلِسُ"],"sit","sits","sitting",["сижу","сидишь","сидит","сидим"],"in","","مَطبَخ صالة غُرفة حَديقة مَقهى مَطعَم مَكتَبة"],
- ["أَرجِعُ",["أَرجِعُ","تَرجِعُ","يَرجِعُ","نَرجِعُ"],"come back","comes back","coming back",["возвращаюсь","возвращаешься","возвращается","возвращаемся"],"to","","بَيت شَقّة مَكتَب مَدرَسة جامِعة مَدينة فُندُق"],
+ ["أَرجِعُ",["أَرجِعُ","تَرجِعُ","يَرجِعُ","نَرجِعُ"],"come back","comes back","coming back",["возвращаюсь","возвращаешься","возвращается","возвращаемся"],"to","","بَيت شَقّة مَكتَب مَدرَسة جامِعة مَدينة فُندُق @co"],
  ["أَمشي",["أَمشي","تَمشي","يَمشي","نَمشي"],"walk","walks","walking",["хожу пешком","ходишь пешком","ходит пешком","ходим пешком"],"to","","مَكتَب مَدرَسة جامِعة سوق مَسجِد مَحَطّة مَخبَز حَديقة مَقهى مَحَلّ بَقّالة صَيدَلية",["иду пешком","идёшь пешком","идёт пешком","идём пешком"]],
  ["أَطبُخُ",["أَطبُخُ","تَطبُخُ","يَطبُخُ","نَطبُخُ"],"cook","cooks","cooking",["готовлю","готовишь","готовит","готовим"],"in","","بَيت مَطبَخ مَطعَم"],
  ["أَقرَأُ",["أَقرَأُ","تَقرَأُ","يَقرَأُ","نَقرَأُ"],"read","reads","reading",["читаю","читаешь","читает","читаем"],"in msg","","بَيت مَكتَبة مَقهى غُرفة حَديقة جامِعة"],
@@ -3083,7 +3348,8 @@ verbs: [
  ["أَرتاحُ",["أَرتاحُ","تَرتاحُ","يَرتاحُ","نَرتاحُ"],"rest","rests","resting",["отдыхаю","отдыхаешь","отдыхает","отдыхаем"],"in","","بَيت غُرفة صالة حَديقة"],
  ["أَشتَري",["أَشتَري","تَشتَري","يَشتَري","نَشتَري"],"buy","buys","buying",["покупаю","покупаешь","покупает","покупаем"],"f t"],
  ["أَفتَحُ",["أَفتَحُ","تَفتَحُ","يَفتَحُ","نَفتَحُ"],"open","opens","opening",["открываю","открываешь","открывает","открываем"],"o"],
- ["أُساعِدُ",["أُساعِدُ","تُساعِدُ","يُساعِدُ","نُساعِدُ"],"help","helps","helping",["помогаю","помогаешь","помогает","помогаем"],"h"]
+ ["أُساعِدُ",["أُساعِدُ","تُساعِدُ","يُساعِدُ","نُساعِدُ"],"help","helps","helping",["помогаю","помогаешь","помогает","помогаем"],"h"],
+ ["أُسافِرُ",["أُسافِرُ","تُسافِرُ","يُسافِرُ","نُسافِرُ"],"travel","travels","travelling",["езжу","ездишь","ездит","ездим"],"to","","@co",["еду","едешь","едет","едем"]]
 ],
 /* 3.34. More that follows a verb: t = any thing (I buy the book), o = things that open, h = a person (I wait for my mom, I help my dad).
    objPeople: [Arabic, course word it needs, EN, RU accusative (жду маму), RU dative (помогаю маме), RU instrumental (с мамой)].
@@ -3099,7 +3365,9 @@ objPeople: [
  ["اِبني","اِبن","my son","сына","сыну","сыном"],
  ["بِنتي","بِنت","my daughter","дочь","дочери","дочерью"],
  ["جاري","جار","my neighbour","соседа","соседу","соседом"],["زَوجَتي","زَوجة","my wife","жену","жене","женой"],
- ["صَديقَتي","صَديق","my friend (f)","подругу","подруге","подругой","صَديقة"],["جارَتي","جار","my neighbour (f)","соседку","соседке","соседкой","جارة"]
+ ["صَديقَتي","صَديق","my friend (f)","подругу","подруге","подругой","صَديقة"],["جارَتي","جار","my neighbour (f)","соседку","соседке","соседкой","جارة"],
+ ["زَميلي","زَميل","my colleague","коллегу","коллеге","коллегой"],
+ ["زَميلَتي","زَميل","my colleague (f)","коллегу","коллеге","коллегой","زَميلة"]
 ],
 hcase: {"أَنتَظِرُ":"acc","أُساعِدُ":"dat"},
 hEn: {"أَنتَظِرُ":["wait for","waits for"]},
@@ -3107,10 +3375,10 @@ hEn: {"أَنتَظِرُ":["wait for","waits for"]},
    never = it should not be combined (with the reason); next = the backlog, by the kind of sentence it will go into.
    tools/check.mjs fails if a word is in neither, and if the backlog grows: a new word is wired in, or it is never, with a reason. */
 coverage: [
- ["never","forms the engine builds itself: other persons, the past, endings (my, your…), the Saudi spelling of a combined word",["كَتَبَ","أَكَلَ","دَرَسَ","شَرِبَ","فَتَحَ","طَبَخَ","تَكتُبُ","يَكتُبُ","نَكتُبُ","يَكتُبونَ","ذَهَبَ","ذَهَبتُ","ذَهَبتَ","ذَهَبنا","أَكَلتُ","تَبغين","بَيتي","بَيتُنا","بَيتُكَ","بَيتُها","كِتابُهُ","وَكِتابي","لِأُمّي","إِنقِليزي"]],
- ["never","sound-pair words from the ear lessons: learnt by sound, not for use (a word given a home topic leaves this list)",["جَمَل","جَمال","قادِم","كاتَبَ","سَيف","تين","طين","دَلَّ","ضَلَّ","ذَليل","ظَليل","مِصر","كَلب","هَرَم","حَرَم","خال","حال","أَلَم","عَلَم"]],
+ ["never","forms the engine builds itself: other persons, the past, endings (my, your…), the Saudi spelling of a combined word",["كَتَبَ","أَكَلَ","دَرَسَ","شَرِبَ","فَتَحَ","طَبَخَ","تَكتُبُ","يَكتُبُ","نَكتُبُ","يَكتُبونَ","ذَهَبَ","ذَهَبتُ","ذَهَبتَ","ذَهَبنا","أَكَلتُ","تَبغين","بَيتي","بَيتُنا","بَيتُكَ","بَيتُها","كِتابُهُ","وَكِتابي","لِأُمّي","إِنقِليزي","شُغل","ديرة"]],
+ ["never","sound-pair words from the ear lessons: learnt by sound, not for use (a word given a home topic leaves this list)",["جَمَل","جَمال","قادِم","كاتَبَ","سَيف","تين","طين","دَلَّ","ضَلَّ","ذَليل","ظَليل","كَلب","هَرَم","حَرَم","خال","حال","أَلَم","عَلَم"]],
  ["never","set expressions and replies: always said as they are; they come back in replies and situations",["أَهلاً","شُكراً","نَعَم","طَيِّب","هَلا","زين","تَمام","إيه","عَفواً","آسِف","طَبعاً","يَلّا","خَلاص","مَعليش","والله","مَشكور","صِدق","أَكيد","جاي","يَعني","وَدِّني","سيدا","لِف","وَقِّف","حَبيبي"]],
- ["never","shown to explain a root or a pattern; too abstract or bookish for everyday sentences",["مَكتوب","حُبّ","حَبيب","مَحبوب","مَشروب","شَراب","عِلم","عالِم","تَعليم","مَعلومات","طَبخ","مَطبوخ","مَعنى"]],
+ ["never","shown to explain a root or a pattern; too abstract or bookish for everyday sentences",["سَفَر","جِنسيّة","مَكتوب","حُبّ","حَبيب","مَحبوب","مَشروب","شَراب","عِلم","عالِم","تَعليم","مَعلومات","طَبخ","مَطبوخ","مَعنى"]],
  ["never","verb-engine forms, taught as “he did” only; their “I do” forms are not on the path",["دَرَّسَ","عَلَّمَ","فَهَّمَ","تَعَلَّمَ","تَكَلَّمَ","قابَلَ","أَرسَلَ","تَكاتَبَ","اِنكَسَرَ","اِجتَمَعَ","اِستَعمَلَ","اِستَقبَلَ"]],
  ["next","things: this is a…, buy, where is…?, with an adjective",["مِقَصّ","مَلابِس","بِنطال","حِذاء","نَظّارة","ساعة","جَوّال","صَحن","دولاب","ثوب","غُترة","شْماغ","عِقال","عَباية","بَنطَلون","نِعال","خَيمة","كُتُب"]],
  ["next","where things are: X under / on / next to / between… Y",["خارِج","هِنا"]],
@@ -3137,7 +3405,8 @@ they: {
  "أَنامُ":["يَنامونَ","ناموا","спят"], "أَلبَسُ":["يَلبَسونَ","لَبِسوا","носят"], "أَجلِسُ":["يَجلِسونَ","جَلَسوا","сидят"], "أَرجِعُ":["يَرجِعونَ","رَجَعوا","возвращаются"],
  "أَمشي":["يَمشونَ","مَشَوا","ходят пешком","","идут пешком"], "أَطبُخُ":["يَطبُخونَ","طَبَخوا","готовят"], "أَقرَأُ":["يَقرَؤونَ","قَرَؤوا","читают"],
  "أَلعَبُ":["يَلعَبونَ","لَعِبوا","играют"], "أَنتَظِرُ":["يَنتَظِرونَ","اِنتَظَروا","ждут"], "أَرتاحُ":["يَرتاحونَ","اِرتاحوا","отдыхают"],
- "أَشتَري":["يَشتَرونَ","اِشتَرَوا","покупают"], "أَفتَحُ":["يَفتَحونَ","فَتَحوا","открывают"], "أُساعِدُ":["يُساعِدونَ","ساعَدوا","помогают"]
+ "أَشتَري":["يَشتَرونَ","اِشتَرَوا","покупают"], "أَفتَحُ":["يَفتَحونَ","فَتَحوا","открывают"], "أُساعِدُ":["يُساعِدونَ","ساعَدوا","помогают"],
+ "أُسافِرُ":["يُسافِرونَ","سافَروا","ездят","","едут"]
 },
 /* languages after speak and study: [course word, as said after the verb, EN, RU after говорю, RU after учу] */
 langs: [
@@ -3170,15 +3439,16 @@ past: {
  "أَرتاحُ":[["اِرتَحتُ","اِرتَحتَ","اِرتاحَ","اِرتَحنا","اِرتاحَت"],"rested",["отдыхал","отдыхала","отдыхали"]],
  "أَشتَري":[["اِشتَرَيتُ","اِشتَرَيتَ","اِشتَرى","اِشتَرَينا","اِشتَرَت"],"bought",["купил","купила","купили"]],
  "أَفتَحُ":[["فَتَحتُ","فَتَحتَ","فَتَحَ","فَتَحنا","فَتَحَت"],"opened",["открыл","открыла","открыли"]],
- "أُساعِدُ":[["ساعَدتُ","ساعَدتَ","ساعَدَ","ساعَدنا","ساعَدَت"],"helped",["помог","помогла","помогли"]]
+ "أُساعِدُ":[["ساعَدتُ","ساعَدتَ","ساعَدَ","ساعَدنا","ساعَدَت"],"helped",["помог","помогла","помогли"]],
+ "أُسافِرُ":[["سافَرتُ","سافَرتَ","سافَرَ","سافَرنا","سافَرَت"],"travelled",["ездил","ездила","ездили"]]
 },
 /* Saudi sentences (lesson “Saudi: want, go, come”): I and you, as the lesson has them. The Standard form is shown only as a wrong option
    when the task asks for the Saudi way. Water is left out of “I want”: Saudis say مويه. */
 sa: {
  want:{w:"أَبغى",f:["أَبغى","تَبغى"],msa:["أُريدُ","تُريدُ"],en:"want",ru:["хочу","хочешь"],x:["قَهوة","شاي","حَليب","عَصير","تَمر"],obj:"food"},
  want2:{w:"أَبي",f:["أَبي","تَبي"],msa:["أُريدُ","تُريدُ"],en:"want",ru:["хочу","хочешь"],x:["قَهوة","شاي","حَليب","عَصير","تَمر"],obj:"food"},
- go:{w:"أَروح",f:["أَروح","تَروح"],msa:["أَذهَبُ","تَذهَبُ"],en:"going",ru:["иду","идёшь"],obj:"place",inf:"пойти",base:"go"},
- come:{w:"أَجي",f:["أَجي","تَجي"],en:"come",ru:["приду","придёшь"],obj:"place",inf:"прийти"},
+ go:{w:"أَروح",f:["أَروح","تَروح"],msa:["أَذهَبُ","تَذهَبُ"],en:"going",ru:["иду","идёшь"],obj:"place",inf:"пойти",coRu:["еду","едешь"],coInf:"поехать",base:"go"},
+ come:{w:"أَجي",f:["أَجي","تَجي"],en:"come",ru:["приду","придёшь"],obj:"place",inf:"прийти",coRu:["приеду","приедешь"],coInf:"приехать"},
  see:{w:"أَشوف",f:["أَشوف","تَشوف"],en:"see",ru:["увижу","увидишь"],obj:"person",inf:"увидеть"},
  /* 3.51 a Saudi verb after must or want, as said (no أَن, no change of the verb): لازِم أَروح البيت, أَبغى أَشوف أُمّي.
     [course word, [I, you], EN [I, you], RU [I, you] (dative ones put "мне/тебе" first)] */
@@ -3195,7 +3465,7 @@ modal: [
  ["أُحاوِلُ",["أُحاوِلُ","تُحاوِلُ","يُحاوِلُ","نُحاوِلُ","تُحاوِلُ","يُحاوِلونَ"],["try to","tries to"],["пытаюсь","пытаешься","пытается","пытаемся","пытается","пытаются"]],
  ["يَجِبُ",null,["have to","has to"],"надо"]
 ],
-ruInf: {"أَشرَبُ":"пить","آكُلُ":"есть","أَكتُبُ":"писать|написать","أَعمَلُ":"работать","أَذهَبُ":"ходить|пойти","يَدرُسُ":"учиться|учиться|учить","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"говорить","أَفهَم":"понимать","أَنامُ":"спать","أَلبَسُ":"носить","أَجلِسُ":"сидеть","أَرجِعُ":"возвращаться|вернуться","أَمشي":"ходить пешком","أَطبُخُ":"готовить|приготовить","أَقرَأُ":"читать","أَلعَبُ":"играть","أَنتَظِرُ":"ждать","أَرتاحُ":"отдыхать|отдохнуть","أَشتَري":"покупать|купить","أَفتَحُ":"открывать|открыть","أُساعِدُ":"помогать|помочь"},
+ruInf: {"أُسافِرُ":"ездить|поехать","أَشرَبُ":"пить","آكُلُ":"есть","أَكتُبُ":"писать|написать","أَعمَلُ":"работать","أَذهَبُ":"ходить|пойти","يَدرُسُ":"учиться|учиться|учить","أَتَكَلَّمُ العَرَبيّةَ قَليلاً":"говорить","أَفهَم":"понимать","أَنامُ":"спать","أَلبَسُ":"носить","أَجلِسُ":"сидеть","أَرجِعُ":"возвращаться|вернуться","أَمشي":"ходить пешком","أَطبُخُ":"готовить|приготовить","أَقرَأُ":"читать","أَلعَبُ":"играть","أَنتَظِرُ":"ждать","أَرتاحُ":"отдыхать|отдохнуть","أَشتَري":"покупать|купить","أَفتَحُ":"открывать|открыть","أُساعِدُ":"помогать|помочь"},
 /* 3.46 joining two sentences: [course word, EN between the halves, RU between the halves, what it joins: p = another person
    and another thing (and: я пью кофе, а она — чай), n = yes then not, another thing (but), s = one person, another verb (then)] */
 join: [["وَ",", and ",", а ","p"],["لٰكِن",", but ",", но ","n"],["ثُمَّ",", then ",", потом ","s"]],
@@ -3207,7 +3477,7 @@ body: [
 ],
 /* 3.37 I have (عِندي, and with the endings from “Little words that stick”: عِندَكَ, عِندَها…): any thing, and these.
    [course word, EN, RU nominative] */
-have: {w:"عِندي",x:[["وَقت","time","время"],["أَخ","a brother","брат"],["أُخت","a sister","сестра"],["اِبن","a son","сын"],["بِنت","a daughter","дочь"],["صَديق","a friend","друг"],["حَفلة","a party","вечеринка"]]},
+have: {w:"عِندي",x:[["وَقت","time","время"],["أَخ","a brother","брат"],["أُخت","a sister","сестра"],["اِبن","a son","сын"],["بِنت","a daughter","дочь"],["صَديق","a friend","друг"],["حَفلة","a party","вечеринка"],["جَواز","a passport","паспорт"],["تَأشيرة","a visa","виза"],["رِحلة","a trip","поездка"],["اِجتِماع","a meeting","встреча"],["مَشروع","a project","проект"]]},
 /* words that follow a verb on their own: [course word, EN, RU, what follows that takes it] */
 adv: [["بِبُطء","slowly","медленно","slow"]],
 /* 3.37 where things are (lesson “Where things are”): the key is under the book, the kitchen is next to the bathroom.
@@ -3217,7 +3487,9 @@ adv: [["بِبُطء","slowly","медленно","slow"]],
    furniture; furniture next to, in front of, behind or between furniture; rooms next to rooms; buildings next to, in front of or behind buildings. */
 where: {
  preps: [["عَلى","on","на","p"],["تَحتَ","under","под","i"],["بِجانِب","next to","рядом с","i"],["أَمامَ","in front of","перед","i"],
-  ["وَراءَ","behind","за","i"],["فَوقَ","above","над","i"],["داخِل","inside","в","p"],["بَينَ","between","между","i"],["في","in","в","p"]],
+  ["وَراءَ","behind","за","i"],["فَوقَ","above","над","i"],["داخِل","inside","в","p"],["بَينَ","between","между","i"],["في","in","в","p"],
+  /* the four sides, said of countries (lesson “North, south, east, west”); the fifth field is the course word */
+  ["شَمالَ","north of","к северу от","i","شَمال"],["جَنوبَ","south of","к югу от","i","جَنوب"],["شَرقَ","east of","к востоку от","i","شَرق"],["غَربَ","west of","к западу от","i","غَرب"]],
  ru: {"طاوِلة":["столом","столе"],"سَرير":["кроватью","кровати"],"كَنَبة":["диваном","диване"],"كُرسيّ":["стулом","стуле"],"خِزانة":["шкафом","шкафу"],
   "ثَلّاجة":["холодильником","холодильнике"],"تِلفاز":["телевизором","телевизоре"],"باب":["дверью","двери"],"شُبّاك":["окном","окне"],"مِغسَلة":["раковиной","раковине"],
   "حَقيبة":["сумкой","сумке"],"كِتاب":["книгой","книге"],"هاتِف":["телефоном","телефоне"],"شاحِن":["зарядкой","зарядке"],"حاسوب":["компьютером","компьютере"],"كوب":["стаканом","стакане"],
@@ -3226,6 +3498,25 @@ where: {
   "مَخبَز":["пекарней","пекарне"],"مَكتَبة":["библиотекой","библиотеке"],"صَيدَلية":["аптекой","аптеке"],"بَنك":["банком","банке"],"فُندُق":["гостиницей","гостинице"],
   "مَقهى":["кафе","кафе"],"حَديقة":["парком","парке"],"مَحَلّ":["магазином","магазине"],"بَقّالة":["магазинчиком","магазинчике"],"مُستَشفى":["больницей","больнице"],"مَتحَف":["музеем","музее"]},
  rules: [
+  ["اليَمَن","جَنوبَ","السُّعوديّة"],
+  ["السّودان","جَنوبَ","مِصر ليبيا"],
+  ["الأُردُنّ","جَنوبَ","سوريا"],
+  ["السُّعوديّة","جَنوبَ","العِراق الأُردُنّ"],
+  ["العِراق الأُردُنّ","شَمالَ","السُّعوديّة"],
+  ["سوريا","شَمالَ","الأُردُنّ"],
+  ["مِصر","شَمالَ","السّودان"],
+  ["السُّعوديّة","شَمالَ","اليَمَن"],
+  ["عُمان","شَرقَ","اليَمَن"],
+  ["الجَزائِر","شَرقَ","المَغرِب"],
+  ["ليبيا","شَرقَ","الجَزائِر"],
+  ["مِصر","شَرقَ","ليبيا"],
+  ["العِراق","شَرقَ","سوريا"],
+  ["سوريا","شَرقَ","لُبنان"],
+  ["المَغرِب","غَربَ","الجَزائِر"],
+  ["ليبيا","غَربَ","مِصر"],
+  ["لُبنان","غَربَ","سوريا"],
+  ["سوريا","غَربَ","العِراق"],
+  ["السُّعوديّة","غَربَ","الإِمارات قَطَر"],
   ["كِتاب هاتِف شاحِن مِفتاح كوب فِنجان مِلعَقة صورة حاسوب","عَلى تَحتَ بِجانِب","طاوِلة سَرير كَنَبة كُرسيّ"],
   ["كِتاب هاتِف مِفتاح فِنجان","بِجانِب","كِتاب هاتِف حاسوب كوب"],
   ["كِتاب هاتِف شاحِن مِفتاح حاسوب","داخِل","حَقيبة خِزانة"],
@@ -3286,7 +3577,7 @@ by: [
  ["بِالتّاكسي","تاكسي","by taxi","на такси"],["بِالطّائِرة","طائِرة","by plane","на самолёте","مَدينة"],["بِالمِترو","مِترو","by metro","на метро"],
  ["مَشياً","مَشياً","on foot","пешком"]
 ],
-byNot: ["مَطبَخ","حَمّام","غُرفة","صالة","دَرس","شارِع","جِسر","مَوقِف"],
+byNot: ["جَزيرة","مَطبَخ","حَمّام","غُرفة","صالة","دَرس","شارِع","جِسر","مَوقِف"],
 byRu: {"أَذهَبُ":[["езжу","ездишь","ездит","ездим","ездят"],["ездил","ездила","ездили"]]},
 /* replies: [what you hear, the answers that fit, lines never offered as wrong (they half-fit)]. Wrong options are answers to the other lines, so only one option fits. */
 replies: [
@@ -3394,7 +3685,7 @@ topics: [
  ["home","Home","Дом"],
  ["food","Food and drink","Еда и напитки"],
  ["shopping","Shopping","Покупки"],
- ["around","Getting around","По городу"],
+ ["around","Getting around","По городу"], ["countries","Countries and travel","Страны и поездки"],
  ["time","Time","Время"],
  ["day","Everyday verbs","Повседневные глаголы"],
  ["work","Study and work","Учёба и работа"],
@@ -3448,7 +3739,7 @@ lessonHome: {
  "d01":["T:greet"], "g-saudi":["T:greet"], "s13":["R:علم"], "e02":["A"], "s14":["R:عمل"], "d02":["T:day"], "s15":["T:time"],
  "s16":["P:dr"], "g-gender":["Pr:gender"], "s17":["P:pl"], "t-home":["T:home"], "r02":["T:time"], "t-link":["T:link"],
  "t-iwords":["T:day"], "s22":["Pr:verbs"], "w01":["T:talk"], "d10":["T:talk"], "h01":["T:home"], "h02":["R:فتح"], "h03":["T:home"],
- "h04":["Pr:preps"], "h05":["P:tl"], "h06":["T:talk"], "v02":["T:day"], "o01":["T:clothes"], "o03":["T:describe","Pr:gender"],
+ "h04":["Pr:preps"], "y01":["T:countries"], "y02":["T:countries"], "y03":["P:ny"], "y04":["T:countries"], "y05":["T:countries"], "y06":["T:countries"], "y07":["T:work"], "d13":["T:countries"], "h05":["P:tl"], "h06":["T:talk"], "v02":["T:day"], "o01":["T:clothes"], "o03":["T:describe","Pr:gender"],
  "g-colours":["Pr:gender","P:cl"], "d05":["T:home"], "d11":["T:clothes"], "r04":["T:home"], "s18":["T:family"],
  "g-questions":["T:questions"], "g-plurals":["Pr:number"], "k01":["T:food"], "s20":["T:shopping"], "v05":["T:shopping"],
  "k02":["T:food"], "g-coll":["Pr:number"], "k03":["T:food"], "k04":["R:طبخ"], "d03":["T:food"], "d04":["T:greet"], "d06":["T:food"],
@@ -3494,12 +3785,21 @@ notes: {
  "P:pr": [["فَعّال, with the middle letter doubled, is someone who does it all the time, usually for a living: طَبّاخ a cook, خَبّاز bakes, حَلّاق shaves (حَلَقَ).", "فَعّال, с удвоенной средней буквой, — тот, кто делает это постоянно, обычно профессионально: طَبّاخ повар, خَبّاز печёт, حَلّاق бреет (حَلَقَ)."], ["Said of a person, ة means a woman: خَبّازة, نَجّارة. Of a thing, it often makes a machine or a shop: غَسّالة washes, ثَلّاجة makes ice, بَقّالة sells groceries. سَيّارة, the car, is “the one that travels a lot”, and طَيّارة is both a woman pilot and, in everyday speech, a plane.", "О человеке ة значит, что это женщина: خَبّازة, نَجّارة. О предмете — часто машина или лавка: غَسّالة стирает, ثَلّاجة делает лёд, بَقّالة продаёт продукты. سَيّارة, машина, — «та, что много ездит», а طَيّارة — и лётчица, и, в разговорной речи, самолёт."]],
  "Pr:idafa": [["حَقّ means “belonging to”: هٰذا حَقّي, this is mine (said “haggi”, with ق as g).", "حَقّ значит «принадлежащий»: هٰذا حَقّي — это моё (звучит «хагги», ق как г)."]],
  "T:numbers": [["The digits Europe uses came from India through Arabic; in the Gulf they're written ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, left to right even inside right-to-left text.", "Цифры, которыми пользуется Европа, пришли из Индии через арабский; в Заливе их пишут ١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ١٠, слева направо даже внутри текста справа налево."]],
+ "T:countries": [["Some countries carry الـ for good: السُّعوديّة, الكُوَيت, العِراق, الأُردُنّ, المَغرِب. Others never take it: قَطَر, مِصر, لُبنان, تونِس. Before الـ, مِن becomes مِنَ: مِنَ الكُوَيت, from Kuwait.","У одних стран الـ приросло навсегда: السُّعوديّة, الكُوَيت, العِراق, الأُردُنّ, المَغرِب. Другие его не берут: قَطَر, مِصر, لُبنان, تونِس. Перед الـ вместо مِن говорят مِنَ: مِنَ الكُوَيت, из Кувейта."],["Most countries are feminine: مِصرُ جَميلة. The masculine ones are العِراق, الأُردُنّ, لُبنان, اليَمَن, المَغرِب, السّودان and الصّومال.","Большинство стран женского рода: مِصرُ جَميلة. Мужского — العِراق, الأُردُنّ, لُبنان, اليَمَن, المَغرِب, السّودان и الصّومال."],["في before a side means inside: في شَرقِ أَمريكا, in the east of America. The side alone, ending in a, means beyond the border: جَنوبَ السُّعوديّة, south of Saudi Arabia.","في перед стороной света — внутри: في شَرقِ أَمريكا, на востоке Америки. Сама сторона с «а» на конце — за границей: جَنوبَ السُّعوديّة, к югу от Саудовской Аравии."],["أُسافِرُ is for going to another city or country; across town it is أَذهَبُ.","أُسافِرُ — в другой город или страну; по своему городу — أَذهَبُ."]],
+ "P:ny": [["To name people after their country, drop الـ and a final ة or ا, then add ـيّ: السُّعوديّة → سُعوديّ, سوريا → سوريّ. A woman adds ة: سُعوديّة.","Чтобы назвать человека по стране, уберите الـ и конечные ة или ا и добавьте ـيّ: السُّعوديّة → سُعوديّ, سوريا → سوريّ. Для женщины — ة: سُعوديّة."]],
  "T:around": [["مَدخَل (entrance) and مَخرَج (exit) are on every mall and metro sign.", "مَدخَل (вход) и مَخرَج (выход) есть на каждой вывеске торгового центра и метро."], ["أَنزِلُ, I get off, is the root of مَنزِل, home: the place where a traveller got down from the camel. In Saudi Arabia مَوقِف is also a parking space.", "أَنزِلُ, я выхожу (из транспорта), — корень слова مَنزِل, дом: место, где путник сходил с верблюда. В Саудовской Аравии مَوقِف — это ещё и парковка."], ["وَدِّني, take me, needs no “to”: وَدِّني المَطار is “take me to the airport”.", "وَدِّني, отвези меня, не требует предлога: وَدِّني المَطار — «отвези меня в аэропорт»."], ["In Riyadh summers the mall is where people walk; cinemas reopened in Saudi Arabia in 2018.", "Летом в Эр-Рияде гуляют в торговых центрах; кинотеатры в Саудовской Аравии вновь открылись в 2018 году."]],
  "T:body": [["يَد is the whole arm, like Russian рука.", "يَد — вся рука, как русское «рука»."], ["Saudis say يِعَوِّرني for “it hurts me”, and anyone who mentions being ill hears سَلامتَك, “your safety”, at once.", "«Мне больно» саудовцы говорят يِعَوِّرني, а тот, кто скажет, что болеет, сразу слышит سَلامتَك — «твоё здоровье»."]],
  "T:nature": [["جَوّ is the air, so الجَوُّ بارِد is “it's cold (out)”.", "جَوّ — воздух, так что الجَوُّ بارِد — «на улице холодно»."], ["Rain doesn't fall, it comes down: يَنزِلُ المَطَر, the same نزل as أَنزِلُ, I get off.", "Дождь не падает, а спускается: يَنزِلُ المَطَر — тот же нزل, что в أَنزِلُ «выхожу»."], ["In winter Saudis go out to البَرّ, the open land, for a كَشتة: a fire, tea, dates, sometimes a tent and a night under the stars. In spring the wind brings غُبار, dust.", "Зимой саудовцы выезжают в البَرّ — на открытую землю, на كَشتة: костёр, чай, финики, иногда палатка и ночь под звёздами. Весной ветер приносит غُبار, пыль."], ["Rain gets a Gulf subject: الدِّنيا تِمطِر, “the world is raining”.", "У дождя по-заливному своё подлежащее: الدِّنيا تِمطِر — «мир дождит»."]]
 },
 /* the words of a topic card, grouped by meaning, never by lesson: [English, Russian, words]. Every word of the topic is in one group, or in formOf. */
 groups: {
+ "countries": [["Arabia and the Gulf", "Аравия и Залив", "السُّعوديّة الإِمارات الكُوَيت قَطَر البَحرَين عُمان اليَمَن"],
+  ["Iraq and the Levant", "Ирак и Левант", "العِراق سوريا لُبنان الأُردُنّ فِلَسطين"],
+  ["Africa", "Африка", "مِصر السّودان ليبيا تونِس الجَزائِر المَغرِب موريتانيا الصّومال جيبوتي"],
+  ["Other countries", "Другие страны", "روسيا أَمريكا"],
+  ["People", "Жители", "سُعوديّ إِماراتيّ كُوَيتيّ مِصريّ سوريّ لُبنانيّ أَمريكيّ جِنسيّة"],
+  ["The map", "Карта", "بَلَد ديرة عاصِمة شَمال جَنوب شَرق غَرب خَليج جَزيرة"],
+  ["Travelling", "В поездке", "أُسافِرُ سَفَر رِحلة جَواز تَأشيرة"]],
  "greet": [["Hello", "Приветствие", "أَهلاً هَلا اِسم اِستَقبَلَ"],
   ["Thank you, sorry", "Спасибо, извините", "شُكراً مَشكور عَفواً آسِف مَعليش"],
   ["Fine, good", "Нормально, хорошо", "تَمام زين"],
@@ -3538,7 +3838,7 @@ groups: {
   ["Going", "Движение", "أَمشي مَشياً أَركَبُ أَنزِلُ أَصِلُ أَرجِعُ"],
   ["In and out", "Вход и выход", "أَدخُلُ مَدخَل أَخرُجُ مَخرَج"],
   ["Directions", "Направления", "يَمين يَسار سيدا لِف وَقِّف وَدِّني دَلَّ ضَلَّ"],
-  ["Landmarks and the flag", "Памятники, святыни, флаг", "مِصر هَرَم حَرَم عَلَم سَيف"]],
+  ["Landmarks and the flag", "Памятники, святыни, флаг", "هَرَم حَرَم عَلَم سَيف"]],
  "time": [["Parts of the day", "Части дня", "صَباح صَباحاً ظُهر مَساء مَساءً لَيل لَيلة"],
   ["Now, today, tomorrow", "Сейчас, сегодня, завтра", "الآن الحين أَمس اليَوم غَداً بُكرة"],
   ["Units of time", "Единицы времени", "وَقت دَقيقة ساعة يَوم أُسبوع شَهر سَنة"],
@@ -3554,7 +3854,8 @@ groups: {
  "work": [["Reading and writing", "Чтение и письмо", "أَقرَأُ أَكتُبُ كَتَبَ كاتَبَ تَكاتَبَ مَكتوب كِتاب كُتُب"],
   ["Study", "Учёба", "مَدرَسة جامِعة مَكتَبة دَرس يَدرُسُ دَرَسَ تَعَلَّمَ طالِب طالِبة"],
   ["Teaching and knowledge", "Преподавание и знание", "مُدَرِّس مُعَلِّم دَرَّسَ عَلَّمَ تَعليم عِلم مَعلومات"],
-  ["Work", "Работа", "عَمَل أَعمَلُ مَكتَب مَعمَل"],
+  ["Work", "Работа", "عَمَل شُغل أَعمَلُ مَكتَب مَعمَل"],
+  ["The company", "Компания", "شَرِكة دَوليّ مُدير مُوَظَّف زَميل اِجتِماع مَشروع"],
   ["Jobs", "Профессии", "عامِل كاتِب عالِم سائِق بائِع طَبّاخ خَبّاز حَلّاق نَجّار طَيّار لاعِب"]],
  "talk": [["Languages", "Языки", "لُغة عَرَبيّ إِنجليزيّ إِنقِليزي روسيّ إِسبانيّ"],
   ["Understanding", "Понимание", "أَفهَم فَهَّمَ تَكَلَّمَ مَعنى شَيء بِبُطء"],
@@ -3610,7 +3911,7 @@ wordParent: {
  "مُدَرِّس":"work", "شَرِبَ":"food", "أَشرَبُ":"food", "مَشروب":"food", "شَراب":"food", "آكُلُ":"food", "نَعَم":"questions", "عَلى":"preps",
  "مَعَ":"preps", "عِندي":"preps", "طَعام":"food", "مَطعَم":"food", "طالِب":"work", "عَرَبيّ":"talk", "ساعة":"time", "غَداً":"time",
  "صَغير":"describe", "ظُهر":"time", "طَيِّب":"describe", "سَيف":"around", "صَيف":"nature", "تين":"food", "طين":"nature", "دَلَّ":"around",
- "ضَلَّ":"around", "ذَليل":"feel", "ظَليل":"describe", "مِصر":"around", "كَلب":"nature", "هَلا":"greet", "زين":"greet", "تَمام":"greet",
+ "ضَلَّ":"around", "ذَليل":"feel", "ظَليل":"describe", "مِصر":"countries", "بَلَد":"countries", "السُّعوديّة":"countries", "الإِمارات":"countries", "الكُوَيت":"countries", "قَطَر":"countries", "البَحرَين":"countries", "عُمان":"countries", "روسيا":"countries", "أَمريكا":"countries", "العِراق":"countries", "سوريا":"countries", "لُبنان":"countries", "الأُردُنّ":"countries", "فِلَسطين":"countries", "اليَمَن":"countries", "عاصِمة":"countries", "سُعوديّ":"countries", "مِصريّ":"countries", "لُبنانيّ":"countries", "سوريّ":"countries", "كُوَيتيّ":"countries", "إِماراتيّ":"countries", "أَمريكيّ":"countries", "جِنسيّة":"countries", "المَغرِب":"countries", "الجَزائِر":"countries", "تونِس":"countries", "ليبيا":"countries", "موريتانيا":"countries", "السّودان":"countries", "الصّومال":"countries", "جيبوتي":"countries", "شَمال":"countries", "جَنوب":"countries", "شَرق":"countries", "غَرب":"countries", "خَليج":"countries", "جَزيرة":"countries", "أُسافِرُ":"countries", "سَفَر":"countries", "جَواز":"countries", "تَأشيرة":"countries", "رِحلة":"countries", "شَرِكة":"work", "دَوليّ":"work", "مُدير":"work", "مُوَظَّف":"work", "زَميل":"work", "اِجتِماع":"work", "مَشروع":"work", "شُغل":"work", "ديرة":"countries", "كَلب":"nature", "هَلا":"greet", "زين":"greet", "تَمام":"greet",
  "إيه":"questions", "مَرّة":"describe", "شْوَيّ":"describe", "عِلم":"work", "عالِم":"work", "مُعَلِّم":"work", "تَعليم":"work", "مَعلومات":"work",
  "هَرَم":"around", "حَرَم":"around", "خال":"family", "حال":"feel", "أَلَم":"body", "عَلَم":"around", "عَمَل":"work", "عامِل":"work",
  "مَعمَل":"work", "أَعمَلُ":"work", "جامِعة":"work", "أَبغى":"day", "أَبي":"day", "وين":"questions", "وِش":"questions", "إيش":"questions",
