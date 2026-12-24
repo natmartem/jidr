@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
 });
 await new Promise(r => server.listen(0, r));
 const url = `http://localhost:${server.address().port}/index.html`;
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"], protocolTimeout: 900000 });
+const browser = await puppeteer.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"], protocolTimeout: 3400000 });
 const problems = [];
 const MADE = new Set(); let NAMED = [];
 

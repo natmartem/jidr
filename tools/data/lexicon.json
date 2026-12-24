@@ -4598,7 +4598,7 @@
   "root": "عمل"
  },
  "جامِعة": {
-  "step": "s14",
+  "step": "s16",
   "order": 146,
   "stepKind": "root",
   "pos": "noun",
@@ -5651,7 +5651,7 @@
   "root": "نزل"
  },
  "قَريب": {
-  "step": "s17",
+  "step": "h04",
   "order": 178,
   "stepKind": "pattern",
   "pos": "adj",
@@ -7926,7 +7926,7 @@
   "root": "حسب"
  },
  "فِنجان": {
-  "step": "h06",
+  "step": "s06",
   "order": 236,
   "stepKind": "theme",
   "pos": "noun",
@@ -7954,7 +7954,7 @@
   }
  },
  "كَنَبة": {
-  "step": "h06",
+  "step": "h03",
   "order": 237,
   "stepKind": "theme",
   "pos": "noun",
@@ -7983,7 +7983,7 @@
   }
  },
  "قِطّة": {
-  "step": "h06",
+  "step": "s18",
   "order": 238,
   "stepKind": "theme",
   "pos": "noun",
@@ -8994,7 +8994,7 @@
   "root": "رمد"
  },
  "أَصحى": {
-  "step": "d05",
+  "step": "v02",
   "order": 262,
   "stepKind": "spoken",
   "pos": "verb",
@@ -9033,7 +9033,7 @@
   "root": "صحو"
  },
  "بَدري": {
-  "step": "d05",
+  "step": "v02",
   "order": 263,
   "stepKind": "spoken",
   "pos": "adv",
@@ -9466,7 +9466,7 @@
   "root": "نعل"
  },
  "هَل": {
-  "step": "s18",
+  "step": "w01",
   "order": 277,
   "stepKind": "theme",
   "pos": "particle",
@@ -13915,7 +13915,7 @@
   "root": "تحف"
  },
  "جِسر": {
-  "step": "m05",
+  "step": "m04",
   "order": 411,
   "stepKind": "theme",
   "pos": "noun",
@@ -13944,7 +13944,7 @@
   "root": "جسر"
  },
  "وَسَط": {
-  "step": "m05",
+  "step": "s19",
   "order": 412,
   "stepKind": "theme",
   "pos": "noun",
@@ -14491,7 +14491,7 @@
   "root": "دفأ"
  },
  "جَوّ": {
-  "step": "x01",
+  "step": "n01",
   "order": 431,
   "stepKind": "theme",
   "pos": "noun",
@@ -14516,7 +14516,7 @@
   "root": "جوو"
  },
  "شِتاء": {
-  "step": "x01",
+  "step": "n01",
   "order": 432,
   "stepKind": "theme",
   "pos": "noun",
@@ -16698,7 +16698,7 @@
   "root": "سوي"
  },
  "جَوّال": {
-  "step": "d08",
+  "step": "h06",
   "order": 495,
   "stepKind": "spoken",
   "pos": "noun",

@@ -153,9 +153,14 @@ const LEVEL_CHECK = key0 => {
   }
   if (wp.querySelector(".tbar, .tways, .lvp")) out.push({ k: "levels", sig: "bar or old level pill", ex: key });
   if (/^(W|P|L):/.test(key) && wp.querySelector("[data-focus]")) out.push({ k: "levels", sig: "drill button on a single card", ex: key });
-  const group = /^(Tp|Tc|Pt):/.test(key) || key === "A" || /^G:[a-z]/.test(key) || (/^R:[^:]+$/.test(key));
+  const group = /^(Tp|Tc|Pt):/.test(key) || /^G:[a-z]/.test(key) || (/^R:[^:]+$/.test(key));
   const hasLevelHead = [...wp.querySelectorAll("h3.wkh")].some(h => /^(Level|Уровень)/.test(h.innerText.trim()));
   if ((group || (/^Pr:/.test(key) && hasLevelHead)) && !wp.querySelector(".tbox .lv5w")) out.push({ k: "levels", sig: "group card without a level", ex: key });
+  /* 3.58: a card that only gathers other cards (Alphabet, Roots and patterns) has no level of its own */
+  if (META_CARDS.has(key) && (hasLevelHead || wp.querySelector(".lv5w"))) out.push({ k: "levels", sig: "a level on a card that only gathers others", ex: key });
+  /* 3.58: on a topic card words and phrases are two tables, never one */
+  if (key.startsWith("Tc:")) { const tb = [...wp.querySelectorAll("table.ht")]; /* a word's Standard twin may be a phrase: only a row with no word in it is a phrase row */
+    if (tb.length && tb[0].querySelector('[data-wk^="W:"]') && [...tb[0].querySelectorAll("tr")].some(r => r.querySelector('[data-wk^="P:"]') && !r.querySelector('[data-wk^="W:"]'))) out.push({ k: "plain", sig: "words and phrases in one table", ex: key }); }
   if (/^(W|P|L):/.test(key) && wp.querySelector(".tbox")) out.push({ k: "levels", sig: "overall level box on a single card", ex: key });
   return out;
 };
@@ -272,7 +277,7 @@ async function session(width, lang, stepsDone) {
     await scan(page, `${label} · wiki ${key}`);
     add(`${label} · wiki ${key}`, await page.evaluate(LEVEL_CHECK, key));
     /* 3.56: lesson phrases are listed on topic cards only */
-    if (!key.startsWith("Tc:") && await page.evaluate(() => [...document.querySelectorAll("#sheet .wkpage h3.wkh")].some(h => /^(Phrases|Фразы)/.test(h.innerText.trim()))))
+    if (await page.evaluate(k => !wkNorm(k).startsWith("Tc:") && [...document.querySelectorAll("#sheet .wkpage h3.wkh")].some(h => /^(Phrases|Фразы)/.test(h.innerText.trim())), key))
       add(`${label} · wiki ${key}`, [{ k: "plain", sig: "a phrase list on a card that is not a topic", ex: key }]);
   }
   /* a wiki page opened over a running drill, as from quiz feedback */

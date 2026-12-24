@@ -76,17 +76,20 @@ const out = await page.evaluate(() => {
     Object.keys(DRILLS).forEach(k => { try { DRILLS[k].build().forEach(take); } catch (e) {} });
   }
   // 3. word forms in wiki tables: verb persons, root × pattern, my/your forms, plurals, glossed words
-  const keys = [...WORDS.map(w => w.key), ...Object.keys(ROOTM).map(r => "R:" + r), ...Object.keys(C.pats).map(p => "Pt:" + p), ...TOPICS.map(T => "Tp:" + T.id)];
+  const keys = [...WORDS.map(w => w.key), ...Object.keys(ROOTM).map(r => "R:" + r), ...Object.keys(C.pats).map(p => "Pt:" + p), "A", "L:ى", ...LET.map(l => "L:" + l.c), ...C.wiki2.topics.map(t => "Tc:" + t[0]), ...C.wiki2.princ.map(p => "Pr:" + p[0])];
+  const homeSi = k => { const l = STEPS.filter(st => homeKeys(st).includes(k)); return l.length ? l[0].si : 0; }; // a card unlocks with its first lesson
   keys.forEach(k => {
     let h = ""; try { h = wkPage(k); } catch (e) {}
     const it = ITEMS[k], ws = k.startsWith("R:") ? WORDS.filter(w => w.root === k.slice(2)) : k.startsWith("Pt:") ? WORDS.filter(w => w.pat === k.slice(3)) : [],
-      T = k.startsWith("Tp:") ? topicById(k.slice(3)) : null;
+      T = /^(Tc|Pr):/.test(k);
     /* a root with no course word yet (ع ر ف, س أ ل) goes to the end: 9999 = "roots not in the course yet" */
-    const si = it && it.step ? it.step.si : ws.length ? Math.min(...ws.map(w => w.step.si)) : k.startsWith("R:") ? 9999 : T ? T.steps[0].si : 0;
+    const si = it && it.step ? it.step.si : ws.length ? Math.min(...ws.map(w => w.step.si)) : k.startsWith("R:") ? 9999 : T ? homeSi(k) : 0;
     const f = it ? src(it) : k.startsWith("R:") ? "root " + spaced(k.slice(2)) : "";
     const d = document.createElement("div"); d.innerHTML = h;
     top(d).filter(e => e.closest("table") || e.matches(".wkword,.w-ar,.big")).forEach(e => add(tx(e), si, "", f));
   });
+  // the words named in the notes on Saudi and Standard pairs (سَودا beside سَوداء)
+  { const at = STEPS.findIndex(x => x.id === "g-saudi"); (C.dia || []).forEach(d => (String(d[4] || "").match(/[\u0621-\u0652\u0670]+/g) || []).forEach(t => add(t, at, "", d[0] + " · " + d[2]))); }
   // 4. every word of a root's table, also the verb forms behind a tab that isn't open
   Object.entries(C.forms || {}).forEach(([r, F]) => { const ws = WORDS.filter(w => w.root === r); const si = ws.length ? Math.min(...ws.map(w => w.step.si)) : 9999;
     /* a verb is written as its table writes it (the app looks recordings up by the exact marks) */

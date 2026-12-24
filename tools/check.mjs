@@ -153,6 +153,16 @@ if (C) {
       if (w[5] && !(C.pats || {})[w[5]]) err(`word ${w[0]}`, `has the unknown pattern ${w[5]}`); }));
     Object.keys(W.notes || {}).forEach(c => { if (!real(c)) err("wiki2.notes", `names the unknown card ${c}`);
       (W.notes[c] || []).forEach((n, i) => { if (!Array.isArray(n) || !n[0] || !n[1]) err(`wiki2.notes ${c} #${i + 1}`, "needs English and Russian"); }); });
+    /* 3.58: a topic card groups its words by meaning: every word of a topic is in exactly one group, or is a form listed on its own word's card */
+    const inG = {}, isTopic = p => (W.topics || []).some(t => t[0] === p);
+    Object.entries(W.formOf || {}).forEach(([f, b]) => { if (!seenW.has(f) || !seenW.has(b) || (W.formOf || {})[b]) err(`wiki2.formOf ${f}`, "needs two lesson words, and the second may not be a form itself"); });
+    Object.entries(W.groups || {}).forEach(([t, gs]) => { if (!isTopic(t)) err("wiki2.groups", `names the unknown topic ${t}`);
+      gs.forEach(g => { if (g.length !== 3 || !g[0] || !g[1]) err(`wiki2.groups ${t}`, "a group needs English, Russian and words");
+        if (/saudi|саудов/i.test(g[0] + g[1])) err(`wiki2.groups ${t}`, "Saudi is a column, never a group");
+        g[2].split(" ").forEach(w => { if (inG[w]) err(`word ${w}`, "is in two topic groups"); inG[w] = t;
+          if ((W.wordParent || {})[w] !== t) err(`word ${w}`, `is grouped under ${t}, but its parent is ${(W.wordParent || {})[w]}`); }); }); });
+    seenW.forEach(w => { if (isTopic((W.wordParent || {})[w]) && !inG[w] && !(W.formOf || {})[w]) err(`word ${w}`, "is in no group of its topic card (wiki2.groups)");
+      if (inG[w] && (W.formOf || {})[w]) err(`word ${w}`, "is a form of another word: it can't also be in a topic group"); });
     console.log(`· wiki tree: ${Object.keys(W.lessonHome || {}).length} lessons with a home card, ${seenW.size} words with a parent`); }
 }
 

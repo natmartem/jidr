@@ -10665,5 +10665,137 @@
    "орехокол",
    "щелкунчик"
   ]
+ },
+ "شاحِن": {
+  "definite": true,
+  "en": [
+   "charger",
+   "phone charger"
+  ],
+  "ru": [
+   "зарядка",
+   "зарядное устройство",
+   "зарядник"
+  ]
+ },
+ "أَينَ الشّاحِن؟": {
+  "definite": true,
+  "en": [
+   "where is the charger",
+   "where's the charger"
+  ],
+  "ru": [
+   "где зарядка",
+   "где зарядное устройство",
+   "где зарядник"
+  ]
+ },
+ "هاتِفي لا يَعمَلُ": {
+  "definite": true,
+  "en": [
+   "my phone isn't working",
+   "my phone is not working",
+   "my phone doesn't work",
+   "my phone does not work"
+  ],
+  "ru": [
+   "мой телефон не работает",
+   "у меня не работает телефон",
+   "телефон не работает"
+  ]
+ },
+ "مَسرَح": {
+  "definite": true,
+  "en": [
+   "theatre",
+   "theater"
+  ],
+  "ru": [
+   "театр"
+  ]
+ },
+ "حَفلة": {
+  "definite": true,
+  "en": [
+   "party",
+   "concert"
+  ],
+  "ru": [
+   "вечеринка",
+   "концерт",
+   "праздник"
+  ]
+ },
+ "عِندي حَفلة غَداً": {
+  "definite": true,
+  "en": [
+   "i have a party tomorrow",
+   "i've got a party tomorrow",
+   "i have a concert tomorrow"
+  ],
+  "ru": [
+   "у меня завтра вечеринка",
+   "завтра у меня вечеринка",
+   "у меня вечеринка завтра",
+   "у меня завтра концерт"
+  ]
+ },
+ "أَعمَلُ في مَكتَب": {
+  "definite": true,
+  "en": [
+   "i work in an office",
+   "i work at an office"
+  ],
+  "ru": [
+   "я работаю в офисе",
+   "работаю в офисе"
+  ]
+ },
+ "المَسجِدُ كَبير": {
+  "definite": true,
+  "en": [
+   "the mosque is big",
+   "the mosque is large"
+  ],
+  "ru": [
+   "мечеть большая"
+  ]
+ },
+ "أَمشي عَلى الجِسر": {
+  "definite": true,
+  "en": [
+   "i'm walking on the bridge",
+   "i am walking on the bridge",
+   "i walk on the bridge",
+   "i'm walking across the bridge"
+  ],
+  "ru": [
+   "я иду по мосту",
+   "иду по мосту",
+   "я хожу по мосту"
+  ]
+ },
+ "في الوَسَط": {
+  "definite": true,
+  "en": [
+   "in the middle",
+   "in the centre",
+   "in the center"
+  ],
+  "ru": [
+   "посередине",
+   "в середине",
+   "в центре"
+  ]
+ },
+ "الشّايُ ساخِن": {
+  "definite": true,
+  "en": [
+   "the tea is hot",
+   "tea is hot"
+  ],
+  "ru": [
+   "чай горячий"
+  ]
  }
 }

@@ -582,6 +582,7 @@ button.wkbare{all:unset;cursor:pointer}
 .wkforms{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
 .wkforms div{border:1px solid transparent;background:color-mix(in srgb,var(--tint) 55%,transparent);border-radius:10px;padding:4px 10px 6px;display:flex;flex-direction:column}
 .wkforms .ar{font-size:24px;line-height:1.6}
+.wkforms button.wk{align-self:flex-end}
 .wkforms small{font-size:12.5px;line-height:1.3;color:var(--mute)}
 .wkforms div.me{border-color:var(--accent);background:var(--tint)}
 .wkhrow{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px}
@@ -844,7 +845,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.57.0",STATE_VER=2;
+const APP_VERSION="3.58.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -910,6 +911,12 @@ function migrate(s){
   if(!s.swap352){const M={"P:أُمّي في البَيت.":"P:أُمّي في المَكتَب.","P:أَبي في المَكتَب.":"P:أَبي في البَيت."};
     [s.srs,s.fx,s.cl,s.ls].forEach(o=>{if(o&&typeof o==="object")Object.keys(M).forEach(k=>{if(o[k]!==undefined){if(o[M[k]]===undefined)o[M[k]]=o[k];delete o[k]}})});
     if(Array.isArray(s.mx))s.mx.forEach(m=>{if(m){if(M[m.a])m.a=M[m.a];if(M[m.b])m.b=M[m.b]}});s.swap352=1}
+  /* 3.58, once: some words and phrases moved to the lesson they belong to. What was learnt in the old lesson stays learnt even if the new one isn't done */
+  if(!s.move358){const M={"W:قِطّة":["h06","s18"],"P:عِندي قِطّة":["h06","s18"],"P:أَينَ مَفاتيحي؟":["h06","h02"],"W:كَنَبة":["h06","h03"],"W:فِنجان":["h06","s06"],"W:جَوّال":["d08","h06"],
+      "W:جامِعة":["s14","s16"],"P:أَعمَلُ في الجامِعة":["s14","s16"],"W:قَريب":["s17","h04"],"P:المَخبَزُ قَريب":["s17","h04"],"W:جِسر":["m05","m04"],"W:وَسَط":["m05","s19"],
+      "W:أَصحى":["d05","v02"],"W:بَدري":["d05","v02"],"P:أَصحى بَدري":["d05","v02"],"W:هَل":["s18","w01"],"W:جَوّ":["x01","n01"],"W:شِتاء":["x01","n01"],"P:الجَوُّ بارِد اليَوم":["x01","n01"]};
+    if(!s.found||typeof s.found!=="object")s.found={};
+    Object.keys(M).forEach(k=>{if(s.srs[k]&&s.done.includes(M[k][0])&&!s.done.includes(M[k][1]))s.found[k]=1});s.move358=1}
   /* 3.15: Letters became the Script hub in the Wiki; the five abilities start from the old skill rows they replace */
   if(s.tab==="letters")s.tab="roots";if(s.tab==="practice")s.tab="home";
   return s;
@@ -1378,7 +1385,7 @@ function mixHtml(mx){
   return `<div class="tmix"><p class="qlabel">${bi("Often mixed up","Часто путаете")}</p>${mx.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}</div>`).join("")}</div>`;
 }
 /* the one block every group card shows: its level, its frequent mix-ups, its drill */
-const groupBox=(lvs,its,drill,gids)=>`<div class="tbox"><div class="tb-top">${lvTag(groupLv(lvs))}</div>${mixHtml(mixOfGroup(its,3,gids))}${drill||""}</div>`;
+const groupBox=(lvs,its,drill,gids)=>`<div class="tbox">${lvs?`<div class="tb-top">${lvTag(groupLv(lvs))}</div>`:""}${mixHtml(mixOfGroup(its,3,gids))}${drill||""}</div>`;
 /* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
 function fxSeed(){
   if(S.fxSeed)return;S.fx=S.fx||{};const IVS=[.5,1,2,4,8,16,32],d=today();
@@ -1588,7 +1595,7 @@ const sheRow=w=>{const s=w.type==="W"?sheOf(w.ar):null;return s?`<div><small>${b
 const rootChip=w=>w.root&&ROOTM[w.root]?wkB("R:"+w.root,`<span class="ar rt">${spaced(w.root)}</span> ›`,"pchip rootc"):"";
 function wordRow(w,locked,here){
   return `<div class="wr${locked?" locked":""}"><button type="button" class="w-ar ar wkword" lang="ar" data-wk="${esc(w.key)}">${hl(w.ar,w.root)}</button>
-  <div class="w-i"><div>${bi(esc(w.en),esc(w.ru))}</div>${sheRow(w)}<div class="row">${here&&w.pat===here?rootChip(w):patChip(w)}${spk(w.key)}${splitBtn(w.ar)}${trBtn(w)}${locked?`<span class="need">${bi("later","позже")}</span>`:""}</div></div></div>`;
+  <div class="w-i"><div>${bi(esc(w.en),esc(w.ru))}${w.step&&w.step.kind!=="spoken"?saFlag(w):""}</div>${sheRow(w)}<div class="row">${here&&w.pat===here?rootChip(w):patChip(w)}${spk(w.key)}${splitBtn(w.ar)}${trBtn(w)}${locked?`<span class="need">${bi("later","позже")}</span>`:""}</div></div></div>`;
 }
 function phraseRow(p){
   return `<div class="wr ph"><div class="w-ar ar" lang="ar">${wkText(p.ar)}</div>
@@ -4034,10 +4041,13 @@ function wkWordPage(w,peel){
   /* a present verb: its person table, also for Saudi verbs the sentence builder doesn't use (أَجي, أَشوف, أَبغى) */
   /* a verb (Standard or Saudi): its whole table, present with they and the past, from vParts */
   const vb=VP?vbW:null;if(VP)h+=VP.table;
+  /* a lesson word that is a form of this one (my house, for my mom) is listed here, and its cell opens its card */
+  const ownF=fw.key?WORDS.filter(x=>(W2.formOf||{})[x.ar]===fw.ar):[];if(!VP)ownF.forEach(x=>{if(!fm.some(f=>f[1]===x.ar))fm.push([hlx(x.ar,fw.root),x.ar,x.en,x.ru])});
+  const fCell=f=>{const x=ownF.find(y=>y.ar===f[1]);return x&&x!==w?wkB(x.key,`<span class="ar" lang="ar">${f[0]}</span>`,"wk"):`<span class="ar" lang="ar">${f[0]}</span>`};
   if(fm.length){
     const exact=tok&&fm.some(f=>f[1]===tok),me=f=>tok&&(exact?f[1]===tok:bareW(f[1])===bareW(tok));
     h+=`<div class="wkhrow">${wkH(bi("Forms","Формы"))}${possRows||vb||PK?wkB(possRows||PK?"G:clitics":"G:present",bi("How endings work","Как работают окончания")+" ›","wklink"):ad&&isCol(ad)?wkB("G:colours",bi("How colours change","Как меняются цвета")+" ›","wklink"):""}</div>
-     <div class="wkforms">${fm.map(f=>`<div${me(f)?' class="me"':""}><span class="ar" lang="ar">${f[0]}</span><small>${bi(esc(f[2]),esc(f[3]))}</small></div>`).join("")}</div>`;
+     <div class="wkforms">${fm.map(f=>`<div${me(f)?' class="me"':""}>${fCell(f)}<small>${bi(esc(f[2]),esc(f[3]))}</small></div>`).join("")}</div>`;
     /* what the “the” form shows: before a sun letter the ل is written but not said, and the letter doubles */
     if(defd&&SUN.has(fw.ar[0]))h+=`<p class="fnote">${bi(`In <span class="ar">${esc(defd)}</span> the ل is written but not said: the <span class="ar">${esc(fw.ar[0])}</span> doubles instead (a sun letter).`,`В <span class="ar">${esc(defd)}</span> ل пишется, но не читается: вместо неё удваивается <span class="ar">${esc(fw.ar[0])}</span> (солнечная буква).`)} ${wkB("G:al",bi("The word for “the”","Артикль")+" ›","wklink")}</p>`;
     else if(defd)h+=`<p class="fnote">${bi(`<span class="ar">${esc(defd)}</span> is the word with الـ, “the”, glued to its front.`,`<span class="ar">${esc(defd)}</span> — слово с الـ («the»), приклеенным спереди.`)} ${wkB("G:al",bi("The word for “the”","Артикль")+" ›","wklink")}</p>`;
@@ -4553,9 +4563,12 @@ const homeKeys=st=>((W2.lessonHome||{})[st.id]||[]).map(cardKey);
 const parentKey=it=>{const p=it&&(W2.wordParent||{})[it.ar];return !p?null:W2T[p]?"Tc:"+p:W2P[p]?"Pr:"+p:null};
 /* a phrase's topic: its lesson's topic card, else the topic most of its words hang from */
 function phraseTopic(p){
-  const h=p.step?homeKeys(p.step).find(k=>k.startsWith("Tc:")):null;if(h)return h.slice(3);
-  const c={};(p.parts||[]).forEach(a=>{const w=ITEMS["W:"+a.replace(/[؟،.!?,]/g,"")],k=parentKey(w);if(k&&k.startsWith("Tc:"))c[k]=(c[k]||0)+1});
-  const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];return b?b[0].slice(3):null;
+  const own=(W2.phraseParent||{})[p.ar];if(own)return own;
+  const h=p.step?homeKeys(p.step).find(k=>k.startsWith("Tc:")):null;if(h&&p.step.kind!=="story")return h.slice(3); /* 3.58: a story's lines are about many things: each goes by its words */
+  const c={};(p.parts||[]).forEach(a=>{const t=a.replace(/[؟،.!?,]/g,""),d=ITEMS["W:"+t]||ITEMS["W:"+t.replace(/[\u064B-\u0650]$/,"")],pe=d?null:wkPeel(t),k=parentKey(d||pe&&pe.w);if(k&&k.startsWith("Tc:"))c[k]=(c[k]||0)+1});
+  /* and, then, every… say nothing about the subject: they decide only when no other word does */
+  if(Object.keys(c).length>1)delete c["Tc:link"];
+  const b=Object.entries(c).sort((x,y)=>y[1]-x[1])[0];return b?b[0].slice(3):h?h.slice(3):null;
 }
 let TC_PH=null;const tcPhrases=id=>{if(!TC_PH){TC_PH={};PHRASES.forEach(p=>{const t=phraseTopic(p);if(t)(TC_PH[t]=TC_PH[t]||[]).push(p)})}return TC_PH[id]||[]};
 const tcWords=id=>WORDS.filter(w=>(W2.wordParent||{})[w.ar]===id);
@@ -4571,8 +4584,9 @@ function wkTcPage(id){
   const ws=tcWords(id),homes=STEPS.filter(st=>homeKeys(st).includes("Tc:"+id)),its=tcItems(id);
   let h=cardHead(bi(KIND_T[0],KIND_T[1]),T.t);
   h+=wkH(bi("Level","Уровень"))+groupBox(itemsLvs(its),its,focusBtn("Tc:"+id,bi("Drill this topic","Тренировать тему")));
-  const tab=topicTable({id:"tc-"+id,steps:homes,g:[],type:"vocab",t:T.t,mine:it=>it.type==="W"?(W2.wordParent||{})[it.ar]===id:it.type==="P"&&phraseTopic(it)===id});
-  if(tab)h+=wkH(bi("Words and phrases","Слова и фразы"))+tab;
+  const tw=topicTable(id),tp=topicTable(id,true);
+  if(tw)h+=wkH(bi("Words","Слова"))+tw;
+  if(tp)h+=wkH(bi("Phrases","Фразы"))+tp;
   const fs=FACTS.filter(f=>factOpen(f)&&!f.on.length&&homes.some(st=>st.id===f.step));
   if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
@@ -4584,6 +4598,8 @@ const PR_G={al:["al"],front:["clitics"],ends:[],idafa:[],gender:["gender","colou
   numerals:["numbers"],roots:["roots"],bend:[],pronouns:["pronouns"],this:["this"],preps:["prepositions"]};
 const PR_T={al:["al"],front:["clitics"],ends:["clitics"],gender:["gender","colours"],number:["plurals","coll"],verbs:["present","past","verbforms"],
   roots:["patterns"],pronouns:["pronouns"],this:["this"],preps:["prepositions"]};
+/* a card that only gathers other cards has no level: each root, pattern and letter has its own */
+const META_CARDS=new Set(["Pr:roots","A"]);
 /* the rule, for the cards that had no concept of their own */
 const PR_TXT={
  front:["Five little words are written joined to the word after them: وَ and, فَ so, then, بِـ with, by, in, لِـ for, to, كَـ like. They never stand alone, so a long word often starts with one: وَبَيتي is وَ + بَيتي, and my house. Peel them off and the word you know appears. With الـ, لِـ swallows the alif: لِـ + الغَداء is لِلغَداء, for lunch. الـ the also sits in front, and has a card of its own.",
@@ -4655,7 +4671,7 @@ function wkPrPage(id){
   if(P.kind==="family"){const ws=WORDS.filter(w=>(W2.wordParent||{})[w.ar]===id);
     if(ws.length)h+=wkH(bi("Its words","Её слова"))+`<div class="wl">${ws.map(w=>`<div class="wr${learned(w)?"":" locked"}">${wkB(w.key,`<span class="ar">${esc(w.ar)}</span>`,"w-ar ar wkword")}<div class="w-i"><div>${bi(esc(w.en),esc(w.ru))}${saFlag(w)}</div><div class="row">${spk(w.key)}${stepTag(w)}</div></div></div>`).join("")}</div>`}
   /* level, drill and mix-ups: still read from the old topics (scoring is out of scope for the overhaul) */
-  if(Ts.length){const us=Ts.map(topicUnits);h+=wkH(bi("Level","Уровень"))+groupBox(us.flatMap(u=>u.lvs),uniq(us.flatMap(u=>u.its)),Ts.map(T=>focusBtn("Tp:"+T.id,Ts.length>1?bi(`Drill: ${esc(T.t[0])}`,`Тренировать: ${esc(T.t[1])}`):bi("Drill this topic","Тренировать тему"))).join(""))}
+  if(Ts.length){const us=Ts.map(topicUnits);h+=(META_CARDS.has("Pr:"+id)?'<div style="height:14px"></div>':wkH(bi("Level","Уровень")))+groupBox(META_CARDS.has("Pr:"+id)?null:us.flatMap(u=>u.lvs),uniq(us.flatMap(u=>u.its)),Ts.map(T=>focusBtn("Tp:"+T.id,Ts.length>1?bi(`Drill: ${esc(T.t[0])}`,`Тренировать: ${esc(T.t[1])}`):bi("Drill this topic","Тренировать тему"))).join(""))}
   else if(id==="numerals"){const ng=WG().find(x=>x.id==="numbers"),its=ng?principleItems(ng):[];h+=wkH(bi("Level","Уровень"))+groupBox(itemsLvs(its),its,focusBtn("G:numbers",bi("Drill numbers","Тренировать числа")))}
   const fs=uniq(gs.flatMap(gFacts));if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
@@ -4670,7 +4686,7 @@ function wkAlphaPage(){
   h+=hubSounds();
   if(gj)h+=`<details class="wkfd"><summary>${bi(esc(gj.t[0]),esc(gj.t[1]))}</summary><p class="bl">${bi(esc(gj.en),esc(gj.ru))}</p>${gBody(gj)}</details>`;
   if(gv)h+=`<details class="wkfd"><summary>${bi(esc(gv.t[0]),esc(gv.t[1]))}</summary><p class="bl">${bi(esc(gv.en),esc(gv.ru))}</p>${gBody(gv)}</details>`;
-  h+=wkH(bi("Level","Уровень"))+groupBox(itemsLvs(LET),LET,T?focusBtn("Tp:letters",bi("Drill this topic","Тренировать тему")):"");
+  h+='<div style="height:14px"></div>'+groupBox(null,LET,T?focusBtn("Tp:letters",bi("Drill this topic","Тренировать тему")):"");
   const fs=uniq(["join","vowels","hamza"].map(x=>WG().find(g=>g.id===x)).filter(Boolean).flatMap(gFacts));if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
 }
@@ -4690,7 +4706,7 @@ const lvEnd=lv=>`<span class="tr-e">${lv==null?"":`<span role="img" aria-label="
 function wkIndex2(){
   const tRow=id=>{const T=W2T[id],its=tcItems(id);return wkRow(`data-wk="Tc:${id}"`,bi(esc(T.t[0]),esc(T.t[1])),"","",!its.some(learned),lvEnd(tcScore(id)?groupLv(itemsLvs(its)):null))};
   const pRow=p=>{const Ts=(PR_T[p.id]||[]).map(topicById).filter(Boolean),sc=Ts.length?topicScore(Ts[0]):null;
-    return wkRow(`data-wk="Pr:${p.id}"`,bi(esc(p.t[0]),esc(p.t[1])),"","",!sc,lvEnd(sc?prLv(Ts):null))};
+    return wkRow(`data-wk="Pr:${p.id}"`,bi(esc(p.t[0]),esc(p.t[1])),"","",!sc,lvEnd(sc&&!META_CARDS.has("Pr:"+p.id)?prLv(Ts):null))};
   const met=rootsMet(),first=r=>Math.min(...rootWords(r).map(w=>w.step.si)),ms=met.slice().sort((a,b)=>first(a)-first(b));
   const jump=(id,en,ru)=>`<button type="button" data-jump="${id}">${bi(en,ru)}</button>`,fold=(t,x)=>`<details class="wkfd"><summary>${t}</summary>${x}</details>`;
   return `<div class="wkidx"><input type="search" class="wksearch" data-wksearch placeholder="${esc(S.lang==="ru"?"Поиск":"Search")}" autocomplete="off"><div class="wkres"></div>
@@ -4729,7 +4745,6 @@ function wkPage(key){
   if(t==="W"){const w=ITEMS["W:"+v]||gbOf(v);return w?wkWordPage(w):wkUnknown(v)}
   if(t==="P"||t==="T"){const it=ITEMS[t+":"+v];if(it)return wkPhrasePage(it)}
   if(t==="R"&&ROOTM[v.split(":")[0]])return v.includes(":")?wkRootPage(v):withLessons("R:"+v,wkRootPage(v));
-  if(t==="Tp"){const T=topicById(v);if(T){WK_HERE=T.id;try{return wkTopicPage(T)}finally{WK_HERE=null}}}
   if(t==="Th"){const st=STEPS.find(x=>x.id===v);if(st)return wkThemePage(st)}
   if(t==="Pt"&&C.pats[v])return withLessons("Pt:"+v,wkPatPage(v));
   if(t==="L"&&v==="ى")return wkMaqsuraPage();
@@ -5625,21 +5640,15 @@ function buildTopicDrill(T,countOnly){
   for(const x of shuffle(sp)){if(seen.size>=3)break;const k=cbRender(x).ar;if(seen.has(k))continue;const q=shuffle([gC_mean,gC_pick,gC_build]).map(f=>f(x)).find(Boolean);if(q){seen.add(k);out.push(q)}}
   return shuffle(out).slice(0,14);
 }
-/* the one-pager of a vocabulary topic: its words and phrases grouped (a lesson's own table where it has one), Saudi beside
-   Standard, anything not learnt yet in grey */
-function topicTable(T){
-  /* 3.38: Saudi words sit in the Saudi column of their own lesson's rows, next to the Standard word; a Saudi word whose Standard
-     twin is not taught as a word of this topic gets a row of its own, the Standard form (greyed) on the left. No separate list. */
-  const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=T.mine||(it=>inT(it,T)),used=new Set(),groups=[];
-  const twinShown=it=>DIA_SA.has(it.key)&&[...WORDS,...PHRASES].some(x=>x!==it&&mine(x)&&saOf(x)&&saOf(x).it===it);
-  const take=its=>its.filter(it=>mine(it)&&!used.has(it.key)&&!twinShown(it));
-  const earlier=[...WORDS,...PHRASES].filter(it=>mine(it)&&!T.steps.includes(it.step)&&!(it.step&&it.step.recap));
-  T.steps.forEach(st=>{
-    if(st.recap){recapOf(st).forEach(g=>{const its=take(g.its);its.forEach(it=>used.add(it.key));if(its.length)groups.push({t:g.t,its})});return}
-    if(st.kind==="story")return;
-    const its=take([...st.W,...st.P]);its.forEach(it=>used.add(it.key));
-    if(its.length)groups.push({t:st.t,its,st})});
-  const left=take(earlier);if(left.length){left.forEach(it=>used.add(it.key));groups[T.mine?"push":"unshift"]({t:T.mine?["More words","Ещё слова"]:["Met in earlier lessons","Из прошлых уроков"],its:left})}
+/* a topic card's words, grouped by meaning (wiki2.groups), or its phrases: Saudi beside Standard, anything not learnt yet in grey.
+   A Saudi item sits in the Saudi column of its Standard twin's row; one whose twin is not on this card gets a row of its own, the
+   Standard form (greyed) on the left. */
+function topicTable(id,phrases){
+  const DIA_SA=new Set(DIA.map(d=>d.it&&d.it.key).filter(Boolean)),mine=phrases?tcPhrases(id):tcWords(id).filter(w=>!(W2.formOf||{})[w.ar]);
+  const twinShown=it=>DIA_SA.has(it.key)&&mine.some(x=>x!==it&&saOf(x)&&saOf(x).it===it),its=mine.filter(it=>!twinShown(it));
+  const gs=phrases?[]:((W2.groups||{})[id]||[]).map(g=>({t:[g[0],g[1]],its:g[2].split(" ").map(a=>its.find(w=>w.ar===a)).filter(Boolean)}));
+  /* words from a lesson pack are in no group: they come last, without a heading of their own */
+  const rest=its.filter(it=>!gs.some(g=>g.its.includes(it))),groups=(rest.length?gs.concat({its:rest}):gs).filter(g=>g.its.length);
   if(!groups.length)return "";
   const hasSa=groups.some(g=>g.its.some(it=>saOf(it)||DIA_SA.has(it.key)||isSa(it)));
   const cell=(it,html)=>`<div class="sacell">${wkB(it.key,html,"wk")}${spk(it.key)}</div>`;
@@ -5651,7 +5660,7 @@ function topicTable(T){
     if(long)return `<tr class="sal${nl?" nl":""}"><td class="${lnl?"nl":""}">${l}</td><td colspan="2" class="saend">${sa.html}</td></tr><tr class="sam${nl?" nl":""}"><td colspan="3">${mean(w)}</td></tr>`;
     return `<tr class="${nl?"nl":""}"><td class="${lnl?"nl":""}">${l}</td><td${hasSa&&!sa?' colspan="2"':""}>${mean(w)}</td>${hasSa&&sa?`<td class="${sa.nl?"nl":""}">${sa.html}</td>`:""}</tr>`}; /* 3.42: no Saudi word, the meaning takes the empty Saudi cell too, so long meanings don't squeeze */
   const saOfIt=(it,txt)=>({html:ar(it,`<span class="ar">${esc(txt)}</span>`),n:txt.split(/\s+/).length,len:bareLen(txt),nl:!learned(it)});
-  return htab([bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),groups.flatMap(g=>[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`].concat(g.its.map(w=>{
+  return htab([phrases?bi("Phrase","Фраза"):bi("Word","Слово"),bi("Meaning","Значение")].concat(hasSa?[`🇸🇦 ${bi("Saudi","Саудовский")}`]:[]),groups.flatMap(g=>(g.t?[`<tr class="grp"><th colspan="${hasSa?3:2}">${bi(esc(g.t[0]),esc(g.t[1]))}</th></tr>`]:[]).concat(g.its.map(w=>{
     const nl=!learned(w);
     /* a Saudi word whose Standard twin is not a word of this topic: the Standard form, greyed when not taught */
     if(DIA_SA.has(w.key)){const d=DIA_BY[w.key],mi=d.mi;
@@ -5661,22 +5670,6 @@ function topicTable(T){
     if(hasSa&&isSa(w))return row(dash,saOfIt(w,w.ar),w,nl,true);
     const d=saOf(w);
     return row(ar(w),d?saOfIt(d.it,d.sa):null,w,nl,false)}))),!hasSa?"rc rc2":groups.some(g=>g.its.some(w=>w.type!=="W"))?"rc":"rc rcw");
-}
-function wkTopicPage(T){
-  const dn=T.steps.filter(isDone).length,gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
-  let h=`<div class="wkhead"><span class="kind">${ttag(T)} ${bi("Topic","Тема")}</span></div><h2 class="wkt">${bi(esc(T.t[0]),esc(T.t[1]))}</h2>`;
-  if(T.type!=="vocab"&&gs[0]&&T.id!=="saudi")h+=gs.map(g=>`<p class="bl">${bi(esc(g.en),esc(g.ru))}</p>`).join("");
-  h+=wkH(bi("Level","Уровень"))+topicBox(T);
-  h+=wkH(bi("Its lessons","Её уроки"))+`<div class="tlist">${T.steps.map(st=>`<button type="button" class="tli${isDone(st)?"":" later"}" data-wk="S:${st.id}"><span>${isDone(st)?"✓":"○"}</span><b>${bi(esc(st.t[0]),esc(st.t[1]))}</b></button>`).join("")}</div>`;
-  /* the one-pager: the table or the rule, each kind its own */
-  const one=T.id==="letters"?hubScript()+gs.map(g=>gBody(g,null,gs.length>1)).join(""):T.id==="sounds"?hubSounds():T.id==="saudi"?hubSaudi():T.id==="patterns"?hubBuild():ROOT_TOPIC[T.id]?wkRootPage(ROOT_TOPIC[T.id],true):
-    T.type==="vocab"?topicTable(T)+gs.map(g=>gBody(g,null,gs.length>1)).join(""):gs.map(g=>gBody(g,null,gs.length>1)).join("")+(T.steps.some(st=>st.W.length)?topicTable(T):"");
-  h+=one;
-  /* 3.41.0: gated by lessons done; on a root topic, the root page above has already shown its facts */
-  const shown=ROOT_TOPIC[T.id]?new Set(factsFor(["R:"+ROOT_TOPIC[T.id]].concat(WORDS.filter(w=>w.root===ROOT_TOPIC[T.id]).map(w=>w.key)))):new Set();
-  const fs=uniq(T.steps.flatMap(factsOf).concat(gs.flatMap(gFacts))).filter(f=>factOpen(f)&&!shown.has(f)),dyk=wkH(bi("Did you know","А вы знали"));
-  if(fs.length)h=h.includes(dyk)?h.replace(dyk,()=>dyk+fs.map(factHtml).join("")):h+dyk+fs.map(factHtml).join(""); /* one "Did you know" per page */
-  return h;
 }
 
 /* ================= skills (3.24): only labels; every score lives in "consolidated scores" ================= */
