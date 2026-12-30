@@ -651,6 +651,12 @@ button.wklink{all:unset;position:relative;cursor:pointer;color:var(--accent);fon
 .wksearch{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:var(--bg);color:var(--ink)}
 .wkres:empty{display:none}
 .wkfd summary{cursor:pointer;font-weight:600;padding:6px 0}
+.dlog{margin-top:8px;text-align:left}.dlog .qlabel{margin:12px 0 4px;text-align:left}.dlog .bl{margin:0 0 6px;font-size:14px}
+.dl-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+.dl-r>span{flex:1 1 50%;min-width:0}.dl-r .nw>span{white-space:nowrap}.dl-r>small{flex:0 1 50%;text-align:right;font-size:13px}.dl-r em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.dl-r i{font-style:normal;color:var(--mute)}.dl-r i.ok{color:var(--accent)}
+.dl-g{padding:8px 0;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--accent)}
+.dl-lv>summary b{margin-left:8px}.dlog .lv5w{white-space:normal}
 
 /* Listen: hands-free listen and repeat */
 .lsn-in h2,.card>h2>svg{vertical-align:-4px}
@@ -845,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.59.0",STATE_VER=2;
+const APP_VERSION="3.60.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -884,7 +890,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={ac:0,sn:0,cl:{},found:{},ls:{},rl:"",ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],opened:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
+const DEF={lg:[],lk:[],ac:0,sn:0,cl:{},found:{},ls:{},rl:"",ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],opened:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -901,6 +907,7 @@ function migrate(s){
   if(!["balad","hayy","classic"].includes(s.look))s.look="hayy";
   if(!s.sk||typeof s.sk!=="object")s.sk={};
   if(!Array.isArray(s.mx))s.mx=[];
+  if(!Array.isArray(s.lg)||!Array.isArray(s.lk)){s.lg=[];s.lk=[]}
   if(!Array.isArray(s.readT))s.readT=[];
   if(!s.au||typeof s.au!=="object")s.au={};delete s.au.endless; /* 3.54: Listen always keeps going; the sleep timer stops it */
   if(!s.fx||typeof s.fx!=="object"||Array.isArray(s.fx))s.fx={};
@@ -1322,7 +1329,7 @@ function itemWays(it){
   if(!learned(it)){const st=it.step;if(!st||earOnly(it))return "";const n=`<b>“${bi(esc(st.t[0]),esc(st.t[1]))}”</b>`; /* 3.42: named, not linked: cards never link to lessons */
     return `<p class="lead fxnl" style="text-align:center">${isDone(st)?bi(`Added to ${n} after you finished it: open the lesson and do its drill to start remembering it.`,`Добавлено в урок ${n} после того, как вы его прошли: откройте урок и пройдите его упражнение, чтобы начать запоминать.`):bi(`Not learnt yet: it comes in ${n}. Once that lesson is done, how well you know it shows here.`,`Ещё не выучено: оно в уроке ${n}. Когда урок будет пройден, здесь появится, насколько вы это знаете.`)}</p>`}const ws=waysOf(it);if(!ws.length)return "";
   return `<div class="fxl"><p class="qlabel">${bi("How well you know it","Насколько вы это знаете")}</p><div class="fxr">${ws.map(r=>{const lv=wayLv(it,r);
-    return `<span class="${lv==null?"nl":""}">${bi(WAY5[r][0],WAY5[r][1])}</span><b class="${lv==null?"nl":""}">${lv==null?bi("not asked yet","ещё не было"):lvTag(lv)}</b>`}).join("")}</div></div>`;
+    return `<span class="${lv==null?"nl":""}">${bi(WAY5[r][0],WAY5[r][1])}</span><b class="${lv==null?"nl":""}">${lv==null?bi("not asked yet","ещё не было"):lvTag(lv)}</b>`}).join("")}</div>${logBox(ws.map(r=>({k:it.key,r,lv:wayLv(it,r)})))}</div>`;
 }
 function itemLevel(it){
   const need=needFx(it),mn=Math.min(...need.map(f=>fxS(it,f)));
@@ -1355,7 +1362,9 @@ function groupLv(lvs){
   for(let L=4;L>0;L--)if(met.filter(x=>x>=L).length>=GROUP_SHARE*met.length)return L;return 0;
 }
 /* every way of every met item, as levels */
-const itemsLvs=its=>its.filter(learned).flatMap(it=>waysOf(it).map(r=>wayLv(it,r)));
+const itemsUs=its=>uniq(its).filter(learned).flatMap(it=>waysOf(it).map(r=>({k:it.key,r,lv:wayLv(it,r)})));
+const unitUs=key=>({k:key,r:"u",lv:unitLv(key)});
+const itemsLvs=its=>itemsUs(its).map(u=>u.lv);
 /* frequent mix-ups of a group: pairs you picked one for the other at least twice, most frequent first. A pair counts when either
    word is the group's, so mixing a topic word with a word from elsewhere shows too (her call, 3.50.1); a rule also counts the
    mix-ups its own changes caused (gids: the principles recorded with the mistake) */
@@ -1370,11 +1379,11 @@ const lvTag=lv=>lv==null?`<span class="lv5w nl">${bi("Not met yet","Ещё не 
 /* what a group card reads (3.50): its units' levels and its items. A topic: its items' ways, plus the rule's own memory (a rule topic),
    the sounds' memory (Sounds) or each met shape's memory (Patterns). A root, a topic card, a pattern, a principle: the same. */
 function topicUnits(T){
-  if(T.id==="sounds")return {lvs:[unitLv("Snd")],its:[]};
-  const its=topicItems(T),lvs=itemsLvs(its);
-  if(T.type==="rule")lvs.push(unitLv("Ru:"+T.id));
-  if(T.id==="patterns")patsMet().forEach(c=>lvs.push(unitLv("Pt:"+c)));
-  return {lvs,its};
+  if(T.id==="sounds")return {us:[unitUs("Snd")],its:[]};
+  const its=topicItems(T),us=itemsUs(its);
+  if(T.type==="rule")us.push(unitUs("Ru:"+T.id));
+  if(T.id==="patterns")patsMet().forEach(c=>us.push(unitUs("Pt:"+c)));
+  return {us,its};
 }
 const rootLv=r=>groupLv(itemsLvs(rootWords(r)));
 const Lx=x=>x.ar||x.c;
@@ -1385,7 +1394,75 @@ function mixHtml(mx){
   return `<div class="tmix"><p class="qlabel">${bi("Often mixed up","Часто путаете")}</p>${mx.map(x=>`<div>${side(x.a)} <span class="muted">≠</span> ${side(x.b)}</div>`).join("")}</div>`;
 }
 /* the one block every group card shows: its level, its frequent mix-ups, its drill */
-const groupBox=(lvs,its,drill,gids)=>`<div class="tbox">${lvs?`<div class="tb-top">${lvTag(groupLv(lvs))}</div>`:""}${mixHtml(mixOfGroup(its,3,gids))}${drill||""}</div>`;
+const groupBox=(us,its,drill,gids,nolog)=>`<div class="tbox">${us?`<div class="tb-top">${lvTag(groupLv(us.map(u=>u.lv)))}</div>`:""}${mixHtml(mixOfGroup(its,3,gids))}${drill||""}</div>${us&&!nolog?logBox(us,true):""}`;
+/* ---------- 3.60 the drill log: every answer and what it did to a level ----------
+   S.lg holds the last LOG_MAX entries, oldest first: [key or keys, way, right 1/0, kind of question (index in S.lk), level before, level
+   after, how far along the level it stands (wayHave)]. It is written where levels move (clRec, unitRec, foundRec), so it can't disagree
+   with them. Way "" = the answer moved no level: the word was only used in a sentence. Nothing reads the log but the card. */
+const LOG_MAX=2000,LOG_SHOW=30,LOG_MORE=200;
+function lgAdd(key,row,ok,b,a,have){
+  const q=Q&&Q.qs?cur():null,l=q&&q.label?[plain(q.label[0]),plain(q.label[1]||q.label[0])]:["",""];
+  let i=S.lk.findIndex(x=>x[0]===l[0]);if(i<0)i=S.lk.push(l)-1;
+  S.lg.push([key,row,ok?1:0,i,b,a,have]);if(S.lg.length>LOG_MAX)S.lg=S.lg.slice(-LOG_MAX);
+}
+/* how far a way stands inside its level, against LVNEED: answers while New, right ones in a row after a miss, right answers after that */
+const LVNEED=[3,3,4,6];
+function wayHave(it,row){
+  const c=clGet(it,row),lv=wayLv(it,row);if(!c||lv==null||lv>3)return null;const h=c[3]||"",run=h.length-1-h.lastIndexOf("0");
+  if(lv===0)return Math.max(h.length,c[1]);if(lv===1)return run;
+  if(lv===2)return Math.max(...ROWCOLS[row])<4?-1:Math.min(4,c[1]);
+  return Math.min(c[1],h.includes("0")?2+run:6);
+}
+const stepTxt=(lv,n,unit)=>n==null||lv==null||lv>3?"":unit?(lv===0?bi(`check ${n} of 3`,`проверка ${n} из 3`):""):
+  lv===0?bi(`${n} of 3 answers`,`${n} из 3 ответов`):lv===1?bi(`${n} of 3 right in a row`,`${n} из 3 верных подряд`):
+  n<0?bi("the top for this way","выше для этого способа нет"):lv===2&&n>=4?bi("one more right, next session","ещё один верный в следующий раз"):
+  bi(`${n} of ${LVNEED[lv]} right`,`${n} из ${LVNEED[lv]} верных`);
+const LVB=lv=>`<span class="nw">${bi(LV5[lv][0],LV5[lv][1])}</span>`;
+function lgName(k){
+  const it=ITEMS[k]||(/^G:/.test(k)?GBANK.find(x=>x.key===k):null);if(it)return wkB(it.key,`<span class="ar">${esc(it.ar||it.c)}</span>`,"pchip");
+  if(k.startsWith("Pt:"))return wkB(k,`<span class="ar">${patT(k.slice(3))}</span>`,"pchip");
+  if(k.startsWith("Ru:")){const T=topicById(k.slice(3));return T?`<b>${bi(esc(T.t[0]),esc(T.t[1]))}</b>`:""}
+  return `<b>${bi("Sounds","Звуки")}</b>`;
+}
+const lgWay=(k,r)=>WAY5[r]?bi(WAY5[r][0],WAY5[r][1]):k.startsWith("Pt:")?bi("The shape itself","Сам шаблон"):bi("The rule itself","Само правило");
+const LGCTX={};let LGN=0;
+function logBox(us,group){
+  if(!us.some(u=>u.lv!=null))return "";
+  const id="g"+(LGN=(LGN+1)%50);LGCTX[id]=()=>logHtml(us,group);
+  return `<details class="wkfd dlog" data-lg="${id}"><summary>${bi("Drill log","Журнал ответов")}</summary><div class="dl-in"></div></details>`;
+}
+/* filled when it is opened: a big card has hundreds of ways */
+function logFill(d){const f=LGCTX[d.dataset.lg],b=d.querySelector(".dl-in");if(f&&b&&!b.firstChild)b.innerHTML=f()}
+document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.matches&&d.matches("details.dlog")&&d.open)logFill(d)},true);
+function logHtml(us,group){
+  const id=(k,r)=>k+"|"+r,at=new Map(us.map(u=>[id(u.k,u.r),u.lv])),keys=new Set(us.map(u=>u.k));let h="";
+  if(group){
+    const met=us.filter(u=>u.lv!=null),g=groupLv(us.map(u=>u.lv));
+    if(met.length){
+      h+=`<p class="qlabel">${bi("What the level rests on","Из чего складывается уровень")}</p>`;
+      if(g<4){const n=Math.ceil(GROUP_SHARE*met.length-1e-9),x=met.filter(u=>u.lv>g).length;
+        h+=`<p class="bl">${bi(`For “${LV5[g+1][0]}”, ${n} of the ${met.length} parts below must be there or higher. Now: ${x}.`,`Для уровня «${LV5[g+1][1]}» до него должны дойти ${n} из ${met.length} частей ниже. Сейчас: ${x}.`)}</p>`}
+      for(let L=0;L<5;L++){const a=met.filter(u=>u.lv===L);if(!a.length)continue;
+        h+=`<details class="dl-lv"><summary>${lvTag(L)}<b>${a.length}</b></summary>${a.map(u=>`<div class="dl-r"><span>${lgName(u.k)} ${lgWay(u.k,u.r)}</span><small>${u.r==="u"?stepTxt(L,(unitM(u.k)||[])[3],true):stepTxt(L,wayHave(ITEMS[u.k],u.r))}</small></div>`).join("")}</details>`}
+    }
+  }else h+=us.filter(u=>u.lv!=null&&u.lv<4).map(u=>`<div class="dl-r"><span>${lgWay(u.k,u.r)}</span><small>${stepTxt(u.lv,wayHave(ITEMS[u.k],u.r))}</small></div>`).join("");
+  /* newest first; the card's own level is replayed backwards from now, so each answer that moved it shows */
+  const rows=[];
+  for(let i=S.lg.length-1;i>=0&&rows.length<LOG_MORE;i--){
+    const [k,r,ok,l,b,a,n]=S.lg[i],ks=Array.isArray(k)?k.filter(x=>keys.has(x)):keys.has(k)?[k]:[];if(!ks.length)continue;
+    const counts=!Array.isArray(k)&&at.has(id(k,r));let gl="",ef;
+    if(counts&&a!=null){
+      ef=b===a||b==null&&a===0?`${LVB(a)} · ${stepTxt(a,n,r==="u")||bi("no change","без изменений")}`:`<b>${b==null?"":LVB(b)+" → "}${LVB(a)}</b>`;
+      if(group){at.set(id(k,r),a);const g1=groupLv([...at.values()]);at.set(id(k,r),b);const g0=groupLv([...at.values()]);
+        if(g1!==g0)gl=`<div class="dl-g">${bi("This card","Эта карточка")}: ${g0==null?"":LVB(g0)+" → "}${LVB(g1)}</div>`}
+    }else ef=r===""?bi("used in a sentence: no level moves","в составе предложения: уровень не меняется"):bi("not part of the level","в уровень не входит");
+    const L=S.lk[l]||["",""];
+    rows.push(`${gl}<div class="dl-r"><span><i class="${ok?"ok":""}">${ok?"✓":"✕"}</i> ${group||r===""?ks.map(lgName).join(" "):""} ${r===""?"":lgWay(ks[0],r)}<em>${bi(esc(L[0]),esc(L[1]))}</em></span><small>${ef}</small></div>`);
+  }
+  h+=`<p class="qlabel">${bi("Answers, newest first","Ответы, сначала новые")}</p>`;
+  if(!rows.length)return h+`<p class="bl">${bi("None since the log began.","С начала журнала пока ни одного.")}</p>`;
+  return h+rows.slice(0,LOG_SHOW).join("")+(rows.length>LOG_SHOW?`<details class="dl-lv"><summary>${bi("Earlier","Раньше")}</summary>${rows.slice(LOG_SHOW).join("")}</details>`:"");
+}
 /* once per saved state: memories start from the box and the topic aspects already earned, so no progress is lost */
 function fxSeed(){
   if(S.fxSeed)return;S.fx=S.fx||{};const IVS=[.5,1,2,4,8,16,32],d=today();
@@ -1447,10 +1524,11 @@ function fxPairs(items){
 /* A unit is tried on many examples, often several times in a row, so it is reviewed at most once per clock unit (CLK answers):
    answers in between gather in o.b = [right, asked], and the next review grades the batch: 90% right or more Good, 75% Hard,
    less Again. One slip among many right answers no longer resets a rule the way it would reset a single word. */
-function unitRec(key,ok){S.fx=S.fx||{};const o=S.fx[key]||(S.fx[key]={}),t=now();
-  if(!o.u){o.u=fsNext(null,ok?3:1,t);return}
-  const b=o.b||(o.b=[0,0]);b[0]+=ok?1:0;b[1]++;
-  if(t-o.u[2]>=1){const a=b[0]/b[1];o.u=fsNext(o.u,a>=.9?3:a>=.75?2:1,t);delete o.b}}
+function unitRec(key,ok){S.fx=S.fx||{};const o=S.fx[key]||(S.fx[key]={}),t=now(),lv=unitLv(key);
+  if(!o.u)o.u=fsNext(null,ok?3:1,t);
+  else{const b=o.b||(o.b=[0,0]);b[0]+=ok?1:0;b[1]++;
+    if(t-o.u[2]>=1){const a=b[0]/b[1];o.u=fsNext(o.u,a>=.9?3:a>=.75?2:1,t);delete o.b}}
+  lgAdd(key,"u",ok,lv,unitLv(key),o.u[3])}
 const unitM=key=>((S.fx||{})[key]||{}).u||null;
 /* a unit's score in the shape every score box reads: p 0–100 from stability (3, 7, 21 clock units = the level steps), answers and right answers */
 const pOfS=s=>s>=21?100:s>=7?66.7+(s-7)/14*33.3:s>=3?33.3+(s-3)/4*33.3:s/3*33.3;
@@ -1481,7 +1559,7 @@ function buildPatDrill(codes){
 }
 function patBox(code){
   const ws=patWords(code);
-  return groupBox(itemsLvs(ws).concat([unitLv("Pt:"+code)]),ws,focusBtn("Pt:"+code,bi("Drill this pattern","Тренировать шаблон")));
+  return groupBox(itemsUs(ws).concat([unitUs("Pt:"+code)]),ws,focusBtn("Pt:"+code,bi("Drill this pattern","Тренировать шаблон")));
 }
 /* how faded an item is: its lowest recall chance over the ways it can be asked now (a way never asked counts as .5) */
 const fxWeak=it=>{const ps=fxPairs([it]);return ps.length?Math.min(...ps.map(p=>p.r??.5)):.5};
@@ -1499,9 +1577,10 @@ const clOf=(it,row)=>{const c=clGet(it,row);return c?c[0]:1};
 const clFit=(row,col)=>(ROWCOLS[row]||[1]).filter(x=>x<=col).pop()||1;
 function clRec(it,row,ok){
   if(!it||!it.key||!ROWCOLS[row])return;S.cl=S.cl||{};const o=S.cl[it.key]||(S.cl[it.key]={});
-  const c=o[row]||(o[row]=[1,0,-1,""]);c[3]=(c[3]+(ok?"1":"0")).slice(-4);
+  const b=wayLv(it,row),c=o[row]||(o[row]=[1,0,-1,""]);c[3]=(c[3]+(ok?"1":"0")).slice(-4);
   if(ok){c[1]++;if(c[2]<0)c[2]=S.sn||0;let t=c[1]>=2?2:1;if(c[1]>=4&&(S.sn||0)>c[2])t=4;if(c[1]>=6&&!c[3].includes("0"))t=5;c[0]=Math.max(c[0],clFit(row,t))}
   else{const a=ROWCOLS[row],i=a.indexOf(clFit(row,c[0]));c[0]=a[Math.max(0,i-1)];c[1]=Math.min(c[1],COLRIGHTS[c[0]]||0)}
+  lgAdd(it.key,row,ok,b,wayLv(it,row),wayHave(it,row));
 }
 /* once: columns start from the memories already held, so known words don't start again at column 1 */
 function clSeed(){
@@ -2257,7 +2336,7 @@ function renderStep(){
   const fs=uniq(factsOf(st).concat(G0?gFacts(G0):[]));if(fs.length)h+=`<section class="card"><h2>${bi("Did you know","А вы знали")}</h2>${fs.map(factHtml).join("")}</section>`;
   /* ---- Drill ---- */
   const cOnly=st.kind==="concept",cN=cOnly?conceptItems(st).length:0;
-  if(cOnly&&done&&st.T)h+=`<section class="card" id="stage-drill"><h2>✓ ${bi("Its topic","Её тема")}: ${bi(esc(st.T.t[0]),esc(st.T.t[1]))}</h2>${topicBox(st.T)}</section>`;
+  if(cOnly&&done&&st.T)h+=`<section class="card" id="stage-drill"><h2>✓ ${bi("Its topic","Её тема")}: ${bi(esc(st.T.t[0]),esc(st.T.t[1]))}</h2>${topicBox(st.T,true)}</section>`;
   else if(cOnly&&cN<3)h+=`<section class="card" id="stage-drill"><h2>${bi("Drill this lesson","Тренировка урока")}</h2><p class="lead">${bi("Its examples come from lessons further on, so there is nothing to drill yet. Read it and mark it done; its drill opens here once those lessons are done.","Его примеры из следующих уроков, поэтому тренировать пока нечего. Прочитайте и отметьте; тренировка появится здесь, когда те уроки будут пройдены.")}</p>
    <button type="button" class="btn primary big" data-readdone="${st.id}">${bi("Read: mark it done","Прочитано: отметить")}</button></section>`;
   else{
@@ -3596,6 +3675,7 @@ function foundRec(w,ok){
   if(!w||!w.key||learned(w))return;S.found=S.found||{};S.found[w.key]=1;if(w.bank)ITEMS[w.key]=w;
   if(!S.srs[w.key])S.srs[w.key]={n:0,w:0};fxRec(w,"m",ok?3:1);
   S.cl=S.cl||{};(S.cl[w.key]||(S.cl[w.key]={})).m=ok?[2,2,S.sn||0,"1"]:[1,0,-1,"0"];
+  lgAdd(w.key,"m",ok,null,wayLv(w,"m"),wayHave(w,"m"));
   lsStart(w,1);
 }
 /* ---------- 3.50 practice picker (spec "Picking") ----------
@@ -4159,7 +4239,7 @@ function wkRootPage(v,inTopic){
    <div class="rootbig ar">${[...r].map(c=>{const k=BASE[c]&&byC[BASE[c]]&&!byC[c]?BASE[c]:c;return byC[k]?wkB("L:"+k,esc(c),"wk"):esc(c)}).join(" ")}</div><p class="wkmean">${ROOTM[r]?bi(esc(ROOTM[r][0]),esc(ROOTM[r][1])):""}</p>`;
   /* 3.24: the root's score, from the memory of its learnt words (a root with its own topic shows that topic's box: the same words) */
   if(!inTopic){const tid=Object.keys(ROOT_TOPIC).find(k=>ROOT_TOPIC[k]===r),T=tid&&topicById(tid);
-    h+=wkH(bi("Level","Уровень"))+(T?topicBox(T):groupBox(itemsLvs(rootWords(r)),rootWords(r),focusBtn("R:"+r,bi("Drill this root","Тренировать корень"))))}
+    h+=wkH(bi("Level","Уровень"))+(T?topicBox(T):groupBox(itemsUs(rootWords(r)),rootWords(r),focusBtn("R:"+r,bi("Drill this root","Тренировать корень"))))}
   /* one list of the root's words; a word that is a cell of the verb table on show lives there only (another tab moves it) */
   const F=FORMS()[r],cells=new Set();
   if(F){const vf=VFORMS.filter(f=>conjOf(r,f)),f=vf.includes(f0)?f0:vf[0];if(f)conjOf(r,f).forEach(t=>t.forEach(p=>cells.add(markSort(cjWord(p)))))}
@@ -4615,7 +4695,7 @@ function wkTcPage(id){
   const T=W2T[id];if(!T)return wkIndexPage();
   const ws=tcWords(id),homes=STEPS.filter(st=>homeKeys(st).includes("Tc:"+id)),its=tcItems(id);
   let h=cardHead(bi(KIND_T[0],KIND_T[1]),T.t);
-  h+=wkH(bi("Level","Уровень"))+groupBox(itemsLvs(its),its,focusBtn("Tc:"+id,bi("Drill this topic","Тренировать тему")));
+  h+=wkH(bi("Level","Уровень"))+groupBox(itemsUs(its),its,focusBtn("Tc:"+id,bi("Drill this topic","Тренировать тему")));
   const tw=topicTable(id),tp=topicTable(id,true);
   if(tw)h+=wkH(bi("Words","Слова"))+tw;
   if(tp)h+=wkH(bi("Phrases","Фразы"))+tp;
@@ -4703,8 +4783,8 @@ function wkPrPage(id){
   if(P.kind==="family"){const ws=WORDS.filter(w=>(W2.wordParent||{})[w.ar]===id);
     if(ws.length)h+=wkH(bi("Its words","Её слова"))+`<div class="wl">${ws.map(w=>`<div class="wr${learned(w)?"":" locked"}">${wkB(w.key,`<span class="ar">${esc(w.ar)}</span>`,"w-ar ar wkword")}<div class="w-i"><div>${bi(esc(w.en),esc(w.ru))}${saFlag(w)}</div><div class="row">${spk(w.key)}${stepTag(w)}</div></div></div>`).join("")}</div>`}
   /* level, drill and mix-ups: still read from the old topics (scoring is out of scope for the overhaul) */
-  if(Ts.length){const us=Ts.map(topicUnits);h+=(META_CARDS.has("Pr:"+id)?'<div style="height:14px"></div>':wkH(bi("Level","Уровень")))+groupBox(META_CARDS.has("Pr:"+id)?null:us.flatMap(u=>u.lvs),uniq(us.flatMap(u=>u.its)),Ts.map(T=>focusBtn("Tp:"+T.id,Ts.length>1?bi(`Drill: ${esc(T.t[0])}`,`Тренировать: ${esc(T.t[1])}`):bi("Drill this topic","Тренировать тему"))).join(""))}
-  else if(id==="numerals"){const ng=WG().find(x=>x.id==="numbers"),its=ng?principleItems(ng):[];h+=wkH(bi("Level","Уровень"))+groupBox(itemsLvs(its),its,focusBtn("G:numbers",bi("Drill numbers","Тренировать числа")))}
+  if(Ts.length){const us=Ts.map(topicUnits);h+=(META_CARDS.has("Pr:"+id)?'<div style="height:14px"></div>':wkH(bi("Level","Уровень")))+groupBox(META_CARDS.has("Pr:"+id)?null:us.flatMap(u=>u.us),uniq(us.flatMap(u=>u.its)),Ts.map(T=>focusBtn("Tp:"+T.id,Ts.length>1?bi(`Drill: ${esc(T.t[0])}`,`Тренировать: ${esc(T.t[1])}`):bi("Drill this topic","Тренировать тему"))).join(""))}
+  else if(id==="numerals"){const ng=WG().find(x=>x.id==="numbers"),its=ng?principleItems(ng):[];h+=wkH(bi("Level","Уровень"))+groupBox(itemsUs(its),its,focusBtn("G:numbers",bi("Drill numbers","Тренировать числа")))}
   const fs=uniq(gs.flatMap(gFacts));if(fs.length)h+=wkH(bi("Did you know","А вы знали"))+fs.map(factHtml).join("");
   return h;
 }
@@ -4732,7 +4812,7 @@ function wkAllRoots(){
 }
 
 /* ---------- the index: search, then the four ways in ---------- */
-const prLv=Ts=>groupLv(Ts.flatMap(T=>topicUnits(T).lvs));
+const prLv=Ts=>groupLv(Ts.flatMap(T=>topicUnits(T).us.map(u=>u.lv)));
 /* 3.53: one line a row, no intro lines, no drill buttons (▶ is on the card); a level is its dots here, its words are on the card */
 const lvEnd=lv=>`<span class="tr-e">${lv==null?"":`<span role="img" aria-label="${esc(LV5[lv][S.lang==="ru"?1:0])}">${lvDots(lv)}</span> `}›</span>`;
 function wkIndex2(){
@@ -5343,7 +5423,10 @@ function answer(ok,shownAns){
   if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
   if(q.sent)noteSent(q.sent);
   if(!q.nograde){S.rl=((S.rl||"")+(ok?"1":"0")).slice(-PACE_WINDOW)}
-  if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q)}
+  if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q);
+    /* 3.60: words that were only used in the sentence, and an item asked in no way of its own, are in the log too */
+    const no=uniq((q.uses||[]).filter(a=>!FUNC.has(a)).map(itemOf).concat(q.item)).filter(x=>x&&isFxItem(x)&&learned(x)&&!(x===q.item&&(q.row||rowOfFc(q.item,fc)))).map(x=>x.key);
+    if(no.length)lgAdd(no,"",ok,null,null,null)}
   else if(q.ltr&&q.ltr.length){S.ac=(S.ac||0)+1;recordSkills(q,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
@@ -5651,7 +5734,7 @@ function buildRootDrill(rs){setPool();const ws=uniq(rs.flatMap(rootWords)).map(w
 /* 3.45: roots are found in words you haven't met (in a word you know, the root is already in memory), each followed by its guess */
 function buildSpotDrill(){setPool();const out=[],skip=new Set();for(let i=0;i<8&&out.length<12;i++){const g=gG_guess(null,null,skip);if(!g)break;skip.add(g.item.key);const r=gG_root(g.item);if(r)out.push(r,g)}return out}
 /* the score as a small block: number, bar, level word, one row per way (or the rule's answers), what holds it back, the drill */
-function topicBox(T){const u=topicUnits(T);return groupBox(u.lvs,u.its,focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему")),T.type==="rule"?[T.id]:null)}
+function topicBox(T,nolog){const u=topicUnits(T);return groupBox(u.us,u.its,focusBtn("Tp:"+T.id,bi("Drill this topic","Тренировать тему")),T.type==="rule"?[T.id]:null,nolog)}
 /* the topic's drill: its learnt items, most faded first, half of them in the way that holds the topic back; matching for words; sentences that use it */
 function buildTopicDrill(T,countOnly){
   const its=topicItems(T).filter(it=>!earOnly(it));if(countOnly)return T.id==="sounds"?buildEar().length:its.length;
@@ -5750,7 +5833,7 @@ function practiceBlock(key){
     if(st.T)h+=`<p class="lead">${bi("Part of","Часть темы")} ${wkB("Tp:"+st.T.id,bi(esc(st.T.t[0]),esc(st.T.t[1]))+" ›","wklink")}</p>`+topicBox(st.T);
     else h+=focusBtn(key,bi("Drill this lesson","Тренировать урок"));
   }else{const g=WG().find(x=>x.id===id);if(!g)return "";const T=TOPIC_G[id];
-    h+=T?topicBox(T):(its=>groupBox(itemsLvs(its),its,focusBtn(key,bi("Drill this","Потренировать это"))))(principleItems(g));
+    h+=T?topicBox(T):(its=>groupBox(itemsUs(its),its,focusBtn(key,bi("Drill this","Потренировать это"))))(principleItems(g));
   }
   return h;
 }

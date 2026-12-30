@@ -10,6 +10,7 @@
 //   twice    the same section heading twice on one wiki page
 //   lessonlink  a wiki card that links to a lesson (cards never link down to lessons)
 //   plain    a tally, an intro line or a drill button on a main screen or lesson, or a reading in the wiki (3.53)
+//   log      a card with a level but no drill log, or a log that doesn't end at the level shown (3.60)
 //   error    a script error or a failed console call
 // and, as notes only: small     a button smaller than 24 px on its short side.
 // Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
@@ -276,6 +277,9 @@ async function session(width, lang, stepsDone) {
     await go(`(()=>{WK=[];wikiOpen(${JSON.stringify(key)})})()`);
     await scan(page, `${label} · wiki ${key}`);
     add(`${label} · wiki ${key}`, await page.evaluate(LEVEL_CHECK, key));
+    /* 3.60: the drill log, opened with its folds */
+    if (/^(Tc|Pr|Pt|R|L):/.test(key) && await go(`(()=>{const d=document.querySelector("#sheet .dlog");if(!d)return false;logFill(d);d.open=true;d.querySelectorAll("details").forEach(x=>x.open=true);return true})()`))
+      await scan(page, `${label} · wiki ${key}, drill log`);
     /* 3.56: lesson phrases are listed on topic cards only */
     if (await page.evaluate(k => !wkNorm(k).startsWith("Tc:") && [...document.querySelectorAll("#sheet .wkpage h3.wkh")].some(h => /^(Phrases|Фразы)/.test(h.innerText.trim())), key))
       add(`${label} · wiki ${key}`, [{ k: "plain", sig: "a phrase list on a card that is not a topic", ex: key }]);
@@ -359,12 +363,39 @@ async function learnt(scheme) {
 }
 await learnt("light"); await learnt("dark");
 
+/* 3.60 the drill log: after a long run of answers, every card that shows a level has a log, and the log ends at the level the card shows */
+async function logged() {
+  const page = await browser.newPage();
+  await page.evaluateOnNewDocument(() => { delete Object.getPrototypeOf(navigator).serviceWorker; });
+  await page.goto(BASE, { waitUntil: "load" });
+  const bad = await page.evaluate(() => {
+    const out = [], say = (sig, ex) => out.push({ k: "log", sig, ex }); S.auto = false;
+    STEPS.slice(0, 30).forEach(st => markDone(st));
+    for (let s = 0; s < 12; s++) { S.sn++; startQuiz(buildReview(), { drill: "review" });
+      for (const q of Q.qs.slice()) { Q.i = Q.qs.indexOf(q); Q.answered = false; if (q.kind === "match") q.items.forEach(w => { grade(w.key, true); clRec(w, "m", true); }); else answer(Math.random() < .85); } }
+    Q = null; const last = {}, prev = {};
+    S.lg.forEach(([k, r, , , b, a]) => { if (Array.isArray(k)) return; const id = k + "|" + r;
+      if (r !== "u" && id in last && last[id] !== b) say("an answer starts from another level than the one before it ended at", id); last[id] = a; });
+    Object.keys(last).forEach(id => { const [k, r] = id.split("|"); if (r !== "u" && ITEMS[k] && wayLv(ITEMS[k], r) !== last[id]) say("the log ends at another level than the card shows", id); });
+    if (!S.lg.some(e => Array.isArray(e[0]))) say("words used in sentences are missing from the log", "");
+    if (S.lk.some(l => !l[0])) say("an answer without its kind of question", "");
+    for (const k of ["Tc", "Pr", "Pt", "R", "W", "P", "L"]) { const ks = k === "Tc" ? C.wiki2.topics.map(t => t[0]) : k === "Pr" ? C.wiki2.princ.map(t => t[0]) : k === "Pt" ? Object.keys(C.pats) : k === "R" ? Object.keys(ROOTM) : null;
+      (ks ? ks.map(x => k + ":" + x) : Object.keys(ITEMS).filter(x => x.startsWith(k + ":") && learned(ITEMS[x]))).forEach(key => {
+        const d = document.createElement("div"); d.innerHTML = wkPage(wkNorm(key)); if (d.querySelector(".lv5w:not(.nl)") && !d.querySelector(".dlog")) say("a level without its log", key);
+        d.querySelectorAll(".dlog").forEach(x => { logFill(x); if (!/dl-r/.test(x.innerHTML) || /undefined|null/.test(x.textContent)) say("an empty or broken log", key); }); }); }
+    return out;
+  });
+  add("drill log", bad);
+  await page.close();
+}
+await logged();
+
 const widths = QUICK ? [390] : [360, 390], langs = QUICK ? ["ru"] : ["ru", "both"], states = [0, 14];
 for (const w of widths) for (const l of langs) for (const n of states) await session(w, l, n);
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "levels", "plain", "voices", "deadend", "contrast", "twolinks", "drills", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "levels", "log", "plain", "voices", "deadend", "contrast", "twolinks", "drills", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);
