@@ -851,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.60.0",STATE_VER=2;
+const APP_VERSION="3.60.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -5895,7 +5895,7 @@ const AU=()=>Object.assign({},AU_DEF,S.au||{});
 const PMULT={s:.75,m:1,l:1.45};
 const SR=22050;
 const aplayer=$("#aplayer");
-const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,say:false,done:false,blocked:false,quiet:false,onEnd:null,heard:new Set(),lastKeys:null,rounds:[],sleep:0,left:0,at:0};
+const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer:null,say:false,done:false,blocked:false,quiet:false,heard:new Set(),lastKeys:null,rounds:[],sleep:0,left:0,at:0};
 const ptx=p=>p?(S.lang==="ru"?p[1]:p[0]):"";
 
 /* --- sound building blocks --- */
@@ -5930,7 +5930,6 @@ function tidy(x){ /* cut the silence before and after the voice, even out the vo
   return y;
 }
 function clipBytes(c){const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
-function clipURL(c){if(c.href)return c.href;if(!c.url)c.url=URL.createObjectURL(new Blob([clipBytes(c)],{type:c.m}));return c.url}
 function decodeClip(c){
   if(c.pcm)return Promise.resolve(c.pcm);if(c.bad)return Promise.resolve(null);
   return new Promise(res=>{
@@ -5940,7 +5939,8 @@ function decodeClip(c){
       if(b.numberOfChannels>1){const y=b.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<x.length;i++)m[i]=(x[i]+y[i])/2;x=m}
       const t=tidy(resample(x,b.sampleRate));if(!t)return fail();c.pcm=t;res(t)}catch(e){fail()}};
     const go=buf=>{try{const p=ctx.decodeAudioData(buf,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}};
-    if(c.href)fetch(c.href).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(go,fail);else go(clipBytes(c).buffer);
+    if(c.href)fetch(c.href,AbortSignal.timeout?{signal:AbortSignal.timeout(10000)}:{}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(go,()=>res(null)); /* not downloaded: may work next time */
+    else go(clipBytes(c).buffer);
   });
 }
 /* the first hearing in one speaker's voice, the repeat in the next speaker's, when there is more than one; a clip loaded on this phone wins over the website's copy */
@@ -6059,24 +6059,33 @@ function sessStep(id){
 }
 
 /* --- the player --- */
+/* A clip that is damaged, silent or not downloaded must never end a block: outside a block only a page timer goes on, and that
+   sleeps with the screen locked. The other speaker's take is tried first; then an item with no Arabic is left out, and a missing
+   English meaning is skipped. */
+async function pcmOf(st){
+  const arr=clipsOf(st);if(!arr)return null;
+  const first=st.tr?arr[0]:lpClip(arr,st.v);
+  for(const c of [first,...arr.filter(c=>c!==first)]){const x=await decodeClip(c);if(x)return x}
+  return null;
+}
 async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as one WAV (up to 4 minutes) */
-  const parts=[],offs=[];let n=0,j=i;
+  const parts=[],offs=[];let n=0,j=i,seen=null,out=false;
   while(j<AP.steps.length&&n<SR*240){
     const st=AP.steps[j];
     if(st.t==="chime"){const c=chime(),g=new Float32Array(Math.round(SR*.4));offs.push({j,t0:n/SR,t1:(n+c.length)/SR});parts.push(c,g);n+=c.length+g.length;j++;continue}
-    if(st.t!=="say"||st.live)break;
-    const arr=clipsOf(st);if(!arr)break;
-    const pcm=await decodeClip(st.tr?arr[0]:lpClip(arr,st.v));if(tok!==AP.tok)return null;
-    if(!pcm){st.live=1;break}
+    if(st.item!==seen){seen=st.item;out=false;
+      for(let k=j;k<AP.steps.length&&AP.steps[k].item===seen&&!out;k++)if(!AP.steps[k].tr&&!await pcmOf(AP.steps[k]))out=true}
+    if(!out&&!bakeable(st))break;
+    const pcm=out?null:await pcmOf(st);if(tok!==AP.tok)return null;
+    st.skip=!pcm;if(!pcm){j++;continue}
     const g=new Float32Array(Math.round(SR*gapAfter(st,pcm.length/SR)/1000));
     offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});parts.push(pcm,g);n+=pcm.length+g.length;j++;
   }
-  if(j===i)return null;
-  return {start:i,end:j,offs,url:URL.createObjectURL(wavBlob(parts,n))};
+  return {start:i,end:j,offs,url:n?URL.createObjectURL(wavBlob(parts,n)):""};
 }
-const bakeable=st=>st&&(st.t==="chime"||(st.t==="say"&&!st.live&&!!clipsOf(st)));
+const bakeable=st=>st&&(st.t==="chime"||!!clipsOf(st));
 function apClear(keep){
-  clearTimeout(AP.timer);AP.onEnd=null;AP.say=false;AP.blocked=false;
+  clearTimeout(AP.timer);AP.say=false;AP.blocked=false;
   try{if(ttsEn())speechSynthesis.cancel()}catch(e){}
   AP.quiet=true;try{aplayer.pause()}catch(e){}AP.quiet=false;
   if(AP.blk){URL.revokeObjectURL(AP.blk.url);AP.blk=null}
@@ -6110,7 +6119,7 @@ function sleepSync(){ /* the clock runs only while it plays */
 }
 const sleepDue=()=>!!AP.sleep&&sleepLeft()<=0;
 function sleepStop(i){AP.tok++;apClear();AP.i=i;AP.on=false;sleepSet(0);apUI()} /* paused at the next item: play goes on from there */
-function apPlay(){AP.on=true;const p=aplayer.play();if(p&&p.catch)p.catch(()=>{AP.blocked=true;AP.on=false;apUI()})}
+function apPlay(){AP.on=true;const tok=AP.tok,p=aplayer.play();if(p&&p.catch)p.catch(()=>{if(tok!==AP.tok)return;AP.blocked=true;AP.on=false;apUI()})}
 async function apGo(i,keep){
   const tok=++AP.tok;apClear(keep);AP.on=true;
   if(AP.sess){let g=0;while(AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always more than one 4-minute block ahead, so the next block is baked before this one ends and a new round starts without a gap */
@@ -6122,34 +6131,33 @@ async function apGo(i,keep){
     let b=null;if(AP.next&&AP.next.start===AP.i){b=await AP.next.p;AP.next=null}
     if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok);
     if(tok!==AP.tok){if(b)URL.revokeObjectURL(b.url);return}
+    if(b&&!b.offs.length)return b.end<AP.steps.length?apGo(b.end,true):apFinish(); /* nothing in it could be played */
     if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();
       if(bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,tok)};return}
   }
   apLive(st,tok);
 }
-/* a clip the phone can't decode for baking: play the file itself, then wait the pause with a timer (needs the screen on) */
+/* an English meaning with no pre-made clip (a lesson added in the app): the phone's English voice, then the pause with a timer.
+   Both need the screen on, so with the screen locked the meaning is skipped. */
 function apLive(st,tok){
-  AP.mode="live";
-  const fin=dur=>{if(tok!==AP.tok)return;AP.say=!!st.rep;apUI();AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},gapAfter(st,dur))};
-  const arr=st.t==="say"&&clipsOf(st);
-  if(arr){AP.mode="file";aplayer.src=clipURL(st.tr?arr[0]:lpClip(arr,st.v));AP.onEnd=()=>fin(aplayer.duration||(st.tr?estDur(st.text,1):estDur(st.it.ar)));apPlay();return}
-  /* an English meaning with no pre-made clip: the phone's English voice */
-  if(st.tr&&ttsEn()){AP.mode="tts";const t0=Date.now(),dl=estDur(st.text,1);let ended=false;const end=d=>{if(ended)return;ended=true;clearTimeout(AP.timer);fin(d)};
-    try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(st.text);u.lang="en-US";u.rate=.95;u.onend=()=>end((Date.now()-t0)/1000);u.onerror=()=>end(dl);speechSynthesis.speak(u);
-      AP.timer=setTimeout(()=>{if(tok===AP.tok)end(dl)},dl*2500+3000)}catch(e){end(dl)} /* some phones never say "ended" */
-    return}
-  AP.timer=setTimeout(()=>{if(tok===AP.tok)apGo(AP.i+1,true)},50); /* nothing to play: skip */
+  const next=()=>{if(tok===AP.tok)apGo(AP.i+1,true)};
+  if(!st.tr||!ttsEn()||document.hidden)return next();
+  AP.mode="tts";const t0=Date.now(),dl=estDur(st.text,1);let ended=false;
+  const end=d=>{if(ended||tok!==AP.tok)return;ended=true;clearTimeout(AP.timer);if(document.hidden)next();else AP.timer=setTimeout(next,gapAfter(st,d))};
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(st.text);u.lang="en-US";u.rate=.95;u.onend=()=>end((Date.now()-t0)/1000);u.onerror=()=>end(dl);speechSynthesis.speak(u);
+    AP.timer=setTimeout(()=>end(dl),dl*2500+3000)}catch(e){end(dl)} /* some phones never say "ended" */
 }
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&AP.on&&AP.mode==="tts")apGo(AP.i+1,true)}); /* locked during the phone's voice: go on */
 function apFinish(){AP.on=false;sleepSet(0);AP.done=true;AP.mode="";apUI();msState()}
 function apPause(){
   if(!AP.sess)return;AP.on=false;
-  if(AP.mode==="blk"||AP.mode==="file"){AP.quiet=true;aplayer.pause();AP.quiet=false}
+  if(AP.mode==="blk"){AP.quiet=true;aplayer.pause();AP.quiet=false}
   else{AP.tok++;clearTimeout(AP.timer);try{if(ttsEn())speechSynthesis.cancel()}catch(e){}}
   apUI();
 }
 function apResume(){
   if(!AP.sess)return;if(AP.done)return apGo(0);
-  if((AP.mode==="blk"||AP.mode==="file")&&aplayer.src&&!aplayer.ended)apPlay();
+  if(AP.mode==="blk"&&aplayer.src&&!aplayer.ended)apPlay();
   else apGo(AP.i);
   apUI();
 }
@@ -6162,7 +6170,7 @@ function apJump(i){ /* inside the current block: just seek */
 function apSkip(d){ /* by item: the repetitions of a word count as one */
   const st=AP.steps,cur=st[AP.i];if(!cur)return;let i=AP.i;
   if(d>0){while(i<st.length&&st[i].item===cur.item)i++;if(i>=st.length){apGo(st.length);return}}
-  else if(d<0){while(i>0&&st[i-1].item===cur.item)i--;if(i>0){const it=st[i-1].item;i--;while(i>0&&st[i-1].item===it)i--}}
+  else if(d<0){while(i>0&&st[i-1].item===cur.item)i--;if(i>0){let it;do{it=st[i-1].item;i--;while(i>0&&st[i-1].item===it)i--}while(i>0&&st[i].skip)}} /* past items left out */
   else{while(i>0&&st[i-1].item===cur.item)i--}
   apJump(i);
 }
@@ -6182,9 +6190,9 @@ aplayer.addEventListener("timeupdate",()=>{
   if(j>AP.i&&sleepDue()&&(AP.steps[j].item!==AP.steps[AP.i].item||sleepLeft()<-20000))return sleepStop(j); /* a whole text is one item: there, after the next line */
   if(j!==AP.i||say!==AP.say){AP.i=j;AP.say=say;apUI()}
 });
-aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true);else if(AP.onEnd){const f=AP.onEnd;AP.onEnd=null;f()}});
-aplayer.addEventListener("pause",()=>{if(!AP.quiet&&!aplayer.ended&&AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&AP.on){AP.on=false;apUI()}});
-aplayer.addEventListener("play",()=>{if(AP.sess&&(AP.mode==="blk"||AP.mode==="file")&&!AP.on){AP.on=true;apUI()}});
+aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true)});
+aplayer.addEventListener("pause",()=>{if(!AP.quiet&&!aplayer.ended&&AP.sess&&AP.mode==="blk"&&AP.on){AP.on=false;apUI()}});
+aplayer.addEventListener("play",()=>{if(AP.sess&&AP.mode==="blk"&&!AP.on){AP.on=true;apUI()}});
 function msInit(){
   if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h("play",()=>apResume());h("pause",()=>apPause());h("nexttrack",()=>apSkip(1));h("previoustrack",()=>apSkip(-1));h("stop",()=>apStop());
@@ -6294,7 +6302,7 @@ function apUI(){
   /* easy style: the meaning shows when the English is heard, and stays for the rest of the item */
   if(st.tr&&mean.innerHTML)mean.hidden=false;
   const items=new Set(AP.steps.slice(r0,r1).filter(x=>x.t!=="chime").map(x=>x.item)).size,done=new Set(AP.steps.slice(r0,AP.i).filter(x=>x.t!=="chime").map(x=>x.item)).size,n=Math.min(done+1,items),lm=Math.max(1,Math.ceil(sleepLeft()/60000));
-  $("#ap-count").innerHTML=bi(`Round ${rn+1} · ${n} of ${items}`,`Круг ${rn+1} · ${n} из ${items}`)+(AP.sleep?" · "+bi(`stops in ${lm} min`,`ещё ${lm} мин`):"")+(AP.mode==="file"?" · "+bi("keep the screen on for this one","для этой записи не выключайте экран"):"");
+  $("#ap-count").innerHTML=bi(`Round ${rn+1} · ${n} of ${items}`,`Круг ${rn+1} · ${n} из ${items}`)+(AP.sleep?" · "+bi(`stops in ${lm} min`,`ещё ${lm} мин`):"");
 }
 function openListen(v){
   const was=UI.listen;S.tab="home";UI.step=null;Q=null;UI.listen=v;save();

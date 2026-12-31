@@ -215,6 +215,16 @@ async function session(width, lang, stepsDone) {
       const x=new Float32Array(SR*.4);for(let i=0;i<x.length;i++)x[i]=.3*Math.sin(i/9);
       const u=new Uint8Array(await wavBlob([x],x.length).arrayBuffer());let b="";u.forEach(c=>b+=String.fromCharCode(c));const d=btoa(b),bad=[];
       window.__had=Object.keys(AUD);STEPS.slice(0,14).forEach(st=>[...st.letters,...st.W,...st.P].forEach(it=>{if(!AUD[it.key])AUD[it.key]=[{m:"audio/wav",d,src:"local",sp:1}]}));
+      /* 3.60.1: with the screen locked page timers sleep, so a damaged or silent recording, or an English clip that can't be fetched, must not end a block */
+      {const mute=new Uint8Array(await wavBlob([new Float32Array(SR*.4)],SR*.4).arrayBuffer());let m="";mute.forEach(c=>m+=String.fromCharCode(c));
+       S.au={style:"easy"};apStart(sessMix());apPause();const ks=[...new Set(AP.steps.filter(s=>s.t==="say"&&!s.tr).map(s=>s.k))],K=[ks[2],ks[4]],keep=K.map(k=>AUD[k]);
+       AUD[K[0]]=[{m:"audio/wav",d:btoa("not a sound"),sp:1}];AUD[K[1]]=[{m:"audio/wav",d:btoa(m),sp:1}];
+       const f=window.fetch,en=AP.steps.filter(s=>s.tr).map(s=>s.k.slice(2));en.forEach(h=>delete ENC[h]);window.fetch=()=>Promise.reject(new Error("offline"));
+       const b=await bakeFrom(0,AP.tok);window.fetch=f;
+       if(!b||!b.url||(b.end<AP.steps.length&&b.offs[b.offs.length-1].t1<200))bad.push("a clip that can't play ends the sound block");
+       else if(b.offs.some(o=>K.includes(AP.steps[o.j].k)||AP.steps[o.j].tr))bad.push("a clip that can't play is in the block");
+       const n=AP.steps.findIndex(s=>s.tr),b2=await bakeFrom(0,AP.tok);if(n>=0&&!b2.offs.some(o=>AP.steps[o.j].tr))bad.push("the English does not come back with the connection");
+       K.forEach((k,i)=>AUD[k]=keep[i]);apStop()}
       const before=JSON.stringify(S);S.au={style:"repeat"};
       openListen("menu");apStart(sessMix());openListen("play");
       if(!await wait(()=>AP.mode==="blk"&&AP.on,15000))return ["the player did not start"];
