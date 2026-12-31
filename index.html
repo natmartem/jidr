@@ -840,7 +840,7 @@ function saMark(q){
 }
 function guardGen(g,name){
   const w=function(...a){let best=null,bs=99;
-    for(let t=0;t<8;t++){const q=g.apply(this,a);if(!q||!GUARD.on)return saMark(q);gUntag(q);const c=cueCheck(q),l=q.label&&q.label[0]||name,st=GUARD.stats[l]||(GUARD.stats[l]={n:0,bad:0,cues:{},soft:{}});
+    for(let t=0;t<8;t++){GUARD.t=t;const q=g.apply(this,a);GUARD.t=0;if(!q||!GUARD.on)return saMark(q);gUntag(q);const c=cueCheck(q),l=q.label&&q.label[0]||name,st=GUARD.stats[l]||(GUARD.stats[l]={n:0,bad:0,cues:{},soft:{}});
       st.n++;if(c.length){st.bad++;c.forEach(x=>st.cues[x]=(st.cues[x]||0)+1);continue}
       /* no hard cue: keep the try where the right option stands out least on the soft cues; never drop a question for them */
       const k=softN(q);if(k<bs){best=q;bs=k}if(!k)break;if(t>=3)break}
@@ -851,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.60.1",STATE_VER=2;
+const APP_VERSION="3.61.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -890,7 +890,7 @@ function forms(l){
    localStorage "jidr-state": progress + settings. "jidr-packs": lessons added in the app.
    Recordings loaded from a file live in IndexedDB. Code updates never touch any of these.
    If the saved shape changes, bump STATE_VER and upgrade inside migrate(). */
-const DEF={lg:[],lk:[],ac:0,sn:0,cl:{},found:{},ls:{},rl:"",ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],opened:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
+const DEF={lg:[],lk:[],ac:0,sn:0,pa:0,la:0,cl:{},found:{},ls:{},rl:"",ver:STATE_VER,done:[],srs:{},lang:"both",tab:"home",xp:0,streak:0,lastDay:0,tr:"off",auto:true,sess:null,seenF:[],opened:[],vz:"full",sk:{},mx:[],readT:[],letView:"shape",lastBackup:0,au:{},dt:{},fx:{},gq:{},look:"hayy"};
 let S=Object.assign({},DEF,{done:[],srs:{}});
 let PACKS=[],storageOK=true;
 function migrate(s){
@@ -1237,13 +1237,19 @@ function recParts(){
    3.23.3: S.srs only says an item was met (finishing its lesson makes the record) and counts its answers (n) and misses (w).
    Scheduling, levels and question difficulty read the memories in S.fx. Old saved records keep their box fields (b, d),
    read once by fxSeed for a state that was never seeded, and by nothing else. */
-/* 3.44: the clock is your practice, not the calendar. S.ac counts every graded answer; CLK answers make one unit of FSRS time
-   (what was a day). No dates are kept for scheduling: a break changes nothing until you answer, and a miss then lowers what it
-   should. S.sn counts sessions (each time the app is opened and used). */
-const CLK=50;
-const now=()=>(S.ac||0)/CLK;
+/* 3.61: the memory clock counts practice sessions, not days and not answers. A session ends when at least SESS_ANSWERS answers were given
+   and then nothing for SESS_PAUSE: that pause is what lets something be forgotten, which is what FSRS's "day" stands for. The phone's time
+   is used only to see that pause; how long it was doesn't matter, so a break of a month is one step and nothing is ever due.
+   S.sn = sessions so far, S.pa = answers in this one, S.la = when the last answer was given. S.ac counts every answer: windows such as "a
+   recent lesson" are measured in it, CLK answers being a usual session's worth. */
+const CLK=50,SESS_ANSWERS=20,SESS_PAUSE=4*36e5;
+const sessOver=()=>(S.pa||0)>=SESS_ANSWERS&&Math.abs(Date.now()-(S.la||0))>=SESS_PAUSE;
+const now=()=>(S.sn||0)+(sessOver()?1:0);
+/* before an answer is judged: the new session starts with it */
+function tick(){if(sessOver()){S.sn=(S.sn||0)+1;S.pa=0}S.la=Date.now()}
+const bump=()=>{S.ac=(S.ac||0)+1;S.pa=(S.pa||0)+1};
 function grade(key,ok){
-  S.ac=(S.ac||0)+1;
+  bump();
   const r=S.srs[key]||{n:0,w:0};
   r.n=(r.n||0)+1;if(!ok)r.w=(r.w||0)+1;S.srs[key]=r;
 }
@@ -1258,13 +1264,14 @@ function markDone(st){
 }
 
 /* ================= memory per item and skill (3.23) =================
-   Each learnt item keeps one memory per facet, the way it is asked: meaning (m), finding it among look-alikes (f), by ear (h),
-   spelling from tiles or a missing letter (s), typing with nothing to copy (t), saying it aloud (o), in a sentence (b, phrases).
-   Memories follow FSRS-4.5 with its default weights, on the practice clock (3.44): S stability (clock units, CLK answers
-   each, until recall falls to 90%), D difficulty (1–10). S.fx[key][facet] = [S, D, clock at last answer, reps, lapses].
-   Grades come from the kind of question (matching counts as Hard, typing fast as Easy), never from a button. Retrievability
-   only ranks practice in silence; levels come from stability, which drops only on a miss.
-   S.srs only says an item was met and counts its answers (which items are this week's, how many answers an item has had). */
+   3.61: each learnt item keeps one memory for each way its card shows: meaning (m), spelling (sp), by ear (h), a letter as itself (L). They
+   are the rows of the ladder: Practice picks a way, asks it through its row, and the answer refreshes that same way. How hard the question
+   was is the column's business, not another memory's. (Before, a word had up to five memories, and one could be picked while the question
+   refreshed another, so the word stayed first in line for good.)
+   Memories follow FSRS-4.5 with its default weights, on the session clock: S stability (sessions until recall falls to 90%), D difficulty
+   (1–10). S.fx[key][way] = [S, D, clock at last answer, reps, lapses]. Grades come from the kind of question (matching counts as Hard,
+   typing fast as Easy), never from a button. Retrievability only ranks practice in silence.
+   S.srs only says an item was met and counts its answers. */
 const FW=[0.4872,1.4003,3.7145,13.8206,5.1618,1.2298,0.8975,0.031,1.6474,0.1367,1.0461,2.1072,0.0793,0.3246,1.587,0.2272,2.8755];
 const fsR=(t,s)=>Math.pow(1+19/81*Math.max(0,t)/Math.max(.1,s),-.5);
 const fsClD=d=>Math.min(10,Math.max(1,d));
@@ -1278,31 +1285,22 @@ function fsNext(m,g,day){
   else ns=s*(1+Math.exp(FW[8])*(11-d)*Math.pow(s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
   return [+Math.max(.1,Math.min(3650,ns)).toFixed(2),+nd.toFixed(2),day,(reps||0)+1,(lap||0)+(g===1?1:0)];
 }
-const FX_M=new Set(["Type the meaning","What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which sound?"]);
-const FX_F=new Set(["Find the word","Which word fits?","Which one is spelt wrong?","Find the letter","Heavy or light: which spelling?","Which letter is pink?","Read it without marks"]);
-const FX_S=new Set(["Build the word","Which letter is missing?"]);
-const FX_T=new Set(["Type the word","Listen and type","Type the missing word","Type the Saudi word","Make the form"]);
-const FX_B=new Set(["Fill the gap","Build the sentence"]);
-/* the facet a question asks, or null when it tests a relation (root, pattern, Saudi twin, number, reply) rather than one item */
-function facetOf(q){
-  const l=q.label[0];if(FX_T.has(l))return "t";if(q.audio)return "h";
-  if(FX_S.has(l))return "s";if(FX_B.has(l))return "b";if(FX_F.has(l))return "f";if(FX_M.has(l))return "m";return null;
+const K_TYPED=new Set(["Type the word","Listen and type","Type the missing word","Type the Saudi word","Make the form"]);
+const K_SPELL=new Set(["Find the word","Which word fits?","Which one is spelt wrong?","Find the letter","Heavy or light: which spelling?","Which letter is pink?","Read it without marks","Build the word","Which letter is missing?"]);
+const K_MEAN=new Set(["Type the meaning","What does it mean?","Which picture?","Match the pairs","What is inside this word?","Which sound?","Fill the gap","Build the sentence"]);
+/* the way of its item a question tests: the row it was asked in, or read from its kind; null when it tests a relation or a sentence */
+function rowOf(q){
+  const it=q.item,l=q.label[0];if(!it)return null;if(q.row)return q.row;
+  const r=K_TYPED.has(l)?"sp":q.audio?"h":K_SPELL.has(l)?"sp":K_MEAN.has(l)?"m":null;
+  return !r?null:it.type==="L"?"L":it.type==="P"&&r==="sp"?"m":r;
 }
-/* a right answer on a harder rung also reviews the easier ones, but only those already fading (so fresh ones don't inflate) */
-const FX_DOWN={t:["s","f","m"],s:["f","m"],f:["m"],b:["m"]};
-/* a facet is asked once the one below it is held (prerequisites first: no spelling drill while finding it still fails) */
-const FX_PRE={f:"m",s:"f",t:"s",h:"m",b:"m"};
-const FX_UP={m:["m","f","s","t","b"],f:["f","s","t"],s:["s","t"],h:["h"],b:["b"],t:["t"]};
-/* spelling is one skill with two rungs (3.30.0): putting the word together from letters it offers, then typing it with nothing to copy.
-   They keep separate memories in the back end (a word is often assembled long before it can be typed from memory, and the drills
-   climb from one to the other), but the learner sees one skill, spelling (3.38): its level is the better of the two, as in topic scores. */
+/* a right answer in spelling also reviews the meaning, but only one already fading (so a fresh one doesn't inflate) */
+const FX_DOWN={sp:["m"]};
+/* a way is asked once the meaning is held (prerequisites first) */
+const FX_PRE={sp:"m",h:"m"};
+const FX_UP={m:["m","sp"]};
 const isFxItem=it=>!!(it&&it.key&&/^[LWPG]:/.test(it.key)&&ITEMS[it.key]);
-function fxAvail(it){
-  if(!isFxItem(it)||earOnly(it))return [];const a=hasA(it.key);
-  if(it.type==="L")return a?["m","f","h"]:["m","f"];
-  if(it.type==="W"||it.type==="G")return a?["m","f","s","t","h"]:["m","f","s","t"];
-  return a?["m","h"]:["m"];
-}
+const fxAvail=it=>!isFxItem(it)||earOnly(it)?[]:waysOf(it);
 /* slow lines: a right answer after them counts as Hard; typed fast and right, as Easy */
 /* 3.44: the grade comes from how hard the question is, not from the clock: a pair matched counts as Hard, a choice or tiles as Good,
    typing as Good, or Easy when typed quickly */
@@ -1311,15 +1309,12 @@ function fxGrade(q,ok,ms){
   if(q.kind==="type"&&ms<20e3)return 4;return 3;
 }
 function fxRec(it,fc,g){
-  if(!fc||!isFxItem(it))return;const d=now(),o=S.fx[it.key]||(S.fx[it.key]={});
+  if(!fc||fc==="fo"||!isFxItem(it))return;const d=now(),o=S.fx[it.key]||(S.fx[it.key]={});
   o[fc]=fsNext(o[fc],g,d);
   if(g>1)(FX_DOWN[fc]||[]).forEach(x=>{const m=o[x];if(m&&fsR(d-m[2],m[0])<.9)o[x]=fsNext(m,3,d)});
 }
 const fxS=(it,f)=>{const o=S.fx[it.key]||{};return Math.max(0,...(FX_UP[f]||[f]).map(x=>o[x]?o[x][0]:0))};
 const fxRet=(it,f)=>{const m=(S.fx[it.key]||{})[f];return m?fsR(now()-m[2],m[0]):null};
-/* the ways an item must be held for its level: meaning; spelling for words; ear when recorded; a sentence for phrases */
-/* 3.45: a phrase is held by its meaning (and ear): putting its words in order is gone */
-const needFx=it=>it.type==="L"?(hasA(it.key)?["m","h"]:["m"]):earOnly(it)?["h"]:it.type==="W"||it.type==="G"?(hasA(it.key)?["m","s","h"]:["m","s"]):(hasA(it.key)?["m","h"]:["m"]);
 const lvOfS=s=>s>=21?3:s>=7?2:s>=3?1:0;
 /* on a word or phrase page: each way it is asked, with its level; grey until asked */
 function itemWays(it){
@@ -1332,7 +1327,7 @@ function itemWays(it){
     return `<span class="${lv==null?"nl":""}">${bi(WAY5[r][0],WAY5[r][1])}</span><b class="${lv==null?"nl":""}">${lv==null?bi("not asked yet","ещё не было"):lvTag(lv)}</b>`}).join("")}</div>${logBox(ws.map(r=>({k:it.key,r,lv:wayLv(it,r)})))}</div>`;
 }
 function itemLevel(it){
-  const need=needFx(it),mn=Math.min(...need.map(f=>fxS(it,f)));
+  const need=waysOf(it),mn=Math.min(...need.map(f=>fxS(it,f)));
   if(mn>=21)return 3;if(mn>=7)return 2;return fxS(it,need[0])>=3?1:0;
 }
 /* ---------- 3.50 levels, as her cards show them (spec "Levels") ----------
@@ -1469,10 +1464,10 @@ function fxSeed(){
   Object.entries(S.srs||{}).forEach(([k,r])=>{const it=ITEMS[k];if(!isFxItem(it)||!r||!r.n)return;
     const s=IVS[Math.max(0,Math.min(6,r.b||0))],w=Math.min(r.w||0,r.n),last=Math.min(d,(r.d||d)-Math.round(s)),D=fsClD(5+4*w/r.n);
     const mk=x=>[+x.toFixed(2),+D.toFixed(2),last,r.n,w],o=S.fx[k]||(S.fx[k]={}),av=fxAvail(it);
-    if(!o.m&&av.includes("m"))o.m=mk(s);
+    if(it.type==="L"){if(!o.L)o.L=mk(s);return}if(!o.m&&av.includes("m"))o.m=mk(s);
     const c=(it.topic&&S.to&&S.to[it.topic.id]&&S.to[it.topic.id].c[k])||"";
-    ["h","s","b"].forEach(f=>{if(c.includes(f)&&!o[f]&&(f==="h"||av.includes(f)))o[f]=mk(Math.max(1,s/2))}); /* recordings may not be loaded yet: trust the aspect */
-    if(r.n>=3&&!o.f&&av.includes("f"))o.f=mk(Math.max(1,s*.7));
+    if(c.includes("h")&&!o.h)o.h=mk(Math.max(1,s/2)); /* recordings may not be loaded yet: trust the aspect */
+    if(!o.sp&&av.includes("sp")&&(c.includes("s")||r.n>=3))o.sp=mk(Math.max(1,s*(c.includes("s")?.5:.7)));
     if(earOnly(it)&&!o.h)o.h=mk(s);});
   S.fxSeed=1;
 }
@@ -1491,11 +1486,15 @@ function cleanOld(){
 function clockMig(){
   /* 3.49: saying aloud is gone, so its memories go too */
   if(!S.clean349){Object.values(S.fx||{}).forEach(o=>{if(o&&typeof o==="object")delete o.o});S.clean349=1}
-  if(S.clk)return;const d=today();S.ac=S.ac||0;const n0=now(),ago=x=>Math.max(0,d-(+x||d));
+  if(S.clk===2)return;
+  /* 3.61, once: from 50 answers a unit to sessions. What was answered n units ago was answered n sessions ago, so nothing fades or gets fresher */
+  if(S.clk===1){const u=(S.ac||0)/CLK,sn=S.sn||0;Object.values(S.fx||{}).forEach(o=>Object.values(o||{}).forEach(m=>{if(Array.isArray(m)&&m.length>=4)m[2]=+(sn-(u-m[2])).toFixed(2)}));
+    (S.mx||[]).forEach(m=>m.s=+(sn-((S.ac||0)-(m.d||0))/CLK).toFixed(2));S.pa=SESS_ANSWERS;S.la=0;S.clk=2;save();return}
+  const d=today();S.ac=S.ac||0;const n0=now(),ago=x=>Math.max(0,d-(+x||d));
   Object.keys(S.fx||{}).forEach(k=>{const o=S.fx[k];Object.keys(o).forEach(f=>{const m=o[f];if(Array.isArray(m))m[2]=+(n0-ago(m[2])).toFixed(2)})});
   const ix=x=>Math.round(S.ac-ago(x)*CLK);
   Object.keys(S.dt||{}).forEach(k=>S.dt[k]=ix(S.dt[k]));
-  (S.mx||[]).forEach(m=>m.d=ix(m.d));
+  (S.mx||[]).forEach(m=>{m.s=n0-ago(m.d);m.d=ix(m.d)});
   Object.keys(S.gq||{}).forEach(k=>S.gq[k]=ix(S.gq[k]));
   const replay=(key,str)=>{const a=[...String(str||"")].filter(c=>c==="0"||c==="1");if(!a.length)return;let t=n0-a.length*.3,m=null;
     a.forEach(c=>{m=fsNext(m,c==="1"?3:1,t);t+=.3});S.fx[key]={u:m}};
@@ -1503,9 +1502,24 @@ function clockMig(){
   Object.keys(S.pt||{}).forEach(c=>replay("Pt:"+c,S.pt[c]));
   replay("Snd",((S.sk||{}).sounds||[]).join(""));
   replay("Sp",S.rsp);
-  delete S.to;delete S.rsp;delete S.pt;if(S.sk)delete S.sk.sounds;S.sess=null;S.sn=S.sn||0;S.clk=1;save();
+  delete S.to;delete S.rsp;delete S.pt;if(S.sk)delete S.sk.sounds;S.sess=null;S.sn=S.sn||0;S.clk=2;save();
 }
-/* item × facet pairs worth asking now, weakest first; facets never asked carry r = null */
+/* 3.61, once: the memories of finding, spelling, typing (f, s, t) become the one of spelling; a letter's become the letter's; the sentence
+   memory (b) joins the meaning. The best held one is kept, unless the last spelling answer was a miss: then the latest one. No answer is lost: the
+   counts are added up and the last answer is the latest of them. */
+function wayMig(){
+  if(S.ways)return;
+  Object.keys(S.fx||{}).forEach(k=>{const o=S.fx[k],t=k.slice(0,2);if(!/^[LWPG]:/.test(k)||!o)return;
+    const join=(row,fs)=>{const ms=fs.concat(row).filter((f,i,a)=>a.indexOf(f)===i).map(f=>o[f]).filter(m=>Array.isArray(m)&&m.length>=4);
+      const last=ms.slice().sort((a,b)=>b[2]-a[2])[0],top=ms.slice().sort((a,b)=>b[0]-a[0])[0],h=((((S.cl||{})[k]||{})[row])||[])[3]||"";
+      fs.forEach(f=>delete o[f]);if(!ms.length)return;const m=h.endsWith("0")?last:top;
+      o[row]=[m[0],m[1],last[2],ms.reduce((a,x)=>a+(x[3]||0),0),ms.reduce((a,x)=>a+(x[4]||0),0)]};
+    if(t==="L:")join("L",["m","f","h","s","t"]);else if(t==="P:")join("m",["b","f","s","t"]);else{join("sp",["f","s","t"]);join("m",["b"])}});
+  S.ways=1;save();
+}
+/* every one-off conversion, in order: at start and after a backup is restored */
+function upgrade(){adopt319();seedTopics();try{fxSeed();cleanOld();clockMig();wayMig();clSeed()}catch(e){console.warn("upgrade",e)}}
+/* item × way pairs worth asking now, weakest first; facets never asked carry r = null */
 function fxPairs(items){
   const d=now(),out=[];
   items.forEach(it=>{const o=S.fx[it.key]||{},av=fxAvail(it);
@@ -1571,7 +1585,6 @@ const fxWeak=it=>{const ps=fxPairs([it]);return ps.length?Math.min(...ps.map(p=>
    → 5. A miss steps one column down. The column picks the drill; FSRS still decides when the item comes back. */
 const ROWCOLS={m:[1,2,4,5],sp:[1,2,3,4,5],h:[1,2],fo:[1,2,4,5],L:[1,2,3,4,5]};
 const COLRIGHTS={1:0,2:2,3:2,4:4,5:6};
-const rowOfFc=(it,fc)=>!it?null:it.type==="L"?"L":fc==="m"||fc==="b"?"m":fc==="h"?"h":fc==="f"||fc==="s"||fc==="t"?(it.type==="P"?"m":"sp"):null;
 const clGet=(it,row)=>(((S.cl||{})[it.key]||{})[row])||null;
 const clOf=(it,row)=>{const c=clGet(it,row);return c?c[0]:1};
 const clFit=(row,col)=>(ROWCOLS[row]||[1]).filter(x=>x<=col).pop()||1;
@@ -1586,8 +1599,7 @@ function clRec(it,row,ok){
 function clSeed(){
   if(S.clSeed)return;S.cl=S.cl||{};
   Object.keys(S.fx||{}).forEach(k=>{const it=ITEMS[k];if(!isFxItem(it))return;const o=S.fx[k];
-    const rows=it.type==="L"?{L:["m","f","h"]}:it.type==="P"?{m:["m","b"],h:["h"]}:{m:["m"],sp:["f","s","t"],h:["h"]};
-    Object.entries(rows).forEach(([row,fs])=>{const ms=fs.map(f=>o[f]).filter(Boolean);if(!ms.length)return;
+    Object.entries(o).forEach(([row,m])=>{if(!ROWCOLS[row]||!Array.isArray(m))return;const ms=[m];
       const r=Math.max(0,Math.min(6,Math.max(...ms.map(m=>(m[3]||0)-(m[4]||0))))),st=Math.max(...ms.map(m=>m[0]||0));
       let col=r>=2?2:1;if(r>=4&&st>=3)col=4;if(r>=6&&st>=7)col=5;
       (S.cl[k]||(S.cl[k]={}))[row]=[clFit(row,col),Math.min(r,COLRIGHTS[clFit(row,col)]||0),-1,st>=7?"1111":""]})});
@@ -1613,19 +1625,20 @@ function genRow(it,row,colMax){
     const q=leastUsed(gs.map(g=>{try{return g(it)}catch(e){return null}}).filter(Boolean));if(q){q.col=c;q.row=row;return q}}
   return null;
 }
-/* one question for an item in a facet: the facet's row, at its column */
-function fxGen(it,fc){const r=rowOfFc(it,fc);return r?genRow(it,r):null}
 /* 3.49: the one way to ask about an item outside Review's plan (drill lists, lesson and topic drills, wrong-again, come back):
    its weakest way first (lowest recall), at its own column, or "down" columns lower. Once past plain options, sometimes a number
    in use, a made sentence or a reply instead; sometimes its forms. The old easy-to-hard lists (TIERS, genFor) are gone. */
 function askFor(it,down){
   if(earOnly(it)){const q=gW_pair(it);return q&&q.audio?q:null}
   const rows=Object.keys(RG[it.type]||{});if(!rows.length)return null;
+  const ps=fxPairs([it]).map(p=>[p.fc,(p.r??.5)+(Math.random()-.5)*.1]).filter(x=>rows.includes(x[0])).sort((a,b)=>a[1]-b[1]);
+  /* 3.61: a number in use, a sentence or a reply stands in for the meaning only, and then refreshes it (q.pk) */
   const m=clOf(it,"m");
-  if(m>=2&&it.type==="W"&&numV(it.ar)>0&&Math.random()<.3){const q=numFor(it);if(q)return q}
-  if(m>=2&&it.type==="W"&&Math.random()<.25){const q=cbFor(it,levelOf(it));if(q)return q}
-  if(m>=2&&it.type!=="L"&&Math.random()<.2){const q=talkFor(it,m>=4);if(q)return q}
-  const ps=fxPairs([it]).map(p=>[rowOfFc(it,p.fc),(p.r??.5)+(Math.random()-.5)*.1]).filter(x=>x[0]&&rows.includes(x[0])).sort((a,b)=>a[1]-b[1]);
+  if(m>=2&&it.type!=="L"&&(!ps.length||ps[0][0]==="m")){let q=null;
+    if(it.type==="W"&&numV(it.ar)>0&&Math.random()<.3)q=numFor(it);
+    if(!q&&it.type==="W"&&Math.random()<.25)q=cbFor(it,levelOf(it));
+    if(!q&&Math.random()<.2)q=talkFor(it,m>=4);
+    if(q){q.pk=it;return q}}
   let order=uniq(ps.map(x=>x[0]).concat(shuffle(rows)));if(rows.includes("fo")&&Math.random()<.25)order=uniq(["fo"].concat(order));
   for(const row of order){const q=genRow(it,row,Math.max(1,clOf(it,row)-(down||0)));if(q)return q}
   return null;
@@ -2550,7 +2563,7 @@ function gP_mean(p){
   const sc=x=>{const xr=phraseRoots(x);let s=x.parts.filter(a=>pw.has(bareW(a))).length*2.5+[...xr].filter(r=>pr.has(r)).length*1.5;
     s+=[...cw(x.en)].filter(w=>pe.has(w)).length*1.5+(genderTwin(x,p)?6:0)+(x.step===p.step?1:0)+(/[؟?]/.test(x.ar)===pq?1:0);
     s-=Math.abs(x.parts.length-p.parts.length)*.8+Math.abs(String(x.en).split(/\s+/).length-String(p.en).split(/\s+/).length)*.25;
-    return s+(learned(x)?.5:0)+Math.random()*1.5};
+    return s+(learned(x)?.5:0)+Math.random()*(1.5+(GUARD.t||0)*2)}; /* 3.61: each try the guard rejects looks further afield, or some phrases could never be asked */
   /* 3.29 (note 3): a question gets questions as options, a statement gets statements, so a lone “?” can't give it away */
   const isQ=x=>/\?/.test(String(x.en)),same=x=>isQ(x)===isQ(p);
   const ranked=src.filter(x=>x!==p&&!clash(x,p)).map(x=>[sc(x)+(same(x)?0:-100),x]).sort((a,b)=>b[0]-a[0]).map(a=>a[1]);
@@ -3681,8 +3694,8 @@ function foundRec(w,ok){
 /* ---------- 3.50 practice picker (spec "Picking") ----------
    Learning stage: a new or found item comes back about 10 questions later, then at the start of the next session and the one
    after; a miss keeps it at its step. S.ls[key] = [step, answer count, session]. No dates: answers and sessions only. */
-function lsStart(it,step){if(!it||!it.key||earOnly(it))return;S.ls=S.ls||{};if(!S.ls[it.key])S.ls[it.key]=[step||0,S.ac||0,S.sn||0]}
-function lsDue(key){const x=(S.ls||{})[key];if(!x)return false;const [st,ac,sn]=x,A=S.ac||0,N=S.sn||0;
+function lsStart(it,step){if(!it||!it.key||earOnly(it))return;S.ls=S.ls||{};if(!S.ls[it.key])S.ls[it.key]=[step||0,S.ac||0,now()]}
+function lsDue(key){const x=(S.ls||{})[key];if(!x)return false;const [st,ac,sn]=x,A=S.ac||0,N=now();
   return st===0||st===1&&A-ac>=LEARN_STEP_ANSWERS||st===2&&N>sn||st===3&&N>sn}
 function lsRec(it,ok){const x=(S.ls||{})[it&&it.key];if(!x||!lsDue(it.key))return;
   if(!ok){x[1]=S.ac||0;return}x[0]++;x[1]=S.ac||0;x[2]=S.sn||0;if(x[0]>3)delete S.ls[it.key]}
@@ -3757,7 +3770,7 @@ function phraseTwin(p){
 function twinQ(p){
   const x=phraseTwin(p);if(!x)return null;
   const q=leastUsed([gC_mean,gC_pick,gC_build,gC_type,gC_reply].map(g=>{try{return g(x)}catch(e){return null}}));if(!q)return null;
-  q.sib=p;q.tpl=tplOf(x);q.sent=cbRender(x).ar; /* 3.40: no "built like a phrase you know" line: it distracted more than it helped */
+  q.pk=p;q.tpl=tplOf(x);q.sent=cbRender(x).ar; /* 3.40: no "built like a phrase you know" line: it distracted more than it helped */
   return q;
 }
 /* ---------- 3.35: a made question and the answer that fits it ----------
@@ -5018,9 +5031,9 @@ function buildStepQuiz(st){
    built from what is known, one by ear when recorded. Nothing here is shown as "due". */
 function mixPairs(){
   const d=S.ac||0,by={};
-  (S.mx||[]).filter(m=>d-(m.d||0)<=30*CLK).forEach(m=>{const a=ITEMS["W:"+m.a],b=ITEMS["W:"+m.b];if(!a||!b||a===b||!learned(a)||!learned(b)||earOnly(a)||earOnly(b))return;const k=a.key+"|"+b.key;const x=by[k]||(by[k]={a,b,n:0,d:0});x.n++;x.d=Math.max(x.d,m.d||0)});
-  /* a pair retires once finding the word was answered on a later day than the last mix-up and not missed since */
-  const done=x=>{const f=(S.fx[x.a.key]||{}).f;return f&&f[2]*CLK>x.d&&fsR(now()-f[2],f[0])>.85};
+  (S.mx||[]).filter(m=>d-(m.d||0)<=30*CLK).forEach(m=>{const a=ITEMS["W:"+m.a],b=ITEMS["W:"+m.b];if(!a||!b||a===b||!learned(a)||!learned(b)||earOnly(a)||earOnly(b))return;const k=a.key+"|"+b.key;const x=by[k]||(by[k]={a,b,n:0,s:0});x.n++;x.s=Math.max(x.s||0,m.s||0)});
+  /* a pair retires once the word's spelling was answered in a later session than the last mix-up and not missed since */
+  const done=x=>{const f=(S.fx[x.a.key]||{}).sp;return f&&f[2]>x.s&&fsR(now()-f[2],f[0])>.85};
   return Object.values(by).filter(x=>x.n>=2&&!done(x)).sort((x,y)=>y.n-x.n);
 }
 /* 3.32: a known word asked through what it takes part in rather than on its own: its root or pattern, a little attached word,
@@ -5057,7 +5070,7 @@ function buildReview(){
   pairs.filter(p=>p.r!=null&&p.r<.95).map(p=>[p.r-(weak.has(p.it.topic)||weak.has(p.it.also)?.04:0)+Math.random()*.01,p]).sort((a,b)=>a[0]-b[0])
     .forEach(([,p])=>{if(plan.length<9)add(p.it,p.fc)});
   /* ways never asked yet, easier rungs first, the most recent lessons first */
-  const RUNG={m:0,f:1,h:2,b:2,s:3,t:4,o:5};let fresh=0;
+  const RUNG={L:0,m:0,h:1,sp:2};let fresh=0;
   pairs.filter(p=>p.r==null).sort((a,b)=>RUNG[a.fc]-RUNG[b.fc]||((b.it.step&&b.it.step.si)||0)-((a.it.step&&a.it.step.si)||0))
     .forEach(p=>{if(fresh<4&&plan.length<11&&add(p.it,p.fc))fresh++});
   /* a topic at or near full marks, in turn, so a 100 is checked now and then */
@@ -5073,18 +5086,18 @@ function buildReview(){
   mixPairs().slice(0,2).forEach(x=>{const q=gW_vs(x.a,x.b);if(q){q.vs=1;out.push(q)}});
   /* 3.50: covering sentences: a made sentence that uses two or more of the planned words asks them together (each is credited) */
   const covered=new Set();
-  {const pk=new Map(plan.filter(([it])=>it.type==="W"&&!mw.includes(it)&&levelOf(it)>=1).map(([it])=>[it.ar,it]));
+  {const pk=new Map(plan.filter(([it,fc])=>it.type==="W"&&(!fc||fc==="m")&&!mw.includes(it)&&levelOf(it)>=1).map(([it])=>[it.ar,it]));
    if(pk.size>=2){let n=0;for(const x of shuffle(specs())){if(n>=2)break;const hit=x.uses.filter(a=>pk.has(a)&&!covered.has(a));if(hit.length<2||recentS(cbRender(x).ar))continue;
-     const q=leastUsed([gC_pick(x),gC_build(x),gC_mean(x)]);if(q){q.keepS=1;q.tpl=tplOf(x);q.sent=cbRender(x).ar;out.push(q);hit.forEach(a=>covered.add(a));n++}}}}
+     const q=leastUsed([gC_pick(x),gC_build(x),gC_mean(x)]);if(q){q.keepS=1;q.tpl=tplOf(x);q.sent=cbRender(x).ar;q.cov=hit.map(a=>pk.get(a));out.push(q);hit.forEach(a=>covered.add(a));n++}}}}
   /* 3.32: up to three of the planned words are asked through a rule or a sentence instead, once their meaning is held */
   let rel=0;
   plan.forEach(([it,fc])=>{if(mw.includes(it)&&fc==="m"||covered.has(it.ar))return;let q=null;
-    if(rel<3&&fc!=="m"&&Math.random()<.4){q=relFor(it);if(q)rel++}
+    if(rel<3&&fc==="m"&&Math.random()<.4){q=relFor(it);if(q){rel++;q.pk=it}}
     /* 3.35: a phrase already answered comes back as a twin far more often than as itself (by ear stays itself: twins have no recording).
        3.38: from the first answer on, and 85% of the time, so the same lesson line doesn't keep coming back */
     if(!q&&it.type==="P"&&fc!=="h"&&((S.fx[it.key]||{}).m||[])[3]>=1&&Math.random()<.85)q=twinQ(it);
     /* asked at its column, or one easier while the last answers went badly */
-    {const row=fc&&rowOfFc(it,fc);q=q||(row&&genRow(it,row,Math.max(1,clOf(it,row)-ease)))||askFor(it,ease)}
+    q=q||(fc&&genRow(it,fc,Math.max(1,clOf(it,fc)-ease)))||askFor(it,ease);
     if(q){if(lsDue(it.key))q.keepS=1;out.push(q)}});
   /* 3.38: every session one question on a shape (the pattern with the weakest or fewest answers) and one real word not met yet,
      to put together from a known root and a known shape. Both count toward the pattern, so its tally moves */
@@ -5177,11 +5190,11 @@ const DRILLS={
   vocab:{t:["Words","Слова"],ok:()=>WORDS.filter(w=>learned(w)&&!earOnly(w)).length>=4,build:()=>{setPool();
     const ws=WORDS.filter(w=>learned(w)&&!earOnly(w)).map(w=>[fxWeak(w)*12+Math.random()*3,w]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]).slice(0,10);
     const out=[];[gW_match(ws.slice(0,4)),gW_match(ws.slice(4,8))].forEach(q=>{if(q)out.push(q)});
-    ws.slice(0,4).forEach(w=>{const q=fxGen(w,"m")||gW_mean(w,1);if(q)out.push(q)});
-    ws.slice(2,7).forEach(w=>{const q=fxGen(w,"f")||gW_pick(w,1);if(q)out.push(q)});
+    ws.slice(0,4).forEach(w=>{const q=genRow(w,"m")||gW_mean(w,1);if(q)out.push(q)});
+    ws.slice(2,7).forEach(w=>{const q=genRow(w,"sp")||gW_pick(w,1);if(q)out.push(q)});
     ws.slice(5,10).forEach(w=>{const q=gW_miss(w)||gW_spell(w,true)||gW_typeW(w,true);if(q)out.push(q)});
     return out}},
-  phrases:{t:["Phrases","Фразы"],ok:()=>PHRASES.filter(learned).length>=2,build:()=>{setPool();return shuffle(pool.P).concat(shuffle(pool.P)).slice(0,8).map(p=>fxGen(p,"m")||gP_mean(p)).filter(Boolean)}},
+  phrases:{t:["Phrases","Фразы"],ok:()=>PHRASES.filter(learned).length>=2,build:()=>{setPool();return shuffle(pool.P).concat(shuffle(pool.P)).slice(0,8).map(p=>genRow(p,"m")||gP_mean(p)).filter(Boolean)}},
   listen:{t:["Listening","Аудирование"],ok:()=>{setPool();return pool.W.filter(w=>hasA(w.key)).length+pool.L.filter(l=>hasA(l.key)).length>=4},build:()=>{setPool();
     /* with script, then by ear alone: meaning from the sound, phrases built from the sound, answering what you hear */
     const a=shuffle(pool.W.filter(w=>hasA(w.key)).map(gW_listen).concat(pool.L.filter(l=>hasA(l.key)).map(l=>gL_pick(l,2)))).filter(Boolean).slice(0,6);
@@ -5395,7 +5408,7 @@ function recordDiag(q,d){
   /* 3.24: a slip is counted where a score reads it: a sound slip toward Sounds, a pattern slip toward its pattern */
   if((d.sk==="sounds"||d.pair)&&!skillsOf(q).includes("sounds"))unitRec("Snd",false);
   if(d.pt)patPush(d.pt,0); /* picked a word of the same root in another shape: the pattern slipped */
-  if(d.a&&d.b)S.mx.push({a:d.a,b:d.b,k:d.sk||"",g:d.g||[],d:S.ac||0});
+  if(d.a&&d.b)S.mx.push({a:d.a,b:d.b,k:d.sk||"",g:d.g||[],d:S.ac||0,s:now()});
   if(S.mx.length>60)S.mx=S.mx.slice(-60);
 }
 /* 3.40: a stored side may hold markup (pattern slips before 3.40): always shown as its text */
@@ -5411,23 +5424,22 @@ function recordSkills(q,ok){
 function contrastOf(a,b){const x=nrm(a),y=nrm(b);if(x.length!==y.length)return "length";for(let i=0;i<x.length;i++)if(x[i]!==y[i])return [x[i],y[i]].sort().join(" / ");return "other"}
 let GOT=null;
 function answer(ok,shownAns){
-  const q=cur();Q.answered=true;
+  const q=cur();Q.answered=true;tick();
   const dg=!ok&&!q.nograde?diagnose(q,GOT):null;GOT=null;if(dg)recordDiag(q,dg);
   /* a guess at a word not met yet is not graded and not counted against the score */
   /* 3.38: guessing a new word from root and shape is the truest test of a pattern: it counts there (the word itself is not graded) */
   if(q.nograde&&q.gp){patPush(q.gp,ok);if(ok){S.gq=S.gq||{};S.gq[q.item.key]=S.ac||0}foundRec(q.item,ok)}
   /* 3.45: a root tapped in a word not met yet counts toward spotting roots; Listen and spell scores each letter; a minimal pair its letter */
   if(q.sp)unitRec("Sp",ok);
-  if(q.lsp){S.ac=(S.ac||0)+1;const t=[...q.target],g=[...String(GOT||"")];t.forEach((c,i)=>{const L=ITEMS["L:"+(BASE[c]||c)];if(L&&learned(L)){fxRec(L,"h",g[i]===c?3:1);clRec(L,"L",g[i]===c)}})}
-  if(q.ltr&&q.ltr.length){q.ltr.forEach(c=>{const L=ITEMS["L:"+c];if(L&&learned(L)){fxRec(L,"h",ok?3:1);clRec(L,"L",ok)}})}
-  if(ok&&q.sib&&(fxRet(q.sib,"m")??1)<.9)fxRec(q.sib,"m",3);
+  if(q.lsp){bump();const t=[...q.target],g=[...String(GOT||"")];t.forEach((c,i)=>{const L=ITEMS["L:"+(BASE[c]||c)];if(L&&learned(L)){fxRec(L,"L",g[i]===c?3:1);clRec(L,"L",g[i]===c)}})}
+  if(q.ltr&&q.ltr.length){q.ltr.forEach(c=>{const L=ITEMS["L:"+c];if(L&&learned(L)){fxRec(L,"L",ok?3:1);clRec(L,"L",ok)}})}
   if(q.sent)noteSent(q.sent);
   if(!q.nograde){S.rl=((S.rl||"")+(ok?"1":"0")).slice(-PACE_WINDOW)}
-  if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const fc=facetOf(q);fxRec(q.item,fc,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,q.row||rowOfFc(q.item,fc),ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q);
+  if(!q.nograde&&!(q.ltr&&q.ltr.length)){lsRec(q.item,ok);grade(q.item.key,ok);const row=rowOf(q);fxRec(q.item,row,fxGrade(q,ok,Date.now()-(Q.t0||Date.now())));clRec(q.item,row,ok);pickRec(q,row,ok);recordSkills(q,ok);recordTopics(q,q.item,ok,dg);if(ok&&q.gen)creditUses(q);
     /* 3.60: words that were only used in the sentence, and an item asked in no way of its own, are in the log too */
-    const no=uniq((q.uses||[]).filter(a=>!FUNC.has(a)).map(itemOf).concat(q.item)).filter(x=>x&&isFxItem(x)&&learned(x)&&!(x===q.item&&(q.row||rowOfFc(q.item,fc)))).map(x=>x.key);
+    const no=uniq((q.uses||[]).filter(a=>!FUNC.has(a)).map(itemOf).concat(q.item)).filter(x=>x&&isFxItem(x)&&learned(x)&&!(x===q.item&&row)).map(x=>x.key);
     if(no.length)lgAdd(no,"",ok,null,null,null)}
-  else if(q.ltr&&q.ltr.length){S.ac=(S.ac||0)+1;recordSkills(q,ok)}
+  else if(q.ltr&&q.ltr.length){bump();recordSkills(q,ok)}
   if(ok)Q.ok++;else if(q.nograde)Q.skip=(Q.skip||0)+1;else Q.wrong.push(q.item);
   Q.res[Q.i]=ok;fbRefresh("q:"+Q.qid+":"+Q.i);
   save();
@@ -5444,10 +5456,16 @@ function answer(ok,shownAns){
   else nx.focus({preventScroll:true});
   renderStats();
 }
+/* 3.61: what a question was picked for always hears of the answer. A sentence or a reply that stood in for an item's meaning (q.pk), or for
+   several planned words (q.cov), refreshes those meanings when right and moves their learning stage. A miss is charged by the diagnosis. */
+function pickRec(q,row,ok){
+  uniq([q.pk].concat(q.cov||[])).filter(it=>it&&isFxItem(it)).forEach(it=>{const own=it===q.item;if(own&&row==="m")return;
+    if(!own){lsRec(it,ok);const r=S.srs[it.key];if(r)r.n=(r.n||0)+1}if(ok)fxRec(it,"m",3)});
+}
 /* 3.44: a made sentence answered right also reviews the learnt words read in it, lightly: only a meaning that is fading counts (as Good),
    so reading one sentence never inflates fresh memories. A miss is charged by the diagnosis, not to every word. */
 function creditUses(q){
-  const d=now();(q.uses||[]).forEach(a=>{const it=itemOf(a);if(!it||it===q.item||!isFxItem(it)||!learned(it)||FUNC.has(a))return;
+  const d=now();(q.uses||[]).forEach(a=>{const it=itemOf(a);if(!it||!isFxItem(it)||!learned(it)||FUNC.has(a))return;
     const o=S.fx[it.key]||{},m=o.m;if(m&&fsR(d-m[2],m[0])<.9)o.m=fsNext(m,3,d)});
 }
 /* 3.28: the Practice drill runs until you stop. Two questions before the end a new batch is built from memory as it stands
@@ -5471,7 +5489,7 @@ function comeBack(){
   const it=q.item;if(!isFxItem(it)||earOnly(it))return;Q.back=Q.back||new Set();if(Q.back.has(it.key))return;
   setPool();FMT[q.label[0]]=(FMT[q.label[0]]||0)+5;
   /* 3.45: one column easier, in the same row */
-  const fc=facetOf(q),row=q.row||rowOfFc(it,fc);
+  const row=rowOf(q);
   let b=row?genRow(it,row,Math.max(1,(q.col||clOf(it,row))-1)):null;if(b&&b.label[0]===q.label[0])b=null;
   if(!b)b=askFor(it,9);if(!b||b.label[0]===q.label[0])return;
   /* four to seven questions on, at a place where neither neighbour is the same kind of question */
@@ -5486,13 +5504,13 @@ function endEndless(){
 }
 function next(){if(!Q)return;comeBack();Q.i++;topUp();Q.picked=[];Q.msel=null;Q.mmiss=null;Q.mdone=0;Q.answered=false;Q.typed="";render();window.scrollTo(0,0);if(Q.i<Q.qs.length)afterQuiz()}
 function matchTap(btn){
-  const q=cur();if(Q.answered||btn.disabled)return;
+  const q=cur();if(Q.answered||btn.disabled)return;tick();
   const side=btn.dataset.ml!==undefined?"l":"r",idx=+(btn.dataset.ml??btn.dataset.mr);
   if(!Q.msel||Q.msel.side===side){$$(".mt.sel").forEach(b=>b.classList.remove("sel"));btn.classList.add("sel");Q.msel={side,idx,btn};return}
   const L=side==="l"?q.left[idx]:q.left[Q.msel.idx],R=side==="r"?q.right[idx]:q.right[Q.msel.idx],other=Q.msel.btn;Q.msel=null;
   $$(".mt.sel").forEach(b=>b.classList.remove("sel"));
   Q.mmiss=Q.mmiss||new Set();Q.mdone=Q.mdone||0;
-  if(L===R){[btn,other].forEach(b=>{b.classList.remove("bad");b.classList.add("ok");b.disabled=true});grade(L.key,!Q.mmiss.has(L.key));fxRec(L,"m",Q.mmiss.has(L.key)?1:2);clRec(L,"m",!Q.mmiss.has(L.key));if(hasA(L.key))play(L.key);if(++Q.mdone===q.left.length)answerMatch()}
+  if(L===R){[btn,other].forEach(b=>{b.classList.remove("bad");b.classList.add("ok");b.disabled=true});lsRec(L,!Q.mmiss.has(L.key));grade(L.key,!Q.mmiss.has(L.key));fxRec(L,"m",Q.mmiss.has(L.key)?1:2);clRec(L,"m",!Q.mmiss.has(L.key));if(hasA(L.key))play(L.key);if(++Q.mdone===q.left.length)answerMatch()}
   else{[btn,other].forEach(b=>{b.classList.remove("bad");void b.offsetWidth;b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),700)});
     if(!Q.mmiss.has(L.key)){const d=itemDiag(L,R);if(d){d.g=d.g||[];d.a=L.ar;d.b=R.ar;recordDiag(q,d)}}Q.mmiss.add(L.key)}
 }
@@ -5673,12 +5691,12 @@ function topicItems(T){
   const gs=T.g.map(id=>WG().find(x=>x.id===id)).filter(Boolean);
   return uniq(own.concat(gs.flatMap(g=>principleItems(g)).filter(it=>learned(it)&&!earOnly(it))));
 }
-const LVW=[0,1/3,2/3,1],WAYS=["m","s","h","b"];
+const LVW=[0,1/3,2/3,1],WAYS=["m","sp","h","L"];
 function memScore(its){
   if(!its.length)return null;
   /* the level word is read from the number itself: under 33 Needs practice, 33–66 Developing, 67–99 Known, 100 Solid */
   const p=its.reduce((a,it)=>a+LVW[itemLevel(it)],0)/its.length,lv=Math.min(3,Math.floor(p*3+1e-9));
-  const ways=WAYS.map(f=>{const xs=its.filter(it=>needFx(it).includes(f));if(!xs.length)return null;
+  const ways=WAYS.map(f=>{const xs=its.filter(it=>waysOf(it).includes(f));if(!xs.length)return null;
     const v=xs.reduce((a,it)=>a+LVW[lvOfS(fxS(it,f))],0)/xs.length;return {f,v,n:xs.length,held:xs.filter(it=>fxS(it,f)>=7).length}}).filter(Boolean);
   const low=ways.length?ways.slice().sort((a,b)=>a.v-b.v)[0].f:null;
   return {p,lv,ways,low};
@@ -5747,7 +5765,7 @@ function buildTopicDrill(T,countOnly){
   const sc0=topicScore(T),lowW=sc0&&sc0.kind==="mem"&&sc0.p<100?sc0.low:null;
   ord.forEach((it,i)=>{let q=null;
     /* 3.23: about half the items in the way that holds the topic back (spelling holds back → typing counts too) */
-    if(lowW&&i%2===0&&fxAvail(it).includes(lowW)){q=fxGen(it,lowW);if(!q&&lowW==="s")q=fxGen(it,"t")}
+    if(lowW&&i%2===0&&fxAvail(it).includes(lowW))q=genRow(it,lowW);
     if(!q&&T.type==="rule"&&gs.length)q=GFOCUS[pick(gs)](it);
     if(!q)q=askFor(it); /* its most faded way */if(q)out.push(q)});
   const toks=Object.keys(GTOK).filter(k=>GTOK[k].some(g=>T.g.includes(g))),keys=new Set(ord.map(x=>x.ar));
@@ -6514,7 +6532,7 @@ function restoreText(text){
   if(errs.length)return setMsg("backup","bad","<b>Some lesson packs in this backup could not be read.</b>"+errList(errs));
   if(!confirm("Replace the progress and lessons on this device with this backup?"))return;
   if(!savePacks(packs))return setMsg("backup","bad","Could not save: browser storage is full or blocked.");
-  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));adopt319();seedTopics();try{fxSeed();cleanOld();clockMig()}catch(e){console.warn("fxSeed",e)}save();
+  S=migrate(o.state);S.tab="manage";PACKS=packs;if(Array.isArray(o.feedback)){FB=o.feedback.filter(x=>x&&typeof x.id==="string"&&typeof x.text==="string");saveFB()}buildData();S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));upgrade();save();
   MSG.backup={kind:"ok",html:bi("Backup restored.","Копия восстановлена.")};render();
 }
 async function importAudioText(text){
@@ -6758,7 +6776,7 @@ window.addEventListener("popstate",()=>{if(ignorePop){ignorePop=false;return}if(
     if(Array.isArray(a)){const ok=[];a.forEach(p=>{const r=validatePack(p,ok);if(r.pack)ok.push(r.pack)});PACKS=ok}}catch(e){}
   buildData();
   S.done=S.done.filter(id=>STEPS.some(s=>s.id===id));
-  adopt319();seedTopics();try{fxSeed();cleanOld();clockMig();clSeed()}catch(e){console.warn("fxSeed",e)}S.sn=(S.sn||0)+1;
+  upgrade();
   /* the app always opens on Home (3.21); an address with a tab (#roots) opens that tab */
   const h=location.hash.slice(1);S.tab=TABS.includes(h)?h:h==="letters"?"roots":"home";
   render();

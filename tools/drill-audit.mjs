@@ -67,6 +67,18 @@ for (const stage of [14, 45, 999]) {
       const kinds = new Set(sess.map(q => q.label[0])).size, twice = sess.filter((q, i) => i && sess[i - 1].label[0] === q.label[0] && q.kind !== "match").length;
       if (STEPS.filter(isDone).length >= 20 && kinds < 8) errors.push(`Practice session: only ${kinds} kinds of question in three batches`);
       if (twice > 2) errors.push(`Practice session: the same kind twice in a row ${twice} times`); }
+    /* 3.61: an answer refreshes the memory it was picked for. Every way of every learnt item has a question, at every column, that tests that very way;
+       and with every answer right over 12 sessions no item keeps coming back (before, a letter came 40 times: it was picked for a memory no question touched) */
+    { const keep = JSON.stringify(S), none = new Set(), other = new Set(); setPool();
+      learnedItems().forEach(it => fxAvail(it).forEach(w => ROWCOLS[w].forEach(c => { S.cl[it.key][w] = [c, 6, 0, "1111"];
+        let q = null; for (let i = 0; i < 12 && !q; i++) q = genRow(it, w); if (!q) none.add(w + " " + it.key); else if (!q.lsp && rowOf(q) !== w) other.add(`${w} ${it.key}: ${q.label[0]}`); })));
+      [...none].slice(0, 5).forEach(x => errors.push("a way no question can ask: " + x)); [...other].slice(0, 5).forEach(x => errors.push("a question that refreshes another way than it was picked for: " + x));
+      S = JSON.parse(keep); const n = {}; S.auto = false;
+      for (let s = 0; s < 12; s++) { S.sn++; startQuiz(buildReview(), { drill: "review" });
+        Q.qs.slice().forEach((q, i) => { Q.i = i; Q.answered = false; if (q.kind === "match") return q.items.forEach(w => { lsRec(w, true); grade(w.key, true); fxRec(w, "m", 2); });
+          if (!q.gen && q.item) n[q.item.key] = (n[q.item.key] || 0) + 1; answer(true); }); }
+      Object.entries(n).filter(x => x[1] > 7).slice(0, 5).forEach(([k, c]) => errors.push(`${k} was asked ${c} times in 12 sessions, always answered right`));
+      Q = null; S = JSON.parse(keep); }
     /* 3.45.1 (note 1): a question about a Saudi item says so (the guard adds the tag; this catches a kind built around it) */
     const qs = []; for (let i = 0; i < 10; i++) try { qs.push(...buildReview()); } catch (e) {}
     qs.filter(q => q.item && isSa(q.item) && !/Saudi|dtag sa/.test(q.label[0] + (q.prompt || ""))).slice(0, 3).forEach(q => errors.push(`Saudi item without the Saudi tag: ${q.label[0]} · ${q.item.ar}`));
@@ -97,7 +109,7 @@ for (const stage of [14, 45, 999]) {
       Object.keys(AUD).forEach(k => { if (!had.has(k)) delete AUD[k]; }); }
     /* 3.49: tables keyed by a question's label name only kinds that still exist (a removed drill leaves no label behind) */
     { const made = new Set(Object.keys(shown).concat(Object.keys(GUARD.stats || {})));
-      const named = [...GUARD_EXEMPT.looks, ...GUARD_EXEMPT.final, ...SKILLS.flatMap(s => s[3]), ...Object.keys(GLBL), ...SPOT_LBL, ...FX_M, ...FX_F, ...FX_S, ...FX_T, ...FX_B];
+      const named = [...GUARD_EXEMPT.looks, ...GUARD_EXEMPT.final, ...SKILLS.flatMap(s => s[3]), ...Object.keys(GLBL), ...SPOT_LBL, ...K_MEAN, ...K_SPELL, ...K_TYPED];
       window.__named = [...new Set(named)]; window.__made = [...made]; }
     return { stats: GUARD.stats, shown, errors, named: window.__named, made: window.__made };
   });

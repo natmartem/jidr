@@ -2,6 +2,8 @@
   "about": "The drilling contract. tools/check.mjs compares the values with index.html, and tools/drill-audit.mjs fails on a kind of question that is not listed. Change it only on purpose, together with the code.",
   "values": {
     "CLK": "50",
+    "SESS_ANSWERS": "20",
+    "SESS_PAUSE": "4*36e5",
     "ROWCOLS": "{m:[1,2,4,5],sp:[1,2,3,4,5],h:[1,2],fo:[1,2,4,5],L:[1,2,3,4,5]}",
     "COLRIGHTS": "{1:0,2:2,3:2,4:4,5:6}",
     "LV5": "New|Needs practice|Recognise it|Recall with a hint|Recall freely",
