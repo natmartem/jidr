@@ -44,6 +44,9 @@ if (C) {
     for (const [kind, list, n] of [["word", s.words, 4], ["phrase", s.phrases, 4]])
       (list || []).forEach((w, j) => { if (!Array.isArray(w) || w.length < n || !w[0] || !w[2]) err(`step ${s.id} ${kind} ${j + 1}`, "needs Arabic, transliteration, English and Russian"); });
   });
+  /* 3.63: a word is written out in one lesson only; a later lesson that wants it lists it in again */
+  { const at = {}; (C.steps || []).forEach((s, i) => { (s.words || []).forEach(w => { if (w[0] in at) err(`step ${s.id}`, `writes out “${w[0]}” again: list it in again`); else at[w[0]] = i; });
+      (s.again || "").split(" ").filter(Boolean).forEach(a => { if (!(a in at) || at[a] === i) err(`step ${s.id} again`, `“${a}” is not a word of an earlier lesson`); }); }); }
   const arabic = new Set();
   (C.steps || []).forEach(s => { (s.words || []).forEach(w => arabic.add(w[0])); (s.phrases || []).forEach(p => arabic.add(p[0])); });
   (C.texts || []).forEach((t, i) => {
@@ -103,7 +106,11 @@ if (C) {
     (X.adv || []).forEach(r => add(r[0])); (X.jobs || []).forEach(r => add(r[0])); (X.join || []).forEach(r => add(r[0])); (X.by || []).forEach(r => add(r[1])); (X.modal || []).forEach(r => add(r[0])); if (X.modal) add("أَن"); if (X.sa) (X.sa.mod || []).forEach(r => add(r[0]));
     Object.keys(X.ruInf || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.ruInf ${k}`, "is not a combo verb"); });
     /* little words the engine itself puts into sentences */
-    ["في","إِلى","لا","هَل","أَينَ","ماذا","مَتى","مَن","هٰذا","هٰذِهِ","مَعَ","أَمس","رِسالة","هُم","نَحنُ","هُوَ","هِيَ","أَنا","أَنتَ","أَنتِ"].forEach(add);
+    ["في","إِلى","لا","هَل","أَينَ","ماذا","مَتى","مَن","هٰذا","هٰذِهِ","مَعَ","أَمس","رِسالة","هُم","نَحنُ","هُوَ","هِيَ","أَنا","أَنتَ","أَنتِ",
+     "مِن","كانَ","لَيسَ","لَم","لَن","سَوفَ","لِماذا","أَظُنُّ","أَنَّ","ذٰلِكَ","تِلكَ","هُناكَ"].forEach(add);
+    (X.soon || []).forEach(r => add(r[0]));
+    Object.keys(X.fut || {}).concat(X.jus || []).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.fut / jus ${k}`, "is not a combo verb"); });
+    Object.entries(X.fut || {}).forEach(([k, f]) => { if (!f.c || (f.ru || []).length !== 5) err(`combo.fut ${k}`, "needs c and five Russian forms"); });
     Object.keys(X.past || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.past ${k}`, "is not a combo verb"); });
     Object.keys(X.they || {}).forEach(k => { if (!(X.verbs || []).some(r => r[0] === k)) err(`combo.they ${k}`, "is not a combo verb"); });
     (X.jobs || []).forEach(r => { if (!r[3] || !/ة$/.test(r[3]) || !r[4]) err(`combo job ${r[0]}`, "has no she-form: any person can have any job"); });
@@ -120,7 +127,7 @@ if (C) {
         if (used.has(w)) err(`combo.coverage “${w}”`, `is combined now: take it out of the ${g[0] === "next" ? "backlog" : "never list"}`);
         if (g[0] === "next") next++; }); });
     words.forEach(w => { if (!used.has(w) && !listed[w]) err(`word “${w}”`, "is in no combination and not in combo.coverage: wire it into combo, or list it as never with a reason"); });
-    const BACKLOG_MAX = 142; /* 3.46 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
+    const BACKLOG_MAX = 139; /* 3.63 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
     if (next > BACKLOG_MAX) err("combo.coverage", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire the new words in instead of adding them to the backlog`);
     else console.log(`· combinations: ${used.size} words combined, ${next} in the backlog, ${Object.values(listed).filter(x => x === "never").length} never`); }
   /* 3.40 guess bank: real words NOT on the path, each a known root in a known shape, every root letter in the word */
@@ -142,7 +149,13 @@ if (C) {
     (C.kin || []).forEach(k => { const w = `kin “${k[0]}”`;
       if (k.length < 3 || !k[0] || !k[1] || !k[2]) err(w, "needs [arabic, EN, RU, root, pattern, f]");
       if (k[4] && !(C.pats || {})[k[4]]) err(w, `has the unknown pattern ${k[4]}`);
-      if (seenK.has(k[0])) err(w, "is in kin twice"); seenK.add(k[0]); }); }
+      if (seenK.has(k[0])) err(w, "is in kin twice"); seenK.add(k[0]);
+      if (words.has(k[0])) err(w, "is taught by a lesson now: take it out of kin"); });
+    /* 3.62: a word with a root card links to it, whether a lesson, a phrase or nothing teaches it */
+    const rootsUsed = new Set((C.steps || []).flatMap(s => (s.words || []).map(x => x[4])).filter(Boolean));
+    Object.entries(C.gloss || {}).forEach(([k, g]) => { if (g[2] && !(C.roots || {})[g[2]] && !rootsUsed.has(g[2])) err(`gloss “${k}”`, `has the unknown root ${g[2]}`); if (g[3] && !(C.pats || {})[g[3]]) err(`gloss “${k}”`, `has the unknown pattern ${g[3]}`); });
+    const linked = (C.kin || []).filter(k => rootsUsed.has(k[3]) && k[5] !== "f").length;
+    console.log(`· root cards: ${linked} words no lesson teaches yet, on the cards of ${rootsUsed.size} roots`); }
   /* 3.41.0 wiki overhaul: the card tree. Every lesson links up to one card, or two, and each id names a real card;
      every word has one parent (a topic or a closed family); every word's pattern tag is a known shape. */
   { const W = C.wiki2 || {}, T = new Set((W.topics || []).map(t => "T:" + t[0])), P = new Set((W.princ || []).map(t => "Pr:" + t[0]));

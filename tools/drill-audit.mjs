@@ -89,7 +89,7 @@ for (const stage of [14, 45, 999]) {
     /* every word of a made sentence can be tapped: it opens a word, a phrase or a form, never "not in the list" */
     { const toks = new Set(); specs().forEach(x => cbRender(x).ar.replace(/[؟،.!]/g, "").split(/\s+/).forEach(t => t && toks.add(t)));
       const phr = new Set(PHRASES.map(p => bareW(p.ar.replace(/[؟،.!?,:]/g, ""))));
-      [...toks].filter(t => !(ITEMS["W:" + t] || gbOf(t) || colFem(t) || ppOf(t) || peelTok(t) || glossOf(t) || phr.has(bareW(t)) || [...skel(t)].length === 1)).slice(0, 8).forEach(t => errors.push(`a word in a made sentence has no page: ${t}`));
+      [...toks].filter(t => !(ITEMS["W:" + t] || gbOf(t) || colFem(t) || ppOf(t) || peelTok(t) || kinOf(t) || glossOf(t) || phr.has(bareW(t)) || [...skel(t)].length === 1)).slice(0, 8).forEach(t => errors.push(`a word in a made sentence has no page: ${t}`));
       /* people: women and men hold every job */
       const J = specs().filter(x => x.t === "J"), f = J.filter(x => x.h.g === "f").length;
       if (J.length > 40 && (f < J.length * 0.35 || f > J.length * 0.65)) errors.push(`job sentences: ${f} of ${J.length} are about women`); }

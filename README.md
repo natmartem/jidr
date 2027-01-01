@@ -66,6 +66,7 @@ What Jidr uses that others made, and the ideas it is built on.
 - Arabic recordings: made by the speakers who recorded them, who keep all rights.
 
 **Methods** (implemented from their published descriptions; no code copied)
+- Which words come first: counted in FrequencyWords by Hermit Dave (from OpenSubtitles; lists CC BY-SA 4.0), https://github.com/hermitdave/FrequencyWords, grouped into dictionary words with CAMeL Tools (MIT) by CAMeL Lab, New York University Abu Dhabi; Saudi speech in the Saudi Dialect Corpus by T. Tarmom, W. Teahan, E. Atwell and M.A. Alsalka (2020). Only the counts guided the choice of words; none of these lists is in the app.
 - Spaced review: the FSRS-4.5 memory model and its default parameters, by Jarrett Ye and the open-spaced-repetition contributors (MIT), https://github.com/open-spaced-repetition. It runs on a practice clock: time is counted in answers, never in days.
 - The drill ladder (choose from plain options → from tricky ones → type with a hint → type with nothing): cued before free recall and graded difficulty, after Nation and Laufer & Goldstein below, and the 85% line further down.
 - Knowing a word in separate ways (recognition and recall, form and meaning): I.S.P. Nation, *Learning Vocabulary in Another Language*; B. Laufer and Z. Goldstein (2004), "Testing vocabulary knowledge: size, strength, and computer adaptiveness", *Language Learning*.
