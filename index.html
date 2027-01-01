@@ -851,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.63.0",STATE_VER=2;
+const APP_VERSION="3.64.0",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -927,6 +927,8 @@ function migrate(s){
   /* 3.63: two items moved to the lesson they fit; one learnt in its old lesson stays learnt */
   if(!s.move363){if(!s.found||typeof s.found!=="object")s.found={};
     [["W:أَقولُ","v04","z01"],["P:ماذا تَقولُ؟","v04","z01"],["P:أَحتاجُ تاكسي","j03","m02"]].forEach(([k,a,b])=>{if(s.srs[k]&&s.done.includes(a)&&!s.done.includes(b))s.found[k]=1});s.move363=1}
+  /* 3.64: مَكسور was a word to guess (G:) and is a lesson word now (W:): found before, it stays learnt with everything remembered about it */
+  if(!s.move364){const a="G:مَكسور",b="W:مَكسور";["srs","cl","fx","ls","gq","found"].forEach(k=>{const o=s[k];if(o&&typeof o==="object"&&a in o){if(!(b in o))o[b]=o[a];delete o[a]}});s.move364=1}
   /* 3.15: Letters became the Script hub in the Wiki; the five abilities start from the old skill rows they replace */
   if(s.tab==="letters")s.tab="roots";if(s.tab==="practice")s.tab="home";
   return s;
@@ -2242,6 +2244,14 @@ const RP_PIC={
     <path d="M206 106V84M196 106h20" stroke="#4d3828" stroke-width="3"/><ellipse cx="206" cy="83" rx="26" ry="4" fill="#6b4f38"/>${rpG.finjan(192,83)}<path d="M200 82l10 -3l10 3l-10 2z" fill="#f4f1ea"/><path d="M210 79v5" stroke="#b9ad96" stroke-width=".8"/>
     <path d="M238 106v-15h20v15M258 92V68" stroke="#4d3828" stroke-width="3" fill="none"/><path d="M240 92q-4 -24 9 -27q12 2 9 27z" fill="#2f4d63"/><circle cx="248" cy="57" r="7" fill="#c99a72"/><path d="M241 56q0 -8 8 -8q8 1 6.500 9q-3 -5 -14.500 -1z" fill="#2a1d18"/><path d="M243 74q-10 8 -20 7" stroke="#2f4d63" stroke-width="4.500" fill="none" stroke-linecap="round"/><path d="M241 92h-10v14" stroke="#3a3530" stroke-width="5" fill="none"/>
     ${rpG.palm(40,106,58,.8)}`],
+  t36:["night",1,p=>`${rpG.win(p,28,14,70,50,1)}<rect width="320" height="120" fill="#0d0f16" opacity=".45"/><g transform="translate(250 22)"><rect x="-38" y="-8" width="76" height="20" rx="3" fill="#8f8d86"/><path d="M-32 6h64" stroke="#5d5c57" stroke-width="2"/><circle cx="30" cy="-1" r="1.6" fill="#4a4843"/></g>
+    ${rpG.table(110,86,110,"#4a3526")}${rpG.floor(104)}<circle cx="164" cy="64" r="34" fill="#ffc870" opacity=".28" filter="url(#bl-blur)"/><rect x="159" y="66" width="10" height="20" rx="1.5" fill="#efe6d2"/><path d="M164 66v-4" stroke="#3a2b20" stroke-width="1.2"/><path d="M164 62q-5 -6 0 -13q5 7 0 13z" fill="#ffb347"/><path d="M164 61q-2 -3 0 -7q2 4 0 7z" fill="#ffe9a8"/>
+    <rect x="190" y="82" width="20" height="4" rx="1" fill="#22252c"/>${rpG.cup(132,86)}`],
+  t37:["night",1,p=>`${rpG.wall(p)}<rect x="176" y="6" width="74" height="98" rx="4" fill="#d9dcd8"/><rect x="182" y="12" width="62" height="86" fill="#eef6f6"/><path d="M182 40h62M182 68h62" stroke="#b7c6c8" stroke-width="2"/><path d="M176 6l-46 8v84l46 6z" fill="#c4c9c6"/><path d="M137 46v20" stroke="#8b918e" stroke-width="2.400"/>
+    ${rpG.glass(196,40,"#f6f3ea",18)}<ellipse cx="226" cy="36" rx="9" ry="4" fill="#c0392b"/><circle cx="218" cy="35" r="4" fill="#d9573f"/><g transform="translate(212 67)"><rect x="-7" y="-23" width="14" height="23" rx="2.400" fill="#1d1d22"/><rect x="-5.400" y="-20.500" width="10.800" height="17" fill="#8fd0e0"/><path d="M-12 -20q-4 6 0 13M12 -20q4 6 0 13M-16 -23q-6 9 0 19M16 -23q6 9 0 19" stroke="#e0a83a" stroke-width="1.300" fill="none"/></g>
+    <ellipse cx="200" cy="93" rx="9" ry="3.400" fill="#6f9a4a"/><ellipse cx="226" cy="93" rx="10" ry="3.800" fill="#c98f4c"/>${rpG.floor(104)}<rect x="24" y="82" width="86" height="14" rx="3" fill="#6b4f38"/><rect x="28" y="70" width="34" height="13" rx="6" fill="#efe6d2"/><rect x="62" y="74" width="46" height="10" rx="3" fill="#8e3a30"/>`],
+  t38:["day",1,p=>`${rpG.win(p,24,14,58,42)}${rpG.majlis(20,92,120)}<rect x="226" y="14" width="74" height="90" fill="#7a5a3a"/><path d="M263 14v90" stroke="#4d3828" stroke-width="2"/><circle cx="258" cy="60" r="1.800" fill="#d9b56a"/><circle cx="268" cy="60" r="1.800" fill="#d9b56a"/>${rpG.floor(104)}
+    <path d="M168 104q-16 -2 -12 -12q4 -8 14 -6q6 -8 16 -2q12 0 10 10q6 8 -6 10z" fill="#3d5f9a"/><path d="M164 96q10 -8 20 -2" stroke="#2f4a7a" stroke-width="1.400" fill="none"/><path d="M178 88q8 -2 14 6l-8 6z" fill="#c0392b"/><path d="M206 104L196 26" stroke="#c9a256" stroke-width="3"/><path d="M198 92h16l6 13h-24z" fill="#d8ad3e"/><path d="M203 94l-1 10M208 94l1 10M212 94l3 10" stroke="#9c7536" stroke-width=".9"/>`],
   t28:["day",0,p=>`${rpG.sun(232,40,14,"#fff0b8")}<path d="M248 16a7 7 0 1 0 5 11a5.5 5.5 0 1 1 -5 -11z" fill="#f4f1ea" opacity=".6" transform="translate(40 -2)"/><rect y="70" width="320" height="50" fill="#3f86a6"/><rect y="70" width="320" height="2" fill="#bfe1ea" opacity=".7"/>
     ${[[60,84],[150,92],[240,80],[280,96],[110,104]].map(([x,y])=>`<path d="M${x} ${y}q6 -2 12 0" stroke="#bfe1ea" stroke-width="1" fill="none"/>`).join("")}
     <g transform="translate(176 88)"><path d="M-4 -6L48 -6L44 0Q20 6 2 0Z" fill="#6b4426"/><path d="M22 -6L20 -44" stroke="#3b2616" stroke-width="1.6"/><path d="M6 -14L40 -46L30 -10z" fill="#efe6d2"/><path d="M6 -14L40 -46" stroke="#3b2616" stroke-width="1"/></g>
@@ -3061,7 +3071,7 @@ function cb(){
   const H=(X.people||[]).map(r=>({ar:r[0],need:r[1],en:r[2],ru:r[3],g:r[4],form:r[5]||null}));
   const A=(X.adjs||[]).map(r=>({ar:r[0],en:r[1],ru:{m:r[2],f:r[3],n:r[4]},fits:r[5],opp:r[6],fem:r[7]||""}));
   const T=(X.things||[]).map(r=>({ar:r[0],en:r[1],ru:r[2],ag:r[3],rg:r[4],ruAcc:r[5]||r[2],w:r[6]==="w"}));
-  const V=(X.verbs||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ing:r[4],ru:r[5],c:r[6].split(" "),ruLang:r[7]||null,places:r[8]?r[8].split(" "):null,ruOnce:r[9]||null,lit:r[10]==="lit"}));
+  const V=(X.verbs||[]).map(r=>({it:r[0],f:r[1],en:r[2],en3:r[3],ing:r[4],ru:r[5],c:r[6].split(" "),ruLang:r[7]||null,places:r[8]?r[8].split(" "):null,ruOnce:r[9]||null,lit:r[10]==="lit",prep:r[11]||"",things:r[12]?r[12].split(" "):null}));
   const Wn=(X.when||[]).map(r=>({ar:r[0],need:r[1].split("+"),en:r[2],ru:r[3],pos:r[4]}));
   const HP=(X.objPeople||[]).map(r=>({ar:r[0],need:r[1],en:r[2],acc:r[3],dat:r[4],ins:r[5],form:r[6]||null}));
   const BODY=(X.body||[]).map(r=>({ar:r[0],g:r[1],en:r[2],ru:r[3]}));
@@ -3091,14 +3101,14 @@ function nounSubjects(){
 function vComps(v){
   const {F,P}=cb(),out=[];
   v.c.forEach(t=>{
-    if(t==="d"||t==="f"||t==="g")F.filter(f=>f.kind===t&&knows(f.ar)&&sunOk(f.ar)).forEach(x=>out.push({type:t,x}));
+    if(OBJ_K.test(t))F.filter(f=>f.kind===t&&knows(f.ar)&&sunOk(f.ar)&&(!v.things||!"rpq".includes(t)||v.things.includes(f.ar))).forEach(x=>out.push({type:t,x}));
     else if(t==="D"||t==="F")F.filter(f=>f.kind===t.toLowerCase()&&knows(f.ar)).forEach(x=>out.push({type:t,x}));
     else if(t==="in"&&G.loc()||t==="to"&&G.to())P.filter(p=>knows(p.ar)&&sunOk(p.ar)&&(!v.places||v.places.includes(p.co?"@co":p.ar))&&!(t==="in"&&p.toOnly)).forEach(x=>out.push({type:t,x}));
     else if(cb().ADV.some(a=>a.type===t))cb().ADV.filter(a=>a.type===t&&knows(a.ar)).forEach(x=>out.push({type:t,x,adv:true}));
     else if(t==="msg"&&knows("رِسالة"))out.push({type:t,x:{ar:"رِسالة"}});
     else if(t==="lang")cb().LANGS.filter(l=>knows(l.ar)).forEach(x=>out.push({type:t,x}));
     else if(t==="w")cb().T.filter(x=>x.w&&knows(x.ar)&&sunOk(x.ar)).forEach(x=>out.push({type:t,x}));
-    else if(t==="t")cb().T.filter(x=>knows(x.ar)&&sunOk(x.ar)).forEach(x=>out.push({type:t,x}));
+    else if(t==="t")cb().T.filter(x=>knows(x.ar)&&sunOk(x.ar)&&(!v.things||v.things.includes(x.ar))).forEach(x=>out.push({type:t,x}));
     else if(t==="o")cb().T.filter(x=>cb().O.includes(x.ar)&&knows(x.ar)&&sunOk(x.ar)).forEach(x=>out.push({type:t,x}));
     else if(t==="h")cb().HP.filter(knowsP).forEach(x=>out.push({type:t,x}));
   });
@@ -3127,7 +3137,7 @@ const adjFor=c=>c.type==="in"?(c.x.ag&&!c.x.co?"b":null):["t","o","w"].includes(
 function usesOf(s){
   if(s.t==="K")return uniq(usesOf(s.a).concat(usesOf(s.b),[s.cj]));
   const u=[];
-  if(s.t==="V"){u.push(s.v.it,s.c.type==="h"?s.c.x.need:s.c.x.ar);if(s.past)u.push("#past");if(s.lam)u.push("لَم");if(s.fut)u.push(s.fut==="لَن"?"لَن":"سَوفَ");if(s.tm)u.push(s.tm[0]);if(s.yd)u.push("أَمس");if(s.m)u.push("مَعَ",s.m.need);if(s.by)u.push(s.by.need);if(s.c.type==="in")u.push("في");if(s.c.type==="to")u.push("إِلى");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===4)u.push("#she");if(s.p===5)u.push("#they");if(s.adj){u.push(s.adj.ar,"#adj");if(isCol(s.adj))u.push("#col")}if(s.pron)u.push(PRON[s.p])}
+  if(s.t==="V"){u.push(s.v.it,s.c.type==="h"?s.c.x.need:s.c.x.ar);if(s.past)u.push("#past");if(s.lam)u.push("لَم");if(s.fut)u.push(s.fut==="لَن"?"لَن":"سَوفَ");if(s.tm)u.push(s.tm[0]);if(s.yd)u.push("أَمس");if(s.m)u.push("مَعَ",s.m.need);if(s.by)u.push(s.by.need);if(s.v.prep)u.push(s.v.prep);if(s.c.type==="in")u.push("في");if(s.c.type==="to")u.push("إِلى");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===4)u.push("#she");if(s.p===5)u.push("#they");if(s.adj){u.push(s.adj.ar,"#adj");if(isCol(s.adj))u.push("#col")}if(s.pron)u.push(PRON[s.p])}
   if(s.t==="Q"){u.push(s.v.it,s.qw);if(s.past)u.push("#past");if(s.p===1||s.p===2)u.push("#you");if(s.p===3)u.push("#we");if(s.p===5)u.push("#they")}
   if(s.t==="B"){u.push(s.b.ar);if(s.b.g==="f")u.push("#fem")}
   if(s.t==="PL"){u.push(s.x.ar,s.pr[4]||s.pr[0]);if(s.y)u.push(s.y.ar);if(s.z)u.push("وَ",s.z.ar);if(!s.y)u.push("هُنا")}
@@ -3146,7 +3156,7 @@ function usesOf(s){
 /* adjectives that sound odd with a place: close / far / open / closed for a room inside the home, open / closed for a home or a town */
 const ROOMS=new Set(["مَطبَخ","غُرفة","صالة","حَمّام"]),HOMES=new Set(["بَيت","شَقّة","مَنزِل","مَدينة"]);
 const INTL=new Set(["شَرِكة","مَدرَسة","جامِعة","مَطار","بَنك","مُستَشفى","فُندُق","مَتحَف"]);
-function oddAdj(a,n){const w=n.word,x=a.ar;return x==="دَوليّ"&&!INTL.has(w)||w==="جَزيرة"&&/^(جَديد|قَديم|مَفتوح|مُغلَق)$/.test(x)||ROOMS.has(w)&&/^(قَريب|بَعيد|مَفتوح|مُغلَق)$/.test(x)||HOMES.has(w)&&/^(مَفتوح|مُغلَق)$/.test(x)}
+function oddAdj(a,n){const w=n.word,x=a.ar;return x==="وَسِخ"&&w==="مَسجِد"||x==="دَوليّ"&&!INTL.has(w)||w==="جَزيرة"&&/^(جَديد|قَديم|مَفتوح|مُغلَق)$/.test(x)||ROOMS.has(w)&&/^(قَريب|بَعيد|مَفتوح|مُغلَق)$/.test(x)||HOMES.has(w)&&/^(مَفتوح|مُغلَق)$/.test(x)}
 /* nouns for “this is a …”: places, things and people, singular and countable, without الـ or an ending */
 /* who can have a job: every person known, man or woman; not “the driver”, and not a whole family */
 const jobPeople=()=>cb().H.filter(h=>h.g&&knowsP(h)&&!h.ar.startsWith("ال")&&h.need!=="عائِلة"&&(!/^أَنت/.test(h.ar)||G.you()));
@@ -3162,7 +3172,7 @@ function saObjs(k){const D=cb().SA[k];if(D.obj==="food")return cb().F.filter(f=>
 /* the nouns of the where-table: Arabic, EN, RU nominative, RU after a preposition */
 function whNoun(ar){
   const W=cb().WH,co=cb().P.find(x=>x.co&&x.ar===ar);if(co)return {ar,en:co.name,ru:sense1(itemOf(ar).ru),ri:co.ruGen,rp:co.ruGen,say:co.say,co:true};
-  const t=cb().T.find(x=>x.ar===ar),f=cb().F.find(x=>x.ar===ar),it=itemOf(ar);if(!it)return null;
+  const t=cb().T.find(x=>x.ar===ar),f=cb().F.find(x=>x.ar===ar&&/[df]/.test(x.kind)),it=itemOf(ar);if(!it)return null;
   const en=t?t.en:f?f.en:nounEn(ar),ru=t?t.ru:f?f[4]||f.ru:sense1(it.ru).toLowerCase();
   return {ar,en,ru:(f?f.ru:ru),ri:(W.ru[ar]||[])[0],rp:(W.ru[ar]||[])[1]};
 }
@@ -3178,7 +3188,8 @@ function whereSpecs(){
 }
 function specs(){
   if(SPECS)return SPECS;const {V,P,A,Wn}=cb(),out=[];
-  const add=s=>{s.uses=usesOf(s);if(s.uses.every(a=>a[0]==="#"||knows(a)))out.push(s)};
+  /* 3.64: you find a thing once: in the present only “I can't find it”, never “why do you find the glass?” */
+  const add=s=>{if(s.t==="V"&&isFind(s.v)&&!s.past&&!s.fut&&!s.neg&&!s.md)return;s.uses=usesOf(s);if(s.uses.every(a=>a[0]==="#"||knows(a)))out.push(s)};
   const ps=persons(),wn=Wn.filter(w=>w.need.every(knows));
   /* close / far: not for a room inside the house */
   const fitsN=(a,n)=>a.fits.includes(n.cat)&&!oddAdj(a,n);
@@ -3211,7 +3222,7 @@ function specs(){
     if(p===4)return;
     /* time words only where they sound natural: not with like / want, and “today”, “tomorrow” only with going, working, studying somewhere */
     const wok=wn.filter(w=>(!c.x.co||CO_WHEN.has(w.need[w.need.length-1])&&(c.type==="to"||w.need[0]!=="غَداً"))&&c.type!=="msg"&&!c.adv&&(!/^(أُسبوع|شَهر|سَنة)$/.test(w.need[1]||"")||c.type==="to")&&!/^(أُحِبّ|أُريد|أَسكُنُ|أَعرِفُ)$/.test(v.it)&&(w.need[0]!=="غَداً"&&w.need[0]!=="اليَوم"||c.type==="in"&&!/^(آكُلُ|أَكتُبُ)$/.test(v.it)||c.type==="to"));
-    if(wok.length)add(Object.assign({},b,{w:pick(wok)}));
+    if(wok.length&&!isOnce(v))add(Object.assign({},b,{w:pick(wok)}));
   })));
   /* 3.34: the past, once the lesson “I did” is done: every person (she has her own -at there), yesterday, did you…?, with someone */
   if(G.past())V.filter(v=>knows(v.it)&&cb().PAST[v.it]).forEach(v=>vComps(v).filter(c=>c.type!=="lang").forEach(c=>few([0,1,2,3,4].concat(G.they()?[5]:[]).filter(p=>(p<1||p>2||G.you()||p===2)&&hasVP(v,p,true)),c,1).forEach(p=>{
@@ -3278,6 +3289,10 @@ function specs(){
        if(b)add({t:"K",cj:j.ar,a,b})})})}
   return SPECS=out;
 }
+/* 3.64: kinds of object in combo.food: d drink, f food, g groceries (bought only), r rooms, l laundry, q clothes that are plural in English or Russian,
+   p small things like that, v vehicles, s a sound. A verb names the kinds it takes */
+const OBJ_K=/^[dfgrlqpvs]$/;
+const isFind=v=>/^find\b/.test(v.en),isOnce=v=>/^(look for|find|fix|bring|enter)\b/.test(v.en); /* done once, not every day, in summer or always */
 const QX_C=["in","to","d","f","t"];
 /* 3.63: when…? and why…? */
 const QXW={"مَتى":["When","Когда"],"لِماذا":["Why","Почему"]};
@@ -3302,7 +3317,9 @@ function cbRender(s){
     const g0=c.x.ag,ag=s.adj&&s.bad?(g0==="f"?"m":"f"):g0,aA=s.adj?adjAr(s.adj,ag):"";if(w&&w.pos==="s")ar.push(w.ar);if(s.q)ar.push("هَل");if(s.qx)ar.push(s.qx);if(s.pron&&!s.qx)ar.push(PRON[p]);if(s.neg)ar.push("لا");
     /* 3.51: after a modal, أَن and the verb ending in -a (or -ū for they); a wrong option may keep the -ūna */
     let vs=s.md?(s.sbad?vf:subjOf(vf)):s.lam?jusOf(vf):s.fut==="لَن"?subjOf(vf):s.fut==="سَ"?"سَ"+vf:vf;if(s.lam)ar.push("لَم");if(s.fut&&s.fut!=="سَ")ar.push(s.fut);if(s.md)ar.push(s.md.f?s.md.f[p]:"يَجِبُ","أَن");ar.push(vs);if(s.pron&&s.qx)ar.push(PRON[p]);
-    const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:c.type==="d"||c.type==="f"||c.type==="g"||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+plAr(c.x):c.type==="to"?"إِلى "+plAr(c.x):c.type==="msg"?"رِسالة":c.x.def;
+    const ca=c.adv?c.x.ar:s.adj?(c.type==="in"?"في ":"")+c.x.ar+" "+aA:OBJ_K.test(c.type)||c.type==="w"||c.type==="t"||c.type==="o"?defAr(c.x.ar):c.type==="h"?c.x.ar:c.type==="D"||c.type==="F"?c.x.ar:c.type==="in"?"في "+plAr(c.x):c.type==="to"?"إِلى "+plAr(c.x):c.type==="msg"?"رِسالة":c.x.def;
+    /* 3.64: a verb with its own small word (أَبحَثُ عَنِ المِفتاح, عَن before a word without الـ) */
+    if(v.prep)ar.push(/^ال/.test(ca)?v.prep+"ِ":v.prep);
     ar.push(...ca.split(" "));if(s.by)ar.push(s.by.ar);if(s.m)ar.push("مَعَ",s.m.ar);if(w&&w.pos==="e")ar.push(...w.ar.split(" "));if(s.yd)ar.push("أَمس");if(s.tm)ar.push(s.tm[0]);if(s.q||s.qx)ar[ar.length-1]+="؟";
     /* لَم أَشرَبِ القَهوة: before الـ the bare ending takes a short i */
     if(s.lam){const i=ar.indexOf(vs);if(/^ال/.test(ar[i+1]||"")&&!/وا$/.test(vs)){vs+="ِ";ar[i]=vs}}
@@ -3320,7 +3337,7 @@ function cbRender(s){
     else core=s.q?`${P3(p)?"does":"do"} ${S} ${vEn}`:s.neg?`${S} ${P3(p)?"doesn't":"don't"} ${vEn}`:`${S} ${P3(p)?vEn3:vEn}`;
     let en=core+" "+ce;if(s.by)en+=" "+s.by.en;if(s.m)en+=" with "+s.m.en;if(w)en=w.pos==="s"?w.en+", "+en:en+" "+w.en;if(s.yd)en+=" yesterday";if(s.tm)en+=" "+s.tm[1];
     const once=w&&v.ruOnce&&(w.need[0]==="غَداً"||w.need[0]==="اليَوم"||w.need[0]==="الآن");
-    const br=s.by&&s.by.need!=="مَشياً"&&cb().BYRU[v.it],vr=s.fut?cb().FUT[v.it].ru[[0,1,2,3,2,4][p]]:br?(pa?br[1][[1,0,0,2,1,2][p]]:br[0][p===4?2:p===5?4:p]):ruVerb(v,p,!!pa,c.type==="lang",once);
+    const br=s.by&&s.by.need!=="مَشياً"&&cb().BYRU[v.it],vr=s.fut?(s.fut==="لَن"&&cb().FUT[v.it].no||cb().FUT[v.it].ru)[[0,1,2,3,2,4][p]]:br?(pa?br[1][[1,0,0,2,1,2][p]]:br[0][p===4?2:p===5?4:p]):ruVerb(v,p,!!pa,c.type==="lang",once);
     let cr=c.adv?c.x.ru:c.type==="in"?(v.lit&&c.x.lit?c.x.lit[1]:c.x.ru):c.type==="to"?c.x.ruTo:c.type==="msg"?"письмо":c.type==="lang"?(v.ruLang?c.x.acc:c.x.po):c.type==="h"?(cb().hcase[v.it]==="dat"?c.x.dat:c.x.acc):c.x.ruAcc;
     if(s.adj){const rg=c.x.rg||"m";if(c.type==="in"){const pr=(c.x.ru==="дома"?"в доме":c.x.ru).split(" ");cr=pr[0]+" "+ruPrep(s.adj,rg)+" "+pr.slice(1).join(" ")}else cr=ruAccA(s.adj,rg)+" "+c.x.ruAcc}
     let ru=s.md?(Array.isArray(s.md.ru)?RU_P[p]+" "+s.md.ru[p]:RU_DAT[p]+" "+s.md.ru)+" "+ruInfOf(v,c)+" "+cr:s.qx==="مَن"?"Кто "+vr+" "+cr:(s.qx?QXW[s.qx][1]+" "+RU_P[p].toLowerCase()+" ":RU_P[p]+" ")+(s.neg||s.lam||s.fut==="لَن"?"не ":"")+vr+" "+cr;if(s.by)ru+=" "+s.by.ru;if(s.m)ru+=" с "+s.m.ins;if(w)ru=w.pos==="s"?w.ru+" "+lc1(ru):ru+" "+w.ru;if(s.yd)ru="Вчера "+lc1(ru);if(s.tm)ru=cap(s.tm[2])+" "+lc1(ru);
@@ -4012,12 +4029,17 @@ const tokTag=tok=>firstTag(tokItems(tok));
 const wkLine=(ar,en,ru,key)=>`<div class="wr ph rd"><div class="w-ar ar" lang="ar">${wkText(ar)}</div><div class="w-i"><div class="row">${key?spk(key):""}<button type="button" class="trv" data-split>${bi("Translation","Перевод")}</button><span class="tlx" hidden>${bi(esc(en),esc(ru))}</span></div></div></div>`;
 const wkH=t=>`<h3 class="wkh">${t}</h3>`; /* never a count (3.53) */
 /* sentences the learner can already read, without disturbing a quiz that is running */
-function wkSpecs(f){
-  const sv=Object.assign({},pool),ps=POOLSTEP,sp=SPECS;setPool();let out=[];
-  try{out=shuffle(specs().filter(f))}finally{Object.assign(pool,sv);POOLSTEP=ps;SPECS=sp}
-  const seen=new Set();return out.filter(s=>{const k=cbRender(s).ar;if(seen.has(k))return false;seen.add(k);return true});
+/* 3.64: the cards share one set of made sentences, made again only when what she has learnt changes: making it for every card took
+   half a second a card at the end of the path. A card renders only as many as it shows */
+let WKS=null;
+function wkSpecs(f,n){
+  const k=[S.done.length,Object.keys(S.srs||{}).length,Object.keys(S.found||{}).length,WORDS.length].join("|");
+  if(!WKS||WKS.k!==k){const sv=Object.assign({},pool),ps=POOLSTEP,sp=SPECS;setPool();
+    try{WKS={k,s:specs()}}finally{Object.assign(pool,sv);POOLSTEP=ps;SPECS=sp}}
+  const seen=new Set(),out=[];for(const s of shuffle(WKS.s.filter(f))){const a=cbRender(s).ar;if(seen.has(a))continue;seen.add(a);out.push(s);if(out.length>=(n||5))break}
+  return out;
 }
-const wkSent=(f,n)=>{const ss=wkSpecs(f).slice(0,n||5);if(!ss.length)return "";
+const wkSent=(f,n)=>{const ss=wkSpecs(f,n||5);if(!ss.length)return "";
   return wkH(bi("Sentences you can already read","Предложения, которые вы уже читаете"))+`<div class="wl">${ss.map(s=>{const r=cbRender(s);return wkLine(r.ar,r.en,r.ru)}).join("")}</div>`};
 /* ---------- finding the word inside a tapped token: peel وَ فَ بِ لِ الـ and the endings ---------- */
 let WMAP=null,VMAP=null;
@@ -4209,7 +4231,7 @@ function wkWordPage(w,peel){
   else if(possRows)CL_SUF.forEach(s=>{
     /* أَب and أَخ take a long u before the ending: أَبوكَ، أَخوهُ (but أَبي، أَخي) */
     const [a,b,c]=nn&&nn[4]&&nn[4]!=="-"&&s[0]!=="ي"?["",nn[4],s[0]]:attachParts(fw.ar,CL_PRE[0],s),f=a+b+c,g=tokGloss(fw,[WK_SUF.find(x=>x[0]===bareW(s[0]))],f);fm.push([esc(a)+hlx(b,fw.root)+end(c),f,g[0]+s[3],g[1]+s[4]])});
-  const pl=cb().P.find(x=>x.ar===fw.ar&&!x.co)||cb().F.find(x=>x.ar===fw.ar)||cb().T.find(x=>x.ar===fw.ar);
+  const pl=cb().P.find(x=>x.ar===fw.ar&&!x.co)||cb().F.find(x=>x.ar===fw.ar&&/[dfg]/.test(x.kind))||cb().T.find(x=>x.ar===fw.ar);
   const defd=pl||(nn&&!proper)?defAr(fw.ar):null;
   if(defd)fm.unshift([esc(defd.slice(0,2))+hlx(defd.slice(2),fw.root),defd,"the "+sense1(fw.en),sense1(fw.ru)]);
   const ad=cb().A.find(x=>x.ar===fw.ar);if(ad)fm.push(ad.fem?[hlx(ad.fem,fw.root),ad.fem,ad.en+" (with a feminine word: she-form فَعلاء)",(ad.ru.f||ad.ru.m)+" (при слове женского рода)"]:[hlx(fw.ar,fw.root)+end("ة"),fw.ar+"ة",ad.en+" (feminine)",ad.ru.f||ad.ru.m]);
@@ -5647,7 +5669,7 @@ function renderEnd(){
     h+=`<h2 style="text-align:center">${pc>=60?bi("Lesson complete!","Урок пройден!"):bi("Lesson saved. Come back to it whenever you like.","Урок засчитан. Возвращайтесь к нему, когда захотите.")}</h2>`;
     if(tx.length){const t=rt||tx[0];
       h+=`<div class="endread"><p class="kind">${rt?bi("Now read","Теперь читаем"):bi("Read it again","Прочитайте ещё раз")}</p><p class="lead">${bi("Every word here is one you know now. Read it through, then answer a few questions.","Все слова здесь вам уже знакомы. Прочитайте целиком, потом ответьте на пару вопросов.")}</p>${textCard(t,!rt)}</div>`}
-    else{const ss=wkSpecs(s=>s.uses.some(a=>{const i=itemOf(a);return i&&i.step===st})).slice(0,2);
+    else{const ss=wkSpecs(s=>s.uses.some(a=>{const i=itemOf(a);return i&&i.step===st}),2);
       if(ss.length)h+=`<p class="qlabel">${bi("You can read this now","Теперь вы можете это прочитать")}</p><div class="wl">${ss.map(s=>{const r=cbRender(s);return wkLine(r.ar,r.en,r.ru)}).join("")}</div>`}
     Q.endNext=nx?`<button type="button" class="btn${rt?"":" primary big"}" data-step="${nx.id}" data-endq>${bi("Next lesson","Следующий урок")}: ${bi(esc(nx.t[0]),esc(nx.t[1]))}</button>`:"";
   }

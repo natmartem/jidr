@@ -11,6 +11,7 @@
 //   lessonlink  a wiki card that links to a lesson (cards never link down to lessons)
 //   plain    a tally, an intro line or a drill button on a main screen or lesson, or a reading in the wiki (3.53)
 //   log      a card with a level but no drill log, or a log that doesn't end at the level shown (3.60)
+//   slow     wiki cards that each make the sentences again (3.64)
 //   error    a script error or a failed console call
 // and, as notes only: small     a button smaller than 24 px on its short side.
 // Exit code 1 if any problem (not counting notes) is found. Same problem on many pages is reported once, with a count and an example.
@@ -325,7 +326,10 @@ async function recorded() {
     for (const s of STEPS) { openStep(s.id); scan("lesson " + s.id); }
     for (const t of TEXTS) { openText(t.id); scan("reading " + t.id); closeSheet(); }
     const cards = [...Object.keys(ITEMS).filter(k => /^[WP]:/.test(k)), ...Object.keys(ROOTM).map(r => "R:" + r), ...C.wiki2.princ.map(t => "Pr:" + t[0])];
+    /* 3.64: the cards share one set of made sentences; making it anew for each card took half a second a card */
+    wkPage(cards[0]); const shared = WKS;
     for (const k of cards) { WK = []; wikiOpen(k); scan("card " + k); closeSheet(); }
+    if (!shared || WKS !== shared) out.push({ k: "slow", sig: "cards make the sentences again instead of sharing them", ex: "wkSpecs" });
     const words = t => String(t || "").split(/[^\u0621-\u0652\u0670]+/).filter(m => m && !/ـ/.test(m) && [...skel(m)].length > 1 && !isPatTok(m));
     const prose = [...FACTS.flatMap(f => [f.en, f.ru]), ...Object.values(FORMS()).flatMap(F => F.n || [])];
     /* not words: a memory phrase, the article, a piece of a root, a shape */
@@ -410,7 +414,7 @@ for (const w of widths) for (const l of langs) for (const n of states) await ses
 await browser.close(); server.close();
 
 /* ---------- report ---------- */
-const order = ["error", "levels", "log", "plain", "voices", "deadend", "contrast", "twolinks", "drills", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
+const order = ["error", "slow", "levels", "log", "plain", "voices", "deadend", "contrast", "twolinks", "drills", "tinyar", "tap", "clip", "overflow", "text", "squeeze", "small"];
 const all = [...found.values()].sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k) || b.n - a.n);
 const problems = all.filter(f => f.k !== "small"), notes = all.filter(f => f.k === "small");
 console.log(`Scanned ${screens} screens.`);

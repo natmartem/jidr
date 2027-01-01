@@ -127,7 +127,7 @@ if (C) {
         if (used.has(w)) err(`combo.coverage “${w}”`, `is combined now: take it out of the ${g[0] === "next" ? "backlog" : "never list"}`);
         if (g[0] === "next") next++; }); });
     words.forEach(w => { if (!used.has(w) && !listed[w]) err(`word “${w}”`, "is in no combination and not in combo.coverage: wire it into combo, or list it as never with a reason"); });
-    const BACKLOG_MAX = 139; /* 3.63 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
+    const BACKLOG_MAX = 138; /* 3.64 (was 212 at 3.36); lower this as the backlog is wired in, never raise it */
     if (next > BACKLOG_MAX) err("combo.coverage", `the backlog has ${next} words, more than ${BACKLOG_MAX}: wire the new words in instead of adding them to the backlog`);
     else console.log(`· combinations: ${used.size} words combined, ${next} in the backlog, ${Object.values(listed).filter(x => x === "never").length} never`); }
   /* 3.40 guess bank: real words NOT on the path, each a known root in a known shape, every root letter in the word */
