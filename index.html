@@ -763,7 +763,7 @@ html[data-look] .bl-cap{display:flex;flex-direction:column;gap:2px;margin:2px 0 
 </div>
 <div id="toast" role="status"></div>
 <audio id="player" preload="none"></audio>
-<audio id="aplayer" preload="auto" playsinline></audio>
+<audio id="aplayer" preload="auto" playsinline></audio><audio id="akeep" preload="auto" playsinline loop></audio>
 <div class="mini" id="mini" hidden></div>
 <script src="course.js"></script>
 <script>
@@ -851,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.61.0",STATE_VER=2;
+const APP_VERSION="3.61.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -5917,13 +5917,12 @@ const AP={sess:null,steps:[],i:0,on:false,mode:"",blk:null,next:null,tok:0,timer
 const ptx=p=>p?(S.lang==="ru"?p[1]:p[0]):"";
 
 /* --- sound building blocks --- */
-function wavBlob(parts,n){
-  const b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+const pcm16=x=>{if(x instanceof Int16Array)return x;const y=new Int16Array(x.length);for(let i=0;i<x.length;i++){const v=x[i]>1?1:x[i]<-1?-1:x[i];y[i]=v<0?v*32768:v*32767}return y};
+function wavBlob(parts,n){ /* parts: samples, or blobs of 16-bit samples; n = samples in all */
+  const b=new ArrayBuffer(44),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
   w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
   v.setUint32(24,SR,true);v.setUint32(28,SR*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
-  const out=new Int16Array(b,44,n);let o=0;
-  for(const p of parts)for(let i=0;i<p.length;i++){const s=p[i]>1?1:p[i]<-1?-1:p[i];out[o++]=s<0?s*32768:s*32767}
-  return new Blob([b],{type:"audio/wav"});
+  return new Blob([b,...parts.map(p=>p instanceof Blob?p:pcm16(p))],{type:"audio/wav"});
 }
 const SILENT=URL.createObjectURL(wavBlob([new Float32Array(SR/10)],SR/10));
 let CHM=null;
@@ -5948,6 +5947,14 @@ function tidy(x){ /* cut the silence before and after the voice, even out the vo
   return y;
 }
 function clipBytes(c){const bin=atob(c.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+/* an English clip: the phone's copy first. On a connection that hangs, wait for one clip only, then use just the saved ones for a minute */
+let netSlow=0;
+async function getClip(u){
+  const hit="caches" in window?await caches.match(u).catch(()=>null):null;if(hit)return hit.arrayBuffer();
+  if(Date.now()<netSlow)throw 0;
+  const ac=new AbortController(),t=setTimeout(()=>{netSlow=Date.now()+60000;ac.abort()},5000);
+  try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.arrayBuffer()}finally{clearTimeout(t)}
+}
 function decodeClip(c){
   if(c.pcm)return Promise.resolve(c.pcm);if(c.bad)return Promise.resolve(null);
   return new Promise(res=>{
@@ -5955,9 +5962,9 @@ function decodeClip(c){
     try{const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;ctx=new OAC(1,SR,SR)}catch(e){return fail()}
     const ok=b=>{try{let x=b.getChannelData(0);
       if(b.numberOfChannels>1){const y=b.getChannelData(1),m=new Float32Array(x.length);for(let i=0;i<x.length;i++)m[i]=(x[i]+y[i])/2;x=m}
-      const t=tidy(resample(x,b.sampleRate));if(!t)return fail();c.pcm=t;res(t)}catch(e){fail()}};
+      const t=tidy(resample(x,b.sampleRate));if(!t)return fail();res(c.pcm=pcm16(t))}catch(e){fail()}};
     const go=buf=>{try{const p=ctx.decodeAudioData(buf,ok,fail);if(p&&p.catch)p.catch(()=>{})}catch(e){fail()}};
-    if(c.href)fetch(c.href,AbortSignal.timeout?{signal:AbortSignal.timeout(10000)}:{}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(go,()=>res(null)); /* not downloaded: may work next time */
+    if(c.href)getClip(c.href).then(go,()=>res(null)); /* not downloaded: may work next time */
     else go(clipBytes(c).buffer);
   });
 }
@@ -6086,20 +6093,33 @@ async function pcmOf(st){
   for(const c of [first,...arr.filter(c=>c!==first)]){const x=await decodeClip(c);if(x)return x}
   return null;
 }
-async function bakeFrom(i,tok){ /* clips, pauses and chimes from step i on, as one WAV (up to 4 minutes) */
-  const parts=[],offs=[];let n=0,j=i,seen=null,out=false;
-  while(j<AP.steps.length&&n<SR*240){
+/* Blocks: a phone may freeze a page in the background as soon as it makes no sound, and between two blocks there is a moment without
+   any. So the first block is short (it starts at once, and ends while the phone is still in hand), the next ones last an hour, longer than
+   any sleep timer, and #akeep plays under all of it: noise far too quiet to hear, so the page is never silent at a hand-over or in a pause. */
+const BLK1=90,BLKN=3600,BLKMIN=240;
+const HUSH=new Int16Array(SR*15);
+const KEEP=URL.createObjectURL(wavBlob([new Float32Array(SR*10).map((_,i)=>((Math.imul(i+1,0x9E3779B1)>>>7&1023)/1023-.5)*.002)],SR*10));
+const akeep=$("#akeep");
+function keepSync(){
+  if(AP.on&&akeep.paused){if(!akeep.src)akeep.src=KEEP;const p=akeep.play();if(p&&p.catch)p.catch(()=>{})}
+  else if(!AP.on&&!akeep.paused)akeep.pause();
+}
+async function bakeFrom(i,tok,max=BLKN){ /* clips, pauses and chimes from step i on, as one WAV of up to max seconds; on a slow phone it takes what is ready after 45 s */
+  const blobs=[],offs=[],t00=Date.now();let parts=[],n=0,m=0,j=i,seen=null,out=false;
+  const add=(...xs)=>xs.forEach(x=>{parts.push(x);n+=x.length;m+=x.length;if(m>SR*120){blobs.push(new Blob(parts));parts=[];m=0}}); /* handed over in pieces, to keep memory low */
+  while(n<SR*max&&(n<SR*BLKMIN||Date.now()-t00<45000)){
+    if(AP.steps.length-j<100)apExtend();
+    if(j>=AP.steps.length)break;
     const st=AP.steps[j];
-    if(st.t==="chime"){const c=chime(),g=new Float32Array(Math.round(SR*.4));offs.push({j,t0:n/SR,t1:(n+c.length)/SR});parts.push(c,g);n+=c.length+g.length;j++;continue}
+    if(st.t==="chime"){const c=chime();offs.push({j,t0:n/SR,t1:(n+c.length)/SR});add(pcm16(c),HUSH.subarray(0,Math.round(SR*.4)));j++;continue}
     if(st.item!==seen){seen=st.item;out=false;
       for(let k=j;k<AP.steps.length&&AP.steps[k].item===seen&&!out;k++)if(!AP.steps[k].tr&&!await pcmOf(AP.steps[k]))out=true}
     if(!out&&!bakeable(st))break;
     const pcm=out?null:await pcmOf(st);if(tok!==AP.tok)return null;
     st.skip=!pcm;if(!pcm){j++;continue}
-    const g=new Float32Array(Math.round(SR*gapAfter(st,pcm.length/SR)/1000));
-    offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});parts.push(pcm,g);n+=pcm.length+g.length;j++;
+    offs.push({j,t0:n/SR,t1:(n+pcm.length)/SR});add(pcm,HUSH.subarray(0,Math.round(SR*gapAfter(st,pcm.length/SR)/1000)));j++;
   }
-  return {start:i,end:j,offs,url:n?URL.createObjectURL(wavBlob(parts,n)):""};
+  return {start:i,end:j,offs,len:n/SR,url:n?URL.createObjectURL(wavBlob([...blobs,...parts],n)):""};
 }
 const bakeable=st=>st&&(st.t==="chime"||!!clipsOf(st));
 function apClear(keep){
@@ -6138,20 +6158,21 @@ function sleepSync(){ /* the clock runs only while it plays */
 const sleepDue=()=>!!AP.sleep&&sleepLeft()<=0;
 function sleepStop(i){AP.tok++;apClear();AP.i=i;AP.on=false;sleepSet(0);apUI()} /* paused at the next item: play goes on from there */
 function apPlay(){AP.on=true;const tok=AP.tok,p=aplayer.play();if(p&&p.catch)p.catch(()=>{if(tok!==AP.tok)return;AP.blocked=true;AP.on=false;apUI()})}
+/* the next block is made in the last five minutes of this one, so two long ones are never held at once for long */
+function apNext(){const b=AP.blk;if(b&&!AP.next&&b.len-aplayer.currentTime<300&&bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,AP.tok)}}
 async function apGo(i,keep){
   const tok=++AP.tok;apClear(keep);AP.on=true;
-  if(AP.sess){let g=0;while(AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} /* always more than one 4-minute block ahead, so the next block is baked before this one ends and a new round starts without a gap */
+  if(AP.sess){let g=0;while(AP.steps.length-Math.max(0,i)<400&&g++<40&&apExtend());} 
   if(i>=AP.steps.length){apFinish();return}
   if(keep&&sleepDue())return sleepStop(i);
   AP.i=Math.max(0,i);AP.done=false;apUI();
   const st=AP.steps[AP.i];
   if(bakeable(st)){
     let b=null;if(AP.next&&AP.next.start===AP.i){b=await AP.next.p;AP.next=null}
-    if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok);
+    if(!b&&tok===AP.tok)b=await bakeFrom(AP.i,tok,BLK1);
     if(tok!==AP.tok){if(b)URL.revokeObjectURL(b.url);return}
     if(b&&!b.offs.length)return b.end<AP.steps.length?apGo(b.end,true):apFinish(); /* nothing in it could be played */
-    if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();
-      if(bakeable(AP.steps[b.end]))AP.next={start:b.end,p:bakeFrom(b.end,tok)};return}
+    if(b){AP.blk=b;AP.mode="blk";aplayer.src=b.url;apPlay();apNext();return}
   }
   apLive(st,tok);
 }
@@ -6204,12 +6225,12 @@ aplayer.addEventListener("timeupdate",()=>{
   if(AP.mode!=="blk"||!AP.blk)return;const t=aplayer.currentTime,o=AP.blk.offs;let k=0;
   for(let x=0;x<o.length;x++)if(o[x].t0<=t+.02)k=x;
   const j=o[k].j,say=!!AP.steps[j].rep&&t>o[k].t1;
-  sleepSync();
+  sleepSync();apNext();
   if(j>AP.i&&sleepDue()&&(AP.steps[j].item!==AP.steps[AP.i].item||sleepLeft()<-20000))return sleepStop(j); /* a whole text is one item: there, after the next line */
   if(j!==AP.i||say!==AP.say){AP.i=j;AP.say=say;apUI()}
 });
 aplayer.addEventListener("ended",()=>{if(AP.mode==="blk"&&AP.blk)apGo(AP.blk.end,true)});
-aplayer.addEventListener("pause",()=>{if(!AP.quiet&&!aplayer.ended&&AP.sess&&AP.mode==="blk"&&AP.on){AP.on=false;apUI()}});
+aplayer.addEventListener("pause",()=>{if(!AP.quiet&&aplayer.paused&&!aplayer.ended&&AP.sess&&AP.mode==="blk"&&AP.on){AP.on=false;apUI()}});
 aplayer.addEventListener("play",()=>{if(AP.sess&&AP.mode==="blk"&&!AP.on){AP.on=true;apUI()}});
 function msInit(){
   if(!("mediaSession" in navigator))return;const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
@@ -6287,7 +6308,7 @@ function vListenPlay(){
 let apShown=-1;
 const onListenPlay=()=>S.tab==="home"&&UI.listen==="play"&&!Q;
 function apUI(){
-  sleepSync();msState();
+  sleepSync();keepSync();msState();
   const mini=$("#mini"),st=AP.steps[AP.i];
   if(mini){
     if(AP.sess&&!onListenPlay()&&!Q){mini.hidden=false;

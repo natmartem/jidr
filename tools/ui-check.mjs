@@ -219,8 +219,8 @@ async function session(width, lang, stepsDone) {
       {const mute=new Uint8Array(await wavBlob([new Float32Array(SR*.4)],SR*.4).arrayBuffer());let m="";mute.forEach(c=>m+=String.fromCharCode(c));
        S.au={style:"easy"};apStart(sessMix());apPause();const ks=[...new Set(AP.steps.filter(s=>s.t==="say"&&!s.tr).map(s=>s.k))],K=[ks[2],ks[4]],keep=K.map(k=>AUD[k]);
        AUD[K[0]]=[{m:"audio/wav",d:btoa("not a sound"),sp:1}];AUD[K[1]]=[{m:"audio/wav",d:btoa(m),sp:1}];
-       const f=window.fetch,en=AP.steps.filter(s=>s.tr).map(s=>s.k.slice(2));en.forEach(h=>delete ENC[h]);window.fetch=()=>Promise.reject(new Error("offline"));
-       const b=await bakeFrom(0,AP.tok);window.fetch=f;
+       const f=window.fetch,en=AP.steps.filter(s=>s.tr).map(s=>s.k.slice(2));en.forEach(h=>delete ENC[h]);window.fetch=()=>Promise.reject(new Error("offline"));const cm=caches.match;caches.match=async()=>undefined;
+       const b=await bakeFrom(0,AP.tok);window.fetch=f;caches.match=cm;
        if(!b||!b.url||(b.end<AP.steps.length&&b.offs[b.offs.length-1].t1<200))bad.push("a clip that can't play ends the sound block");
        else if(b.offs.some(o=>K.includes(AP.steps[o.j].k)||AP.steps[o.j].tr))bad.push("a clip that can't play is in the block");
        const n=AP.steps.findIndex(s=>s.tr),b2=await bakeFrom(0,AP.tok);if(n>=0&&!b2.offs.some(o=>AP.steps[o.j].tr))bad.push("the English does not come back with the connection");
@@ -228,13 +228,18 @@ async function session(width, lang, stepsDone) {
       const before=JSON.stringify(S);S.au={style:"repeat"};
       openListen("menu");apStart(sessMix());openListen("play");
       if(!await wait(()=>AP.mode==="blk"&&AP.on,15000))return ["the player did not start"];
+      /* 3.61.1: a phone freezes a silent page in the background. Something must sound at every hand-over, and the second block must outlast every timer */
+      {const nb=AP.next&&await AP.next.p;if(!nb||AP.blk.len+nb.len<60*60)bad.push("a hand-over between blocks comes before the longest timer ends");
+       let mute=0,n=0;const f=()=>{n++;if(akeep.paused)mute++};aplayer.addEventListener("ended",f);const b0=AP.blk;aplayer.currentTime=b0.len-.4;
+       if(!await wait(()=>AP.blk&&AP.blk!==b0&&AP.on&&aplayer.currentTime>.3,15000))bad.push("the next block does not follow");
+       aplayer.removeEventListener("ended",f);if(mute||!n)bad.push("nothing sounds between two blocks");if(AP.next)bad.push("the block after an hour is made too early")}
       const n0=AP.steps.length;if(n0-AP.i<400)bad.push("a run does not go on by itself");
       document.querySelector('[data-ap="sleep:30"]').click();
       if(!(AP.at&&Math.abs(sleepLeft()-18e5)<2000))bad.push("the timer did not start");
       apPause();const l=sleepLeft();await new Promise(r=>setTimeout(r,300));if(AP.at||Math.abs(sleepLeft()-l)>5)bad.push("the timer runs while paused");
       apResume();await wait(()=>AP.on&&AP.at,3000);AP.at=Date.now()+1500;const it=AP.steps[AP.i].item;
       if(!await wait(()=>!AP.on,25000))bad.push("the timer did not stop it");
-      if(!aplayer.paused)bad.push("still sounding after the timer");
+      if(!aplayer.paused||!akeep.paused)bad.push("still sounding after the timer");
       if(AP.sleep||aplayer.volume!==1)bad.push("the timer or the volume was not reset");
       if(AP.i&&AP.steps[AP.i].item===AP.steps[AP.i-1].item)bad.push("stopped inside an item");
       const at=AP.i;apResume();if(!await wait(()=>AP.on&&AP.mode==="blk",8000)||AP.i<at)bad.push("play does not go on from where it stopped");
