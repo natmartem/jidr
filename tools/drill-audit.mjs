@@ -58,6 +58,8 @@ for (const stage of [14, 45, 999]) {
       sp.forEach(x => { if (x.qx && isState(x.v)) bad.push("when/who + " + x.v.en);
         if (x.t === "K" && x.cj === "ثُمَّ" && (isState(x.a.v) || isState(x.b.v))) bad.push("then + " + x.a.v.en + "/" + x.b.v.en);
         if (x.t === "K" && !!x.a.past !== !!x.b.past) bad.push("joined halves in two tenses");
+        /* 3.65: only plain statements are joined: “why does she…?, but…” and “I fix it, but I have to fix…” came out of halves with why / when or a modal */
+        if (x.t === "K" && [x.a, x.b].some(h => h.q || h.qx || h.md || h.fut || h.lam)) bad.push("a joined half that is not a plain statement: " + cbRender(x).en);
         if (x.md && x.t === "V" && (isState(x.v) || (!x.md.f && x.p === 4) || x.past || x.neg || x.q)) bad.push("modal + " + x.v.en + " p" + x.p);
         if (x.md && x.t === "V") { const r = cbRender(x), i = r.parts.indexOf("أَن"); if (i < 0 || !/(َ|وا|ى|ا)$/.test(r.parts[i + 1]) && !x.sbad) bad.push("verb after أَن not in its -a form: " + r.ar); }
         if (x.by && (/^walk/.test(x.v.en) || cb().BYNOT.includes(x.c.x.ar))) bad.push("by " + x.by.en + " + " + x.v.en + " " + x.c.x.ar); });
