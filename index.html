@@ -851,7 +851,7 @@ function guardGen(g,name){
 Object.getOwnPropertyNames(window).filter(k=>/^g[A-Z]_/.test(k)&&typeof window[k]==="function").forEach(k=>{window[k]=guardGen(window[k],k)});
 /* ================= basics ================= */
 const C=window.COURSE;
-const APP_VERSION="3.65.0",STATE_VER=2;
+const APP_VERSION="3.65.1",STATE_VER=2;
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -6226,10 +6226,11 @@ async function pcmOf(st){
 }
 /* Blocks: a phone may freeze a page in the background as soon as it makes no sound, and between two blocks there is a moment without
    any. So the first block is short (it starts at once, and ends while the phone is still in hand), the next ones last an hour, longer than
-   any sleep timer, and #akeep plays under all of it: noise far too quiet to hear, so the page is never silent at a hand-over or in a pause. */
+   any sleep timer, and #akeep plays under all of it: a hum of 20 Hz, too low
+   and too quiet for the ear but not silence for the phone. Never noise or a higher tone: however quiet, it is heard in headphones. */
 const BLK1=90,BLKN=3600,BLKMIN=240;
 const HUSH=new Int16Array(SR*15);
-const KEEP=URL.createObjectURL(wavBlob([new Float32Array(SR*10).map((_,i)=>((Math.imul(i+1,0x9E3779B1)>>>7&1023)/1023-.5)*.002)],SR*10));
+const KEEP=URL.createObjectURL(wavBlob([new Float32Array(SR*10).map((_,i)=>.0025*Math.sin(2*Math.PI*20*i/SR))],SR*10));
 const akeep=$("#akeep");
 function keepSync(){
   if(AP.on&&akeep.paused){if(!akeep.src)akeep.src=KEEP;const p=akeep.play();if(p&&p.catch)p.catch(()=>{})}

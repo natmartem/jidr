@@ -234,6 +234,14 @@ async function session(width, lang, stepsDone) {
        let mute=0,n=0;const f=()=>{n++;if(akeep.paused)mute++};aplayer.addEventListener("ended",f);const b0=AP.blk;aplayer.currentTime=b0.len-.4;
        if(!await wait(()=>AP.blk&&AP.blk!==b0&&AP.on&&aplayer.currentTime>.3,15000))bad.push("the next block does not follow");
        aplayer.removeEventListener("ended",f);if(mute||!n)bad.push("nothing sounds between two blocks");if(AP.next)bad.push("the block after an hour is made too early")}
+      /* 3.65.1: what plays under everything must not be silence for the phone (Chromium: under -72 dB) and must not be heard: measured as the ear hears it (A-weighting), one second, 1 Hz steps */
+      {const k=new Int16Array((await (await fetch(akeep.src)).arrayBuffer()).slice(44)),N=SR;let all=0,ear=0;
+       for(let i=0;i<k.length;i++)all+=(k[i]/32768)**2;all=10*Math.log10(all/k.length);
+       for(let f=1;f<N/2;f++){const c=2*Math.cos(2*Math.PI*f/N);let a=0,b=0;for(let i=0;i<N;i++){const t=k[i]/32768+c*a-b;b=a;a=t}
+         const q=f*f,w=12194**2*q*q/((q+20.6**2)*Math.sqrt((q+107.7**2)*(q+737.9**2))*(q+12194**2))*1.2589;ear+=2*(a*a+b*b-c*a*b)/N/N*w*w}
+       ear=10*Math.log10(ear);
+       if(all<-65)bad.push("the sound under Listen is silence for the phone: "+all.toFixed(0)+" dB");
+       if(ear>-90)bad.push("the sound under Listen can be heard: "+ear.toFixed(0)+" dB")}
       const n0=AP.steps.length;if(n0-AP.i<400)bad.push("a run does not go on by itself");
       document.querySelector('[data-ap="sleep:30"]').click();
       if(!(AP.at&&Math.abs(sleepLeft()-18e5)<2000))bad.push("the timer did not start");
